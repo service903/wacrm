@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useState } from "react";
+import { signupErrorKey } from "@/lib/auth/signup-errors";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -19,6 +20,10 @@ import { MessageSquare, CheckCircle, UsersRound } from "lucide-react";
 
 // `useSearchParams` opts the component out of static prerendering
 // unless wrapped in Suspense — same pattern as /login.
+// Where prospective customers request access while sign-up is
+// invite-only.
+const BOOKING_URL = "https://www.lglright.com/book/f0e3185b";
+
 export default function SignupPage() {
   return (
     <Suspense fallback={null}>
@@ -83,13 +88,18 @@ function SignupPageInner() {
       options: {
         data: {
           full_name: fullName,
+          // Lets the invite-only sign-up rule (migration 060) admit a
+          // team member invited by an existing customer. Stripped from
+          // the user record by the database once checked.
+          ...(inviteToken ? { invite_token: inviteToken } : {}),
         },
         emailRedirectTo,
       },
     });
 
     if (error) {
-      setError(error.message);
+      const key = signupErrorKey(error.message, Boolean(inviteToken));
+      setError(key ? t(key) : error.message);
       setLoading(false);
       return;
     }
@@ -163,6 +173,22 @@ function SignupPageInner() {
             {inviteToken ? t("descJoin") : t("desc")}
           </CardDescription>
         </CardHeader>
+        {!inviteToken && (
+          <div className="mx-6 mb-2 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-muted-foreground">
+            {t.rich("inviteOnlyNote", {
+              link: (chunks) => (
+                <a
+                  href={BOOKING_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  {chunks}
+                </a>
+              ),
+            })}
+          </div>
+        )}
         <CardContent>
           <form onSubmit={handleSignup} className="flex flex-col gap-4">
             {error && (

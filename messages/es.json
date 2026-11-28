@@ -2250,7 +2250,10 @@
     "creating": "Creando cuenta...",
     "submit": "Crear cuenta",
     "haveAccount": "¿Ya tienes una cuenta?",
-    "signIn": "Iniciar sesión"
+    "signIn": "Iniciar sesión",
+    "inviteOnlyNote": "Legalright CRM funciona solo por invitación. Si tu empresa ya fue aprobada, regístrate con el correo que nos diste. ¿Aún no eres cliente? <link>Reserva una consulta gratuita</link>.",
+    "inviteOnlyError": "Este correo aún no está aprobado. El registro es solo por invitación; contacta con Legalright para obtener acceso.",
+    "inviteExpiredError": "Esta invitación ha caducado o ya se ha usado. Pide un nuevo enlace de invitación al administrador de tu equipo."
   },
   "ForgotPasswordPage": {
     "checkEmailTitle": "Revisa tu correo",

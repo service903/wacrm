@@ -2250,7 +2250,10 @@
     "creating": "계정 만드는 중...",
     "submit": "계정 만들기",
     "haveAccount": "이미 계정이 있으신가요?",
-    "signIn": "로그인"
+    "signIn": "로그인",
+    "inviteOnlyNote": "Legalright CRM은 초대제로 운영됩니다. 승인된 회사라면 알려주신 이메일 주소로 가입하세요. 아직 고객이 아니신가요? <link>무료 상담 예약</link>.",
+    "inviteOnlyError": "이 이메일 주소는 아직 승인되지 않았습니다. 가입은 초대로만 가능합니다. 이용하려면 Legalright에 문의하세요.",
+    "inviteExpiredError": "이 초대는 만료되었거나 이미 사용되었습니다. 팀 관리자에게 새 초대 링크를 요청하세요."
   },
   "ForgotPasswordPage": {
     "checkEmailTitle": "이메일을 확인하세요",
