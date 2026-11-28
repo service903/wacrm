@@ -10,6 +10,23 @@ import { normalizeStatus } from '@/lib/whatsapp/template-status-normalize'
 import type { TemplateButton, TemplateSampleValues } from '@/types'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { getT } from '@/lib/i18n/translate'
+import { createClient } from '@supabase/supabase-js'
+import { mirrorTemplateHeaderSample } from '@/lib/whatsapp/template-header-mirror'
+import type { MirrorStorage } from '@/lib/whatsapp/mirror-inbound-media'
+
+// Service-role storage for the header-media copy: the chat-media bucket's
+// INSERT policy is written for browser uploads, and the inbound webhook
+// already mirrors media through the service role the same way.
+let _adminStorage: MirrorStorage | null = null
+function adminStorage(): MirrorStorage {
+  if (!_adminStorage) {
+    _adminStorage = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    ).storage as unknown as MirrorStorage
+  }
+  return _adminStorage
+}
 
 const t = getT('Api')
 
@@ -204,6 +221,7 @@ export async function POST() {
 
     let inserted = 0
     let updated = 0
+    let headersSaved = 0
     const errors: { name: string; language: string; message: string }[] = []
 
     for (const t of metaTemplates) {
@@ -246,7 +264,7 @@ export async function POST() {
 
       const { data: matches, error: lookupErr } = await supabase
         .from('message_templates')
-        .select('id')
+        .select('id, header_media_url')
         .eq('account_id', accountId)
         .eq('name', t.name)
         .eq('language', t.language)
@@ -254,6 +272,29 @@ export async function POST() {
         .order('id')
         .limit(1)
       const existing = matches?.[0]
+
+      // Media header with no sendable link yet (template made in Odoo /
+      // WhatsApp Manager): keep a permanent copy of Meta's sample so
+      // broadcasts can send it without a link pasted by hand. Never
+      // overwrites a link the account already set.
+      const mediaPatch: { header_media_url?: string } = {}
+      if (
+        !lookupErr &&
+        (headerType === 'image' || headerType === 'video' || headerType === 'document') &&
+        !existing?.header_media_url
+      ) {
+        const mirrored = await mirrorTemplateHeaderSample({
+          storage: adminStorage(),
+          accountId,
+          templateName: t.name,
+          language: t.language,
+          sampleUrl: row.header_handle,
+        })
+        if (mirrored) {
+          mediaPatch.header_media_url = mirrored
+          headersSaved++
+        }
+      }
 
       if (lookupErr) {
         errors.push({
@@ -267,7 +308,7 @@ export async function POST() {
       if (existing?.id) {
         const { error: updErr } = await supabase
           .from('message_templates')
-          .update(row)
+          .update({ ...row, ...mediaPatch })
           .eq('id', existing.id)
         if (updErr) {
           errors.push({
@@ -281,7 +322,7 @@ export async function POST() {
       } else {
         const { error: insErr } = await supabase
           .from('message_templates')
-          .insert({ ...row, user_id: userId })
+          .insert({ ...row, ...mediaPatch, user_id: userId })
         if (insErr) {
           errors.push({
             name: t.name,
@@ -299,6 +340,7 @@ export async function POST() {
       total: metaTemplates.length,
       inserted,
       updated,
+      headersSaved,
       errors,
       truncated: pageCount >= PAGE_CAP && nextUrl !== null,
     })

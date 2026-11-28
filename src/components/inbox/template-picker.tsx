@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import type { MessageTemplate } from "@/types";
+import type { Contact, MessageTemplate } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,6 +25,7 @@ import {
   extractTemplateVariables,
   extractVariableIndices,
 } from "@/lib/whatsapp/template-validators";
+import { suggestVariableMappings } from "@/lib/whatsapp/template-variable-defaults";
 import { useTranslations } from "next-intl";
 
 export interface TemplateSendValues {
@@ -37,6 +38,8 @@ interface TemplatePickerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSelect: (template: MessageTemplate, values: TemplateSendValues) => void;
+  /** The recipient, used to pre-fill obvious variables (e.g. their name). */
+  contact?: Pick<Contact, "name" | "email" | "phone"> | null;
 }
 
 function renderBodyPreview(body: string, params: string[]): string {
@@ -84,6 +87,7 @@ export function TemplatePicker({
   open,
   onOpenChange,
   onSelect,
+  contact,
 }: TemplatePickerProps) {
   const t = useTranslations("Inbox.templatePicker");
 
@@ -162,7 +166,18 @@ export function TemplatePicker({
       return;
     }
     setSelected(template);
-    setParams(new Array(slots.bodyVars.length).fill(""));
+    // Pre-fill variables whose Meta sample is clearly the contact's
+    // name / email / phone (e.g. "Contact Name"); still editable.
+    const suggested = suggestVariableMappings(
+      slots.bodyVars,
+      template.sample_values?.body,
+    );
+    setParams(
+      slots.bodyVars.map((v) => {
+        const field = suggested[v]?.value;
+        return (field && contact?.[field]?.trim()) || "";
+      }),
+    );
     setHeaderText("");
     setButtonParams({});
   }

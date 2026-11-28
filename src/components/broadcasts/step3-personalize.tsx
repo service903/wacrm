@@ -15,6 +15,7 @@ import {
 import { ArrowLeft, ArrowRight, Eye, ImageIcon, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { extractTemplateVariables } from '@/lib/whatsapp/template-validators';
+import { suggestVariableMappings } from '@/lib/whatsapp/template-variable-defaults';
 
 type VariableType = 'static' | 'field' | 'custom_field';
 
@@ -134,6 +135,19 @@ export function Step3Personalize({
     () => extractTemplateVariables(template.body_text).map((k) => `{{${k}}}`),
     [template.body_text],
   );
+
+  // Pre-select the obvious contact field (e.g. Meta sample "Contact Name"
+  // → contact name) for variables the user hasn't touched yet, so a send
+  // doesn't go out with the placeholder typed as fixed text.
+  useEffect(() => {
+    const keys = placeholders.map((p) => p.replace(/^\{\{|\}\}$/g, ''));
+    const suggested = suggestVariableMappings(keys, template.sample_values?.body);
+    const missing = Object.entries(suggested).filter(([key]) => !variables[key]);
+    if (missing.length > 0) {
+      onUpdate({ ...variables, ...Object.fromEntries(missing) });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placeholders, template.sample_values]);
 
   // Templates with an IMAGE/VIDEO/DOCUMENT header need a media URL at
   // send time — Meta requires the media component on every delivery and
