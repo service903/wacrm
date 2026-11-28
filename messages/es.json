@@ -1688,7 +1688,7 @@
       "labelTooLong": "La etiqueta debe tener {max} caracteres o menos",
       "copied": "Enlace de invitación copiado",
       "clipboardBlocked": "Portapapeles bloqueado: copia el enlace manualmente",
-      "whatsappMessage": "Únete a {accountName} en wacrm con este enlace (válido por {expiresInDays} días): {url}",
+      "whatsappMessage": "Únete a {accountName} en Legalright CRM con este enlace (válido por {expiresInDays} días): {url}",
       "createFailed": "No se pudo crear la invitación"
     },
     "tagsAndFields": {
@@ -1862,7 +1862,7 @@
       "notConnected": "No conectado",
       "connectedDesc": "Tu token de acceso se autentica con Meta. Revisa el estado de registro abajo para saber si los webhooks están realmente conectados.",
       "notConnectedDesc": "Configura abajo tus credenciales de la API de Meta para conectar tu cuenta de WhatsApp Business.",
-      "registered": "Registrado: Meta entregará los eventos a wacrm",
+      "registered": "Registrado: Meta entregará los eventos a Legalright CRM",
       "notRegistered": "No registrado: Meta no entregará eventos",
       "verifyWithMeta": "Verificar con Meta",
       "subscribedSince": "Suscrito desde {date}. Haz clic en Verificar con Meta si los eventos dejan de llegar.",
@@ -2871,7 +2871,7 @@
     "whatsappConfig": {
       "fetchFailed": "Error al obtener la configuración",
       "noConfig": "Aún no hay ninguna configuración de WhatsApp guardada. Completa el formulario y haz clic en Guardar configuración.",
-      "tokenCorrupted": "El token de acceso guardado no se puede descifrar con la ENCRYPTION_KEY actual. Normalmente significa que la clave cambió o que es distinta entre entornos (local vs Hostinger vs Vercel). Haz clic en \"Restablecer configuración\" abajo y vuelve a guardar.",
+      "tokenCorrupted": "El token de acceso guardado no se puede descifrar con la ENCRYPTION_KEY actual. Normalmente significa que la clave cambió o que es distinta entre entornos (por ejemplo, el servidor de pruebas frente al de producción). Haz clic en \"Restablecer configuración\" abajo y vuelve a guardar.",
       "credentialsRequired": "access_token y phone_number_id son obligatorios",
       "phoneIdDigits": "El Phone Number ID debe contener solo dígitos: es el ID numérico que aparece en Meta → WhatsApp → API Setup, no el número de teléfono en sí.",
       "wabaIdDigits": "El WhatsApp Business Account ID debe contener solo dígitos: cópialo de Meta → WhatsApp → API Setup.",

@@ -48,6 +48,15 @@ describe('looksLikeApiKey', () => {
     expect(looksLikeApiKey(generateApiKey().plaintext)).toBe(true);
   });
 
+  it('issues new keys with the Legalright CRM prefix', () => {
+    expect(generateApiKey().plaintext.startsWith('lrcrm_live_')).toBe(true);
+  });
+
+  it('still accepts keys issued before the rebrand', () => {
+    expect(looksLikeApiKey('wacrm_live_abc123')).toBe(true);
+    expect(looksLikeApiKey('wacrm_live_')).toBe(false);
+  });
+
   it('rejects the bare prefix, empty, and foreign tokens', () => {
     expect(looksLikeApiKey(API_KEY_PREFIX)).toBe(false);
     expect(looksLikeApiKey('')).toBe(false);
