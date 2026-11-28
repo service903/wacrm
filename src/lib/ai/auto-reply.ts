@@ -13,6 +13,8 @@ import {
 } from '@/lib/flows/meta-send'
 import { sendTypingIndicator } from '@/lib/whatsapp/meta-api'
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
+import { triggerMatches } from '@/lib/automations/engine'
+import type { Automation } from '@/types'
 
 interface DispatchArgs {
   /** Tenancy key — drives config, contact, and whatsapp_config lookups. */
@@ -26,6 +28,10 @@ interface DispatchArgs {
    *  a typing indicator (which also marks it read) is shown while the
    *  reply is generated. Optional so older callers keep working. */
   inboundMessageId?: string
+  /** Text of the inbound message. Lets keyword automations stand the bot
+   *  down only when their keywords actually match this message. When
+   *  omitted, any active keyword automation stands it down (old behaviour). */
+  messageText?: string
 }
 
 /**
@@ -56,6 +62,7 @@ export async function dispatchInboundToAiReply(
     contactId,
     configOwnerUserId,
     inboundMessageId,
+    messageText,
   } = args
 
   try {
@@ -68,18 +75,24 @@ export async function dispatchInboundToAiReply(
     // caller already excludes messages a Flow consumed. Message-level
     // automations (`new_message_received` / `keyword_match`) are
     // dispatched independently for this same inbound and may send their
-    // own reply, so if the account has any active one we stand down to
-    // avoid double-texting the customer. (Relationship triggers like
-    // `first_inbound_message` don't count — they're not per-message
-    // auto-responders.)
+    // own reply, so when one of them fires for THIS message we stand down
+    // to avoid double-texting the customer. `new_message_received` fires
+    // on every message; `keyword_match` only when its keywords match — so
+    // an opt-out automation on "stop" no longer silences the bot for every
+    // other question. (Relationship triggers like `first_inbound_message`
+    // don't count — they're not per-message auto-responders.)
     const { data: autoResponders } = await db
       .from('automations')
-      .select('id')
+      .select('id, trigger_type, trigger_config')
       .eq('account_id', accountId)
       .eq('is_active', true)
       .in('trigger_type', ['new_message_received', 'keyword_match'])
-      .limit(1)
-    if (autoResponders && autoResponders.length > 0) return
+      .limit(500)
+    const responderFires = (autoResponders ?? []).some((a) => {
+      if (a.trigger_type !== 'keyword_match' || messageText === undefined) return true
+      return triggerMatches(a as unknown as Automation, { message_text: messageText })
+    })
+    if (responderFires) return
 
     const { data: conv, error: convErr } = await db
       .from('conversations')

@@ -12,7 +12,7 @@ const h = vi.hoisted(() => ({
   sendTypingIndicator: vi.fn(),
   state: {
     conv: null as Record<string, unknown> | null,
-    autoResponders: [] as { id: string }[],
+    autoResponders: [] as { id: string; trigger_type?: string; trigger_config?: unknown }[],
     claim: true as boolean,
     updatePayload: null as Record<string, unknown> | null,
     updates: [] as { payload: Record<string, unknown>; isNull: string[] }[],
@@ -159,11 +159,37 @@ describe('dispatchInboundToAiReply — eligibility gates', () => {
   })
 
   it('stands down when an active message-level automation exists', async () => {
-    h.state.autoResponders = [{ id: 'auto-1' }]
+    h.state.autoResponders = [{ id: 'auto-1', trigger_type: 'new_message_received' }]
     await dispatchInboundToAiReply(ARGS)
     expect(h.generateReply).not.toHaveBeenCalled()
     expect(h.engineSendText).not.toHaveBeenCalled()
     expect(h.sendTypingIndicator).not.toHaveBeenCalled()
+  })
+
+  const STOP_AUTOMATION = {
+    id: 'auto-stop',
+    trigger_type: 'keyword_match',
+    trigger_config: { keywords: ['stop messages', 'stop'], match_type: 'exact' },
+  }
+
+  it('stands down when a keyword automation matches this message', async () => {
+    h.state.autoResponders = [STOP_AUTOMATION]
+    await dispatchInboundToAiReply({ ...ARGS, messageText: 'STOP' })
+    expect(h.generateReply).not.toHaveBeenCalled()
+    expect(h.engineSendText).not.toHaveBeenCalled()
+  })
+
+  it('still replies when a keyword automation does not match this message', async () => {
+    h.state.autoResponders = [STOP_AUTOMATION]
+    await dispatchInboundToAiReply({ ...ARGS, messageText: 'What are your fees?' })
+    expect(h.generateReply).toHaveBeenCalledTimes(1)
+    expect(h.engineSendText).toHaveBeenCalledTimes(1)
+  })
+
+  it('treats any keyword automation as firing when the message text is unknown', async () => {
+    h.state.autoResponders = [STOP_AUTOMATION]
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.generateReply).not.toHaveBeenCalled()
   })
 
   it('does not send when the atomic slot claim loses the race', async () => {
