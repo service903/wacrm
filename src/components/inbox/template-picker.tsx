@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { NoSearchResults, SearchInput } from "@/components/ui/search-input";
+import { filterBySearch } from "@/lib/search/match";
 import { createClient } from "@/lib/supabase/client";
 import type { Contact, MessageTemplate } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -94,6 +96,17 @@ export function TemplatePicker({
   const [templates, setTemplates] = useState<MessageTemplate[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<MessageTemplate | null>(null);
+  const [search, setSearch] = useState("");
+  const visibleTemplates = useMemo(
+    () =>
+      filterBySearch(templates, search, (tpl) => [
+        tpl.name,
+        tpl.body_text,
+        tpl.category,
+        tpl.language,
+      ]),
+    [templates, search],
+  );
   const [params, setParams] = useState<string[]>([]);
   const [headerText, setHeaderText] = useState<string>("");
   const [buttonParams, setButtonParams] = useState<Record<number, string>>({});
@@ -150,7 +163,10 @@ export function TemplatePicker({
   }
 
   function handleOpenChange(next: boolean) {
-    if (!next) resetSelection();
+    if (!next) {
+      resetSelection();
+      setSearch("");
+    }
     onOpenChange(next);
   }
 
@@ -224,6 +240,16 @@ export function TemplatePicker({
         </DialogHeader>
 
         {!selected ? (
+          <>
+          {!loading && templates.length > 0 && (
+            <SearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder={t("searchPlaceholder")}
+              className="max-w-none"
+              autoFocus
+            />
+          )}
           <div className="max-h-[60vh] space-y-2 overflow-y-auto">
             {loading ? (
               <div className="flex items-center justify-center py-8">
@@ -236,8 +262,10 @@ export function TemplatePicker({
                   {t("noApprovedTemplatesHint")}
                 </p>
               </div>
+            ) : visibleTemplates.length === 0 ? (
+              <NoSearchResults query={search} />
             ) : (
-              templates.map((t) => (
+              visibleTemplates.map((t) => (
                 <button
                   key={t.id}
                   type="button"
@@ -269,6 +297,7 @@ export function TemplatePicker({
               ))
             )}
           </div>
+          </>
         ) : (
           <div className="space-y-3">
             <div className="rounded-md border border-border bg-background/50 p-3">

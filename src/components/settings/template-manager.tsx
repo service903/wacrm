@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { NoSearchResults, SearchInput } from '@/components/ui/search-input';
+import { filterBySearch } from '@/lib/search/match';
 import { toast } from 'sonner';
 import {
   Plus,
@@ -141,6 +143,20 @@ export function TemplateManager() {
 
   const [loading, setLoading] = useState(true);
   const [templates, setTemplates] = useState<MessageTemplate[]>([]);
+  const [search, setSearch] = useState('');
+  const visibleTemplates = useMemo(
+    () =>
+      filterBySearch(templates, search, (tpl) => [
+        tpl.name,
+        tpl.body_text,
+        tpl.category,
+        tpl.status,
+        tpl.language,
+        tpl.header_content,
+        tpl.footer_text,
+      ]),
+    [templates, search],
+  );
   const [dialogOpen, setDialogOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [syncing, setSyncing] = useState(false);
@@ -553,8 +569,17 @@ export function TemplateManager() {
           </CardContent>
         </Card>
       ) : (
+        <>
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder={t('searchPlaceholder')}
+        />
+        {visibleTemplates.length === 0 ? (
+          <NoSearchResults query={search} />
+        ) : (
         <div className="grid gap-3 xl:grid-cols-2">
-          {templates.map((template) => {
+          {visibleTemplates.map((template) => {
             const statusKey = template.status || 'DRAFT';
             const status = templateStatusConfig[statusKey];
             return (
@@ -664,6 +689,8 @@ export function TemplateManager() {
             );
           })}
         </div>
+        )}
+        </>
       )}
 
       <Dialog

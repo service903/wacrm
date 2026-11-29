@@ -509,7 +509,8 @@
       "send": "템플릿 보내기",
       "headerVarLabel": "헤더 {var}",
       "bodyVarLabel": "본문 {var}",
-      "urlButtonVarLabel": "URL 버튼 \"{text}\" — {var} 값"
+      "urlButtonVarLabel": "URL 버튼 \"{text}\" — {var} 값",
+      "searchPlaceholder": "템플릿 검색…"
     },
     "sidebar": {
       "contactInfo": "연락처 정보",
@@ -892,7 +893,8 @@
       },
       "errorLoad": "브로드캐스트를 불러오지 못했습니다",
       "broadcastInProgress": "브로드캐스트 진행 중",
-      "retry": "다시 시도"
+      "retry": "다시 시도",
+      "searchPlaceholder": "이름 또는 템플릿으로 브로드캐스트 검색…"
     },
     "status": {
       "draft": "초안",
@@ -983,7 +985,8 @@
         "subtitle": "브로드캐스트에 사용할 승인된 메시지 템플릿을 선택하세요.",
         "noTemplates": "사용 가능한 템플릿이 없습니다.",
         "createFirst": "먼저 설정에서 템플릿을 만드세요.",
-        "errorLoad": "템플릿을 불러오지 못했습니다"
+        "errorLoad": "템플릿을 불러오지 못했습니다",
+        "searchPlaceholder": "템플릿 검색…"
       },
       "selectAudience": {
         "title": "대상 선택",
@@ -1134,7 +1137,8 @@
         "duplicateError": "복제하지 못했습니다",
         "deleteError": "삭제하지 못했습니다"
       },
-      "loadFailed": "자동화를 불러오지 못했습니다"
+      "loadFailed": "자동화를 불러오지 못했습니다",
+      "searchPlaceholder": "이름 또는 키워드로 자동화 검색…"
     },
     "edit": {
       "loading": "불러오는 중...",
@@ -1380,7 +1384,8 @@
       "triggerKeyword": "트리거 조건: {keywords}",
       "triggerFirstInbound": "연락처의 첫 수신 메시지에서 트리거됨",
       "triggerManual": "수동 트리거",
-      "cloneFailedStatus": "복제 실패: {status}"
+      "cloneFailedStatus": "복제 실패: {status}",
+      "searchPlaceholder": "이름 또는 키워드로 플로우 검색…"
     },
     "edit": {
       "notFound": "플로우를 찾을 수 없습니다.",
@@ -1724,7 +1729,8 @@
         "blue": "파랑",
         "violet": "보라",
         "pink": "분홍"
-      }
+      },
+      "searchTagsPlaceholder": "태그 검색…"
     },
     "templates": {
       "title": "메시지 템플릿",
@@ -1840,7 +1846,8 @@
         "Marketing": "마케팅",
         "Utility": "유틸리티",
         "Authentication": "인증"
-      }
+      },
+      "searchPlaceholder": "이름, 내용 또는 카테고리로 템플릿 검색…"
     },
     "roles": {
       "admin": "관리자",
@@ -2206,7 +2213,8 @@
       "reindexTooltip": "모든 문서를 다시 임베딩합니다 (예: 임베딩 키 추가 후)",
       "editDoc": "수정",
       "deleteDoc": "삭제",
-      "loading": "불러오는 중…"
+      "loading": "불러오는 중…",
+      "searchPlaceholder": "문서 검색…"
     },
     "quickReplies": {
       "nameRequired": "빠른 답장의 이름을 입력하세요.",
@@ -2226,7 +2234,8 @@
       "kindInteractive": "인터랙티브",
       "textPlaceholder": "삽입할 메시지 텍스트",
       "cancel": "취소",
-      "save": "저장"
+      "save": "저장",
+      "searchPlaceholder": "빠른 답장 검색…"
     }
   },
   "SignupPage": {
@@ -2399,7 +2408,9 @@
     "loading": "불러오는 중..."
   },
   "UiPrimitives": {
-    "close": "닫기"
+    "close": "닫기",
+    "clearSearch": "검색어 지우기",
+    "noSearchResults": "“{query}”에 대한 결과가 없습니다"
   },
   "GatedButton": {
     "readOnly": "읽기 전용 — 현재 역할로는 {action} 수 없습니다",

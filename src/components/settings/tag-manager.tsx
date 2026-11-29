@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { NoSearchResults, SearchInput } from '@/components/ui/search-input';
+import { filterBySearch } from '@/lib/search/match';
 import { toast } from 'sonner';
 import { Loader2, Plus, Tag as TagIcon, X } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
@@ -50,6 +52,11 @@ export function TagManager() {
 
   const [loading, setLoading] = useState(true);
   const [tags, setTags] = useState<Tag[]>([]);
+  const [search, setSearch] = useState('');
+  const visibleTags = useMemo(
+    () => filterBySearch(tags, search, (tag) => [tag.name]),
+    [tags, search],
+  );
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [tagToDelete, setTagToDelete] = useState<Tag | null>(null);
   const [saving, setSaving] = useState(false);
@@ -162,9 +169,14 @@ export function TagManager() {
           </div>
         ) : (
           <>
-            {tags.length > 0 ? (
+            {tags.length > 0 && (
+              <SearchInput value={search} onChange={setSearch} placeholder={t('searchTagsPlaceholder')} />
+            )}
+            {tags.length > 0 && visibleTags.length === 0 ? (
+              <NoSearchResults query={search} />
+            ) : tags.length > 0 ? (
               <div className="flex flex-wrap gap-2">
-                {tags.map((tag) => (
+                {visibleTags.map((tag) => (
                   <span
                     key={tag.id}
                     className="group inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors"

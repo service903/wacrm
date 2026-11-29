@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState, useMemo, useRef } from 'react';
+import { NoSearchResults, SearchInput } from '@/components/ui/search-input';
+import { filterBySearch } from '@/lib/search/match';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Broadcast } from '@/types';
@@ -66,6 +68,16 @@ export default function BroadcastsPage() {
   const [broadcasts, setBroadcasts] = useState<Broadcast[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const visibleBroadcasts = useMemo(
+    () =>
+      filterBySearch(broadcasts, search, (b) => [
+        b.name,
+        b.template_name,
+        b.status,
+      ]),
+    [broadcasts, search],
+  );
 
   // Used to kick off polling only while something is actively sending.
   const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -217,6 +229,15 @@ export default function BroadcastsPage() {
           </GatedButton>
         </div>
       ) : (
+        <>
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder={t('searchPlaceholder')}
+        />
+        {visibleBroadcasts.length === 0 ? (
+          <NoSearchResults query={search} />
+        ) : (
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
           <Table>
             <TableHeader>
@@ -233,7 +254,7 @@ export default function BroadcastsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {broadcasts.map((broadcast) => {
+              {visibleBroadcasts.map((broadcast) => {
                 const status = getBroadcastStatus(broadcast.status);
                 return (
                   <TableRow
@@ -286,6 +307,8 @@ export default function BroadcastsPage() {
             </TableBody>
           </Table>
         </div>
+        )}
+        </>
       )}
     </div>
   );

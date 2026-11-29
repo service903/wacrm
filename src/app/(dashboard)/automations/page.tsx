@@ -1,6 +1,8 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
+import { NoSearchResults, SearchInput } from "@/components/ui/search-input"
+import { filterBySearch } from "@/lib/search/match"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import {
@@ -67,6 +69,20 @@ export default function AutomationsPage() {
   const [error, setError] = useState<string | null>(null)
   const [pendingDelete, setPendingDelete] = useState<Automation | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [search, setSearch] = useState("")
+  const visibleAutomations = useMemo(
+    () =>
+      filterBySearch(automations ?? [], search, (a) => {
+        const keywords = (a.trigger_config as { keywords?: unknown } | null)?.keywords
+        return [
+          a.name,
+          a.description,
+          a.trigger_type,
+          Array.isArray(keywords) ? keywords.join(" ") : null,
+        ]
+      }),
+    [automations, search],
+  )
 
   async function load() {
     try {
@@ -215,8 +231,17 @@ export default function AutomationsPage() {
           </p>
         </div>
       ) : (
+        <>
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder={t("searchPlaceholder")}
+        />
+        {visibleAutomations.length === 0 ? (
+          <NoSearchResults query={search} />
+        ) : (
         <ul className="space-y-3">
-          {automations.map((a) => (
+          {visibleAutomations.map((a) => (
             <AutomationCard
               key={a.id}
               automation={a}
@@ -229,6 +254,8 @@ export default function AutomationsPage() {
             />
           ))}
         </ul>
+        )}
+        </>
       )}
 
       <Dialog open={!!pendingDelete} onOpenChange={(v) => !v && setPendingDelete(null)}>

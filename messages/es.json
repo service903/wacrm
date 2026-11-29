@@ -509,7 +509,8 @@
       "send": "Enviar plantilla",
       "headerVarLabel": "Encabezado {var}",
       "bodyVarLabel": "Cuerpo {var}",
-      "urlButtonVarLabel": "Botón de URL \"{text}\": valor para {var}"
+      "urlButtonVarLabel": "Botón de URL \"{text}\": valor para {var}",
+      "searchPlaceholder": "Buscar plantillas…"
     },
     "sidebar": {
       "contactInfo": "Información del contacto",
@@ -892,7 +893,8 @@
       },
       "errorLoad": "Error al cargar las difusiones",
       "broadcastInProgress": "Difusión en curso",
-      "retry": "Reintentar"
+      "retry": "Reintentar",
+      "searchPlaceholder": "Buscar difusiones por nombre o plantilla…"
     },
     "status": {
       "draft": "Borrador",
@@ -983,7 +985,8 @@
         "subtitle": "Selecciona una plantilla de mensaje aprobada para tu difusión.",
         "noTemplates": "No hay plantillas disponibles.",
         "createFirst": "Primero crea una plantilla en Configuración.",
-        "errorLoad": "Error al cargar las plantillas"
+        "errorLoad": "Error al cargar las plantillas",
+        "searchPlaceholder": "Buscar plantillas…"
       },
       "selectAudience": {
         "title": "Seleccionar audiencia",
@@ -1134,7 +1137,8 @@
         "duplicateError": "Error al duplicar",
         "deleteError": "Error al eliminar"
       },
-      "loadFailed": "No se pudieron cargar las automatizaciones"
+      "loadFailed": "No se pudieron cargar las automatizaciones",
+      "searchPlaceholder": "Buscar automatizaciones por nombre o palabra clave…"
     },
     "edit": {
       "loading": "Cargando...",
@@ -1380,7 +1384,8 @@
       "triggerKeyword": "Se activa con: {keywords}",
       "triggerFirstInbound": "Se activa con el primer mensaje entrante de un contacto",
       "triggerManual": "Activación manual",
-      "cloneFailedStatus": "Error al clonar: {status}"
+      "cloneFailedStatus": "Error al clonar: {status}",
+      "searchPlaceholder": "Buscar flujos por nombre o palabra clave…"
     },
     "edit": {
       "notFound": "Flujo no encontrado.",
@@ -1724,7 +1729,8 @@
         "blue": "Azul",
         "violet": "Violeta",
         "pink": "Rosa"
-      }
+      },
+      "searchTagsPlaceholder": "Buscar etiquetas…"
     },
     "templates": {
       "title": "Plantillas de mensaje",
@@ -1840,7 +1846,8 @@
         "Marketing": "Marketing",
         "Utility": "Utilidad",
         "Authentication": "Autenticación"
-      }
+      },
+      "searchPlaceholder": "Buscar plantillas por nombre, texto o categoría…"
     },
     "roles": {
       "admin": "Administrador",
@@ -2206,7 +2213,8 @@
       "reindexTooltip": "Volver a generar los embeddings de todos los documentos (p. ej. después de agregar una clave de embeddings)",
       "editDoc": "Editar",
       "deleteDoc": "Eliminar",
-      "loading": "Cargando…"
+      "loading": "Cargando…",
+      "searchPlaceholder": "Buscar documentos…"
     },
     "quickReplies": {
       "nameRequired": "Ponle un nombre a la respuesta rápida.",
@@ -2226,7 +2234,8 @@
       "kindInteractive": "Interactiva",
       "textPlaceholder": "El texto del mensaje que se insertará",
       "cancel": "Cancelar",
-      "save": "Guardar"
+      "save": "Guardar",
+      "searchPlaceholder": "Buscar respuestas rápidas…"
     }
   },
   "SignupPage": {
@@ -2399,7 +2408,9 @@
     "loading": "Cargando..."
   },
   "UiPrimitives": {
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "clearSearch": "Borrar búsqueda",
+    "noSearchResults": "No hay resultados para «{query}»"
   },
   "GatedButton": {
     "readOnly": "Solo lectura: tu rol no puede {action}",

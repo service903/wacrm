@@ -1,6 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { NoSearchResults, SearchInput } from '@/components/ui/search-input';
+import { filterBySearch } from '@/lib/search/match';
 import { toast } from 'sonner';
 import { Loader2, Plus, Trash2, Pencil, RefreshCw, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -35,6 +37,11 @@ export function AiKnowledgeCard({
   hasEmbeddingsKey: boolean;
 }) {
   const [docs, setDocs] = useState<DocSummary[]>([]);
+  const [search, setSearch] = useState('');
+  const visibleDocs = useMemo(
+    () => filterBySearch(docs, search, (d) => [d.title]),
+    [docs, search],
+  );
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<EditTarget>(null);
   const [title, setTitle] = useState('');
@@ -202,8 +209,16 @@ export function AiKnowledgeCard({
             )}
 
             {docs.length > 0 && (
+              <SearchInput value={search} onChange={setSearch} placeholder={t('searchPlaceholder')} />
+            )}
+
+            {docs.length > 0 && visibleDocs.length === 0 && (
+              <NoSearchResults query={search} />
+            )}
+
+            {visibleDocs.length > 0 && (
               <ul className="divide-y divide-border rounded-md border border-border">
-                {docs.map((doc) => (
+                {visibleDocs.map((doc) => (
                   <li
                     key={doc.id}
                     className="flex items-center justify-between gap-2 px-3 py-2"

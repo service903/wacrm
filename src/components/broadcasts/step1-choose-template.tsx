@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { NoSearchResults, SearchInput } from '@/components/ui/search-input';
+import { filterBySearch } from '@/lib/search/match';
 import { createClient } from '@/lib/supabase/client';
 import { MessageTemplate } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -25,6 +27,17 @@ export function Step1ChooseTemplate({ selectedTemplate, onSelect, onNext, onBack
   const [templates, setTemplates] = useState<MessageTemplate[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const visibleTemplates = useMemo(
+    () =>
+      filterBySearch(templates, search, (tpl) => [
+        tpl.name,
+        tpl.body_text,
+        tpl.category,
+        tpl.language,
+      ]),
+    [templates, search],
+  );
 
   useEffect(() => {
     async function fetchTemplates() {
@@ -83,8 +96,17 @@ export function Step1ChooseTemplate({ selectedTemplate, onSelect, onNext, onBack
           <p className="mt-1 text-xs text-muted-foreground">{t('chooseTemplate.createFirst')}</p>
         </div>
       ) : (
+        <>
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder={t('chooseTemplate.searchPlaceholder')}
+        />
+        {visibleTemplates.length === 0 ? (
+          <NoSearchResults query={search} />
+        ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {templates.map((template) => {
+          {visibleTemplates.map((template) => {
             const isSelected = selectedTemplate?.id === template.id;
             const catColor = categoryColors[template.category] ?? categoryColors.Utility;
 
@@ -122,6 +144,8 @@ export function Step1ChooseTemplate({ selectedTemplate, onSelect, onNext, onBack
             );
           })}
         </div>
+        )}
+        </>
       )}
 
       <div className="flex items-center justify-between border-t border-border pt-4">

@@ -509,7 +509,8 @@
       "send": "Enviar modelo",
       "headerVarLabel": "Cabeçalho {var}",
       "bodyVarLabel": "Corpo {var}",
-      "urlButtonVarLabel": "Botão de URL \"{text}\" — valor para {var}"
+      "urlButtonVarLabel": "Botão de URL \"{text}\" — valor para {var}",
+      "searchPlaceholder": "Pesquisar modelos…"
     },
     "sidebar": {
       "contactInfo": "Informações do contato",
@@ -892,7 +893,8 @@
       },
       "errorLoad": "Falha ao carregar os disparos",
       "broadcastInProgress": "Disparo em andamento",
-      "retry": "Tentar novamente"
+      "retry": "Tentar novamente",
+      "searchPlaceholder": "Pesquisar transmissões por nome ou modelo…"
     },
     "status": {
       "draft": "Rascunho",
@@ -983,7 +985,8 @@
         "subtitle": "Selecione um modelo de mensagem aprovado para o seu disparo.",
         "noTemplates": "Nenhum modelo disponível.",
         "createFirst": "Crie um modelo em Configurações primeiro.",
-        "errorLoad": "Falha ao carregar os modelos"
+        "errorLoad": "Falha ao carregar os modelos",
+        "searchPlaceholder": "Pesquisar modelos…"
       },
       "selectAudience": {
         "title": "Selecionar público",
@@ -1134,7 +1137,8 @@
         "duplicateError": "Falha ao duplicar",
         "deleteError": "Falha ao excluir"
       },
-      "loadFailed": "Falha ao carregar as automações"
+      "loadFailed": "Falha ao carregar as automações",
+      "searchPlaceholder": "Pesquisar automações por nome ou palavra-chave…"
     },
     "edit": {
       "loading": "Carregando...",
@@ -1380,7 +1384,8 @@
       "triggerKeyword": "Acionado por: {keywords}",
       "triggerFirstInbound": "Acionado pela primeira mensagem recebida de um contato",
       "triggerManual": "Acionamento manual",
-      "cloneFailedStatus": "Falha ao clonar: {status}"
+      "cloneFailedStatus": "Falha ao clonar: {status}",
+      "searchPlaceholder": "Pesquisar fluxos por nome ou palavra-chave…"
     },
     "edit": {
       "notFound": "Fluxo não encontrado.",
@@ -1724,7 +1729,8 @@
         "blue": "Azul",
         "violet": "Violeta",
         "pink": "Rosa"
-      }
+      },
+      "searchTagsPlaceholder": "Pesquisar etiquetas…"
     },
     "templates": {
       "title": "Modelos de mensagem",
@@ -1840,7 +1846,8 @@
         "Marketing": "Marketing",
         "Utility": "Utilidade",
         "Authentication": "Autenticação"
-      }
+      },
+      "searchPlaceholder": "Pesquisar modelos por nome, texto ou categoria…"
     },
     "roles": {
       "admin": "Administrador",
@@ -2206,7 +2213,8 @@
       "reindexTooltip": "Gerar novamente os embeddings de todos os documentos (ex.: após adicionar uma chave de embeddings)",
       "editDoc": "Editar",
       "deleteDoc": "Excluir",
-      "loading": "Carregando…"
+      "loading": "Carregando…",
+      "searchPlaceholder": "Pesquisar documentos…"
     },
     "quickReplies": {
       "nameRequired": "Dê um nome à resposta rápida.",
@@ -2226,7 +2234,8 @@
       "kindInteractive": "Interativa",
       "textPlaceholder": "O texto da mensagem a inserir",
       "cancel": "Cancelar",
-      "save": "Salvar"
+      "save": "Salvar",
+      "searchPlaceholder": "Pesquisar respostas rápidas…"
     }
   },
   "SignupPage": {
@@ -2399,7 +2408,9 @@
     "loading": "Carregando..."
   },
   "UiPrimitives": {
-    "close": "Fechar"
+    "close": "Fechar",
+    "clearSearch": "Limpar pesquisa",
+    "noSearchResults": "Nenhum resultado para “{query}”"
   },
   "GatedButton": {
     "readOnly": "Somente leitura — sua função não pode {action}",

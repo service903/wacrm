@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { NoSearchResults, SearchInput } from "@/components/ui/search-input";
+import { filterBySearch } from "@/lib/search/match";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -93,6 +95,20 @@ export default function FlowsPage() {
   const [newName, setNewName] = useState("");
   const [creating, setCreating] = useState(false);
   const [templates, setTemplates] = useState<TemplateSummary[]>([]);
+  const [search, setSearch] = useState("");
+  const visibleFlows = useMemo(
+    () =>
+      filterBySearch(flows, search, (f) => {
+        const keywords = (f.trigger_config as { keywords?: unknown }).keywords;
+        return [
+          f.name,
+          f.description,
+          f.status,
+          Array.isArray(keywords) ? keywords.join(" ") : null,
+        ];
+      }),
+    [flows, search],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -231,8 +247,17 @@ export default function FlowsPage() {
           t={t}
         />
       ) : (
+        <>
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder={t("searchPlaceholder")}
+        />
+        {visibleFlows.length === 0 ? (
+          <NoSearchResults query={search} />
+        ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {flows.map((flow) => (
+          {visibleFlows.map((flow) => (
             <FlowCard
               key={flow.id}
               flow={flow}
@@ -242,6 +267,8 @@ export default function FlowsPage() {
             />
           ))}
         </div>
+        )}
+        </>
       )}
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>

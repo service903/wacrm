@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { NoSearchResults, SearchInput } from "@/components/ui/search-input";
+import { filterBySearch } from "@/lib/search/match";
 import { Loader2, MessageSquare, Pencil, Plus, Trash2, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
@@ -46,6 +48,16 @@ function emptyDraft(): DraftState {
 export function QuickRepliesManager() {
   const t = useTranslations("Settings.quickReplies");
   const [items, setItems] = useState<QuickReply[]>([]);
+  const [search, setSearch] = useState("");
+  const visibleItems = useMemo(
+    () =>
+      filterBySearch(items, search, (qr) => [
+        qr.title,
+        qr.content_text,
+        qr.interactive_payload?.body,
+      ]),
+    [items, search],
+  );
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState<DraftState | null>(null);
   const [saving, setSaving] = useState(false);
@@ -147,8 +159,13 @@ export function QuickRepliesManager() {
           {t("empty")}
         </p>
       ) : (
+        <>
+        <SearchInput value={search} onChange={setSearch} placeholder={t("searchPlaceholder")} />
+        {visibleItems.length === 0 ? (
+          <NoSearchResults query={search} />
+        ) : (
         <ul className="flex flex-col gap-2">
-          {items.map((qr) => (
+          {visibleItems.map((qr) => (
             <li
               key={qr.id}
               className="flex items-start gap-3 rounded-lg border border-border bg-card p-3"
@@ -182,6 +199,8 @@ export function QuickRepliesManager() {
             </li>
           ))}
         </ul>
+        )}
+        </>
       )}
 
       <Dialog open={!!draft} onOpenChange={(o) => !o && setDraft(null)}>

@@ -509,7 +509,8 @@
       "send": "Send template",
       "headerVarLabel": "Header {var}",
       "bodyVarLabel": "Body {var}",
-      "urlButtonVarLabel": "URL button \"{text}\" — value for {var}"
+      "urlButtonVarLabel": "URL button \"{text}\" — value for {var}",
+      "searchPlaceholder": "Search templates…"
     },
     "sidebar": {
       "contactInfo": "Contact info",
@@ -892,7 +893,8 @@
       },
       "errorLoad": "Failed to load broadcasts",
       "broadcastInProgress": "Broadcast in progress",
-      "retry": "Retry"
+      "retry": "Retry",
+      "searchPlaceholder": "Search broadcasts by name or template…"
     },
     "status": {
       "draft": "Draft",
@@ -983,7 +985,8 @@
         "subtitle": "Select an approved message template for your broadcast.",
         "noTemplates": "No templates available.",
         "createFirst": "Create a template in Settings first.",
-        "errorLoad": "Failed to load templates"
+        "errorLoad": "Failed to load templates",
+        "searchPlaceholder": "Search templates…"
       },
       "selectAudience": {
         "title": "Select Audience",
@@ -1134,7 +1137,8 @@
         "duplicateError": "Failed to duplicate",
         "deleteError": "Failed to delete"
       },
-      "loadFailed": "Failed to load automations"
+      "loadFailed": "Failed to load automations",
+      "searchPlaceholder": "Search automations by name or keyword…"
     },
     "edit": {
       "loading": "Loading...",
@@ -1380,7 +1384,8 @@
       "triggerKeyword": "Triggers on: {keywords}",
       "triggerFirstInbound": "Triggers on a contact's first-ever inbound message",
       "triggerManual": "Manual trigger",
-      "cloneFailedStatus": "Clone failed: {status}"
+      "cloneFailedStatus": "Clone failed: {status}",
+      "searchPlaceholder": "Search flows by name or keyword…"
     },
     "edit": {
       "notFound": "Flow not found.",
@@ -1724,7 +1729,8 @@
         "blue": "Blue",
         "violet": "Violet",
         "pink": "Pink"
-      }
+      },
+      "searchTagsPlaceholder": "Search tags…"
     },
     "templates": {
       "title": "Message templates",
@@ -1840,7 +1846,8 @@
         "Marketing": "Marketing",
         "Utility": "Utility",
         "Authentication": "Authentication"
-      }
+      },
+      "searchPlaceholder": "Search templates by name, text or category…"
     },
     "roles": {
       "admin": "Admin",
@@ -2206,7 +2213,8 @@
       "reindexTooltip": "Re-embed all documents (e.g. after adding an embeddings key)",
       "editDoc": "Edit",
       "deleteDoc": "Delete",
-      "loading": "Loading…"
+      "loading": "Loading…",
+      "searchPlaceholder": "Search documents…"
     },
     "quickReplies": {
       "nameRequired": "Give the quick reply a name.",
@@ -2226,7 +2234,8 @@
       "kindInteractive": "Interactive",
       "textPlaceholder": "The message text to insert",
       "cancel": "Cancel",
-      "save": "Save"
+      "save": "Save",
+      "searchPlaceholder": "Search quick replies…"
     }
   },
   "SignupPage": {
@@ -2399,7 +2408,9 @@
     "loading": "Loading..."
   },
   "UiPrimitives": {
-    "close": "Close"
+    "close": "Close",
+    "clearSearch": "Clear search",
+    "noSearchResults": "No results for “{query}”"
   },
   "GatedButton": {
     "readOnly": "Read-only — your role can't {action}",
