@@ -2236,6 +2236,22 @@
       "cancel": "Cancelar",
       "save": "Salvar",
       "searchPlaceholder": "Pesquisar respostas rápidas…"
+    },
+    "deleteAccount": {
+      "title": "Excluir conta da empresa",
+      "description": "Exclui permanentemente esta conta da empresa, todos os seus dados e o acesso de cada membro da equipe. Não é possível desfazer.",
+      "button": "Excluir conta",
+      "dialogTitle": "Excluir esta conta da empresa?",
+      "dialogDesc": "Isto exclui permanentemente:",
+      "itemData": "Todos os contatos, conversas, transmissões, automações, fluxos, negócios, modelos e configurações",
+      "itemFiles": "Todos os arquivos enviados e recebidos",
+      "itemLogins": "O acesso de todos os membros da equipe, incluindo o seu",
+      "itemWhatsapp": "Seu número do WhatsApp continua registrado na Meta — remova-o no Meta Business Manager se não for mais usá-lo",
+      "confirmLabel": "Digite <strong>{name}</strong> para confirmar",
+      "cancel": "Cancelar",
+      "confirmButton": "Excluir permanentemente",
+      "deleted": "A conta da sua empresa foi excluída.",
+      "failed": "Não foi possível excluir a conta."
     }
   },
   "SignupPage": {

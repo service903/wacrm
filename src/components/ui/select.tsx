@@ -6,7 +6,51 @@ import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "@/lib/utils"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 
-const Select = SelectPrimitive.Root
+type SelectItemEntry = { value: unknown; label: React.ReactNode }
+
+/**
+ * Walk a Select's children and collect every <SelectItem value>/label pair.
+ * Exported for testing.
+ */
+export function collectSelectItems(children: React.ReactNode): SelectItemEntry[] {
+  const out: SelectItemEntry[] = []
+  const visit = (node: React.ReactNode) => {
+    React.Children.forEach(node, (child) => {
+      if (!React.isValidElement(child)) return
+      const props = child.props as { value?: unknown; children?: React.ReactNode }
+      if (child.type === SelectItem) {
+        out.push({ value: props.value, label: props.children })
+        return
+      }
+      if (props.children !== undefined) visit(props.children)
+    })
+  }
+  visit(children)
+  return out
+}
+
+/**
+ * Select root. Without an `items` map, Base UI's <SelectValue> shows the
+ * raw value ("7", "openai") until the popup has been opened once. Derive
+ * the map from the rendered <SelectItem>s so every select shows its label
+ * ("7 days", "OpenAI") from the start. An explicit `items` prop, or
+ * children passed to <SelectValue>, still take precedence.
+ */
+function Select<Value, Multiple extends boolean | undefined = false>(
+  props: SelectPrimitive.Root.Props<Value, Multiple>,
+) {
+  const { items, children } = props
+  const derived = React.useMemo(
+    () => (items === undefined ? collectSelectItems(children) : undefined),
+    [items, children],
+  )
+  return (
+    <SelectPrimitive.Root
+      {...props}
+      items={items ?? (derived && derived.length > 0 ? derived : undefined)}
+    />
+  )
+}
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   return (

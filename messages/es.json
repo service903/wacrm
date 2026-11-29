@@ -2236,6 +2236,22 @@
       "cancel": "Cancelar",
       "save": "Guardar",
       "searchPlaceholder": "Buscar respuestas rápidas…"
+    },
+    "deleteAccount": {
+      "title": "Eliminar cuenta de la empresa",
+      "description": "Elimina de forma permanente esta cuenta de empresa, todos sus datos y el acceso de cada miembro del equipo. No se puede deshacer.",
+      "button": "Eliminar cuenta",
+      "dialogTitle": "¿Eliminar esta cuenta de empresa?",
+      "dialogDesc": "Se eliminará de forma permanente:",
+      "itemData": "Todos los contactos, chats, difusiones, automatizaciones, flujos, negocios, plantillas y ajustes",
+      "itemFiles": "Todos los archivos subidos y recibidos",
+      "itemLogins": "El acceso de todos los miembros del equipo, incluido el tuyo",
+      "itemWhatsapp": "Tu número de WhatsApp sigue registrado en Meta: elimínalo en Meta Business Manager si ya no lo usas",
+      "confirmLabel": "Escribe <strong>{name}</strong> para confirmar",
+      "cancel": "Cancelar",
+      "confirmButton": "Eliminar para siempre",
+      "deleted": "La cuenta de tu empresa se ha eliminado.",
+      "failed": "No se pudo eliminar la cuenta."
     }
   },
   "SignupPage": {

@@ -2236,6 +2236,22 @@
       "cancel": "Cancel",
       "save": "Save",
       "searchPlaceholder": "Search quick replies…"
+    },
+    "deleteAccount": {
+      "title": "Delete company account",
+      "description": "Permanently delete this company account, all its data and every team member's login. This can't be undone.",
+      "button": "Delete account",
+      "dialogTitle": "Delete this company account?",
+      "dialogDesc": "This permanently deletes:",
+      "itemData": "All contacts, chats, broadcasts, automations, flows, deals, templates and settings",
+      "itemFiles": "All uploaded and received files",
+      "itemLogins": "The logins of every team member, including yours",
+      "itemWhatsapp": "Your WhatsApp number stays registered with Meta — remove it in Meta Business Manager if you no longer use it",
+      "confirmLabel": "Type <strong>{name}</strong> to confirm",
+      "cancel": "Cancel",
+      "confirmButton": "Delete permanently",
+      "deleted": "Your company account has been deleted.",
+      "failed": "Could not delete the account."
     }
   },
   "SignupPage": {
