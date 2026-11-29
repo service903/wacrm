@@ -159,6 +159,17 @@ export async function GET(request: Request) {
       )
     }
 
+    // The Tech Provider ("Connect WhatsApp") app has one webhook for all
+    // customers, configured before any customer exists, so it verifies
+    // against a deployment-wide token instead of a per-account one.
+    const platformToken = process.env.META_WEBHOOK_VERIFY_TOKEN?.trim()
+    if (platformToken && verifyTokenMatches(platformToken, verifyToken)) {
+      return new Response(challenge, {
+        status: 200,
+        headers: { 'Content-Type': 'text/plain' },
+      })
+    }
+
     // Fetch all whatsapp configs to check verify tokens
     const { data: configs, error: configError } = await supabaseAdmin()
       .from('whatsapp_config')

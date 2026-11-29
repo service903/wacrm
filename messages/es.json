@@ -1966,7 +1966,31 @@
       "phoneNumberIdNotNumeric": "El Phone Number ID debe contener solo dígitos. Copia el id numérico desde Meta → WhatsApp → Configuración de la API, no el número de teléfono en sí.",
       "wabaIdNotNumeric": "El ID de la cuenta de WhatsApp Business debe contener solo dígitos. Cópialo desde Meta → WhatsApp → Configuración de la API.",
       "wabaSubscribed": "La cuenta de WhatsApp Business está suscrita a esta app: los webhooks entrantes pueden entregarse.",
-      "wabaNotSubscribed": "La cuenta de WhatsApp Business no está suscrita a esta app, así que Meta no entregará webhooks entrantes. Vuelve a ingresar el token de acceso y guarda de nuevo para suscribirla."
+      "wabaNotSubscribed": "La cuenta de WhatsApp Business no está suscrita a esta app, así que Meta no entregará webhooks entrantes. Vuelve a ingresar el token de acceso y guarda de nuevo para suscribirla.",
+      "connect": {
+        "title": "Conectar WhatsApp con Meta",
+        "desc": "La forma más rápida de conectar: inicia sesión con Facebook, elige tu empresa y verifica tu número de WhatsApp. Sin ID ni tokens que copiar.",
+        "descConnected": "Ya hay un número conectado. Usa esto para conectar otro número a través de Meta; reemplaza la conexión actual.",
+        "step1": "Elige un PIN de 6 dígitos abajo.",
+        "step2": "Haz clic en Conectar WhatsApp y sigue los pasos en la ventana de Meta: inicia sesión, elige o crea tu empresa, añade y verifica tu número.",
+        "step3": "Haz clic en Finalizar en la ventana de Meta. El CRM configura todo lo demás automáticamente.",
+        "pinLabel": "PIN de 6 dígitos para tu número de WhatsApp",
+        "pinHelp": "Número nuevo: elige 6 dígitos cualesquiera; será el PIN de verificación en dos pasos del número, guárdalo en tu gestor de contraseñas. Número que ya usa la API de WhatsApp: introduce su PIN actual.",
+        "pinInvalid": "Introduce primero un PIN de 6 dígitos.",
+        "button": "Conectar WhatsApp",
+        "waiting": "Esperando a Meta…",
+        "saving": "Conectando tu número…",
+        "success": "WhatsApp conectado.",
+        "failedTitle": "Conexión no completada",
+        "cancelled": "La ventana de Meta se cerró antes de terminar. Haz clic en Conectar WhatsApp para intentarlo de nuevo.",
+        "genericError": "Algo salió mal al conectar. Inténtalo de nuevo o usa el formulario manual de abajo.",
+        "metaError": "Meta informó de un problema: {message}",
+        "noIds": "Meta no envió los datos de tu cuenta de WhatsApp. Completa todos los pasos en la ventana de Meta y haz clic en Finalizar.",
+        "sdkFailed": "No se pudo cargar el inicio de sesión de Meta. Comprueba que tu navegador no bloquea facebook.com y recarga la página.",
+        "sdkLoading": "El inicio de sesión de Meta aún se está cargando. Espera un momento y vuelve a hacer clic.",
+        "businessAppNotSupported": "Mantener la app WhatsApp Business en el mismo número aún no es compatible. Usa un número que no esté en la app WhatsApp Business.",
+        "manualHint": "¿Prefieres introducir los datos tú mismo? Usa el formulario de credenciales de la API de abajo."
+      }
     },
     "sections": {
       "overview": "Resumen",
@@ -2979,6 +3003,13 @@
       "submitFailed": "Error al enviar la plantilla.",
       "metaApiStatus": "Error de la API de Meta: {status}",
       "syncFailed": "Error al sincronizar las plantillas"
+    },
+    "embeddedSignup": {
+      "notConfigured": "Conectar WhatsApp aún no está configurado en este servidor. Usa el formulario manual o contacta con soporte.",
+      "codeRequired": "Meta no devolvió un código de inicio de sesión. Vuelve a hacer clic en Conectar WhatsApp.",
+      "idsRequired": "Meta no devolvió los datos de tu cuenta de WhatsApp. Completa todos los pasos en la ventana de Meta e inténtalo de nuevo.",
+      "pinRequired": "Introduce un PIN de 6 dígitos para tu número de WhatsApp.",
+      "codeExchangeFailed": "Meta no pudo confirmar el inicio de sesión ({message}). El código solo es válido unos minutos; vuelve a hacer clic en Conectar WhatsApp."
     }
   }
 }

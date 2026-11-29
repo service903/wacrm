@@ -117,6 +117,63 @@ async function throwMetaError(response: Response, fallback: string): Promise<nev
 }
 
 // ============================================================
+// Embedded Signup (Tech Provider "Connect WhatsApp")
+// ============================================================
+
+export interface ExchangeSignupCodeArgs {
+  appId: string
+  appSecret: string
+  code: string
+}
+
+/**
+ * Swap the one-time `code` returned by Embedded Signup's FB.login for
+ * the customer's business-integration system-user token. Server-side
+ * only — it carries the app secret. The code lives ~5 minutes.
+ * No `redirect_uri`: the code was issued to the JavaScript SDK popup.
+ */
+export async function exchangeEmbeddedSignupCode(
+  args: ExchangeSignupCodeArgs
+): Promise<string> {
+  const params = new URLSearchParams({
+    client_id: args.appId,
+    client_secret: args.appSecret,
+    code: args.code,
+  })
+  const response = await fetch(`${META_API_BASE}/oauth/access_token?${params}`)
+  if (!response.ok) {
+    await throwMetaError(response, `Meta API error: ${response.status}`)
+  }
+  const data = (await response.json()) as { access_token?: unknown }
+  if (typeof data.access_token !== 'string' || data.access_token.length === 0) {
+    throw new MetaApiError('Meta returned no access token for the signup code', {
+      httpStatus: 502,
+    })
+  }
+  return data.access_token
+}
+
+/**
+ * The Meta app a token was issued for (`GET /app`). Customers connected
+ * through Embedded Signup hold tokens of the Tech Provider app, while
+ * manually connected numbers hold tokens of the operator's original app,
+ * so app-scoped calls (resumable upload, subscription checks) must use
+ * the token's own app. Returns null when Meta won't say.
+ */
+export async function getTokenAppId(accessToken: string): Promise<string | null> {
+  try {
+    const response = await fetch(`${META_API_BASE}/app?fields=id`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    })
+    if (!response.ok) return null
+    const data = (await response.json()) as { id?: unknown }
+    return typeof data.id === 'string' && data.id.length > 0 ? data.id : null
+  } catch {
+    return null
+  }
+}
+
+// ============================================================
 // Phone number / account
 // ============================================================
 

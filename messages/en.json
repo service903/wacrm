@@ -1966,7 +1966,31 @@
       "phoneNumberIdNotNumeric": "Phone Number ID must contain only digits. Copy the numeric id from Meta → WhatsApp → API Setup, not the phone number itself.",
       "wabaIdNotNumeric": "WhatsApp Business Account ID must contain only digits. Copy it from Meta → WhatsApp → API Setup.",
       "wabaSubscribed": "The WhatsApp Business Account is subscribed to this app — inbound webhooks can be delivered.",
-      "wabaNotSubscribed": "The WhatsApp Business Account is not subscribed to this app, so Meta will not deliver inbound webhooks. Re-enter the access token and save again to subscribe it."
+      "wabaNotSubscribed": "The WhatsApp Business Account is not subscribed to this app, so Meta will not deliver inbound webhooks. Re-enter the access token and save again to subscribe it.",
+      "connect": {
+        "title": "Connect WhatsApp with Meta",
+        "desc": "The quickest way to connect: log in with Facebook, choose your business and verify your WhatsApp number. No IDs or tokens to copy.",
+        "descConnected": "A number is already connected. Use this to connect a different number through Meta; it replaces the current connection.",
+        "step1": "Choose a 6-digit PIN below.",
+        "step2": "Click Connect WhatsApp and follow the steps in the Meta window: log in, pick or create your business, add and verify your number.",
+        "step3": "Click Finish in the Meta window. The CRM sets up everything else automatically.",
+        "pinLabel": "6-digit PIN for your WhatsApp number",
+        "pinHelp": "New number: choose any 6 digits; it becomes the number's two-step verification PIN, so save it in your password manager. Number already on the WhatsApp API: enter its existing PIN.",
+        "pinInvalid": "Enter a 6-digit PIN first.",
+        "button": "Connect WhatsApp",
+        "waiting": "Waiting for Meta…",
+        "saving": "Connecting your number…",
+        "success": "WhatsApp connected.",
+        "failedTitle": "Connection not completed",
+        "cancelled": "The Meta window was closed before finishing. Click Connect WhatsApp to try again.",
+        "genericError": "Something went wrong while connecting. Please try again, or use the manual form below.",
+        "metaError": "Meta reported a problem: {message}",
+        "noIds": "Meta didn't send your WhatsApp account details. Please finish every step in the Meta window and click Finish.",
+        "sdkFailed": "Couldn't load Meta's sign-in. Check that your browser isn't blocking facebook.com, then reload the page.",
+        "sdkLoading": "Meta's sign-in is still loading. Wait a moment and click again.",
+        "businessAppNotSupported": "Keeping the WhatsApp Business app on the same number isn't supported yet. Please use a number that is not on the WhatsApp Business app.",
+        "manualHint": "Prefer to enter the details yourself? Use the API credentials form below."
+      }
     },
     "sections": {
       "overview": "Overview",
@@ -2979,6 +3003,13 @@
       "submitFailed": "Failed to submit template.",
       "metaApiStatus": "Meta API error: {status}",
       "syncFailed": "Failed to sync templates"
+    },
+    "embeddedSignup": {
+      "notConfigured": "Connect WhatsApp isn't set up on this server yet. Use the manual form, or contact support.",
+      "codeRequired": "Meta didn't return a sign-in code. Please click Connect WhatsApp again.",
+      "idsRequired": "Meta didn't return your WhatsApp account details. Please finish every step in the Meta window and try again.",
+      "pinRequired": "Enter a 6-digit PIN for your WhatsApp number.",
+      "codeExchangeFailed": "Meta couldn't confirm the sign-in ({message}). The code is only valid for a few minutes, so please click Connect WhatsApp again."
     }
   }
 }

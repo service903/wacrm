@@ -1,4 +1,5 @@
 import { uploadResumableMedia } from '@/lib/whatsapp/meta-api'
+import { resolveAppIdForToken } from '@/lib/whatsapp/meta-apps'
 import { MEDIA_HEADER_SPECS, isMediaHeaderKind } from '@/lib/whatsapp/media-header-types'
 import type { TemplatePayload } from '@/lib/whatsapp/template-validators'
 import { isDeliverableUrl } from '@/lib/webhooks/ssrf'
@@ -36,7 +37,9 @@ export async function ensureMediaHeaderHandle(
 
   const spec = MEDIA_HEADER_SPECS[kind]
 
-  const appId = process.env.META_APP_ID
+  // The upload session must be opened on the app the token belongs to:
+  // customers connected via "Connect WhatsApp" hold Tech Provider tokens.
+  const appId = await resolveAppIdForToken(accessToken)
   if (!appId) {
     throw new Error(t('metaAppIdRequired'))
   }

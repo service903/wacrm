@@ -1966,7 +1966,31 @@
       "phoneNumberIdNotNumeric": "O Phone Number ID deve conter apenas dígitos. Copie o id numérico em Meta → WhatsApp → Configuração da API, não o número de telefone em si.",
       "wabaIdNotNumeric": "O ID da conta do WhatsApp Business deve conter apenas dígitos. Copie-o em Meta → WhatsApp → Configuração da API.",
       "wabaSubscribed": "A conta do WhatsApp Business está inscrita neste app — os webhooks de entrada podem ser entregues.",
-      "wabaNotSubscribed": "A conta do WhatsApp Business não está inscrita neste app, então a Meta não entregará webhooks de entrada. Informe novamente o token de acesso e salve de novo para inscrevê-la."
+      "wabaNotSubscribed": "A conta do WhatsApp Business não está inscrita neste app, então a Meta não entregará webhooks de entrada. Informe novamente o token de acesso e salve de novo para inscrevê-la.",
+      "connect": {
+        "title": "Conectar WhatsApp com a Meta",
+        "desc": "A forma mais rápida de conectar: entre com o Facebook, escolha sua empresa e verifique seu número de WhatsApp. Sem IDs ou tokens para copiar.",
+        "descConnected": "Já existe um número conectado. Use isto para conectar outro número pela Meta; isso substitui a conexão atual.",
+        "step1": "Escolha um PIN de 6 dígitos abaixo.",
+        "step2": "Clique em Conectar WhatsApp e siga os passos na janela da Meta: entre, escolha ou crie sua empresa, adicione e verifique seu número.",
+        "step3": "Clique em Concluir na janela da Meta. O CRM configura todo o resto automaticamente.",
+        "pinLabel": "PIN de 6 dígitos para seu número de WhatsApp",
+        "pinHelp": "Número novo: escolha quaisquer 6 dígitos; ele se torna o PIN de verificação em duas etapas do número, guarde-o no seu gerenciador de senhas. Número que já usa a API do WhatsApp: informe o PIN atual.",
+        "pinInvalid": "Informe primeiro um PIN de 6 dígitos.",
+        "button": "Conectar WhatsApp",
+        "waiting": "Aguardando a Meta…",
+        "saving": "Conectando seu número…",
+        "success": "WhatsApp conectado.",
+        "failedTitle": "Conexão não concluída",
+        "cancelled": "A janela da Meta foi fechada antes de concluir. Clique em Conectar WhatsApp para tentar novamente.",
+        "genericError": "Algo deu errado ao conectar. Tente novamente ou use o formulário manual abaixo.",
+        "metaError": "A Meta relatou um problema: {message}",
+        "noIds": "A Meta não enviou os dados da sua conta de WhatsApp. Conclua todas as etapas na janela da Meta e clique em Concluir.",
+        "sdkFailed": "Não foi possível carregar o login da Meta. Verifique se o navegador não está bloqueando facebook.com e recarregue a página.",
+        "sdkLoading": "O login da Meta ainda está carregando. Aguarde um momento e clique novamente.",
+        "businessAppNotSupported": "Manter o app WhatsApp Business no mesmo número ainda não é suportado. Use um número que não esteja no app WhatsApp Business.",
+        "manualHint": "Prefere informar os dados você mesmo? Use o formulário de credenciais da API abaixo."
+      }
     },
     "sections": {
       "overview": "Visão geral",
@@ -2979,6 +3003,13 @@
       "submitFailed": "Falha ao enviar o modelo.",
       "metaApiStatus": "Erro da API da Meta: {status}",
       "syncFailed": "Falha ao sincronizar os modelos"
+    },
+    "embeddedSignup": {
+      "notConfigured": "Conectar WhatsApp ainda não está configurado neste servidor. Use o formulário manual ou fale com o suporte.",
+      "codeRequired": "A Meta não retornou um código de login. Clique em Conectar WhatsApp novamente.",
+      "idsRequired": "A Meta não retornou os dados da sua conta de WhatsApp. Conclua todas as etapas na janela da Meta e tente novamente.",
+      "pinRequired": "Informe um PIN de 6 dígitos para seu número de WhatsApp.",
+      "codeExchangeFailed": "A Meta não conseguiu confirmar o login ({message}). O código vale só alguns minutos; clique em Conectar WhatsApp novamente."
     }
   }
 }

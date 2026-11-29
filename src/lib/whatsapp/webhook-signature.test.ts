@@ -107,6 +107,32 @@ describe("verifyMetaWebhookSignature", () => {
     });
   });
 
+  describe("Embedded Signup app secret (META_ES_APP_SECRET)", () => {
+    afterEach(() => {
+      delete process.env.META_ES_APP_SECRET;
+    });
+
+    it("accepts webhooks signed by the Tech Provider app as well", () => {
+      process.env.META_ES_APP_SECRET = "es-secret";
+      const body = "{}";
+      expect(verifyMetaWebhookSignature(body, signedHeader(body, "es-secret"))).toBe(true);
+      expect(verifyMetaWebhookSignature(body, signedHeader(body))).toBe(true);
+    });
+
+    it("is enough on its own when META_APP_SECRET is unset", () => {
+      const original = process.env.META_APP_SECRET;
+      delete process.env.META_APP_SECRET;
+      process.env.META_ES_APP_SECRET = "es-secret";
+      try {
+        const body = "{}";
+        expect(verifyMetaWebhookSignature(body, signedHeader(body, "es-secret"))).toBe(true);
+        expect(verifyMetaWebhookSignature(body, signedHeader(body, "other"))).toBe(false);
+      } finally {
+        process.env.META_APP_SECRET = original;
+      }
+    });
+  });
+
   describe("fail-closed when secret is missing", () => {
     const originalSecret = process.env.META_APP_SECRET;
     beforeEach(() => {
