@@ -41,7 +41,8 @@
     "defaultAvatar": "아바타",
     "menuProfile": "프로필",
     "menuSettings": "설정",
-    "menuSignOut": "로그아웃"
+    "menuSignOut": "로그아웃",
+    "customers": "고객"
   },
   "Header": {
     "dashboard": "대시보드",
@@ -58,7 +59,10 @@
     "defaultAvatar": "아바타",
     "menuProfile": "프로필",
     "menuSettings": "설정",
-    "menuSignOut": "로그아웃"
+    "menuSignOut": "로그아웃",
+    "flows": "플로우",
+    "aiAgents": "AI 에이전트",
+    "platform": "고객 계정"
   },
   "ModeToggle": {
     "switchMode": "{mode} 모드로 전환"
@@ -2252,6 +2256,18 @@
       "confirmButton": "영구 삭제",
       "deleted": "회사 계정이 삭제되었습니다.",
       "failed": "계정을 삭제할 수 없습니다."
+    },
+    "companyName": {
+      "title": "회사 이름",
+      "description": "팀원, 초대 링크, 팀원이 받는 메시지에 표시됩니다.",
+      "label": "회사 이름",
+      "save": "저장",
+      "saving": "저장 중…",
+      "saveSuccess": "회사 이름이 업데이트되었습니다.",
+      "saveFailed": "회사 이름을 저장할 수 없습니다.",
+      "tooShort": "2자 이상 입력하세요.",
+      "tooLong": "80자 이하로 입력하세요.",
+      "adminOnlyHint": "소유자와 관리자만 회사 이름을 변경할 수 있습니다."
     }
   },
   "SignupPage": {

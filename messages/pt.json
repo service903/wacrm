@@ -41,7 +41,8 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Perfil",
     "menuSettings": "Configurações",
-    "menuSignOut": "Sair"
+    "menuSignOut": "Sair",
+    "customers": "Clientes"
   },
   "Header": {
     "dashboard": "Painel",
@@ -58,7 +59,10 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Perfil",
     "menuSettings": "Configurações",
-    "menuSignOut": "Sair"
+    "menuSignOut": "Sair",
+    "flows": "Fluxos",
+    "aiAgents": "Agentes de IA",
+    "platform": "Contas de clientes"
   },
   "ModeToggle": {
     "switchMode": "Mudar para o modo {mode}"
@@ -2252,6 +2256,18 @@
       "confirmButton": "Excluir permanentemente",
       "deleted": "A conta da sua empresa foi excluída.",
       "failed": "Não foi possível excluir a conta."
+    },
+    "companyName": {
+      "title": "Nome da empresa",
+      "description": "Exibido para sua equipe, nos links de convite e nas mensagens que seus colegas recebem.",
+      "label": "Nome da empresa",
+      "save": "Salvar",
+      "saving": "Salvando…",
+      "saveSuccess": "Nome da empresa atualizado.",
+      "saveFailed": "Não foi possível salvar o nome da empresa.",
+      "tooShort": "Digite pelo menos 2 caracteres.",
+      "tooLong": "Use até 80 caracteres.",
+      "adminOnlyHint": "Somente proprietários e administradores podem alterar o nome da empresa."
     }
   },
   "SignupPage": {
