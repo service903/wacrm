@@ -243,3 +243,18 @@ html[data-theme="rose"] {
     @apply font-sans;
   }
 }
+/*
+ * Phones: iOS Safari zooms the whole page in when you tap a text field
+ * whose text is smaller than 16px, and doesn't zoom back out — the
+ * right side of the screen ends up cut off. 16px on small screens
+ * stops that everywhere, including hand-rolled inputs. Unlayered, so
+ * it wins over Tailwind's text-sm utilities.
+ */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select,
+  [contenteditable="true"] {
+    font-size: 16px;
+  }
+}
