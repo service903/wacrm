@@ -23,6 +23,8 @@ import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations
 import { dispatchInboundToFlows } from '@/lib/flows/engine'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
+import { sendInboundMessagePush } from '@/lib/notifications/web-push'
+import type { NotifiableMessage } from '@/lib/notifications/browser-notify'
 import {
   applyBroadcastRecipientStatus,
   flagBroadcastReply,
@@ -790,6 +792,23 @@ async function processMessage(
   // so the broadcast's `replied_count` advances (via the aggregate
   // trigger installed in migration 003).
   await flagBroadcastReplyIfAny(accountId, contactRecord.id)
+
+  // Phone notification (Web Push) for team members who turned it on in
+  // the installed app. Sent before flows / automations / AI so the alert
+  // isn't delayed by them. Awaited because we're inside `after()` (see
+  // below); never throws, and is a no-op when VAPID keys aren't set.
+  await sendInboundMessagePush(supabaseAdmin(), {
+    accountId,
+    assignedAgentId: conversation.assigned_agent_id ?? null,
+    message: {
+      id: insertedRows[0].id,
+      conversation_id: conversation.id,
+      sender_type: 'customer',
+      content_type: contentType as NotifiableMessage['content_type'],
+      content_text: contentText,
+    },
+    contact: contactRecord,
+  })
 
   // ============================================================
   // Flow runner dispatch.

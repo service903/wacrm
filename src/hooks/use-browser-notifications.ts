@@ -17,6 +17,11 @@ import {
   viewedConversationFromLocation,
   type NotificationLabels,
 } from "@/lib/notifications/browser-notify";
+import {
+  enablePush,
+  isPushSupported,
+  readPushActive,
+} from "@/lib/notifications/push-client";
 
 const serverSnapshot = () => false;
 
@@ -73,6 +78,17 @@ export function useBrowserNotifications(): void {
   // pruned by shouldNotifyForMessage.
   const seenRef = useRef<Map<string, number>>(new Map());
 
+  // Keep this device's push subscription current, once per page load:
+  // subscribes devices that turned notifications on before phone
+  // (push) notifications existed, re-saves it after the user moves to
+  // another account, and replaces one the browser silently rotated.
+  useEffect(() => {
+    if (!enabled) return;
+    if (getNotificationPermission() !== "granted") return;
+    if (!isPushSupported()) return;
+    void enablePush();
+  }, [enabled]);
+
   useEffect(() => {
     if (!enabled) return;
     if (getNotificationPermission() === "unsupported") return;
@@ -128,6 +144,10 @@ export function useBrowserNotifications(): void {
           // Re-check every time: the user can revoke permission in the
           // browser without the preference flipping.
           if (getNotificationPermission() !== "granted") return;
+          // This device gets the same alert as a push from the service
+          // worker (which also works when the app is closed); showing
+          // it here too would alert twice.
+          if (readPushActive()) return;
           const msg = payload.new as Message;
           const shouldNotify = shouldNotifyForMessage(msg, {
             documentVisible: document.visibilityState === "visible",

@@ -14,6 +14,9 @@ const tablesWithoutDomainData = new Set([
   "account_invitations",
   "member_presence",
   "pending_message_statuses",
+  // Per-device notification endpoints, not business data; they follow
+  // the user to the new account on the next page load.
+  "push_subscriptions",
 ]);
 
 function accountScopedTables(): Set<string> {

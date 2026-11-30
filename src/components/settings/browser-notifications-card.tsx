@@ -21,6 +21,12 @@ import {
   writeBrowserNotifyPref,
   type BrowserNotifyPermission,
 } from '@/lib/notifications/browser-notify';
+import {
+  disablePush,
+  enablePush,
+  isIosBrowserTab,
+  registerServiceWorker,
+} from '@/lib/notifications/push-client';
 
 // `Notification.permission` has no change event of its own. Re-read it
 // whenever the tab regains focus (the user may have flipped the site
@@ -58,13 +64,29 @@ export function BrowserNotificationsCard({ className }: { className?: string }) 
   const supported = permission !== 'unsupported';
   const checked = enabled && permission === 'granted';
 
+  // Phone / closed-app notifications ride on the same switch. A failure
+  // here leaves the in-tab notifications working, so it only warns.
+  const turnOnPush = async () => {
+    const result = await enablePush();
+    if (result === 'failed') {
+      toast.error(t('pushFailed'));
+    }
+  };
+
   const onToggle = async (next: boolean) => {
     if (!next) {
       writeBrowserNotifyPref(false);
+      void disablePush();
       return;
     }
     if (permission === 'granted') {
       writeBrowserNotifyPref(true);
+      setRequesting(true);
+      try {
+        await turnOnPush();
+      } finally {
+        setRequesting(false);
+      }
       return;
     }
     if (permission === 'denied') {
@@ -76,6 +98,9 @@ export function BrowserNotificationsCard({ className }: { className?: string }) 
       const result = await Notification.requestPermission();
       // Also dispatches the change event, which refreshes `permission`.
       writeBrowserNotifyPref(result === 'granted');
+      if (result === 'granted') {
+        await turnOnPush();
+      }
       if (result === 'denied') {
         toast.error(t('permissionDeniedToast'), { description: t('deniedHint') });
       }
@@ -84,13 +109,25 @@ export function BrowserNotificationsCard({ className }: { className?: string }) 
     }
   };
 
-  const sendTest = () => {
+  const sendTest = async () => {
+    const options: NotificationOptions = {
+      body: t('testBody'),
+      icon: '/icon-192.png',
+      tag: 'wacrm-test-notification',
+    };
+    // Phones (Android Chrome, the installed iPhone app) only allow
+    // notifications through the service worker.
     try {
-      new Notification(t('testTitle'), {
-        body: t('testBody'),
-        icon: '/icon.png',
-        tag: 'wacrm-test-notification',
-      });
+      const reg = await registerServiceWorker();
+      if (reg) {
+        await reg.showNotification(t('testTitle'), options);
+        return;
+      }
+    } catch {
+      // Fall through to the page-level API.
+    }
+    try {
+      new Notification(t('testTitle'), options);
     } catch {
       toast.error(t('unsupported'));
     }
@@ -116,7 +153,7 @@ export function BrowserNotificationsCard({ className }: { className?: string }) 
         {!supported ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <CircleAlert className="size-4 shrink-0" />
-            {t('unsupported')}
+            {isIosBrowserTab() ? t('iosInstallHint') : t('unsupported')}
           </p>
         ) : (
           <>
@@ -141,6 +178,7 @@ export function BrowserNotificationsCard({ className }: { className?: string }) 
             </div>
 
             <p className="text-xs text-muted-foreground">{t(statusKey)}</p>
+            <p className="text-xs text-muted-foreground">{t('installHint')}</p>
 
             {permission === 'denied' && (
               <p className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
@@ -153,7 +191,7 @@ export function BrowserNotificationsCard({ className }: { className?: string }) 
               type="button"
               variant="outline"
               size="sm"
-              onClick={sendTest}
+              onClick={() => void sendTest()}
               disabled={!checked}
             >
               <BellRing className="size-4" />

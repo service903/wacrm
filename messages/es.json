@@ -2093,6 +2093,9 @@
       "testTitle": "Notificación de prueba",
       "testBody": "Las notificaciones funcionan. Los nuevos mensajes de clientes aparecerán así.",
       "permissionDeniedToast": "Tu navegador bloqueó las notificaciones",
+      "installHint": "Tip: install the CRM as an app. On Android tap ⋮ → Install app (or Add to Home screen). On iPhone tap Share → Add to Home Screen, then open it from the home screen and turn this on there.",
+      "iosInstallHint": "On iPhone, notifications work only in the installed app: tap Share → Add to Home Screen, open Legalright from your home screen, then turn this on.",
+      "pushFailed": "Couldn't turn on notifications for when the app is closed. Alerts will still show while it's open.",
       "labels": {
         "fallbackTitle": "Nuevo mensaje",
         "image": "📷 Foto",

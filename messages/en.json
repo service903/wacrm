@@ -2083,7 +2083,7 @@
       "title": "Browser notifications",
       "description": "Get a desktop alert for every new customer message, even while you're on another page. Saved to this device.",
       "toggleLabel": "Notify me about new customer messages",
-      "toggleDesc": "Works only while the app is open in a browser tab.",
+      "toggleDesc": "Alerts while the CRM is open, and on phones or computers where it's installed as an app, even when it's closed.",
       "statusGranted": "Allowed by your browser.",
       "statusDefault": "Turning this on will ask your browser for permission.",
       "statusDenied": "Blocked in browser settings",
@@ -2093,6 +2093,9 @@
       "testTitle": "Test notification",
       "testBody": "Notifications are working. New customer messages will show up like this.",
       "permissionDeniedToast": "Your browser blocked notifications",
+      "installHint": "Tip: install the CRM as an app. On Android tap ⋮ → Install app (or Add to Home screen). On iPhone tap Share → Add to Home Screen, then open it from the home screen and turn this on there.",
+      "iosInstallHint": "On iPhone, notifications work only in the installed app: tap Share → Add to Home Screen, open Legalright from your home screen, then turn this on.",
+      "pushFailed": "Couldn't turn on notifications for when the app is closed. Alerts will still show while it's open.",
       "labels": {
         "fallbackTitle": "New message",
         "image": "📷 Photo",

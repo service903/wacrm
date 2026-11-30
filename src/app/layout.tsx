@@ -41,6 +41,13 @@ const metadata: Metadata = {
     icon: [{ url: "/icon.png" }],
     apple: [{ url: "/icon-192.png" }],
   },
+  // iPhone "Add to Home Screen": open full screen with our name, not
+  // as a Safari bookmark. Required for Web Push on iOS.
+  appleWebApp: {
+    capable: true,
+    title: "Legalright",
+    statusBarStyle: "default",
+  },
   formatDetection: {
     email: false,
     address: false,
