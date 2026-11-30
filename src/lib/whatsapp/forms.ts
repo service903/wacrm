@@ -13,6 +13,9 @@
  * No I/O here — the webhook does the downloading and the writes.
  */
 
+import { allFields, type FormDefinition } from '@/lib/forms/definition'
+import { responseLabels } from '@/lib/forms/flow-json'
+
 /** Prefix on the flow_token we send, so a response can be matched to its form. */
 export const FORM_TOKEN_PREFIX = 'lrcrm_form:'
 
@@ -92,12 +95,23 @@ function isMediaEntry(v: unknown): v is { id: unknown; file_name?: unknown; mime
   )
 }
 
-function stringifyValue(v: unknown): string | null {
+/**
+ * How to label a response from a CRM-built form: field key → question,
+ * and option id → the option text the customer saw.
+ */
+export type FormLabels = Map<string, { label: string; options: Map<string, string> }>
+
+function stringifyValue(v: unknown, options?: Map<string, string>): string | null {
   if (v === null || v === undefined) return null
-  if (typeof v === 'string') return humanizeOptionValue(v.trim()) || null
+  if (typeof v === 'string') {
+    const t = v.trim()
+    const mapped = options?.get(t)
+    if (mapped) return mapped
+    return humanizeOptionValue(t) || null
+  }
   if (typeof v === 'number' || typeof v === 'boolean') return String(v)
   if (Array.isArray(v)) {
-    const parts = v.map(stringifyValue).filter((p): p is string => !!p)
+    const parts = v.map((x) => stringifyValue(x, options)).filter((p): p is string => !!p)
     return parts.length ? parts.join(', ') : null
   }
   try {
@@ -111,7 +125,7 @@ function stringifyValue(v: unknown): string | null {
  * Parse `nfm_reply.response_json`. Never throws: unparseable input
  * yields an empty response so the webhook still records the message.
  */
-export function parseFormResponse(responseJson: unknown): ParsedFormResponse {
+export function parseFormResponse(responseJson: unknown, labels?: FormLabels | null): ParsedFormResponse {
   const empty: ParsedFormResponse = { flowToken: null, flowId: null, answers: [], files: [] }
   let data: unknown = responseJson
   if (typeof responseJson === 'string') {
@@ -130,7 +144,8 @@ export function parseFormResponse(responseJson: unknown): ParsedFormResponse {
 
   for (const [key, raw] of Object.entries(obj)) {
     if (key === 'flow_token') continue
-    const label = humanizeFieldKey(key)
+    const known = labels?.get(key)
+    const label = known?.label ?? humanizeFieldKey(key)
 
     const entries = Array.isArray(raw) ? raw : [raw]
     if (entries.length > 0 && entries.every(isMediaEntry)) {
@@ -150,7 +165,7 @@ export function parseFormResponse(responseJson: unknown): ParsedFormResponse {
     }
 
     if (answers.length >= MAX_ANSWERS) continue
-    const value = stringifyValue(raw)
+    const value = stringifyValue(raw, known?.options)
     if (value === null) continue
     answers.push({ key, label, value: value.slice(0, MAX_VALUE_CHARS) })
   }
@@ -239,6 +254,8 @@ export interface ParsedInboundForm {
   formName: string | null
   answers: FormAnswer[]
   files: InboundFormFile[]
+  /** CRM-built forms: field key → custom field the answer is saved to. */
+  fieldLinks?: Record<string, string>
 }
 
 /**
@@ -293,6 +310,15 @@ export async function saveFormResponse(
     if (error) console.error('[forms] saving response failed:', error)
 
     if (form.answers.length === 0) return
+
+    // Fields the form builder linked explicitly go first; the rest are
+    // matched to custom fields by name.
+    const links = form.fieldLinks ?? {}
+    const linked = form.answers
+      .filter((a) => links[a.key])
+      .map((a) => ({ customFieldId: links[a.key], value: a.value }))
+    const unlinkedAnswers = form.answers.filter((a) => !links[a.key])
+
     const { data: fields, error: fieldsError } = await db
       .from('custom_fields')
       .select('id, field_name')
@@ -301,7 +327,15 @@ export async function saveFormResponse(
       console.error('[forms] loading custom fields failed:', fieldsError)
       return
     }
-    const matches = matchAnswersToCustomFields(form.answers, fields ?? [])
+    const validIds = new Set((fields ?? []).map((f: { id: string }) => f.id))
+    const taken = new Set<string>()
+    const matches: Array<{ customFieldId: string; value: string }> = []
+    for (const m of [...linked, ...matchAnswersToCustomFields(unlinkedAnswers, fields ?? [])]) {
+      // Only this account's fields, each written once.
+      if (!validIds.has(m.customFieldId) || taken.has(m.customFieldId)) continue
+      taken.add(m.customFieldId)
+      matches.push(m)
+    }
     if (matches.length === 0) return
     const { error: valuesError } = await db.from('contact_custom_values').upsert(
       matches.map((m) => ({
@@ -314,5 +348,34 @@ export async function saveFormResponse(
     if (valuesError) console.error('[forms] saving custom fields failed:', valuesError)
   } catch (err) {
     console.error('[forms] unexpected failure:', err)
+  }
+}
+
+/**
+ * A CRM-built form that used this Meta Flow (any version), for labelling
+ * its responses. Null for forms built in WhatsApp Manager.
+ */
+export async function lookupCrmForm(
+  db: MinimalDb,
+  accountId: string,
+  flowId: string,
+): Promise<{ name: string; labels: FormLabels; fieldLinks: Record<string, string> } | null> {
+  try {
+    const { data, error } = await db
+      .from('crm_forms')
+      .select('name, definition')
+      .eq('account_id', accountId)
+      .contains('flow_ids', [flowId])
+      .limit(1)
+      .maybeSingle()
+    if (error || !data?.definition) return null
+    const def = data.definition as FormDefinition
+    const fieldLinks: Record<string, string> = {}
+    for (const f of allFields(def)) {
+      if (f.customFieldId) fieldLinks[f.key] = f.customFieldId
+    }
+    return { name: data.name as string, labels: responseLabels(def), fieldLinks }
+  } catch {
+    return null
   }
 }

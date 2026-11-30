@@ -1460,3 +1460,142 @@ export async function getFlowName(args: {
   const data = (await response.json()) as { name?: unknown }
   return typeof data.name === 'string' && data.name.trim() ? data.name.trim() : null
 }
+
+// ------------------------------------------------------------
+// Creating and managing Flows (CRM form builder)
+// ------------------------------------------------------------
+
+/** One problem Meta found in a Flow JSON. */
+export interface FlowValidationError {
+  error?: string
+  error_type?: string
+  message?: string
+  pointers?: Array<{ path?: string }>
+}
+
+function readValidationErrors(data: unknown): FlowValidationError[] {
+  const list = (data as { validation_errors?: unknown } | null)?.validation_errors
+  return Array.isArray(list) ? (list as FlowValidationError[]) : []
+}
+
+/** Create a draft Flow with its JSON. Not published. */
+export async function createFlow(args: {
+  wabaId: string
+  accessToken: string
+  name: string
+  categories: string[]
+  flowJson: string
+}): Promise<{ id: string; validationErrors: FlowValidationError[] }> {
+  const response = await fetch(`${META_API_BASE}/${args.wabaId}/flows`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${args.accessToken}`,
+    },
+    body: JSON.stringify({
+      name: args.name,
+      categories: args.categories,
+      flow_json: args.flowJson,
+    }),
+  })
+  if (!response.ok) {
+    await throwMetaError(response, `Meta API error: ${response.status}`)
+  }
+  const data = await response.json()
+  return { id: String(data.id), validationErrors: readValidationErrors(data) }
+}
+
+/** Replace a Flow's JSON (multipart upload of flow.json). */
+export async function updateFlowJson(args: {
+  flowId: string
+  accessToken: string
+  flowJson: string
+}): Promise<{ validationErrors: FlowValidationError[] }> {
+  const form = new FormData()
+  form.append('file', new Blob([args.flowJson], { type: 'application/json' }), 'flow.json')
+  form.append('name', 'flow.json')
+  form.append('asset_type', 'FLOW_JSON')
+  const response = await fetch(`${META_API_BASE}/${encodeURIComponent(args.flowId)}/assets`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${args.accessToken}` },
+    body: form,
+  })
+  if (!response.ok) {
+    await throwMetaError(response, `Meta API error: ${response.status}`)
+  }
+  return { validationErrors: readValidationErrors(await response.json()) }
+}
+
+/** Rename / recategorise a Flow. */
+export async function updateFlowMetadata(args: {
+  flowId: string
+  accessToken: string
+  name: string
+  categories: string[]
+}): Promise<void> {
+  const response = await fetch(`${META_API_BASE}/${encodeURIComponent(args.flowId)}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${args.accessToken}`,
+    },
+    body: JSON.stringify({ name: args.name, categories: args.categories }),
+  })
+  if (!response.ok) {
+    await throwMetaError(response, `Meta API error: ${response.status}`)
+  }
+}
+
+async function postFlowAction(flowId: string, action: 'publish' | 'deprecate', accessToken: string) {
+  const response = await fetch(`${META_API_BASE}/${encodeURIComponent(flowId)}/${action}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}` },
+  })
+  if (!response.ok) {
+    await throwMetaError(response, `Meta API error: ${response.status}`)
+  }
+}
+
+export function publishFlow(args: { flowId: string; accessToken: string }): Promise<void> {
+  return postFlowAction(args.flowId, 'publish', args.accessToken)
+}
+
+/** Retire a published Flow: it can no longer be sent or opened. */
+export function deprecateFlow(args: { flowId: string; accessToken: string }): Promise<void> {
+  return postFlowAction(args.flowId, 'deprecate', args.accessToken)
+}
+
+/** Delete a DRAFT Flow (published ones can only be deprecated). */
+export async function deleteFlow(args: { flowId: string; accessToken: string }): Promise<void> {
+  const response = await fetch(`${META_API_BASE}/${encodeURIComponent(args.flowId)}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${args.accessToken}` },
+  })
+  if (!response.ok) {
+    await throwMetaError(response, `Meta API error: ${response.status}`)
+  }
+}
+
+/** A Flow's status, validation problems and preview link. */
+export async function getFlowInfo(args: { flowId: string; accessToken: string }): Promise<{
+  status: string | null
+  validationErrors: FlowValidationError[]
+  previewUrl: string | null
+}> {
+  const response = await fetch(
+    `${META_API_BASE}/${encodeURIComponent(args.flowId)}?fields=status,validation_errors,preview.invalidate(false)`,
+    { headers: { Authorization: `Bearer ${args.accessToken}` } },
+  )
+  if (!response.ok) {
+    await throwMetaError(response, `Meta API error: ${response.status}`)
+  }
+  const data = (await response.json()) as {
+    status?: string
+    preview?: { preview_url?: string }
+  }
+  return {
+    status: typeof data.status === 'string' ? data.status : null,
+    validationErrors: readValidationErrors(data),
+    previewUrl: typeof data.preview?.preview_url === 'string' ? data.preview.preview_url : null,
+  }
+}

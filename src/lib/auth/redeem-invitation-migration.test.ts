@@ -17,9 +17,6 @@ const tablesWithoutDomainData = new Set([
   // Per-device notification endpoints, not business data; they follow
   // the user to the new account on the next page load.
   "push_subscriptions",
-  // Every submitted form belongs to a contact, and the contacts check
-  // already refuses an old account that has any.
-  "form_responses",
 ]);
 
 function accountScopedTables(): Set<string> {

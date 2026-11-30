@@ -6,6 +6,7 @@ import {
   absoluteMediaUrl,
   buildFormSummary,
   parseFormResponse,
+  lookupCrmForm,
   saveFormResponse,
   type InboundFormFile,
   type ParsedInboundForm,
@@ -675,7 +676,8 @@ async function processMessage(
     await parseMessageContent(
       message,
       accessToken,
-      mirrorMedia ? { accountId } : null
+      mirrorMedia ? { accountId } : null,
+      accountId
     )
 
   // Resolve swipe-reply context if present. A missing parent is fine —
@@ -1006,7 +1008,9 @@ async function parseMessageContent(
   accessToken: string,
   // Tenancy + opt-out for the media mirror. Null disables mirroring
   // entirely, which is what the account-level toggle does.
-  mirror: { accountId: string } | null
+  mirror: { accountId: string } | null,
+  // Always set (unlike `mirror`): scopes the CRM form lookup.
+  accountId: string
 ): Promise<{
   contentText: string | null
   mediaUrl: string | null
@@ -1167,7 +1171,14 @@ async function parseMessageContent(
       // summary and the structured answers ride along in `form` for the
       // caller to persist.
       if (message.interactive?.type === 'nfm_reply') {
-        const parsed = parseFormResponse(message.interactive.nfm_reply?.response_json)
+        const responseJson = message.interactive.nfm_reply?.response_json
+        let parsed = parseFormResponse(responseJson)
+        // A form built in the CRM: label answers with its exact wording
+        // and use its contact-field links.
+        const crmForm = parsed.flowId
+          ? await lookupCrmForm(supabaseAdmin(), accountId, parsed.flowId)
+          : null
+        if (crmForm) parsed = parseFormResponse(responseJson, crmForm.labels)
         const files: InboundFormFile[] = []
         for (const f of parsed.files) {
           const url = await verifyAndBuildUrl(f.mediaId, f.fileName)
@@ -1179,13 +1190,21 @@ async function parseMessageContent(
             url: absoluteMediaUrl(url),
           })
         }
-        const formName = parsed.flowId
-          ? await getFlowName({ flowId: parsed.flowId, accessToken }).catch(() => null)
-          : null
+        const formName =
+          crmForm?.name ??
+          (parsed.flowId
+            ? await getFlowName({ flowId: parsed.flowId, accessToken }).catch(() => null)
+            : null)
         return {
           ...empty,
           contentText: buildFormSummary(formName, parsed.answers, files),
-          form: { flowId: parsed.flowId, formName, answers: parsed.answers, files },
+          form: {
+            flowId: parsed.flowId,
+            formName,
+            answers: parsed.answers,
+            files,
+            fieldLinks: crmForm?.fieldLinks,
+          },
         }
       }
       // The customer tapped a reply button or a list row on a message

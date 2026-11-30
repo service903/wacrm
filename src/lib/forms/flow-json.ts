@@ -1,0 +1,159 @@
+/**
+ * CRM form definition → Meta Flow JSON (static flow, no data endpoint).
+ *
+ * One screen per page. Every page but the last ends with a "Continue"
+ * footer that navigates to the next page; the last page's footer
+ * completes the flow with every answer in the payload. Answers on
+ * earlier pages are read with Flow JSON 4.0+ global references
+ * (`${screen.PAGE_A.form.company_name}`), so nothing has to be carried
+ * through navigate payloads — which Meta forbids for media pickers
+ * anyway. Each payload value is a top-level string, as Meta requires
+ * for picker values.
+ *
+ * The completion payload keys are the field keys, so a response comes
+ * back as `{ flow_token, company_name: "...", passport: [...] }`.
+ */
+
+import {
+  type FormDefinition,
+  type FormField,
+  UPLOAD_TYPES,
+  allFields,
+  cleanOptions,
+  optionId,
+} from "./definition";
+
+export const FLOW_JSON_VERSION = "7.3";
+
+/** Meta caps a response at 10 uploaded files in total. */
+const MAX_FILES_PER_RESPONSE = 10;
+
+/** PAGE_A, PAGE_B, … (letters only — the safest screen-id alphabet). */
+export function screenId(index: number): string {
+  let n = index;
+  let s = "";
+  do {
+    s = String.fromCharCode(65 + (n % 26)) + s;
+    n = Math.floor(n / 26) - 1;
+  } while (n >= 0);
+  return `PAGE_${s}`;
+}
+
+type Json = Record<string, unknown>;
+
+function dataSource(options: string[] | undefined): Json[] {
+  return cleanOptions(options).map((title, i) => ({ id: optionId(i, title), title }));
+}
+
+function component(f: FormField, filesPerUpload: number): Json {
+  const helper = f.helper?.trim() ? { "helper-text": f.helper.trim() } : {};
+  switch (f.type) {
+    case "short_text":
+    case "email":
+    case "phone":
+    case "number":
+      return {
+        type: "TextInput",
+        name: f.key,
+        label: f.label,
+        "input-type": f.type === "short_text" ? "text" : f.type,
+        required: f.required,
+        ...helper,
+      };
+    case "long_text":
+      return { type: "TextArea", name: f.key, label: f.label, required: f.required, ...helper };
+    case "date":
+      return { type: "DatePicker", name: f.key, label: f.label, required: f.required, ...helper };
+    case "dropdown":
+      return { type: "Dropdown", name: f.key, label: f.label, required: f.required, "data-source": dataSource(f.options) };
+    case "single_choice":
+      return { type: "RadioButtonsGroup", name: f.key, label: f.label, required: f.required, "data-source": dataSource(f.options) };
+    case "multi_choice":
+      return { type: "CheckboxGroup", name: f.key, label: f.label, required: f.required, "data-source": dataSource(f.options) };
+    case "consent":
+      return { type: "OptIn", name: f.key, label: f.label, required: f.required };
+    case "document":
+      return {
+        type: "DocumentPicker",
+        name: f.key,
+        label: f.label,
+        ...(f.helper?.trim() ? { description: f.helper.trim() } : {}),
+        "min-uploaded-documents": f.required ? 1 : 0,
+        "max-uploaded-documents": filesPerUpload,
+      };
+    case "photo":
+      return {
+        type: "PhotoPicker",
+        name: f.key,
+        label: f.label,
+        ...(f.helper?.trim() ? { description: f.helper.trim() } : {}),
+        "photo-source": "camera_gallery",
+        "min-uploaded-photos": f.required ? 1 : 0,
+        "max-uploaded-photos": filesPerUpload,
+      };
+    case "paragraph":
+      return { type: "TextBody", text: f.label };
+  }
+}
+
+/** Build the Flow JSON object. Validate the definition first. */
+export function buildFlowJson(def: FormDefinition): Json {
+  const uploadCount = allFields(def).filter((f) => UPLOAD_TYPES.has(f.type)).length;
+  const filesPerUpload = Math.max(1, Math.floor(MAX_FILES_PER_RESPONSE / Math.max(1, uploadCount)));
+  const lastIndex = def.pages.length - 1;
+
+  const screens = def.pages.map((page, pi) => {
+    const isLast = pi === lastIndex;
+    const children: Json[] = page.fields.map((f) => component(f, filesPerUpload));
+
+    if (isLast) {
+      const payload: Record<string, string> = {};
+      def.pages.forEach((p, pj) => {
+        for (const f of p.fields) {
+          if (f.type === "paragraph") continue;
+          payload[f.key] = pj === pi ? `\${form.${f.key}}` : `\${screen.${screenId(pj)}.form.${f.key}}`;
+        }
+      });
+      children.push({
+        type: "Footer",
+        label: def.submitLabel.trim(),
+        "on-click-action": { name: "complete", payload },
+      });
+    } else {
+      children.push({
+        type: "Footer",
+        label: "Continue",
+        "on-click-action": {
+          name: "navigate",
+          next: { type: "screen", name: screenId(pi + 1) },
+          payload: {},
+        },
+      });
+    }
+
+    return {
+      id: screenId(pi),
+      title: page.title.trim(),
+      data: {},
+      ...(isLast ? { terminal: true, success: true } : {}),
+      layout: { type: "SingleColumnLayout", children },
+    };
+  });
+
+  return { version: FLOW_JSON_VERSION, screens };
+}
+
+/**
+ * How to read a response: field key → label, and option id → title, so
+ * answers show the words the customer saw.
+ */
+export function responseLabels(def: FormDefinition): Map<string, { label: string; options: Map<string, string> }> {
+  const out = new Map<string, { label: string; options: Map<string, string> }>();
+  for (const f of allFields(def)) {
+    if (f.type === "paragraph") continue;
+    const options = new Map<string, string>();
+    cleanOptions(f.options).forEach((title, i) => options.set(optionId(i, title), title));
+    out.set(f.key, { label: f.label, options });
+  }
+  return out;
+}
