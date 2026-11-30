@@ -21,7 +21,7 @@
 // mid-conversation.
 // ============================================================
 
-import { INTERACTIVE_LIMITS } from './meta-api'
+import { FLOW_CTA_MAX_LENGTH, INTERACTIVE_LIMITS } from './meta-api'
 
 export interface InteractiveButton {
   /** Stable id echoed back in the webhook when tapped. */
@@ -68,9 +68,30 @@ export interface InteractiveListPayload {
   sections: InteractiveListSection[]
 }
 
+/**
+ * A WhatsApp Flow ("form"): a message with one button that opens a form
+ * designed in WhatsApp Manager → Flows. The customer's answers come back
+ * as an `nfm_reply` webhook.
+ */
+export interface InteractiveFlowPayload {
+  kind: 'flow'
+  body: string
+  header?: string
+  footer?: string
+  /** Meta's numeric Flow id. */
+  flow_id: string
+  /** The form's name in WhatsApp Manager — display only. */
+  flow_name?: string
+  /** Label of the button that opens the form (≤ 30 chars). */
+  cta: string
+  /** 'draft' sends an unpublished form, for testing. */
+  mode?: 'draft' | 'published'
+}
+
 export type InteractiveMessagePayload =
   | InteractiveButtonsPayload
   | InteractiveListPayload
+  | InteractiveFlowPayload
 
 export type InteractiveValidation =
   | { ok: true }
@@ -127,6 +148,23 @@ export function validateInteractivePayload(
   }
   const hf = validateHeaderFooter(p.header, p.footer)
   if (!hf.ok) return hf
+
+  if (p.kind === 'flow') {
+    const f = p as InteractiveFlowPayload
+    if (typeof f.flow_id !== 'string' || !/^\d{1,32}$/.test(f.flow_id)) {
+      return fail('Choose a form to send.')
+    }
+    if (typeof f.cta !== 'string' || f.cta.trim() === '') {
+      return fail('The form needs a button label.')
+    }
+    if (f.cta.length > FLOW_CTA_MAX_LENGTH) {
+      return fail(`Button label exceeds the ${FLOW_CTA_MAX_LENGTH}-character limit.`)
+    }
+    if (f.mode !== undefined && f.mode !== 'draft' && f.mode !== 'published') {
+      return fail('Invalid form mode.')
+    }
+    return ok()
+  }
 
   if (p.kind === 'buttons') {
     const buttons = (p as InteractiveButtonsPayload).buttons
@@ -223,7 +261,7 @@ export function validateInteractivePayload(
     return ok()
   }
 
-  return fail('Interactive message must be reply buttons or a list.')
+  return fail('Interactive message must be reply buttons, a list or a form.')
 }
 
 /**
@@ -235,5 +273,6 @@ export function interactivePayloadPreviewText(
 ): string {
   const body = payload.body?.trim()
   if (body) return body
+  if (payload.kind === 'flow') return '[form]'
   return payload.kind === 'buttons' ? '[buttons]' : '[list]'
 }

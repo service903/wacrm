@@ -99,6 +99,11 @@ export async function engineSendInteractive(
       buttons: payload.buttons,
     })
   }
+  if (payload.kind === 'flow') {
+    // Automation and Flow steps can't pick a WhatsApp form yet; forms
+    // are sent from the inbox.
+    throw new Error('Sending a WhatsApp form from an automation is not supported yet.')
+  }
   return engineSendInteractiveList({
     ...common,
     bodyText: payload.body,

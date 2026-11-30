@@ -441,7 +441,8 @@
         "document": "문서",
         "audio": "오디오"
       },
-      "uploadFailed": "업로드에 실패했습니다."
+      "uploadFailed": "업로드에 실패했습니다.",
+      "sendForm": "Send form"
     },
     "bubble": {
       "photo": "사진",
@@ -3014,5 +3015,25 @@
       "pinRequired": "WhatsApp 번호용 6자리 PIN을 입력하세요.",
       "codeExchangeFailed": "Meta가 로그인을 확인하지 못했습니다({message}). 코드는 몇 분 동안만 유효하니 WhatsApp 연결을 다시 클릭하세요."
     }
+  },
+  "WhatsAppForms": {
+    "title": "Send a WhatsApp form",
+    "description": "The customer fills it in inside WhatsApp. Their answers and files appear in this chat and on the contact.",
+    "defaultBody": "Please fill in this short form so we can help you faster.",
+    "defaultCta": "Open form",
+    "loadError": "Could not load your forms.",
+    "noForms": "You don't have any forms yet.",
+    "howToCreate": "Create one in WhatsApp Manager → Account tools → Flows, then publish it. It will appear here.",
+    "openWhatsAppManager": "Open WhatsApp Manager",
+    "draftBadge": "Draft",
+    "draftHint": "This form is still a draft. You can send it to test, but publish it in WhatsApp Manager before sending it to customers.",
+    "bodyLabel": "Message",
+    "ctaLabel": "Button label",
+    "windowHint": "Works when the customer messaged you in the last 24 hours. Otherwise, send a template that has a form button.",
+    "cancel": "Cancel",
+    "send": "Send form",
+    "responsesTitle": "Form responses",
+    "noResponses": "No forms submitted yet.",
+    "filesLabel": "Files"
   }
 }

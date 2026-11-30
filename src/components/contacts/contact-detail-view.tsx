@@ -19,6 +19,7 @@ import {
   SheetDescription,
 } from '@/components/ui/sheet';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { ContactFormResponses } from './contact-form-responses';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -548,6 +549,7 @@ export function ContactDetailView({
                     {t('saveChangesBtn')}
                   </Button>
                 </div>
+                {contactId && <ContactFormResponses contactId={contactId} />}
               </TabsContent>
 
               {/* Tags Tab */}

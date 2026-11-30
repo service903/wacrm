@@ -1317,3 +1317,146 @@ export async function downloadMedia(
   const buffer = Buffer.from(await response.arrayBuffer())
   return { buffer, contentType }
 }
+
+// ============================================================
+// WhatsApp Flows ("forms") — forms the customer fills in inside
+// WhatsApp. Designed in WhatsApp Manager → Flows; the CRM lists them,
+// sends them, and receives the answers (webhook `nfm_reply`).
+// ============================================================
+
+/** Meta's CTA guidance: 30 characters or fewer, no emoji. */
+export const FLOW_CTA_MAX_LENGTH = 30
+
+export type WabaFlowStatus =
+  | 'DRAFT'
+  | 'PUBLISHED'
+  | 'DEPRECATED'
+  | 'BLOCKED'
+  | 'THROTTLED'
+
+export interface WabaFlow {
+  id: string
+  name: string
+  status: WabaFlowStatus | string
+  categories: string[]
+}
+
+/** List the WhatsApp Flows (forms) that belong to a WABA. */
+export async function listWabaFlows(args: {
+  wabaId: string
+  accessToken: string
+}): Promise<WabaFlow[]> {
+  const { wabaId, accessToken } = args
+  const out: WabaFlow[] = []
+  let url: string | undefined =
+    `${META_API_BASE}/${wabaId}/flows?fields=id,name,status,categories&limit=100`
+  for (let page = 0; url && page < 5; page++) {
+    const response = await fetch(url, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    })
+    if (!response.ok) {
+      await throwMetaError(response, `Meta API error: ${response.status}`)
+    }
+    const data = (await response.json()) as {
+      data?: Array<{ id: string; name?: string; status?: string; categories?: string[] }>
+      paging?: { next?: string }
+    }
+    for (const f of data.data ?? []) {
+      out.push({
+        id: String(f.id),
+        name: f.name ?? String(f.id),
+        status: f.status ?? 'DRAFT',
+        categories: Array.isArray(f.categories) ? f.categories : [],
+      })
+    }
+    url = data.paging?.next
+  }
+  return out
+}
+
+export interface SendInteractiveFlowArgs {
+  phoneNumberId: string
+  accessToken: string
+  to: string
+  bodyText: string
+  headerText?: string
+  footerText?: string
+  flowId: string
+  /** Button label that opens the form. */
+  cta: string
+  /** Echoed back in the response webhook — lets us tell forms apart. */
+  flowToken?: string
+  /** 'draft' lets you test a form before publishing it. */
+  mode?: 'draft' | 'published'
+  contextMessageId?: string
+}
+
+/**
+ * Send an interactive message with a button that opens a WhatsApp Flow
+ * (form). Needs the 24-hour customer service window to be open, like
+ * every interactive message; outside it, use a template with a FLOW
+ * button. The answers arrive as an `interactive.nfm_reply` webhook.
+ */
+export async function sendInteractiveFlow(
+  args: SendInteractiveFlowArgs
+): Promise<MetaSendResult> {
+  const {
+    phoneNumberId, accessToken, to, bodyText, headerText, footerText,
+    flowId, cta, flowToken, mode, contextMessageId,
+  } = args
+  validateInteractiveBody(bodyText)
+  validateInteractiveHeaderFooter(headerText, footerText)
+
+  const parameters: Record<string, unknown> = {
+    flow_message_version: '3',
+    flow_id: flowId,
+    flow_cta: cta,
+    flow_action: 'navigate',
+  }
+  if (flowToken) parameters.flow_token = flowToken
+  if (mode === 'draft') parameters.mode = 'draft'
+
+  const interactive: Record<string, unknown> = {
+    type: 'flow',
+    body: { text: bodyText },
+    action: { name: 'flow', parameters },
+  }
+  if (headerText) interactive.header = { type: 'text', text: headerText }
+  if (footerText) interactive.footer = { text: footerText }
+
+  const body: Record<string, unknown> = {
+    messaging_product: 'whatsapp',
+    ...recipientFields(to),
+    type: 'interactive',
+    interactive,
+  }
+  if (contextMessageId) body.context = { message_id: contextMessageId }
+
+  const response = await fetch(`${META_API_BASE}/${phoneNumberId}/messages`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify(body),
+  })
+  if (!response.ok) {
+    await throwMetaError(response, `Meta API error: ${response.status}`)
+  }
+  const data = await response.json()
+  return { messageId: data.messages[0].id }
+}
+
+/** A form's name, for the chat summary. Null when Meta won't say. */
+export async function getFlowName(args: {
+  flowId: string
+  accessToken: string
+}): Promise<string | null> {
+  const response = await fetch(
+    `${META_API_BASE}/${encodeURIComponent(args.flowId)}?fields=name`,
+    { headers: { Authorization: `Bearer ${args.accessToken}` } },
+  )
+  if (!response.ok) return null
+  const data = (await response.json()) as { name?: unknown }
+  return typeof data.name === 'string' && data.name.trim() ? data.name.trim() : null
+}

@@ -1,7 +1,15 @@
 import { NextResponse, after } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { decrypt, encrypt, isLegacyFormat } from '@/lib/whatsapp/encryption'
-import { getMediaUrl, downloadMedia } from '@/lib/whatsapp/meta-api'
+import { getMediaUrl, downloadMedia, getFlowName } from '@/lib/whatsapp/meta-api'
+import {
+  absoluteMediaUrl,
+  buildFormSummary,
+  parseFormResponse,
+  saveFormResponse,
+  type InboundFormFile,
+  type ParsedInboundForm,
+} from '@/lib/whatsapp/forms'
 import { mirrorInboundMedia } from '@/lib/whatsapp/mirror-inbound-media'
 import { normalizePhone } from '@/lib/whatsapp/phone-utils'
 import {
@@ -85,9 +93,15 @@ interface WhatsAppMessage {
    * to advance the per-contact run.
    */
   interactive?: {
-    type: 'button_reply' | 'list_reply'
+    type: 'button_reply' | 'list_reply' | 'nfm_reply'
     button_reply?: { id: string; title: string }
     list_reply?: { id: string; title: string; description?: string }
+    /**
+     * A completed WhatsApp Flow (form). `response_json` is a JSON string
+     * with `flow_token` plus one key per form field — see
+     * `@/lib/whatsapp/forms`.
+     */
+    nfm_reply?: { response_json?: string; body?: string; name?: string }
   }
   /**
    * Set when the customer taps a QUICK_REPLY button on a *template*
@@ -657,7 +671,7 @@ async function processMessage(
   }
 
   // Parse message content based on type
-  const { contentText, mediaUrl, mediaType, interactiveReplyId } =
+  const { contentText, mediaUrl, mediaType, interactiveReplyId, form } =
     await parseMessageContent(
       message,
       accessToken,
@@ -810,6 +824,18 @@ async function processMessage(
     contact: contactRecord,
   })
 
+  // A submitted WhatsApp form: keep the structured answers (contact
+  // page) and copy matching ones onto the contact's custom fields.
+  if (form) {
+    await saveFormResponse(supabaseAdmin(), {
+      accountId,
+      contactId: contactRecord.id,
+      conversationId: conversation.id,
+      messageId: insertedRows[0].id,
+      form,
+    })
+  }
+
   // ============================================================
   // Flow runner dispatch.
   //
@@ -829,7 +855,13 @@ async function processMessage(
   // no active flows take the runner's early-exit "no_match" path
   // basically for free (one indexed SELECT for the active run).
   // ============================================================
-  const flowResult = await dispatchInboundToFlows({
+  // A form submission is an answer, not a chat message: the bot menu,
+  // a waiting automation, keyword triggers and the AI reply all sit it
+  // out (the summary text would otherwise read as a typed message).
+  const isFormSubmission = form !== null
+  const flowResult = isFormSubmission
+    ? { consumed: false }
+    : await dispatchInboundToFlows({
     accountId,
     userId: configOwnerUserId,
     contactId: contactRecord.id,
@@ -866,7 +898,7 @@ async function processMessage(
   // BEFORE the trigger dispatch so the message that parks a run can
   // never also resume it. Flows still win: only checked if no flow
   // consumed the message. Never throws.
-  const automationConsumed = flowConsumed
+  const automationConsumed = flowConsumed || isFormSubmission
     ? false
     : await resumeAwaitingReply({
         accountId,
@@ -888,7 +920,11 @@ async function processMessage(
   )[] = []
   // Content-level triggers are suppressed when a flow or a waiting
   // automation consumed the message — see the comment blocks above.
-  if (!contentConsumed) {
+  if (isFormSubmission) {
+    // Lets an automation react to "any new message" (e.g. notify the
+    // team) without the summary text tripping keyword triggers.
+    automationTriggers.push('new_message_received')
+  } else if (!contentConsumed) {
     automationTriggers.push('new_message_received', 'keyword_match')
     // Interactive tap → fire the interactive_reply trigger too (only
     // meaningful when a button/list reply actually arrived). Enables
@@ -934,7 +970,7 @@ async function processMessage(
   // the account has enabled it. Awaited inside `after()` (same reason as
   // the webhook dispatch below); `dispatchInboundToAiReply` owns its
   // eligibility gates + try/catch and never throws.
-  if (!contentConsumed && !interactiveReplyId && inboundText.trim()) {
+  if (!contentConsumed && !isFormSubmission && !interactiveReplyId && inboundText.trim()) {
     await dispatchInboundToAiReply({
       accountId,
       conversationId: conversation.id,
@@ -983,6 +1019,8 @@ async function parseMessageContent(
    * tap with the right affordance. Null for everything else.
    */
   interactiveReplyId: string | null
+  /** Set when the message is a submitted WhatsApp form (nfm_reply). */
+  form: ParsedInboundForm | null
 }> {
   // getMediaUrl signature is (mediaId, accessToken) — earlier code had
   // the args swapped, so every verification hit an invalid Meta URL and
@@ -1040,6 +1078,7 @@ async function parseMessageContent(
     mediaUrl: null,
     mediaType: null,
     interactiveReplyId: null,
+    form: null,
   }
 
   switch (message.type) {
@@ -1123,6 +1162,32 @@ async function parseMessageContent(
       return { ...empty, contentText: message.reaction?.emoji || null }
 
     case 'interactive': {
+      // A completed WhatsApp form. Uploaded files are copied into
+      // storage like any inbound attachment; the bubble gets a readable
+      // summary and the structured answers ride along in `form` for the
+      // caller to persist.
+      if (message.interactive?.type === 'nfm_reply') {
+        const parsed = parseFormResponse(message.interactive.nfm_reply?.response_json)
+        const files: InboundFormFile[] = []
+        for (const f of parsed.files) {
+          const url = await verifyAndBuildUrl(f.mediaId, f.fileName)
+          files.push({
+            key: f.key,
+            label: f.label,
+            fileName: f.fileName,
+            mimeType: f.mimeType,
+            url: absoluteMediaUrl(url),
+          })
+        }
+        const formName = parsed.flowId
+          ? await getFlowName({ flowId: parsed.flowId, accessToken }).catch(() => null)
+          : null
+        return {
+          ...empty,
+          contentText: buildFormSummary(formName, parsed.answers, files),
+          form: { flowId: parsed.flowId, formName, answers: parsed.answers, files },
+        }
+      }
       // The customer tapped a reply button or a list row on a message
       // we previously sent. Meta delivers `interactive.button_reply` for
       // 3-button messages and `interactive.list_reply` for list messages.

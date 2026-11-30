@@ -22,6 +22,7 @@ import {
   Plus,
   MessageSquareDashed,
   Zap,
+  ClipboardList,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GatedButton } from "@/components/ui/gated-button";
@@ -55,6 +56,7 @@ import {
 import { validateInteractivePayload } from "@/lib/whatsapp/interactive";
 import type { InteractiveMessagePayload, QuickReply } from "@/types";
 import { QuickReplyPicker } from "./quick-reply-picker";
+import { FormPicker } from "./form-picker";
 
 /** Media content types an agent can send from the composer. */
 export type ComposerMediaKind = "image" | "video" | "document" | "audio";
@@ -165,6 +167,7 @@ export function MessageComposer({
 
   // Interactive-message builder dialog + quick-reply picker.
   const [interactiveOpen, setInteractiveOpen] = useState(false);
+  const [formPickerOpen, setFormPickerOpen] = useState(false);
   const [interactivePayload, setInteractivePayload] =
     useState<InteractiveMessagePayload>(blankButtonsPayload);
   const [savingQuickReply, setSavingQuickReply] = useState(false);
@@ -731,6 +734,10 @@ export function MessageComposer({
                     <MessageSquareDashed className="mr-2 h-4 w-4" />
                     {t("interactiveMessage")}
                   </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setFormPickerOpen(true)}>
+                    <ClipboardList className="mr-2 h-4 w-4" />
+                    {t("sendForm")}
+                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setQuickReplyOpen(true)}>
                     <Zap className="mr-2 h-4 w-4" />
                     {t("quickReplies")}
@@ -830,6 +837,16 @@ export function MessageComposer({
         open={quickReplyOpen}
         onOpenChange={setQuickReplyOpen}
         onPick={handlePickQuickReply}
+      />
+
+      {/* WhatsApp form (Flow) picker. */}
+      <FormPicker
+        open={formPickerOpen}
+        onOpenChange={setFormPickerOpen}
+        onSend={(payload) => {
+          onSendInteractive(payload, replyTo?.id);
+          onClearReply?.();
+        }}
       />
     </div>
   );
