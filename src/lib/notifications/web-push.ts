@@ -106,12 +106,7 @@ interface SubscriptionRow {
 /**
  * Push a new customer message to the phones of the people who should
  * see it: the assigned agent if the conversation has one, otherwise
- * every member of the account. Only devices whose owner is still a
- * member of the account receive it.
- *
- * Never throws - a failed push must not disturb webhook processing.
- * Subscriptions the push service reports as gone (404 / 410) are
- * deleted so they aren't retried forever.
+ * every member of the account.
  */
 export async function sendInboundMessagePush(
   supabase: SupabaseClient,
@@ -122,6 +117,32 @@ export async function sendInboundMessagePush(
     contact: Parameters<typeof pickContactDisplayName>[0];
   },
 ): Promise<void> {
+  await sendPushToAccount(supabase, {
+    accountId: args.accountId,
+    userId: args.assignedAgentId,
+    payload: buildInboundPushPayload(args.message, args.contact),
+  });
+}
+
+/**
+ * Push a notification to an account's devices (one member's when
+ * `userId` is set). Only devices whose owner is still a member of the
+ * account receive it.
+ *
+ * Never throws - a failed push must not disturb webhook processing.
+ * Subscriptions the push service reports as gone (404 / 410) are
+ * deleted so they aren't retried forever.
+ */
+export async function sendPushToAccount(
+  supabase: SupabaseClient,
+  args: {
+    accountId: string;
+    userId?: string | null;
+    payload: PushPayload;
+    /** Seconds the push service may hold it. Default one day. */
+    ttl?: number;
+  },
+): Promise<void> {
   try {
     const vapid = getVapidConfig();
     if (!vapid) return;
@@ -130,7 +151,7 @@ export async function sendInboundMessagePush(
       .from("push_subscriptions")
       .select("id, user_id, endpoint, p256dh, auth")
       .eq("account_id", args.accountId);
-    if (args.assignedAgentId) query = query.eq("user_id", args.assignedAgentId);
+    if (args.userId) query = query.eq("user_id", args.userId);
     const { data: subs, error } = await query;
     if (error) {
       console.error("[web-push] loading subscriptions failed:", error);
@@ -153,11 +174,11 @@ export async function sendInboundMessagePush(
     const targets = (subs as SubscriptionRow[]).filter((s) => memberIds.has(s.user_id));
     if (targets.length === 0) return;
 
-    const payload = JSON.stringify(buildInboundPushPayload(args.message, args.contact));
+    const payload = JSON.stringify(args.payload);
     const options: webpush.RequestOptions = {
       vapidDetails: vapid,
       // A chat alert older than a day is noise.
-      TTL: 60 * 60 * 24,
+      TTL: args.ttl ?? 60 * 60 * 24,
       urgency: "high",
       timeout: 5000,
     };

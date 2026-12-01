@@ -22,6 +22,12 @@
 // ============================================================
 
 import { FLOW_CTA_MAX_LENGTH, INTERACTIVE_LIMITS } from './meta-api'
+import {
+  validatePaymentPayload,
+  type InteractivePaymentPayload,
+} from '@/lib/payments/whatsapp-pay'
+
+export type { InteractivePaymentPayload }
 
 export interface InteractiveButton {
   /** Stable id echoed back in the webhook when tapped. */
@@ -88,10 +94,23 @@ export interface InteractiveFlowPayload {
   mode?: 'draft' | 'published'
 }
 
+/**
+ * Asks the customer for permission to call them on WhatsApp (needed
+ * before the business can start a voice call).
+ */
+export interface InteractiveCallPermissionPayload {
+  kind: 'call_permission'
+  body: string
+  header?: undefined
+  footer?: undefined
+}
+
 export type InteractiveMessagePayload =
   | InteractiveButtonsPayload
   | InteractiveListPayload
   | InteractiveFlowPayload
+  | InteractivePaymentPayload
+  | InteractiveCallPermissionPayload
 
 export type InteractiveValidation =
   | { ok: true }
@@ -146,8 +165,20 @@ export function validateInteractivePayload(
       `Body text exceeds the ${INTERACTIVE_LIMITS.bodyMaxLength}-character limit.`,
     )
   }
-  const hf = validateHeaderFooter(p.header, p.footer)
+  const hf = validateHeaderFooter(
+    (p as { header?: string }).header,
+    (p as { footer?: string }).footer,
+  )
   if (!hf.ok) return hf
+
+  if (p.kind === 'payment') {
+    const error = validatePaymentPayload(p as Partial<InteractivePaymentPayload>)
+    return error ? fail(error) : ok()
+  }
+
+  if (p.kind === 'call_permission') {
+    return ok()
+  }
 
   if (p.kind === 'flow') {
     const f = p as InteractiveFlowPayload
@@ -274,5 +305,7 @@ export function interactivePayloadPreviewText(
   const body = payload.body?.trim()
   if (body) return body
   if (payload.kind === 'flow') return '[form]'
+  if (payload.kind === 'payment') return '[payment request]'
+  if (payload.kind === 'call_permission') return '[call permission request]'
   return payload.kind === 'buttons' ? '[buttons]' : '[list]'
 }

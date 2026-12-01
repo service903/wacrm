@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { Suspense, useState, useEffect, useCallback, useRef } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 import type { Contact, Tag, ContactTag } from '@/types';
@@ -930,6 +931,16 @@ export default function ContactsPage() {
         }}
       />
 
+      {/* /contacts?open=<id> (links from Ad leads) opens that contact. */}
+      <Suspense fallback={null}>
+        <OpenContactFromUrl
+          onOpen={(id) => {
+            setDetailContactId(id);
+            setDetailOpen(true);
+          }}
+        />
+      </Suspense>
+
       {/* Contact Detail Sheet */}
       <ContactDetailView
         open={detailOpen}
@@ -1014,4 +1025,19 @@ export default function ContactsPage() {
       </Dialog>
     </div>
   );
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function OpenContactFromUrl({ onOpen }: { onOpen: (id: string) => void }) {
+  const params = useSearchParams();
+  const id = params.get('open');
+  const openRef = useRef(onOpen);
+  useEffect(() => {
+    openRef.current = onOpen;
+  });
+  useEffect(() => {
+    if (id && UUID_RE.test(id)) openRef.current(id);
+  }, [id]);
+  return null;
 }

@@ -15,7 +15,14 @@
 import type { WebhookEvent } from "@/lib/webhooks/events";
 
 /** Events a sheet can receive, in the order the settings page lists them. */
-export const SHEET_EVENTS = ["contact.created", "form.submitted", "ad.lead", "message.received"] as const satisfies
+export const SHEET_EVENTS = [
+  "contact.created",
+  "form.submitted",
+  "ad.lead",
+  "facebook.lead",
+  "payment.received",
+  "message.received",
+] as const satisfies
   readonly WebhookEvent[];
 export type SheetEvent = (typeof SHEET_EVENTS)[number];
 
@@ -24,6 +31,8 @@ export const SHEET_TABS: Record<SheetEvent | "test", string> = {
   "contact.created": "New contacts",
   "form.submitted": "Form responses",
   "ad.lead": "Ad leads",
+  "facebook.lead": "Facebook leads",
+  "payment.received": "Payments",
   "message.received": "Messages",
   test: "Connection test",
 };

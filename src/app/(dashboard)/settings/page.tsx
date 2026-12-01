@@ -20,6 +20,9 @@ import { InboxSettings } from '@/components/settings/inbox-settings';
 import { MembersTab } from '@/components/settings/members-tab';
 import { ApiKeysSettings } from '@/components/settings/api-keys-settings';
 import { GoogleSheetsSettings } from '@/components/settings/google-sheets-settings';
+import { FacebookLeadsSettings } from '@/components/settings/facebook-leads-settings';
+import { PaymentsSettings } from '@/components/settings/payments-settings';
+import { CallsSettings } from '@/components/settings/calls-settings';
 import {
   resolveSection,
   type SettingsSection,
@@ -84,6 +87,9 @@ function SettingsPageInner() {
     deals: <DealsSettings />,
     members: <MembersTab />,
     'google-sheets': <GoogleSheetsSettings />,
+    'facebook-leads': <FacebookLeadsSettings />,
+    payments: <PaymentsSettings />,
+    calls: <CallsSettings />,
     api: <ApiKeysSettings />,
   };
 

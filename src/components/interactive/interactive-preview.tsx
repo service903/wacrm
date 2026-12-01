@@ -1,6 +1,7 @@
 "use client";
 
-import { ClipboardList, List, Reply } from "lucide-react";
+import { ClipboardList, IndianRupee, List, Phone, Reply } from "lucide-react";
+import { formatRupees } from "@/lib/payments/whatsapp-pay";
 import { cn } from "@/lib/utils";
 import type { InteractiveMessagePayload } from "@/lib/whatsapp/interactive";
 
@@ -23,6 +24,11 @@ export interface InteractivePreviewLabels {
   button?: string;
   /** Shown in place of an empty list button label. */
   menu?: string;
+  /** Payment request labels. */
+  total?: string;
+  reviewAndPay?: string;
+  /** Call permission request button. */
+  allowCalls?: string;
 }
 
 export function InteractivePreview({
@@ -76,6 +82,41 @@ export function InteractivePreview({
             </button>
           ))}
         </div>
+      ) : payload.kind === "payment" ? (
+        <>
+          <div className="space-y-1 border-t border-border px-3 py-2 text-xs">
+            {payload.items.map((it, i) => (
+              <div key={i} className="flex justify-between gap-2">
+                <span className="min-w-0 break-words">
+                  {it.name}
+                  {it.quantity > 1 ? ` x ${it.quantity}` : ""}
+                </span>
+                <span className="shrink-0 tabular-nums">{formatRupees(it.amount * it.quantity)}</span>
+              </div>
+            ))}
+            <div className="flex justify-between gap-2 border-t border-border pt-1 font-semibold">
+              <span>{labels?.total ?? "Total"}</span>
+              <span className="tabular-nums">{formatRupees(payload.total)}</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled
+            className="flex w-full items-center justify-center gap-1.5 border-t border-border py-2 text-sm font-medium text-primary"
+          >
+            <IndianRupee className="h-3.5 w-3.5" />
+            <span className="truncate">{labels?.reviewAndPay ?? "Review and pay"}</span>
+          </button>
+        </>
+      ) : payload.kind === "call_permission" ? (
+        <button
+          type="button"
+          disabled
+          className="flex w-full items-center justify-center gap-1.5 border-t border-border py-2 text-sm font-medium text-primary"
+        >
+          <Phone className="h-3.5 w-3.5" />
+          <span className="truncate">{labels?.allowCalls ?? "Allow calls"}</span>
+        </button>
       ) : payload.kind === "flow" ? (
         <button
           type="button"

@@ -14,6 +14,8 @@ export const WEBHOOK_EVENTS = [
   'contact.created', // a first-time WhatsApp sender became a contact
   'form.submitted', // a customer submitted a WhatsApp form
   'ad.lead', // a customer messaged from a Click-to-WhatsApp ad or post
+  'facebook.lead', // someone filled in a Facebook / Instagram lead form
+  'payment.received', // a customer paid a WhatsApp payment request
 ] as const;
 
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
@@ -27,6 +29,8 @@ export const WEBHOOK_EVENT_DESCRIPTIONS: Record<WebhookEvent, string> = {
   'contact.created': 'A new contact was created from an incoming WhatsApp message',
   'form.submitted': 'A customer submitted a WhatsApp form',
   'ad.lead': 'A customer messaged you from a Click-to-WhatsApp ad or post',
+  'facebook.lead': 'Someone filled in one of your Facebook or Instagram lead forms',
+  'payment.received': 'A customer paid a WhatsApp payment request',
 };
 
 /** Type-narrow an unknown value into a valid `WebhookEvent`. */

@@ -15,7 +15,7 @@ import { getT } from '@/lib/i18n/translate'
 const ti = getT('Validation.interactive')
 
 const META_API_VERSION = 'v21.0'
-const META_API_BASE = `https://graph.facebook.com/${META_API_VERSION}`
+export const META_API_BASE = `https://graph.facebook.com/${META_API_VERSION}`
 
 export interface MetaSendResult {
   messageId: string
@@ -112,7 +112,7 @@ async function readMetaError(response: Response, fallback: string): Promise<Meta
   })
 }
 
-async function throwMetaError(response: Response, fallback: string): Promise<never> {
+export async function throwMetaError(response: Response, fallback: string): Promise<never> {
   throw await readMetaError(response, fallback)
 }
 
@@ -428,7 +428,7 @@ export async function getSubscribedApps(
  * The two are never ambiguous: a sanitized phone number is digits only,
  * and a BSUID always carries a two-letter prefix and a dot.
  */
-function recipientFields(to: string): Record<string, unknown> {
+export function recipientFields(to: string): Record<string, unknown> {
   return isBusinessScopedUserId(to)
     ? { recipient: to.trim() }
     : { recipient_type: 'individual', to }

@@ -47,7 +47,7 @@ const SDK_SRC = 'https://connect.facebook.net/en_US/sdk.js';
 // but not always - give the slower one a few seconds.
 const IDS_WAIT_MS = 8000;
 
-function loadSdk(appId: string, version: string): Promise<FbSdk> {
+export function loadSdk(appId: string, version: string): Promise<FbSdk> {
   return new Promise((resolve, reject) => {
     const init = () => {
       if (!window.FB) return reject(new Error('sdk'));

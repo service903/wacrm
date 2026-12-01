@@ -20,6 +20,14 @@ const tablesWithoutDomainData = new Set([
   // Every ad referral belongs to a contact (contact_id NOT NULL), and the
   // contacts check already refuses an old account that has any.
   "ad_referrals",
+  // Migration 066. Connected pages and payment settings are settings,
+  // not customer data. Leads, payments and calls are created together
+  // with a contact (or a conversation), which the contacts check covers.
+  "facebook_pages",
+  "facebook_leads",
+  "payment_settings",
+  "payments",
+  "calls",
 ]);
 
 function accountScopedTables(): Set<string> {

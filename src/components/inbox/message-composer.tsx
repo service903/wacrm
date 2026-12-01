@@ -23,6 +23,8 @@ import {
   MessageSquareDashed,
   Zap,
   ClipboardList,
+  IndianRupee,
+  PhoneCall,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GatedButton } from "@/components/ui/gated-button";
@@ -57,6 +59,7 @@ import { validateInteractivePayload } from "@/lib/whatsapp/interactive";
 import type { InteractiveMessagePayload, QuickReply } from "@/types";
 import { QuickReplyPicker } from "./quick-reply-picker";
 import { FormPicker } from "./form-picker";
+import { PaymentRequestDialog } from "./payment-request-dialog";
 
 /** Media content types an agent can send from the composer. */
 export type ComposerMediaKind = "image" | "video" | "document" | "audio";
@@ -168,6 +171,18 @@ export function MessageComposer({
   // Interactive-message builder dialog + quick-reply picker.
   const [interactiveOpen, setInteractiveOpen] = useState(false);
   const [formPickerOpen, setFormPickerOpen] = useState(false);
+  const [paymentOpen, setPaymentOpen] = useState(false);
+
+  const askCallPermission = async () => {
+    const res = await fetch("/api/calls/permission", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ conversationId }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) toast.error(data.error ?? t("callPermissionError"));
+    else toast.success(t("callPermissionSent"));
+  };
   const [interactivePayload, setInteractivePayload] =
     useState<InteractiveMessagePayload>(blankButtonsPayload);
   const [savingQuickReply, setSavingQuickReply] = useState(false);
@@ -738,6 +753,14 @@ export function MessageComposer({
                     <ClipboardList className="mr-2 h-4 w-4" />
                     {t("sendForm")}
                   </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setPaymentOpen(true)}>
+                    <IndianRupee className="mr-2 h-4 w-4" />
+                    {t("requestPayment")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => void askCallPermission()}>
+                    <PhoneCall className="mr-2 h-4 w-4" />
+                    {t("askCallPermission")}
+                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setQuickReplyOpen(true)}>
                     <Zap className="mr-2 h-4 w-4" />
                     {t("quickReplies")}
@@ -837,6 +860,13 @@ export function MessageComposer({
         open={quickReplyOpen}
         onOpenChange={setQuickReplyOpen}
         onPick={handlePickQuickReply}
+      />
+
+      {/* WhatsApp payment request. */}
+      <PaymentRequestDialog
+        open={paymentOpen}
+        onOpenChange={setPaymentOpen}
+        conversationId={conversationId}
       />
 
       {/* WhatsApp form (Flow) picker. */}

@@ -27,6 +27,7 @@ import {
   RefreshCw,
   PanelRightOpen,
   PanelRightClose,
+  Phone,
 } from "lucide-react";
 import { format, isToday, isYesterday, differenceInHours } from "date-fns";
 import { useTranslations } from "next-intl";
@@ -75,6 +76,7 @@ import {
 } from "@/lib/inbox/optimistic-messages";
 
 import { formatPhoneDisplay } from "@/lib/phone/format";
+import { requestCall } from "@/lib/calls/call-client";
 const MESSAGE_PAGE_SIZE = 200;
 
 interface ReplyDraft {
@@ -189,6 +191,7 @@ export function MessageThread({
   onToggleContactPanel,
 }: MessageThreadProps) {
   const t = useTranslations("Inbox.messageThread");
+  const tCalls = useTranslations("Calls");
   const tTimer = useTranslations("Inbox.sessionTimer");
   const tQuote = useTranslations("Inbox.replyQuote");
 
@@ -1054,6 +1057,19 @@ export function MessageThread({
         </div>
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
+          {/* WhatsApp voice call (the call manager does the rest). */}
+          {contact?.phone && (
+            <button
+              type="button"
+              onClick={() => requestCall(conversation.id, displayName)}
+              aria-label={tCalls("callButton")}
+              title={tCalls("callButton")}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-emerald-600"
+            >
+              <Phone className="h-3.5 w-3.5" />
+            </button>
+          )}
+
           {/* Contact-panel toggle - desktop only. The contact sidebar
               eats a chunk of horizontal width that crowds the thread on
               smaller laptops; this lets agents reclaim it when they just

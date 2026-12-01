@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ExternalLink, Loader2, Megaphone, MessageSquare } from "lucide-react";
+import { ExternalLink, FileText, Loader2, Megaphone, MessageSquare, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { conversationHref } from "@/lib/notifications/browser-notify";
@@ -11,6 +11,24 @@ import { cn } from "@/lib/utils";
 
 import { formatPhoneDisplay } from "@/lib/phone/format";
 const RANGES = [7, 30, 90, 365] as const;
+
+interface FormLead {
+  id: string;
+  contactId: string | null;
+  page: string | null;
+  form: string | null;
+  name: string | null;
+  phone: string | null;
+  email: string | null;
+  fields: Array<{ label: string; value: string }>;
+  at: string;
+}
+
+interface FormLeadsResponse {
+  total: number;
+  forms: Array<{ name: string; count: number }>;
+  leads: FormLead[];
+}
 
 interface LeadsResponse {
   days: number;
@@ -39,6 +57,18 @@ export default function AdLeadsPage() {
   const [days, setDays] = useState<(typeof RANGES)[number]>(30);
   const [data, setData] = useState<LeadsResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [formLeads, setFormLeads] = useState<FormLeadsResponse | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/facebook/leads?days=${days}`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : { total: 0, forms: [], leads: [] }))
+      .then((body: FormLeadsResponse) => !cancelled && setFormLeads(body))
+      .catch(() => !cancelled && setFormLeads({ total: 0, forms: [], leads: [] }));
+    return () => {
+      cancelled = true;
+    };
+  }, [days]);
 
   useEffect(() => {
     let cancelled = false;
@@ -74,6 +104,7 @@ export default function AdLeadsPage() {
               type="button"
               onClick={() => {
                 setData(null);
+                setFormLeads(null);
                 setDays(d);
               }}
               className={cn(
@@ -93,7 +124,7 @@ export default function AdLeadsPage() {
         <div className="flex justify-center py-16">
           <Loader2 className="h-6 w-6 animate-spin text-primary" />
         </div>
-      ) : data.ads.length === 0 ? (
+      ) : data.ads.length === 0 && (formLeads?.total ?? 0) === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-8 text-center">
           <Megaphone className="mx-auto h-8 w-8 text-muted-foreground" />
           <p className="mt-3 font-medium text-foreground">{t("emptyTitle")}</p>
@@ -101,6 +132,10 @@ export default function AdLeadsPage() {
         </div>
       ) : (
         <>
+          {formLeads && formLeads.total > 0 && <FormLeadsSection data={formLeads} t={t} />}
+
+          {data.ads.length > 0 && (
+          <>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-border bg-card p-4">
               <p className="text-sm text-muted-foreground">{t("totalLeads")}</p>
@@ -174,8 +209,77 @@ export default function AdLeadsPage() {
               ))}
             </ul>
           </section>
+          </>
+          )}
         </>
       )}
     </div>
+  );
+}
+
+function FormLeadsSection({
+  data,
+  t,
+}: {
+  data: FormLeadsResponse;
+  t: ReturnType<typeof useTranslations<"AdLeads">>;
+}) {
+  return (
+    <section className="space-y-3">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-xl border border-border bg-card p-4">
+          <p className="text-sm text-muted-foreground">{t("formLeads")}</p>
+          <p className="mt-1 text-3xl font-semibold text-foreground">{data.total}</p>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-4">
+          <p className="text-sm text-muted-foreground">{t("topForm")}</p>
+          <p className="mt-1 truncate text-lg font-semibold text-foreground">
+            {data.forms[0] ? `${data.forms[0].name} (${data.forms[0].count})` : "-"}
+          </p>
+        </div>
+      </div>
+      <h2 className="text-sm font-semibold text-foreground">{t("formLeadsTitle")}</h2>
+      <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+        {data.leads.slice(0, 100).map((l) => (
+          <li key={l.id} className="px-4 py-3 text-sm">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="font-medium text-foreground [overflow-wrap:anywhere]">
+                  {l.name || formatPhoneDisplay(l.phone) || l.email || t("unknownContact")}
+                </p>
+                <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">
+                  <FileText className="mr-1 inline h-3 w-3" />
+                  {[l.form, l.page].filter(Boolean).join(" · ")} · {new Date(l.at).toLocaleString()}
+                </p>
+              </div>
+              {l.contactId && (
+                <Link
+                  href={`/contacts?open=${encodeURIComponent(l.contactId)}`}
+                  className="inline-flex shrink-0 items-center gap-1 text-xs text-primary hover:underline"
+                >
+                  <UserRound className="h-3.5 w-3.5" />
+                  {t("openContact")}
+                </Link>
+              )}
+            </div>
+            {l.fields.length > 0 && (
+              <details className="mt-1">
+                <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">
+                  {t("answers", { count: l.fields.length })}
+                </summary>
+                <dl className="mt-1 grid gap-x-4 gap-y-1 text-xs sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]">
+                  {l.fields.map((f, i) => (
+                    <div key={i} className="contents">
+                      <dt className="text-muted-foreground [overflow-wrap:anywhere]">{f.label}</dt>
+                      <dd className="text-foreground [overflow-wrap:anywhere]">{f.value || "-"}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

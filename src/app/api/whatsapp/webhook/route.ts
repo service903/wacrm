@@ -32,9 +32,9 @@ import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations
 import { dispatchInboundToFlows } from '@/lib/flows/engine'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
-import { sendInboundMessagePush } from '@/lib/notifications/web-push'
+import { sendInboundMessagePush, sendPushToAccount } from '@/lib/notifications/web-push'
 import { getAccountAccessState, isBlocked } from '@/lib/auth/account-access'
-import { adLabel, parseReferral, saveAdReferral } from '@/lib/ads/referral'
+import { adLabel, ensureNamedTag, parseReferral, saveAdReferral } from '@/lib/ads/referral'
 import type { NotifiableMessage } from '@/lib/notifications/browser-notify'
 import {
   applyBroadcastRecipientStatus,
@@ -45,6 +45,23 @@ import {
   isTemplateWebhookField,
 } from '@/lib/whatsapp/template-webhook'
 import { applyMessageStatus } from '@/lib/whatsapp/message-status-sync'
+import { addContactTagIfAbsent } from '@/lib/contacts/tag-write'
+import {
+  FACEBOOK_LEAD_TAG,
+  fetchFormName,
+  fetchLead,
+  leadContactDetails,
+  parseLeadgenWebhook,
+  type LeadgenEvent,
+} from '@/lib/facebook/lead-ads'
+import {
+  formatRupees,
+  parsePaymentStatus,
+  sendOrderStatus,
+  type PaymentStatusUpdate,
+} from '@/lib/payments/whatsapp-pay'
+import { loadAccountWhatsApp } from '@/lib/whatsapp/account-config'
+import { callLogText, parseCallEvents, type CallEvent } from '@/lib/calls/whatsapp-calls'
 
 // The `after()` callback in POST runs within this route's max duration.
 // Inbound processing can fan out to per-media Meta verification calls, so
@@ -96,7 +113,7 @@ interface WhatsAppMessage {
    * to advance the per-contact run.
    */
   interactive?: {
-    type: 'button_reply' | 'list_reply' | 'nfm_reply'
+    type: 'button_reply' | 'list_reply' | 'nfm_reply' | 'call_permission_reply'
     button_reply?: { id: string; title: string }
     list_reply?: { id: string; title: string; description?: string }
     /**
@@ -105,6 +122,13 @@ interface WhatsAppMessage {
      * `@/lib/whatsapp/forms`.
      */
     nfm_reply?: { response_json?: string; body?: string; name?: string }
+    /** The customer's answer to "Can we call you?". */
+    call_permission_reply?: {
+      response?: 'accept' | 'reject'
+      is_permanent?: boolean
+      expiration_timestamp?: string | number
+      response_source?: string
+    }
   }
   /**
    * Set when the customer taps a QUICK_REPLY button on a *template*
@@ -152,6 +176,8 @@ interface WhatsAppWebhookEntry {
       messages?: WhatsAppMessage[]
       statuses?: Array<{
         id: string
+        /** 'payment' / 'call' for those statuses; absent for messages. */
+        type?: string
         status: string
         timestamp: string
         recipient_id: string
@@ -342,6 +368,18 @@ function metaTimestampToIso(timestamp: string): string | null {
 async function processWebhook(body: { entry?: WhatsAppWebhookEntry[] }) {
   if (!body.entry) return
 
+  // Facebook Lead Ads: a Page webhook from the same Meta app.
+  if ((body as { object?: unknown }).object === 'page') {
+    for (const lead of parseLeadgenWebhook(body)) {
+      try {
+        await processFacebookLead(lead)
+      } catch (err) {
+        console.error('[leads] processing failed:', err)
+      }
+    }
+    return
+  }
+
   for (const entry of body.entry) {
     for (const change of entry.changes) {
       // Template-lifecycle events (status / quality / components
@@ -366,12 +404,32 @@ async function processWebhook(body: { entry?: WhatsAppWebhookEntry[] }) {
 
       const value = change.value
 
+      // WhatsApp voice calls (connect / terminate / call statuses).
+      if (change.field === 'calls') {
+        try {
+          await processCallEvents(value.metadata?.phone_number_id, value)
+        } catch (err) {
+          console.error('[calls] processing failed:', err)
+        }
+        continue
+      }
+
       // Handle status updates
       if (value.statuses) {
         const statusAccountId = await resolveAccountForPhoneNumber(
           value.metadata?.phone_number_id
         )
         for (const status of value.statuses) {
+          const payment = parsePaymentStatus(status)
+          if (payment) {
+            try {
+              await processPaymentStatus(payment, statusAccountId, value.metadata?.phone_number_id)
+            } catch (err) {
+              console.error('[payments] status handling failed:', err)
+            }
+            continue
+          }
+          if (status.type === 'call') continue
           await handleStatusUpdate(status, statusAccountId)
         }
       }
@@ -1287,6 +1345,16 @@ async function parseMessageContent(
       // Use the human-readable title as contentText so the inbox bubble
       // renders the tap legibly ("Existing customer"), and stash the
       // stable id separately so the Flows engine can route on it.
+      if (message.interactive?.type === 'call_permission_reply') {
+        const r = message.interactive.call_permission_reply
+        const text =
+          r?.response === 'accept'
+            ? r.is_permanent
+              ? '📞 Allowed calls from you'
+              : '📞 Allowed calls from you for 7 days'
+            : '📞 Declined calls from you'
+        return { ...empty, contentText: text }
+      }
       const reply =
         message.interactive?.button_reply ?? message.interactive?.list_reply
       if (reply?.id) {
@@ -1577,4 +1645,446 @@ async function findOrCreateConversation(
   }
 
   return { conversation: newConv, created: true }
+}
+
+// ============================================================
+// Shared: a one-line note in a chat (payment received, call log).
+// Stored as an automated ("bot") message so it never opens the
+// customer-service window or triggers automations.
+// ============================================================
+
+async function insertChatNote(args: {
+  conversationId: string
+  /** Stable per event, so a Meta retry doesn't add it twice. */
+  key: string
+  text: string
+  /** Count it as unread and move the chat up (missed calls, payments). */
+  bump: boolean
+}): Promise<void> {
+  const db = supabaseAdmin()
+  const { data: rows, error } = await db
+    .from('messages')
+    .upsert(
+      {
+        conversation_id: args.conversationId,
+        sender_type: 'bot',
+        content_type: 'text',
+        content_text: args.text,
+        message_id: args.key,
+        status: 'delivered',
+      },
+      { onConflict: 'conversation_id,message_id', ignoreDuplicates: true }
+    )
+    .select('id')
+  if (error) {
+    console.error('[webhook] chat note insert failed:', error)
+    return
+  }
+  if (!rows || rows.length === 0) return
+  if (args.bump) {
+    await db.rpc('bump_conversation_on_inbound', {
+      p_conversation_id: args.conversationId,
+      p_last_message_text: args.text,
+    })
+  } else {
+    await db
+      .from('conversations')
+      .update({ last_message_text: args.text, last_message_at: new Date().toISOString() })
+      .eq('id', args.conversationId)
+  }
+}
+
+// ============================================================
+// Facebook Lead Ads (object "page", field "leadgen")
+// ============================================================
+
+async function processFacebookLead(ev: LeadgenEvent) {
+  const db = supabaseAdmin()
+  const { data: page } = await db
+    .from('facebook_pages')
+    .select('id, account_id, page_id, page_name, access_token, connected_by')
+    .eq('page_id', ev.pageId)
+    .maybeSingle()
+  if (!page) {
+    console.warn('[leads] lead for a page that is not connected:', ev.pageId)
+    return
+  }
+  const { data: seen } = await db
+    .from('facebook_leads')
+    .select('id')
+    .eq('leadgen_id', ev.leadgenId)
+    .maybeSingle()
+  if (seen) return
+
+  let pageToken: string
+  try {
+    pageToken = decrypt(page.access_token)
+  } catch {
+    console.error('[leads] page token could not be decrypted:', ev.pageId)
+    return
+  }
+
+  let lead
+  try {
+    lead = await fetchLead({ leadgenId: ev.leadgenId, pageToken })
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err)
+    console.error('[leads] reading the lead failed:', msg)
+    await db.from('facebook_pages').update({ last_error: msg.slice(0, 500) }).eq('id', page.id)
+    return
+  }
+
+  const accountId: string = page.account_id
+  const formId = lead.formId ?? ev.formId
+  const formName = formId ? await fetchFormName({ formId, pageToken }) : null
+  const details = leadContactDetails(lead.fields)
+  const ownerUserId: string | null = page.connected_by
+
+  // Contact: only when the lead left a phone number (contacts need one).
+  let contactId: string | null = null
+  const phone = details.phone ? normalizePhone(details.phone) : ''
+  if (phone.length >= 8 && ownerUserId) {
+    const outcome = await findOrCreateContact(accountId, ownerUserId, {
+      phone,
+      waUserId: null,
+      waParentUserId: null,
+      waUsername: null,
+      name: details.name ?? '',
+    })
+    if (outcome) {
+      contactId = outcome.contact.id
+      const patch: Record<string, string> = {}
+      if (details.email && !outcome.contact.email) patch.email = details.email
+      if (details.name && !outcome.contact.name) patch.name = details.name
+      if (Object.keys(patch).length > 0) {
+        await db.from('contacts').update(patch).eq('id', contactId)
+      }
+      const tagId = await ensureNamedTag(db, {
+        accountId,
+        ownerUserId,
+        name: FACEBOOK_LEAD_TAG,
+        color: '#1877F2',
+      })
+      if (tagId) await addContactTagIfAbsent(db, { accountId, contactId: outcome.contact.id, tagId })
+    }
+  }
+
+  const { data: inserted, error } = await db
+    .from('facebook_leads')
+    .upsert(
+      {
+        account_id: accountId,
+        contact_id: contactId,
+        leadgen_id: ev.leadgenId,
+        page_id: ev.pageId,
+        page_name: page.page_name,
+        form_id: formId,
+        form_name: formName,
+        ad_id: lead.adId ?? ev.adId,
+        full_name: details.name,
+        phone: details.phone,
+        email: details.email,
+        fields: lead.fields,
+        created_at: lead.createdTime ? new Date(lead.createdTime).toISOString() : undefined,
+      },
+      { onConflict: 'leadgen_id', ignoreDuplicates: true }
+    )
+    .select('id')
+  if (error) {
+    console.error('[leads] saving the lead failed:', error)
+    return
+  }
+  if (!inserted || inserted.length === 0) return
+
+  await db
+    .from('facebook_pages')
+    .update({ last_lead_at: new Date().toISOString(), last_error: null })
+    .eq('id', page.id)
+
+  await dispatchWebhookEvent(db, accountId, 'facebook.lead', {
+    lead_id: ev.leadgenId,
+    contact_id: contactId,
+    contact_name: details.name,
+    contact_phone: details.phone,
+    contact_email: details.email,
+    page: page.page_name,
+    form: formName,
+    ad_id: lead.adId ?? ev.adId,
+    answers: Object.fromEntries(lead.fields.map((f) => [f.label, f.value])),
+  })
+
+  const access = await getAccountAccessState(db, accountId)
+  if (!isBlocked(access)) {
+    await sendPushToAccount(db, {
+      accountId,
+      payload: {
+        title: 'New Facebook lead',
+        body: [details.name ?? details.phone ?? details.email ?? 'New lead', formName].filter(Boolean).join(' - '),
+        url: contactId ? `/contacts?open=${encodeURIComponent(contactId)}` : '/ads',
+        conversationId: '',
+      },
+    })
+  }
+}
+
+// ============================================================
+// WhatsApp Payments (statuses[].type === "payment")
+// ============================================================
+
+async function processPaymentStatus(
+  update: PaymentStatusUpdate,
+  accountId: string | null,
+  phoneNumberId: string | undefined
+) {
+  if (!accountId) return
+  const db = supabaseAdmin()
+  const { data: payment } = await db
+    .from('payments')
+    .select('id, status, amount, conversation_id, contact_id, reference_id, description, contact:contacts(name, phone)')
+    .eq('account_id', accountId)
+    .eq('reference_id', update.referenceId)
+    .maybeSingle()
+  if (!payment) {
+    console.warn('[payments] status for an unknown reference:', update.referenceId)
+    return
+  }
+
+  if (update.status === 'failed') {
+    if (payment.status === 'pending') {
+      await db
+        .from('payments')
+        .update({ last_error: update.error ?? 'Payment attempt failed', updated_at: new Date().toISOString() })
+        .eq('id', payment.id)
+    }
+    return
+  }
+  if (update.status !== 'paid' || payment.status === 'paid') return
+
+  const { data: changed } = await db
+    .from('payments')
+    .update({
+      status: 'paid',
+      paid_at: new Date().toISOString(),
+      transaction_id: update.transactionId,
+      method: update.method,
+      last_error: null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', payment.id)
+    .neq('status', 'paid')
+    .select('id')
+  if (!changed || changed.length === 0) return
+
+  const amount = formatRupees(update.amount ?? payment.amount)
+  const method = update.method ? ` (${update.method.toUpperCase()})` : ''
+  if (payment.conversation_id) {
+    await insertChatNote({
+      conversationId: payment.conversation_id,
+      key: `payment:${payment.reference_id}`,
+      text: `✅ Payment received: ${amount}${method} - ref ${payment.reference_id}`,
+      bump: true,
+    })
+  }
+
+  const contact = (Array.isArray(payment.contact) ? payment.contact[0] : payment.contact) as
+    | { name?: string | null; phone?: string | null }
+    | null
+
+  // Tell the customer, so WhatsApp stops showing the order as pending.
+  const { data: settings } = await db
+    .from('payment_settings')
+    .select('auto_confirm')
+    .eq('account_id', accountId)
+    .maybeSingle()
+  if (settings?.auto_confirm !== false && contact?.phone) {
+    const config = await loadAccountWhatsApp(accountId)
+    if (config && (!phoneNumberId || config.phoneNumberId === phoneNumberId)) {
+      try {
+        await sendOrderStatus({
+          phoneNumberId: config.phoneNumberId,
+          accessToken: config.accessToken,
+          to: normalizePhone(contact.phone),
+          referenceId: payment.reference_id,
+          status: 'completed',
+          bodyText: `Payment of ${amount} received. Thank you!`,
+        })
+      } catch (err) {
+        console.error('[payments] order_status send failed:', err)
+      }
+    }
+  }
+
+  await dispatchWebhookEvent(db, accountId, 'payment.received', {
+    reference_id: payment.reference_id,
+    amount_rupees: (update.amount ?? payment.amount) / 100,
+    currency: 'INR',
+    method: update.method,
+    transaction_id: update.transactionId,
+    description: payment.description,
+    contact_id: payment.contact_id,
+    contact_name: contact?.name ?? null,
+    contact_phone: contact?.phone ?? null,
+  })
+
+  await sendPushToAccount(db, {
+    accountId,
+    payload: {
+      title: `Payment received: ${amount}`,
+      body: contact?.name || contact?.phone || payment.reference_id,
+      url: payment.conversation_id ? `/inbox?c=${encodeURIComponent(payment.conversation_id)}` : '/inbox',
+      conversationId: payment.conversation_id ?? '',
+    },
+  })
+}
+
+// ============================================================
+// WhatsApp voice calls (field "calls")
+// ============================================================
+
+async function processCallEvents(phoneNumberId: string | undefined, value: unknown) {
+  const events = parseCallEvents(value)
+  if (events.length === 0) return
+  const accountId = await resolveAccountForPhoneNumber(phoneNumberId)
+  if (!accountId) return
+  const contacts = ((value as { contacts?: WaContactPayload[] }).contacts ?? []) as WaContactPayload[]
+  for (const ev of events) {
+    await processCallEvent(accountId, ev, contacts[0])
+  }
+}
+
+async function processCallEvent(accountId: string, ev: CallEvent, waContact: WaContactPayload | undefined) {
+  const db = supabaseAdmin()
+  const now = new Date().toISOString()
+
+  if (ev.kind === 'connect' && ev.direction === 'inbound') {
+    if (!ev.sdp || ev.sdpType !== 'offer') return
+    const { data: existing } = await db.from('calls').select('id').eq('wa_call_id', ev.callId).maybeSingle()
+    if (existing) return
+
+    const { data: config } = await db
+      .from('whatsapp_config')
+      .select('user_id')
+      .eq('account_id', accountId)
+      .limit(1)
+      .maybeSingle()
+    const identity = resolveInboundIdentity(
+      { from: ev.customerPhone ?? undefined, from_user_id: ev.customerUserId ?? undefined } as never,
+      waContact
+    )
+    let contactId: string | null = null
+    let conversationId: string | null = null
+    let label = identityDisplayName(identity) || ev.customerPhone || 'WhatsApp caller'
+    if (config?.user_id && hasUsableIdentity(identity)) {
+      const outcome = await findOrCreateContact(accountId, config.user_id, identity)
+      if (outcome) {
+        contactId = outcome.contact.id
+        label = outcome.contact.name || label
+        const conv = await findOrCreateConversation(accountId, config.user_id, outcome.contact.id)
+        conversationId = conv?.conversation.id ?? null
+      }
+    }
+
+    const { error } = await db.from('calls').insert({
+      account_id: accountId,
+      contact_id: contactId,
+      conversation_id: conversationId,
+      wa_call_id: ev.callId,
+      direction: 'inbound',
+      status: 'ringing',
+      contact_label: label,
+      sdp_offer: ev.sdp,
+    })
+    if (error) {
+      if (!isUniqueViolation(error)) console.error('[calls] saving incoming call failed:', error)
+      return
+    }
+
+    const access = await getAccountAccessState(db, accountId)
+    if (!isBlocked(access)) {
+      await sendPushToAccount(db, {
+        accountId,
+        ttl: 60,
+        payload: {
+          title: 'Incoming WhatsApp call',
+          body: `${label} is calling. Open the CRM to answer.`,
+          url: conversationId ? `/inbox?c=${encodeURIComponent(conversationId)}` : '/inbox',
+          conversationId: conversationId ?? '',
+        },
+      })
+    }
+    return
+  }
+
+  if (ev.kind === 'connect' && ev.direction === 'outbound') {
+    // Meta's SDP answer for a call we started. The API route may not have
+    // written the row yet, so upsert on the call id.
+    if (!ev.sdp || ev.sdpType !== 'answer') return
+    await db.from('calls').upsert(
+      { account_id: accountId, wa_call_id: ev.callId, direction: 'outbound', sdp_answer: ev.sdp, updated_at: now },
+      { onConflict: 'wa_call_id' }
+    )
+    return
+  }
+
+  if (ev.kind === 'status') {
+    const patch: Record<string, unknown> = { updated_at: now }
+    if (ev.status === 'ACCEPTED') {
+      patch.status = 'in_progress'
+      patch.started_at = now
+    } else if (ev.status === 'REJECTED') {
+      patch.status = 'rejected'
+    } else {
+      return
+    }
+    await db
+      .from('calls')
+      .update(patch)
+      .eq('wa_call_id', ev.callId)
+      .in('status', ['ringing', 'answering', 'in_progress'])
+    return
+  }
+
+  if (ev.kind === 'terminate') {
+    const { data: call } = await db
+      .from('calls')
+      .select('id, status, direction, conversation_id, started_at')
+      .eq('wa_call_id', ev.callId)
+      .maybeSingle()
+    if (!call) return
+    const answered = ev.startedAt !== null || call.status === 'in_progress'
+    const finalStatus = ev.failed
+      ? answered
+        ? 'completed'
+        : 'failed'
+      : answered
+        ? 'completed'
+        : call.status === 'rejected'
+          ? 'rejected'
+          : 'missed'
+    const duration =
+      ev.durationSeconds ??
+      (answered && call.started_at
+        ? Math.max(0, Math.round((Date.now() - Date.parse(call.started_at)) / 1000))
+        : null)
+    const { data: changed } = await db
+      .from('calls')
+      .update({
+        status: finalStatus,
+        ended_at: ev.endedAt ?? now,
+        started_at: ev.startedAt ?? call.started_at,
+        duration_seconds: answered ? duration : null,
+        error: ev.error,
+        updated_at: now,
+      })
+      .eq('id', call.id)
+      .not('status', 'in', '(completed,missed,failed)')
+      .select('id')
+    if (!changed || changed.length === 0 || !call.conversation_id) return
+    await insertChatNote({
+      conversationId: call.conversation_id,
+      key: `call:${ev.callId}`,
+      text: callLogText({ direction: call.direction, status: finalStatus, durationSeconds: answered ? duration : null }),
+      bump: call.direction === 'inbound' && finalStatus !== 'completed',
+    })
+  }
 }

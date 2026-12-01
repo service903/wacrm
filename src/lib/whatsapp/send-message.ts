@@ -37,6 +37,8 @@ import {
 } from '@/lib/whatsapp/interactive';
 import { decrypt, encrypt, isLegacyFormat } from '@/lib/whatsapp/encryption';
 import { formFlowToken } from '@/lib/whatsapp/forms';
+import { sendOrderDetails } from '@/lib/payments/whatsapp-pay';
+import { sendCallPermissionRequest } from '@/lib/calls/whatsapp-calls';
 import { supabaseAdmin } from '@/lib/flows/admin-client';
 import {
   phoneVariants,
@@ -375,6 +377,26 @@ export async function sendMessageToConversation(
     }
     if (messageType === 'interactive') {
       const p = interactivePayload!;
+      if (p.kind === 'payment') {
+        const result = await sendOrderDetails({
+          phoneNumberId: config.phone_number_id,
+          accessToken,
+          to: phone,
+          payload: p,
+          contextMessageId,
+        });
+        return result.messageId;
+      }
+      if (p.kind === 'call_permission') {
+        const result = await sendCallPermissionRequest({
+          phoneNumberId: config.phone_number_id,
+          accessToken,
+          to: phone,
+          bodyText: p.body,
+          contextMessageId,
+        });
+        return result.messageId;
+      }
       if (p.kind === 'flow') {
         const result = await sendInteractiveFlow({
           phoneNumberId: config.phone_number_id,

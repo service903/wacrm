@@ -1,10 +1,13 @@
 import {
   Coins,
+  IndianRupee,
   FileText,
   Inbox,
   KeyRound,
   LayoutGrid,
+  Megaphone,
   Palette,
+  PhoneCall,
   PlugZap,
   Sheet,
   Shield,
@@ -36,6 +39,9 @@ export const SETTINGS_SECTIONS = [
   'deals',
   'members',
   'google-sheets',
+  'facebook-leads',
+  'payments',
+  'calls',
   'api',
 ] as const;
 
@@ -64,6 +70,9 @@ export const SECTION_META: Record<SettingsSection, SectionMeta> = {
   deals: { id: 'deals', label: 'Deals & currency', icon: Coins, group: 'workspace' },
   members: { id: 'members', label: 'Team members', icon: UsersRound, group: 'workspace' },
   'google-sheets': { id: 'google-sheets', label: 'Google Sheets', icon: Sheet, group: 'workspace' },
+  'facebook-leads': { id: 'facebook-leads', label: 'Facebook Lead Ads', icon: Megaphone, group: 'workspace' },
+  payments: { id: 'payments', label: 'Payments', icon: IndianRupee, group: 'workspace' },
+  calls: { id: 'calls', label: 'Voice calls', icon: PhoneCall, group: 'workspace' },
   api: { id: 'api', label: 'API keys', icon: KeyRound, group: 'workspace' },
 };
 

@@ -72,19 +72,28 @@ export function adLabel(ref: Pick<AdReferral, "headline" | "sourceId" | "sourceT
 }
 
 /** The account's "From ad" tag, created on first use. */
-async function ensureAdTag(db: SupabaseClient, accountId: string, ownerUserId: string): Promise<string | null> {
+function ensureAdTag(db: SupabaseClient, accountId: string, ownerUserId: string): Promise<string | null> {
+  return ensureNamedTag(db, { accountId, ownerUserId, name: AD_LEAD_TAG, color: AD_LEAD_TAG_COLOR });
+}
+
+/** An account tag by name (case-insensitive), created on first use. */
+export async function ensureNamedTag(
+  db: SupabaseClient,
+  args: { accountId: string; ownerUserId: string; name: string; color: string },
+): Promise<string | null> {
+  const { accountId, ownerUserId, name: tagName, color } = args;
   const { data: existing } = await db
     .from("tags")
     .select("id")
     .eq("account_id", accountId)
-    .ilike("name", AD_LEAD_TAG)
+    .ilike("name", tagName)
     .limit(1)
     .maybeSingle();
   if (existing?.id) return existing.id as string;
 
   const { data: created, error } = await db
     .from("tags")
-    .insert({ account_id: accountId, user_id: ownerUserId, name: AD_LEAD_TAG, color: AD_LEAD_TAG_COLOR })
+    .insert({ account_id: accountId, user_id: ownerUserId, name: tagName, color })
     .select("id")
     .single();
   if (error || !created) {
@@ -93,7 +102,7 @@ async function ensureAdTag(db: SupabaseClient, accountId: string, ownerUserId: s
       .from("tags")
       .select("id")
       .eq("account_id", accountId)
-      .ilike("name", AD_LEAD_TAG)
+      .ilike("name", tagName)
       .limit(1)
       .maybeSingle();
     return (again?.id as string) ?? null;
