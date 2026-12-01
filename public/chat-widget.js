@@ -96,8 +96,38 @@
   wrap.appendChild(a);
   root.appendChild(wrap);
 
+  // Sit above bars fixed to the bottom of the page (cookie banners,
+  // sticky footers) so the button never hides their buttons.
+  function bottomBarTop() {
+    if (!document.elementsFromPoint) return null;
+    var x = left ? 40 : window.innerWidth - 40;
+    var y = window.innerHeight - 30;
+    var stack = document.elementsFromPoint(x, y);
+    for (var i = 0; i < stack.length; i++) {
+      var el = stack[i];
+      if (el === host || el === document.body || el === document.documentElement) continue;
+      for (var node = el; node && node !== document.body; node = node.parentElement) {
+        var pos = window.getComputedStyle(node).position;
+        if (pos === "fixed" || pos === "sticky") {
+          var top = node.getBoundingClientRect().top;
+          return top > window.innerHeight * 0.5 ? top : null;
+        }
+      }
+    }
+    return null;
+  }
+
+  function adjust() {
+    var top = bottomBarTop();
+    var bottom = top === null ? 20 : Math.round(window.innerHeight - top + 12);
+    wrap.style.bottom = bottom + "px";
+  }
+
   function mount() {
     document.body.appendChild(host);
+    adjust();
+    setInterval(adjust, 1500);
+    window.addEventListener("resize", adjust);
   }
   if (document.body) mount();
   else document.addEventListener("DOMContentLoaded", mount);
