@@ -30,6 +30,14 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { createClient } from "@/lib/supabase/server";
 import { hasMinRole, isAccountRole, type AccountRole } from "./roles";
+import {
+  accessStateOf,
+  blockedMessage,
+  isBlocked,
+  type AccessFields,
+  type AccessState,
+} from "./account-access";
+import { isPlatformAdminEmail } from "./platform";
 import { getT } from "@/lib/i18n/translate";
 
 const t = getT("LibErrors.auth");
@@ -58,6 +66,19 @@ export class ForbiddenError extends Error {
 }
 
 /**
+ * The account is paused or its access period ended (migration 064).
+ * A ForbiddenError, so `toErrorResponse` maps it to 403 with the
+ * customer-facing message; `code` lets the UI tell it apart.
+ */
+export class AccountBlockedError extends ForbiddenError {
+  readonly code = "account_blocked" as const;
+  constructor(readonly state: AccessState) {
+    super(blockedMessage(state));
+    this.name = "AccountBlockedError";
+  }
+}
+
+/**
  * Convert one of the typed errors above (or anything else) into a
  * `NextResponse`. Routes can do:
  *
@@ -70,6 +91,12 @@ export class ForbiddenError extends Error {
  * server internals out of the wire.
  */
 export function toErrorResponse(err: unknown): NextResponse {
+  if (err instanceof AccountBlockedError) {
+    return NextResponse.json(
+      { error: err.message, code: err.code, state: err.state },
+      { status: err.status },
+    );
+  }
   if (err instanceof UnauthorizedError || err instanceof ForbiddenError) {
     return NextResponse.json({ error: err.message }, { status: err.status });
   }
@@ -92,6 +119,13 @@ export interface AccountContext {
   role: AccountRole;
   /** Lightweight account meta — id + name. */
   account: { id: string; name: string };
+  /** Pause / end-date state (migration 064). */
+  access: {
+    state: AccessState;
+    accessUntil: string | null;
+    /** Platform operators are never locked out of their own account. */
+    isPlatformAdmin: boolean;
+  };
 }
 
 /**
@@ -106,7 +140,12 @@ export interface AccountContext {
  * Use `requireRole(min)` instead when the route also needs a
  * minimum-role check — it's a thin wrapper over this.
  */
-export async function getCurrentAccount(): Promise<AccountContext> {
+export async function getCurrentAccount(
+  opts: {
+    /** Resolve even when the account is paused / expired (the paused screen itself). */
+    allowBlocked?: boolean;
+  } = {},
+): Promise<AccountContext> {
   const supabase = await createClient();
 
   const {
@@ -150,9 +189,11 @@ export async function getCurrentAccount(): Promise<AccountContext> {
   // and takes down the entire account context (issue #294). A lookup by
   // id needs no relationship inference and is gated by the same accounts
   // RLS, so it stays robust against cache staleness and older schemas.
+  // `*` rather than a column list so this keeps working before migration
+  // 064 adds the access columns (they then read as absent → active).
   const { data: account, error: accountErr } = await supabase
     .from("accounts")
-    .select("id, name")
+    .select("*")
     .eq("id", data.account_id)
     .maybeSingle();
 
@@ -166,12 +207,26 @@ export async function getCurrentAccount(): Promise<AccountContext> {
     throw new ForbiddenError(t("notLinked"));
   }
 
+  const state = accessStateOf(account as AccessFields);
+  const isPlatformAdmin = isPlatformAdminEmail(
+    user.email,
+    Boolean(user.email_confirmed_at || user.confirmed_at),
+  );
+  if (isBlocked(state) && !isPlatformAdmin && !opts.allowBlocked) {
+    throw new AccountBlockedError(state);
+  }
+
   return {
     supabase,
     userId: user.id,
     accountId: data.account_id,
     role: data.account_role,
     account: { id: account.id, name: account.name },
+    access: {
+      state,
+      accessUntil: (account as AccessFields).access_until ?? null,
+      isPlatformAdmin,
+    },
   };
 }
 

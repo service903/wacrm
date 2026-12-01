@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { NotPlatformAdminError, requirePlatformAdmin } from '@/lib/auth/platform';
 import { supabaseServiceRole } from '@/lib/supabase/admin';
+import { accessStateOf, type AccessState } from '@/lib/auth/account-access';
 
 export interface PlatformAccountRow {
   id: string;
@@ -12,6 +13,10 @@ export interface PlatformAccountRow {
   members: number;
   whatsappConnected: boolean;
   isYours: boolean;
+  /** Pause / end date (migration 064). */
+  access: AccessState;
+  accessUntil: string | null;
+  suspendedReason: string | null;
 }
 
 /**
@@ -25,7 +30,8 @@ export async function GET() {
     const db = supabaseServiceRole();
 
     const [accountsRes, profilesRes, waRes] = await Promise.all([
-      db.from('accounts').select('id, name, owner_user_id, created_at').order('created_at'),
+      // `*` so the list still loads before migration 064 adds the access columns.
+      db.from('accounts').select('*').order('created_at'),
       db.from('profiles').select('account_id, user_id, full_name, email'),
       db.from('whatsapp_config').select('account_id, status'),
     ]);
@@ -50,6 +56,9 @@ export async function GET() {
         members: members.length,
         whatsappConnected: connected.has(a.id),
         isYours: a.id === myAccountId,
+        access: accessStateOf(a),
+        accessUntil: a.access_until ?? null,
+        suspendedReason: a.suspended_reason ?? null,
       };
     });
 

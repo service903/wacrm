@@ -69,11 +69,16 @@
     "switchMode": "Cambiar al modo {mode}"
   },
   "AccountAccess": {
-    "unlinkedTitle": "Este usuario no está vinculado a una cuenta",
-    "unlinkedBody": "Nada de lo que cambies se guardará mientras esto no se resuelva: la base de datos rechaza toda escritura de un usuario sin cuenta ni rol. Si te invitaron a un equipo, pide al propietario que reenvíe la invitación. En una instalación propia, verifica que la migración de bootstrap de la cuenta se haya ejecutado para este usuario.",
-    "errorTitle": "No se pudieron cargar tus permisos",
-    "errorBody": "El rol de tu cuenta no se cargó, así que toda acción se trata como de solo lectura y los cambios no se guardarán. Revisa tu conexión e inténtalo de nuevo.",
-    "retry": "Reintentar"
+    "pausedTitle": "Your account is paused",
+    "pausedBody": "Legalright has paused this account, so the CRM can't be used right now.",
+    "expiredTitle": "Your access period has ended",
+    "expiredBody": "Your trial or paid period for Legalright CRM is over. Renew to continue.",
+    "dataSafe": "Your contacts, chats and settings are safe, and incoming WhatsApp messages are still being saved.",
+    "contact": "Contact Legalright",
+    "contactLink": "https://wa.me/919074511603",
+    "signOut": "Sign out",
+    "endsSoon": "Your Legalright CRM access ends in {days, plural, =0 {less than a day} =1 {1 day} other {# days}} ({date}).",
+    "renew": "Renew"
   },
   "Dashboard": {
     "activityFeed": {

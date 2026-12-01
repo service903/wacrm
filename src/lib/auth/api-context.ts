@@ -35,6 +35,7 @@ import { hashApiKey, looksLikeApiKey } from '@/lib/api-keys/keys';
 import { hasScope, type ApiScope } from '@/lib/api-keys/scopes';
 import { forbidden, rateLimited, unauthorized } from '@/lib/api/v1/respond';
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit';
+import { blockedMessage, getAccountAccessState, isBlocked } from './account-access';
 
 export interface ApiKeyContext {
   /** Discriminant — lets shared logic tell key auth from cookie auth. */
@@ -101,6 +102,12 @@ export async function requireApiKey(
 
   if (scope && !hasScope(row.scopes, scope)) {
     throw forbidden(`This API key is missing the '${scope}' scope`);
+  }
+
+  // A paused / expired account can't use the API either (migration 064).
+  const state = await getAccountAccessState(supabaseAdmin(), row.account_id);
+  if (isBlocked(state)) {
+    throw forbidden(blockedMessage(state));
   }
 
   touchLastUsed(row.id);

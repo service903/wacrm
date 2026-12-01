@@ -33,6 +33,7 @@ import { dispatchInboundToFlows } from '@/lib/flows/engine'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import { sendInboundMessagePush } from '@/lib/notifications/web-push'
+import { getAccountAccessState, isBlocked } from '@/lib/auth/account-access'
 import type { NotifiableMessage } from '@/lib/notifications/browser-notify'
 import {
   applyBroadcastRecipientStatus,
@@ -808,6 +809,22 @@ async function processMessage(
   // so the broadcast's `replied_count` advances (via the aggregate
   // trigger installed in migration 003).
   await flagBroadcastReplyIfAny(accountId, contactRecord.id)
+
+  // Paused / expired account (migration 064): the message is stored so
+  // nothing is lost, but no push, bots, automations, AI or outgoing
+  // webhooks run until the operator restores access.
+  if (isBlocked(await getAccountAccessState(supabaseAdmin(), accountId))) {
+    if (form) {
+      await saveFormResponse(supabaseAdmin(), {
+        accountId,
+        contactId: contactRecord.id,
+        conversationId: conversation.id,
+        messageId: insertedRows[0].id,
+        form,
+      })
+    }
+    return
+  }
 
   // Phone notification (Web Push) for team members who turned it on in
   // the installed app. Sent before flows / automations / AI so the alert

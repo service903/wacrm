@@ -20,10 +20,13 @@ import { NoSearchResults, SearchInput } from '@/components/ui/search-input';
 import { confirmationMatches } from '@/lib/accounts/delete-account';
 import { filterBySearch } from '@/lib/search/match';
 import type { PlatformAccountRow } from '@/app/api/platform/accounts/route';
+import { SignupControls } from '@/components/platform/signup-controls';
+import { AccessBadge, AccountAccessControls } from '@/components/platform/account-access-controls';
 
 /**
- * Operator page: every customer account on this Legalright CRM, with the
- * option to permanently delete one (e.g. when a customer leaves).
+ * Operator page: who may sign up, and every customer account on this
+ * Legalright CRM — pause / resume it, set its access end date, or
+ * permanently delete it (e.g. when a customer leaves).
  * Only for emails listed in PLATFORM_ADMIN_EMAILS; everyone else gets a
  * "not found" message. Operator-facing, so English only.
  */
@@ -105,6 +108,8 @@ export default function PlatformPage() {
         </p>
       </div>
 
+      <SignupControls />
+
       {accounts === null ? (
         <div className="flex h-40 items-center justify-center">
           <Loader2 className="size-5 animate-spin text-primary" />
@@ -123,12 +128,13 @@ export default function PlatformPage() {
               {visible.map((a) => (
                 <li
                   key={a.id}
-                  className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-start sm:justify-between"
                 >
-                  <div className="min-w-0 space-y-1">
+                  <div className="min-w-0 space-y-2">
                     <p className="flex flex-wrap items-center gap-2 font-medium text-foreground [overflow-wrap:anywhere]">
                       {a.name}
                       {a.isYours && <Badge variant="secondary">Your account</Badge>}
+                      {!a.isYours && <AccessBadge state={a.access} accessUntil={a.accessUntil} />}
                       <Badge variant={a.whatsappConnected ? 'default' : 'outline'}>
                         {a.whatsappConnected ? 'WhatsApp connected' : 'WhatsApp not connected'}
                       </Badge>
@@ -138,6 +144,15 @@ export default function PlatformPage() {
                       member{a.members === 1 ? '' : 's'} · since{' '}
                       {new Date(a.createdAt).toLocaleDateString()}
                     </p>
+                    {!a.isYours && (
+                      <AccountAccessControls
+                        accountId={a.id}
+                        accountName={a.name}
+                        state={a.access}
+                        accessUntil={a.accessUntil}
+                        onChanged={load}
+                      />
+                    )}
                   </div>
                   {!a.isYours && (
                     <Button
