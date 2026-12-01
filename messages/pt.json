@@ -43,7 +43,8 @@
     "menuSettings": "Configurações",
     "menuSignOut": "Sair",
     "customers": "Clientes",
-    "forms": "Forms"
+    "forms": "Forms",
+    "adLeads": "Ad leads"
   },
   "Header": {
     "dashboard": "Painel",
@@ -2011,7 +2012,8 @@
       "deals": "Negócios e moeda",
       "inbox": "Caixa de entrada",
       "members": "Membros da equipe",
-      "api": "Chaves de API"
+      "api": "Chaves de API",
+      "google-sheets": "Google Sheets"
     },
     "groups": {
       "account": "Conta",
@@ -3138,5 +3140,69 @@
       "uploadFile": "Upload document",
       "takePhoto": "Take or choose photo"
     }
+  },
+  "AdLeads": {
+    "title": "Ad leads",
+    "subtitle": "Customers who messaged you after tapping a Facebook or Instagram ad (Click-to-WhatsApp).",
+    "lastDays": "{days} days",
+    "loadError": "Could not load ad leads.",
+    "emptyTitle": "No ad leads in this period",
+    "emptyBody": "In Meta Ads Manager, create an ad with the WhatsApp button (Engagement or Sales objective, message destination: WhatsApp) using this number. Everyone who messages from it appears here, tagged \"From ad\".",
+    "totalLeads": "Leads from ads",
+    "adsWithLeads": "Ads that brought leads",
+    "byAd": "Leads per ad",
+    "ad": "Ad",
+    "post": "Post",
+    "lastLead": "last lead {date}",
+    "leads": "{count, plural, =1 {lead} other {leads}}",
+    "viewAd": "View ad",
+    "recentLeads": "Recent leads",
+    "unknownContact": "Unknown contact",
+    "openChat": "Open chat",
+    "cameFromAd": "Came from ad"
+  },
+  "GoogleSheets": {
+    "title": "Google Sheets",
+    "description": "Send new contacts, form answers, ad leads and messages to a Google Sheet automatically, one row each. Takes about 3 minutes to set up.",
+    "adminOnly": "Only admins can connect Google Sheets.",
+    "step1Title": "Create a Google Sheet",
+    "step1Link": "Open a new blank sheet",
+    "step2Title": "Add the Legalright script",
+    "step2Body": "In the sheet, open Extensions → Apps Script. Delete the sample code, paste the script, and click Save (💾).",
+    "copyScript": "Copy script",
+    "copied": "Copied",
+    "scriptCopied": "Script copied. Paste it into Apps Script.",
+    "copyFailed": "Could not copy. Select the script text and copy it by hand.",
+    "scriptKeyNote": "The script contains a private key for this setup. Don't share it.",
+    "step3Title": "Publish it as a web app",
+    "step3a": "Click Deploy → New deployment, then the gear ⚙ → Web app.",
+    "step3b": "Set Execute as: Me, and Who has access: Anyone.",
+    "step3c": "Click Deploy, then Authorize access and allow it with your Google account (choose Advanced → Go to project if Google warns).",
+    "step3d": "Copy the Web app URL that Google shows.",
+    "step4Title": "Connect it here",
+    "urlLabel": "Web app URL",
+    "whatToSend": "What to send to the sheet",
+    "tabName": "Tab: {tab}",
+    "events": {
+      "contact.created": "New contacts (first-time WhatsApp senders)",
+      "form.submitted": "WhatsApp form answers",
+      "ad.lead": "Leads from Click-to-WhatsApp ads",
+      "message.received": "Every incoming message (busy accounts: many rows)"
+    },
+    "connect": "Connect sheet",
+    "connectError": "Could not connect the sheet.",
+    "connectedWithTest": "Connected. A test row was added to the \"Connection test\" tab.",
+    "connectedNoTest": "Connected, but the test row didn't arrive. Check the deployment (Who has access: Anyone) and that you pasted the script copied from this page, then click Send test row.",
+    "connectedTitle": "Connected sheets",
+    "noneYet": "No sheets connected yet.",
+    "working": "Working",
+    "hasErrors": "{count} failed {count, plural, =1 {row} other {rows}}",
+    "stopped": "Stopped after errors",
+    "lastRow": "last row {date}",
+    "sendTest": "Send test row",
+    "testSent": "Test row sent. Check the \"Connection test\" tab.",
+    "testFailed": "The test row didn't arrive. Check the deployment settings.",
+    "remove": "Disconnect",
+    "removeError": "Could not disconnect the sheet."
   }
 }

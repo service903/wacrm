@@ -17,6 +17,9 @@ const tablesWithoutDomainData = new Set([
   // Per-device notification endpoints, not business data; they follow
   // the user to the new account on the next page load.
   "push_subscriptions",
+  // Every ad referral belongs to a contact (contact_id NOT NULL), and the
+  // contacts check already refuses an old account that has any.
+  "ad_referrals",
 ]);
 
 function accountScopedTables(): Set<string> {

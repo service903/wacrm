@@ -1,5 +1,6 @@
 "use client";
 
+import { ContactAdSource } from "@/components/contacts/contact-ad-source";
 import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -182,6 +183,11 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
                 <span className="truncate">{contact.email}</span>
               </div>
             )}
+          </div>
+
+          {/* Which Click-to-WhatsApp ad brought them (if any). */}
+          <div className="px-1">
+            <ContactAdSource contactId={contact.id} compact />
           </div>
 
           {/* Divider */}

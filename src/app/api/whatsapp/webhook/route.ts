@@ -34,6 +34,7 @@ import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import { sendInboundMessagePush } from '@/lib/notifications/web-push'
 import { getAccountAccessState, isBlocked } from '@/lib/auth/account-access'
+import { adLabel, parseReferral, saveAdReferral } from '@/lib/ads/referral'
 import type { NotifiableMessage } from '@/lib/notifications/browser-notify'
 import {
   applyBroadcastRecipientStatus,
@@ -116,6 +117,11 @@ interface WhatsAppMessage {
   button?: { text?: string; payload?: string }
   /** Present when the customer swipe-replies to one of our messages. */
   context?: { id: string }
+  /**
+   * Present on the first message after the customer tapped a
+   * Click-to-WhatsApp ad or boosted post — see `@/lib/ads/referral`.
+   */
+  referral?: Record<string, unknown>
 }
 
 /** One entry of a failed status's `errors` array, as Meta sends it. */
@@ -810,6 +816,20 @@ async function processMessage(
   // trigger installed in migration 003).
   await flagBroadcastReplyIfAny(accountId, contactRecord.id)
 
+  // Click-to-WhatsApp ad: remember which ad brought this customer and
+  // tag them "From ad" (stored even for a paused account — it's data).
+  const adReferral = parseReferral(message.referral)
+  if (adReferral) {
+    await saveAdReferral(supabaseAdmin(), {
+      accountId,
+      contactId: contactRecord.id,
+      conversationId: conversation.id,
+      messageId: insertedRows[0].id,
+      ownerUserId: configOwnerUserId,
+      referral: adReferral,
+    })
+  }
+
   // Paused / expired account (migration 064): the message is stored so
   // nothing is lost, but no push, bots, automations, AI or outgoing
   // webhooks run until the operator restores access.
@@ -1011,13 +1031,50 @@ async function processMessage(
   // when the account has no matching endpoint and never throws.
   // (conversation.created is emitted earlier, right after the thread is
   // opened.)
+  const contactSummary = {
+    contact_id: contactRecord.id,
+    contact_name: contactRecord.name ?? null,
+    contact_phone: contactRecord.phone ?? null,
+  }
   await dispatchWebhookEvent(supabaseAdmin(), accountId, 'message.received', {
     conversation_id: conversation.id,
     contact_id: contactRecord.id,
+    contact_name: contactSummary.contact_name,
+    contact_phone: contactSummary.contact_phone,
     whatsapp_message_id: message.id,
     content_type: contentType,
     text: contentText,
   })
+
+  // Lead-capture events (Google Sheets and other integrations).
+  if (contactOutcome.wasCreated) {
+    await dispatchWebhookEvent(supabaseAdmin(), accountId, 'contact.created', {
+      ...contactSummary,
+      first_message: contentText,
+      source: adReferral ? 'ad' : 'whatsapp',
+      ad: adReferral ? adLabel(adReferral) : null,
+    })
+  }
+  if (adReferral) {
+    await dispatchWebhookEvent(supabaseAdmin(), accountId, 'ad.lead', {
+      ...contactSummary,
+      conversation_id: conversation.id,
+      ad: adLabel(adReferral),
+      ad_id: adReferral.sourceId,
+      ad_type: adReferral.sourceType,
+      ad_url: adReferral.sourceUrl,
+      first_message: contentText,
+    })
+  }
+  if (form) {
+    await dispatchWebhookEvent(supabaseAdmin(), accountId, 'form.submitted', {
+      ...contactSummary,
+      conversation_id: conversation.id,
+      form: form.formName,
+      answers: Object.fromEntries(form.answers.map((a) => [a.label, a.value])),
+      files: Object.fromEntries(form.files.map((f) => [f.label, f.url])),
+    })
+  }
 }
 
 async function parseMessageContent(
