@@ -23,6 +23,7 @@ import { GoogleSheetsSettings } from '@/components/settings/google-sheets-settin
 import { FacebookLeadsSettings } from '@/components/settings/facebook-leads-settings';
 import { PaymentsSettings } from '@/components/settings/payments-settings';
 import { CallsSettings } from '@/components/settings/calls-settings';
+import { ChatWidgetSettings } from '@/components/settings/chat-widget-settings';
 import {
   resolveSection,
   type SettingsSection,
@@ -90,6 +91,7 @@ function SettingsPageInner() {
     'facebook-leads': <FacebookLeadsSettings />,
     payments: <PaymentsSettings />,
     calls: <CallsSettings />,
+    'website-qr': <ChatWidgetSettings />,
     api: <ApiKeysSettings />,
   };
 

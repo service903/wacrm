@@ -9,6 +9,7 @@ import {
   Palette,
   PhoneCall,
   PlugZap,
+  QrCode,
   Sheet,
   Shield,
   Tags,
@@ -42,6 +43,7 @@ export const SETTINGS_SECTIONS = [
   'facebook-leads',
   'payments',
   'calls',
+  'website-qr',
   'api',
 ] as const;
 
@@ -73,6 +75,7 @@ export const SECTION_META: Record<SettingsSection, SectionMeta> = {
   'facebook-leads': { id: 'facebook-leads', label: 'Facebook Lead Ads', icon: Megaphone, group: 'workspace' },
   payments: { id: 'payments', label: 'Payments', icon: IndianRupee, group: 'workspace' },
   calls: { id: 'calls', label: 'Voice calls', icon: PhoneCall, group: 'workspace' },
+  'website-qr': { id: 'website-qr', label: 'Website & QR', icon: QrCode, group: 'workspace' },
   api: { id: 'api', label: 'API keys', icon: KeyRound, group: 'workspace' },
 };
 

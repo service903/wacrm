@@ -2022,7 +2022,8 @@
       "google-sheets": "Google Sheets",
       "facebook-leads": "Facebook Lead Ads",
       "payments": "Payments",
-      "calls": "Voice calls"
+      "calls": "Voice calls",
+      "website-qr": "Website & QR"
     },
     "groups": {
       "account": "계정",
@@ -3349,5 +3350,42 @@
     "permissionSent": "Call permission request sent.",
     "permissionFailed": "Could not send the call permission request.",
     "callButton": "WhatsApp call"
+  },
+  "ChatWidget": {
+    "linkTitle": "Your WhatsApp chat link",
+    "linkDesc": "A link that opens a WhatsApp chat with your business, with a message already typed in.",
+    "phoneLabel": "WhatsApp business number",
+    "phoneInvalid": "Enter the full number with country code, for example +91 90745 11603.",
+    "textLabel": "Message typed in for the customer",
+    "defaultText": "Hi, I would like to know more about your services.",
+    "copyLink": "Copy link",
+    "tryIt": "Try it",
+    "linkUses": "Use it in Instagram and Facebook bios, email signatures, Google Business Profile, SMS and ads.",
+    "copied": "Copied.",
+    "copyFailed": "Could not copy. Select the text and copy it by hand.",
+    "qrTitle": "QR code",
+    "qrDesc": "Customers scan it with their phone camera and land straight in your WhatsApp chat.",
+    "qrAlt": "QR code that opens your WhatsApp chat",
+    "downloadQr": "Download QR code",
+    "qrUses": "Print it on visiting cards, brochures, posters, invoices or the office reception desk.",
+    "widgetTitle": "\"Chat with us\" button for your website",
+    "widgetDesc": "A floating WhatsApp button on every page of your website. Visitors tap it and start a chat with you.",
+    "buttonLabel": "Button text",
+    "buttonLabelPlaceholder": "Leave empty for the icon only",
+    "defaultLabel": "Chat with us",
+    "colorLabel": "Button colour",
+    "resetColor": "WhatsApp green",
+    "greetingToggle": "Show a greeting bubble",
+    "greetingHint": "Pops up above the button after 3 seconds.",
+    "defaultGreeting": "Hi! Have a question? Chat with us on WhatsApp.",
+    "bottomRight": "Bottom right",
+    "bottomLeft": "Bottom left",
+    "previewNote": "Preview - this is how the button looks on your website.",
+    "codeTitle": "Code to add to your website",
+    "copyCode": "Copy code",
+    "howAnySite": "Any website: paste the code at the very end of the page body (just before the closing body tag), or in the site's \"custom code / footer scripts\" setting.",
+    "howOdoo": "Odoo website: Website > Configuration > Settings > Custom Code (end of body), paste and save.",
+    "howWordpress": "WordPress: use a plugin such as \"Insert Headers and Footers\" and paste it in the footer.",
+    "needPhone": "Enter your WhatsApp number above to get the code."
   }
 }

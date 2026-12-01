@@ -156,6 +156,12 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // The website chat button is loaded by other sites; let them
+        // cache it for an hour.
+        source: "/chat-widget.js",
+        headers: [{ key: "Cache-Control", value: "public, max-age=3600" }],
+      },
+      {
         // Security headers on every response, including /_next/static
         // assets (nosniff matters there) and /api/* (HSTS + referrer-
         // policy don't hurt).
