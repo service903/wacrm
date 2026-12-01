@@ -23,6 +23,7 @@ import { format } from "date-fns";
 import { useTranslations } from "next-intl";
 import { contactHandle } from "@/lib/whatsapp/wa-identity";
 
+import { formatPhoneDisplay } from "@/lib/phone/format";
 interface ContactSidebarProps {
   contact: Contact | null;
 }
@@ -132,7 +133,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
     );
   }
 
-  const displayName = contact.name || contactHandle(contact);
+  const displayName = contact.name || formatPhoneDisplay(contactHandle(contact));
   const initials = displayName.charAt(0).toUpperCase();
 
   return (
@@ -168,7 +169,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
             >
               <Phone className="h-4 w-4 text-muted-foreground" />
               <span className="flex-1 text-left">
-                {contactHandle(contact)}
+                {formatPhoneDisplay(contactHandle(contact))}
               </span>
               {copied ? (
                 <Check className="h-3 w-3 text-primary" />

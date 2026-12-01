@@ -17,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ModeToggle } from "@/components/layout/mode-toggle";
+import { cn } from "@/lib/utils";
 
 const pageTitles: Record<string, string> = {
   "/dashboard": "dashboard",
@@ -27,10 +28,30 @@ const pageTitles: Record<string, string> = {
   "/broadcasts": "broadcasts",
   "/automations": "automations",
   "/flows": "flows",
+  "/forms": "forms",
+  "/ads": "adLeads",
   "/agents": "aiAgents",
   "/platform": "platform",
   "/settings": "settings",
 };
+
+/**
+ * List pages that already show their own large heading. On desktop the
+ * header leaves the title out there, so the name isn't shown twice; on
+ * phones the header keeps it (the page heading may be scrolled away).
+ */
+const PAGES_WITH_OWN_HEADING = new Set([
+  "/ads",
+  "/agents",
+  "/automations",
+  "/broadcasts",
+  "/contacts",
+  "/flows",
+  "/forms",
+  "/notifications",
+  "/platform",
+  "/settings",
+]);
 
 function getPageTitleKey(pathname: string): string {
   if (pageTitles[pathname]) return pageTitles[pathname];
@@ -71,7 +92,12 @@ export function Header({ onOpenSidebar }: HeaderProps) {
         >
           <Menu className="h-5 w-5" />
         </button>
-        <h1 className="truncate text-base font-semibold text-foreground sm:text-lg">
+        <h1
+          className={cn(
+            "truncate text-base font-semibold text-foreground sm:text-lg",
+            PAGES_WITH_OWN_HEADING.has(pathname.replace(/\/+$/, "")) && "lg:hidden",
+          )}
+        >
           {t(titleKey as string)}
         </h1>
       </div>

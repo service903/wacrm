@@ -9,6 +9,7 @@ import { conversationHref } from "@/lib/notifications/browser-notify";
 import type { AdSummary, RecentAdLead } from "@/lib/ads/summary";
 import { cn } from "@/lib/utils";
 
+import { formatPhoneDisplay } from "@/lib/phone/format";
 const RANGES = [7, 30, 90, 365] as const;
 
 interface LeadsResponse {
@@ -60,7 +61,7 @@ export default function AdLeadsPage() {
   }, [days, t]);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold text-foreground">{t("title")}</h1>
@@ -154,7 +155,7 @@ export default function AdLeadsPage() {
                 <li key={l.id} className="flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm">
                   <div className="min-w-0 flex-1">
                     <p className="font-medium text-foreground [overflow-wrap:anywhere]">
-                      {l.name || l.phone || t("unknownContact")}
+                      {l.name || formatPhoneDisplay(l.phone) || t("unknownContact")}
                     </p>
                     <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">
                       {l.ad} · {new Date(l.at).toLocaleString()}

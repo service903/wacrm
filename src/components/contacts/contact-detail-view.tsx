@@ -47,6 +47,7 @@ import { planCustomValueWrites } from '@/lib/contacts/custom-value-writes';
 import { contactHandle } from '@/lib/whatsapp/wa-identity';
 import { parseInternationalPhone } from '@/lib/whatsapp/phone-utils';
 
+import { formatPhoneDisplay } from "@/lib/phone/format";
 interface ContactDetailViewProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -425,7 +426,7 @@ export function ContactDetailView({
                       className="flex items-center gap-1 hover:text-primary transition-colors cursor-pointer"
                     >
                       <Phone className="size-3" />
-                      {contactHandle(contact)}
+                      {formatPhoneDisplay(contactHandle(contact))}
                       {copiedPhone ? (
                         <Check className="size-3 text-primary" />
                       ) : (

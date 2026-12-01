@@ -64,7 +64,9 @@
     "menuSignOut": "로그아웃",
     "flows": "플로우",
     "aiAgents": "AI 에이전트",
-    "platform": "고객 계정"
+    "platform": "고객 계정",
+    "forms": "Forms",
+    "adLeads": "Ad leads"
   },
   "ModeToggle": {
     "switchMode": "{mode} 모드로 전환"
@@ -341,7 +343,7 @@
   },
   "Inbox": {
     "page": {
-      "whatsappNotConnected": "WhatsApp®이 연결되어 있지 않습니다. 설정으로 이동해 계정을 연결하세요."
+      "whatsappNotConnected": "WhatsApp이 연결되어 있지 않습니다. 설정으로 이동해 계정을 연결하세요."
     },
     "conversationList": {
       "searchPlaceholder": "대화 검색...",
@@ -1120,7 +1122,7 @@
   "Automations": {
     "list": {
       "title": "자동화",
-      "subtitle": "WhatsApp® 이벤트에 자동으로 반응하는 워크플로를 만드세요.",
+      "subtitle": "WhatsApp 이벤트에 자동으로 반응하는 워크플로를 만드세요.",
       "create": "자동화 만들기",
       "retry": "다시 시도",
       "templatesTitle": "빠른 시작 템플릿",

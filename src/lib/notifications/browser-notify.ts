@@ -1,4 +1,5 @@
 import type { ContentType, SenderType } from "@/types";
+import { formatPhoneDisplay } from "@/lib/phone/format";
 
 /**
  * Pure decision + formatting logic for desktop (Web Notifications API)
@@ -168,7 +169,7 @@ export function pickContactDisplayName(contact: {
   if (!contact) return null;
   if (contact.name?.trim()) return contact.name.trim();
   if (contact.wa_username?.trim()) return `@${contact.wa_username.trim()}`;
-  if (contact.phone?.trim()) return contact.phone.trim();
+  if (contact.phone?.trim()) return formatPhoneDisplay(contact.phone.trim());
   return null;
 }
 

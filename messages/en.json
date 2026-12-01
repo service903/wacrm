@@ -64,7 +64,9 @@
     "menuSignOut": "Sign out",
     "flows": "Flows",
     "aiAgents": "AI Agents",
-    "platform": "Customer accounts"
+    "platform": "Customer accounts",
+    "forms": "Forms",
+    "adLeads": "Ad leads"
   },
   "ModeToggle": {
     "switchMode": "Switch to {mode} mode"
@@ -341,7 +343,7 @@
   },
   "Inbox": {
     "page": {
-      "whatsappNotConnected": "WhatsApp® is not connected. Go to Settings to connect your account."
+      "whatsappNotConnected": "WhatsApp is not connected. Go to Settings to connect your account."
     },
     "conversationList": {
       "searchPlaceholder": "Search conversations...",
@@ -411,7 +413,7 @@
       "templates": "Templates",
       "readOnlyPlaceholder": "Read-only - viewers can browse but not reply",
       "sessionExpiredPlaceholder": "Session expired - use a template",
-      "typeMessagePlaceholder": "Type a message... (Shift+Enter for new line)",
+      "typeMessagePlaceholder": "Type a message...",
       "readOnlyTitle": "Read-only - your role can't send messages",
       "recording": "Recording… {current} / {max}",
       "cancel": "Cancel",
@@ -1120,7 +1122,7 @@
   "Automations": {
     "list": {
       "title": "Automations",
-      "subtitle": "Build workflows that react to WhatsApp® events automatically.",
+      "subtitle": "Build workflows that react to WhatsApp events automatically.",
       "create": "Create Automation",
       "retry": "Retry",
       "templatesTitle": "Quick-start templates",

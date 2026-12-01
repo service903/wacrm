@@ -63,9 +63,9 @@ export function SettingsOverview({
       setCountsLoading(true);
       const [membersRes, invitesRes, templatesTotal, templatesPending, tagsRes, fieldsRes] =
         await Promise.allSettled([
-          fetch('/api/account/members', { cache: 'no-store' }).then((r) => r.json()),
+          fetch('/api/account/members', { cache: 'no-store', signal: AbortSignal.timeout(10_000) }).then((r) => r.json()),
           canManageMembers
-            ? fetch('/api/account/invitations', { cache: 'no-store' }).then((r) =>
+            ? fetch('/api/account/invitations', { cache: 'no-store', signal: AbortSignal.timeout(10_000) }).then((r) =>
                 r.json(),
               )
             : Promise.resolve(null),
@@ -125,7 +125,7 @@ export function SettingsOverview({
           .select('phone_number_id')
           .eq('account_id', acctId)
           .maybeSingle(),
-        fetch('/api/whatsapp/config', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('/api/whatsapp/config', { cache: 'no-store', signal: AbortSignal.timeout(10_000) }).then((r) => r.json()),
       ]);
       if (cancelled) return;
       setWhatsapp({

@@ -61,7 +61,7 @@ describe("buildInboundPushPayload", () => {
       { id: "m2", conversation_id: "c2", sender_type: "customer", content_type: "text", content_text: "hi" },
       { name: "", phone: "+919000000000" },
     );
-    expect(payload.title).toBe("+919000000000");
+    expect(payload.title).toBe("+91 90000 00000");
   });
 });
 

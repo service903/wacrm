@@ -113,7 +113,7 @@ function SignupPageInner() {
       <div className="flex min-h-screen items-center justify-center bg-background px-4">
         <Card className="w-full max-w-md border-border bg-card">
           <CardHeader className="items-center text-center">
-            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+            <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
               <CheckCircle className="h-6 w-6 text-primary" />
             </div>
             <CardTitle className="text-xl text-foreground">
@@ -154,17 +154,20 @@ function SignupPageInner() {
       <Card className="w-full max-w-md border-border bg-card">
         <CardHeader className="items-center text-center">
           {inviteToken ? (
-            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+            <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
               <UsersRound className="h-6 w-6 text-primary" />
             </div>
           ) : (
-            <div className="mb-3 flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-[#033249] shadow-md ring-1 ring-white/10">
+            <>
+            <div className="mx-auto mb-1 flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-[#033249] shadow-md ring-1 ring-white/10">
               <img
                 src="/logo-emblem.png"
                 alt="Legalright CRM"
                 className="h-full w-full object-cover"
               />
             </div>
+            <p className="mb-2 text-sm font-semibold tracking-wide text-foreground/80">Legalright CRM</p>
+            </>
           )}
           <CardTitle className="text-xl text-foreground">
             {inviteToken ? t("titleJoin") : t("title")}

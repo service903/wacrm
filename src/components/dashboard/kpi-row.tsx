@@ -70,7 +70,8 @@ export function KpiRow({
         title={t('dealsWon')}
         info={t('dealsWonInfo')}
         value={format.number(kpis.dealsWon)}
-        unit={formatCurrency(kpis.dealsWonValue, currency)}
+        // Only show the amount when there is one - "0 ₹0" reads as noise.
+        unit={kpis.dealsWonValue > 0 ? `· ${formatCurrency(kpis.dealsWonValue, currency)}` : undefined}
         change={compare(kpis.dealsWon, kpis.dealsWonPrevious)}
         comparisonLabel={comparisonLabel}
         footer={<Sparkline values={seriesValues(volume.series, 'dealsWon')} />}

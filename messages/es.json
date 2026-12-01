@@ -64,7 +64,9 @@
     "menuSignOut": "Cerrar sesión",
     "flows": "Flujos",
     "aiAgents": "Agentes de IA",
-    "platform": "Cuentas de clientes"
+    "platform": "Cuentas de clientes",
+    "forms": "Forms",
+    "adLeads": "Ad leads"
   },
   "ModeToggle": {
     "switchMode": "Cambiar al modo {mode}"
@@ -341,7 +343,7 @@
   },
   "Inbox": {
     "page": {
-      "whatsappNotConnected": "WhatsApp® no está conectado. Ve a Configuración para conectar tu cuenta."
+      "whatsappNotConnected": "WhatsApp no está conectado. Ve a Configuración para conectar tu cuenta."
     },
     "conversationList": {
       "searchPlaceholder": "Buscar conversaciones...",
@@ -1120,7 +1122,7 @@
   "Automations": {
     "list": {
       "title": "Automatizaciones",
-      "subtitle": "Crea flujos de trabajo que reaccionan automáticamente a eventos de WhatsApp®.",
+      "subtitle": "Crea flujos de trabajo que reaccionan automáticamente a eventos de WhatsApp.",
       "create": "Crear automatización",
       "retry": "Reintentar",
       "templatesTitle": "Plantillas de inicio rápido",
