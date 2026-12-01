@@ -12,9 +12,12 @@
 
 import type { TemplatePayload } from './template-validators';
 import type { TemplateButton } from '@/types';
+import { buildMetaCarouselComponent, type MetaCarouselComponent } from './template-carousel';
 
 export interface MetaComponent {
-  type: 'HEADER' | 'BODY' | 'FOOTER' | 'BUTTONS';
+  type: 'HEADER' | 'BODY' | 'FOOTER' | 'BUTTONS' | 'CAROUSEL';
+  /** CAROUSEL only. */
+  cards?: MetaCarouselComponent['cards'];
   format?: 'TEXT' | 'IMAGE' | 'VIDEO' | 'DOCUMENT';
   text?: string;
   buttons?: MetaButtonPayload[];
@@ -137,6 +140,16 @@ const CATEGORY_TO_META: Record<
 export function buildMetaTemplatePayload(
   payload: TemplatePayload,
 ): MetaTemplateSubmitPayload {
+  if (payload.carousel_cards?.length) {
+    // Carousel: the message body, then the cards. No header, footer or
+    // top-level buttons.
+    return {
+      name: payload.name,
+      category: CATEGORY_TO_META[payload.category],
+      language: payload.language,
+      components: [buildBodyComponent(payload), buildMetaCarouselComponent(payload.carousel_cards)],
+    };
+  }
   const components: MetaComponent[] = [];
   const header = buildHeaderComponent(payload);
   if (header) components.push(header);

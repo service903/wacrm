@@ -40,6 +40,7 @@ import {
   isNamedVariable,
 } from './template-validators';
 import { getT } from '@/lib/i18n/translate';
+import { buildCarouselSendComponent, type MetaCarouselSendComponent } from './template-carousel';
 
 const t = getT('Validation.templates');
 
@@ -65,6 +66,7 @@ export interface SendTimeParams {
 }
 
 export type MetaSendComponent =
+  | MetaCarouselSendComponent
   | { type: 'header'; parameters: MetaSendParameter[] }
   | { type: 'body'; parameters: MetaSendParameter[] }
   | {
@@ -242,6 +244,12 @@ export function buildSendComponents(
   params: SendTimeParams = {},
 ): MetaSendComponent[] {
   const out: MetaSendComponent[] = [];
+  if (template.carousel_cards?.length) {
+    const body = buildBodyComponent(template, params);
+    if (body) out.push(body);
+    out.push(buildCarouselSendComponent(template.carousel_cards));
+    return out;
+  }
   const header = buildHeaderComponent(template, params);
   if (header) out.push(header);
   const body = buildBodyComponent(template, params);

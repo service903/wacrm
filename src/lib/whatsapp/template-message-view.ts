@@ -1,4 +1,4 @@
-import type { Message, MessageTemplate, TemplateButton } from '@/types';
+import type { Message, MessageTemplate, TemplateButton, TemplateCarouselCard } from '@/types';
 
 export type TemplateMessageHeader =
   | { type: 'text'; text: string }
@@ -8,6 +8,8 @@ export interface TemplateMessageView {
   header: TemplateMessageHeader | null;
   footer: string | null;
   buttons: TemplateButton[];
+  /** Carousel templates: the swipeable cards. */
+  cards: TemplateCarouselCard[];
 }
 
 function escapeRegExp(value: string): string {
@@ -53,6 +55,7 @@ export function templateMessageView(
     header,
     footer: template?.footer_text || null,
     buttons: template?.buttons ?? [],
+    cards: template?.carousel_cards ?? [],
   };
 }
 

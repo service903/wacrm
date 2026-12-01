@@ -347,6 +347,19 @@ export interface TemplateSampleValues {
   header?: string[];
 }
 
+/** One card of a WhatsApp carousel template (migration 067). */
+export interface TemplateCarouselCard {
+  media_type: 'image' | 'video';
+  /** Public URL of the card's image / video - sent with every message. */
+  media_url?: string;
+  /** Meta upload handle used only when the template is created. */
+  header_handle?: string;
+  /** Optional card text (max 160 characters, no variables). */
+  body?: string;
+  /** 1-2 buttons; every card uses the same button types in the same order. */
+  buttons: Array<Extract<TemplateButton, { type: 'QUICK_REPLY' | 'URL' | 'PHONE_NUMBER' }>>;
+}
+
 export interface MessageTemplate {
   id: string;
   user_id: string;
@@ -360,6 +373,8 @@ export interface MessageTemplate {
   body_text: string;
   footer_text?: string;
   buttons?: TemplateButton[];
+  /** Set for carousel templates only (migration 067). */
+  carousel_cards?: TemplateCarouselCard[] | null;
   sample_values?: TemplateSampleValues;
   status?: MessageTemplateStatus;
   meta_template_id?: string;

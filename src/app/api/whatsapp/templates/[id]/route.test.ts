@@ -109,6 +109,7 @@ vi.mock('@/lib/whatsapp/meta-api', () => meta)
 
 vi.mock('@/lib/whatsapp/template-header-handle', () => ({
   ensureMediaHeaderHandle: vi.fn(async () => undefined),
+  ensureCarouselCardHandles: vi.fn(async () => undefined),
 }))
 
 import { PATCH, DELETE } from './route'

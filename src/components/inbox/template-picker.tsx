@@ -29,6 +29,7 @@ import {
 } from "@/lib/whatsapp/template-validators";
 import { suggestVariableMappings } from "@/lib/whatsapp/template-variable-defaults";
 import { useTranslations } from "next-intl";
+import { CarouselStrip } from "@/components/templates/carousel-strip";
 
 export interface TemplateSendValues {
   body: string[];
@@ -310,6 +311,7 @@ export function TemplatePicker({
                   {selected.footer_text}
                 </p>
               )}
+              {selected.carousel_cards?.length ? <CarouselStrip cards={selected.carousel_cards} /> : null}
             </div>
             {slots?.headerVar && (
               <div className="space-y-1">

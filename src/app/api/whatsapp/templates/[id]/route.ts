@@ -15,7 +15,7 @@ import {
   type TemplatePayload,
 } from '@/lib/whatsapp/template-validators'
 import { buildMetaTemplatePayload } from '@/lib/whatsapp/template-components'
-import { ensureMediaHeaderHandle } from '@/lib/whatsapp/template-header-handle'
+import { ensureCarouselCardHandles, ensureMediaHeaderHandle } from '@/lib/whatsapp/template-header-handle'
 import { canEditTemplateCategory } from '@/lib/whatsapp/template-category-edit'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { getT } from '@/lib/i18n/translate'
@@ -163,6 +163,11 @@ export async function PATCH(
       // from header_media_url.
       try {
         await ensureMediaHeaderHandle(payload, accessToken)
+        // Carousel cards need fresh handles on every edit too.
+        for (const card of payload.carousel_cards ?? []) {
+          if (card.media_url) card.header_handle = undefined
+        }
+        await ensureCarouselCardHandles(payload, accessToken)
       } catch (e) {
         return NextResponse.json(
           { error: e instanceof Error ? e.message : t('templates.headerUploadFailed') },
@@ -204,6 +209,7 @@ export async function PATCH(
         body_text: payload.body_text,
         footer_text: payload.footer_text ?? null,
         buttons: payload.buttons ?? null,
+        carousel_cards: payload.carousel_cards ?? null,
         sample_values: payload.sample_values ?? null,
         status: 'PENDING',
         submission_error: null,

@@ -36,6 +36,7 @@ import { Badge } from '@/components/ui/badge';
 import { useTranslations } from 'next-intl';
 import { Card, CardContent } from '@/components/ui/card';
 import { SettingsPanelHead } from './settings-panel-head';
+import { CarouselCardsEditor, blankCarouselCards } from '@/components/templates/carousel-cards-editor';
 import {
   Dialog,
   DialogContent,
@@ -55,6 +56,7 @@ import type {
   MessageTemplate,
   TemplateButton,
   TemplateSampleValues,
+  TemplateCarouselCard,
 } from '@/types';
 import { templateStatusConfig } from '@/lib/template-status';
 import {
@@ -84,6 +86,8 @@ interface TemplateFormData {
   body_samples: string[];
   footer_text: string;
   buttons: TemplateButton[];
+  /** Null for a normal template; the cards for a carousel. */
+  carousel_cards: TemplateCarouselCard[] | null;
 }
 
 const emptyForm: TemplateFormData = {
@@ -98,6 +102,7 @@ const emptyForm: TemplateFormData = {
   body_samples: [],
   footer_text: '',
   buttons: [],
+  carousel_cards: null,
 };
 
 const COMMON_LANGUAGE_CODES = [
@@ -179,6 +184,7 @@ export function TemplateManager() {
   // header_media_url; the submit route turns that into a Meta
   // Resumable-Upload handle.
   const [uploadingHeader, setUploadingHeader] = useState(false);
+  const tc = useTranslations('CarouselEditor');
   const headerFileRef = useRef<HTMLInputElement>(null);
 
   // Body variable indices - `[1, 2, 3]` for "{{1}} {{2}} {{3}}". We
@@ -238,6 +244,20 @@ export function TemplateManager() {
       sample_values.header = [form.header_sample.trim()];
     }
 
+    if (form.carousel_cards) {
+      return {
+        name: form.name.trim(),
+        category: form.category,
+        language: form.language.trim() || 'en_US',
+        body_text: form.body_text.trim(),
+        carousel_cards: form.carousel_cards.map((c) => ({
+          ...c,
+          body: c.body === undefined ? undefined : c.body.trim(),
+        })),
+        sample_values:
+          Object.keys(sample_values).length > 0 ? sample_values : undefined,
+      };
+    }
     return {
       name: form.name.trim(),
       category: form.category,
@@ -271,6 +291,7 @@ export function TemplateManager() {
       body_samples: template.sample_values?.body ?? [],
       footer_text: template.footer_text ?? '',
       buttons: template.buttons ?? [],
+      carousel_cards: template.carousel_cards?.length ? template.carousel_cards : null,
     });
     setDialogOpen(true);
   }
@@ -802,6 +823,37 @@ export function TemplateManager() {
             </div>
 
             <div className="space-y-2">
+              <Label className="text-muted-foreground">{tc('messageType')}</Label>
+              <div className="flex gap-2">
+                {([false, true] as const).map((isCarousel) => (
+                  <button
+                    key={String(isCarousel)}
+                    type="button"
+                    disabled={Boolean(editingId) && Boolean(form.carousel_cards) !== isCarousel}
+                    onClick={() =>
+                      setForm((f) => ({
+                        ...f,
+                        category: isCarousel ? 'Marketing' : f.category,
+                        carousel_cards: isCarousel ? f.carousel_cards ?? blankCarouselCards() : null,
+                      }))
+                    }
+                    className={`rounded-md border px-3 py-1.5 text-sm disabled:opacity-40 ${
+                      Boolean(form.carousel_cards) === isCarousel
+                        ? 'border-primary bg-primary/10 font-medium text-primary'
+                        : 'border-border text-muted-foreground'
+                    }`}
+                  >
+                    {isCarousel ? tc('carousel') : tc('standard')}
+                  </button>
+                ))}
+              </div>
+              {form.carousel_cards && (
+                <p className="text-[11px] text-muted-foreground">{tc('carouselHint')}</p>
+              )}
+            </div>
+
+            {!form.carousel_cards && (
+            <div className="space-y-2">
               <Label className="text-muted-foreground">{t('header')}</Label>
               <Select
                 value={form.header_format}
@@ -932,6 +984,7 @@ export function TemplateManager() {
                 </div>
               )}
             </div>
+            )}
 
             <div className="space-y-2">
               <Label className="text-muted-foreground">{t('bodyText')}</Label>
@@ -976,6 +1029,16 @@ export function TemplateManager() {
               )}
             </div>
 
+            {form.carousel_cards ? (
+              <div className="space-y-2">
+                <Label className="text-muted-foreground">{tc('cards')}</Label>
+                <CarouselCardsEditor
+                  value={form.carousel_cards}
+                  onChange={(cards) => setForm((f) => ({ ...f, carousel_cards: cards }))}
+                />
+              </div>
+            ) : (
+              <>
             <div className="space-y-2">
               <Label className="text-muted-foreground">{t('footer')}</Label>
               <Input
@@ -1122,6 +1185,8 @@ export function TemplateManager() {
                 </div>
               )}
             </div>
+              </>
+            )}
           </div>
 
           <DialogFooter className="bg-popover border-border">

@@ -34,6 +34,7 @@ import {
   MediaVideoBubble,
 } from "./message-media";
 import { InteractivePreview } from "@/components/interactive/interactive-preview";
+import { CarouselStrip } from "@/components/templates/carousel-strip";
 import {
   templateMessageView,
   type TemplateMessageHeader,
@@ -309,6 +310,7 @@ function MessageContent({
               })}
             </div>
           )}
+          {view.cards.length > 0 && <CarouselStrip cards={view.cards} className="-mx-1 max-w-[min(100%,24rem)]" />}
         </div>
       );
     }

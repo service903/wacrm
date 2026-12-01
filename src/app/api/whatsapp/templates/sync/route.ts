@@ -11,6 +11,7 @@ import type { TemplateButton, TemplateSampleValues } from '@/types'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { getT } from '@/lib/i18n/translate'
 import { createClient } from '@supabase/supabase-js'
+import { parseMetaCarousel } from '@/lib/whatsapp/template-carousel'
 import { mirrorTemplateHeaderSample } from '@/lib/whatsapp/template-header-mirror'
 import type { MirrorStorage } from '@/lib/whatsapp/mirror-inbound-media'
 
@@ -229,6 +230,9 @@ export async function POST() {
       const header = (t.components ?? []).find((c) => c.type === 'HEADER')
       const footer = (t.components ?? []).find((c) => c.type === 'FOOTER')
       const buttons = (t.components ?? []).find((c) => c.type === 'BUTTONS')
+      const carouselCards = parseMetaCarousel(
+        (t.components ?? []).find((c) => String(c.type).toUpperCase() === 'CAROUSEL'),
+      )
 
       const parsedButtons = parseButtons(buttons?.buttons)
       const sampleValues = extractSampleValues(body, header)
@@ -255,6 +259,7 @@ export async function POST() {
         body_text: body?.text ?? '',
         footer_text: footer?.text ?? null,
         buttons: parsedButtons.length ? parsedButtons : null,
+        carousel_cards: carouselCards,
         sample_values: sampleValues,
         status: normalizeStatus(t.status),
         meta_template_id: t.id,
@@ -264,7 +269,7 @@ export async function POST() {
 
       const { data: matches, error: lookupErr } = await supabase
         .from('message_templates')
-        .select('id, header_media_url')
+        .select('id, header_media_url, carousel_cards')
         .eq('account_id', accountId)
         .eq('name', t.name)
         .eq('language', t.language)
@@ -293,6 +298,30 @@ export async function POST() {
         if (mirrored) {
           mediaPatch.header_media_url = mirrored
           headersSaved++
+        }
+      }
+
+      // Carousel cards: keep the media links the CRM already has (cards
+      // made here); otherwise save a permanent copy of Meta's samples.
+      if (!lookupErr && carouselCards) {
+        const known = Array.isArray(existing?.carousel_cards) ? existing.carousel_cards : []
+        for (let i = 0; i < carouselCards.length; i++) {
+          const prev = known[i] as { media_url?: string } | undefined
+          if (prev?.media_url && known.length === carouselCards.length) {
+            carouselCards[i].media_url = prev.media_url
+            continue
+          }
+          const mirrored = await mirrorTemplateHeaderSample({
+            storage: adminStorage(),
+            accountId,
+            templateName: `${t.name}_card${i + 1}`,
+            language: t.language,
+            sampleUrl: carouselCards[i].header_handle ?? null,
+          })
+          if (mirrored) {
+            carouselCards[i].media_url = mirrored
+            headersSaved++
+          }
         }
       }
 

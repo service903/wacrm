@@ -21,6 +21,8 @@ import type {
   TemplateSampleValues,
 } from '@/types';
 import { getT } from '@/lib/i18n/translate';
+import { validateCarouselCards } from './template-carousel';
+import type { TemplateCarouselCard } from '@/types';
 
 const t = getT('Validation.templates');
 
@@ -48,6 +50,8 @@ export interface TemplatePayload {
   body_text: string;
   footer_text?: string;
   buttons?: TemplateButton[];
+  /** Carousel templates only: the cards (migration 067). */
+  carousel_cards?: TemplateCarouselCard[];
   sample_values?: TemplateSampleValues;
 }
 
@@ -365,6 +369,17 @@ export function validateTemplatePayload(payload: TemplatePayload): {
     throw new Error(t('languageRequired'));
   }
   const bodyVars = validateBody(payload.body_text);
+  if (payload.carousel_cards) {
+    // A carousel is a message body plus cards - nothing else.
+    if (payload.category !== 'Marketing') throw new Error('Carousel templates must be in the Marketing category.');
+    if (payload.header_type) throw new Error('A carousel template has no header - each card has its own image or video.');
+    if (payload.footer_text?.trim()) throw new Error('A carousel template has no footer.');
+    if (payload.buttons?.length) throw new Error('In a carousel, buttons go on the cards.');
+    const problem = validateCarouselCards(payload.carousel_cards);
+    if (problem) throw new Error(problem);
+    validateSampleValues(payload, bodyVars.length, 0);
+    return { bodyVarCount: bodyVars.length, headerVarCount: 0 };
+  }
   validateFooter(payload.footer_text);
   const headerResult = validateHeader(payload);
   validateButtons(payload.buttons);

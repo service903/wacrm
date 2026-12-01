@@ -34,7 +34,29 @@ export async function ensureMediaHeaderHandle(
   if (!isMediaHeaderKind(kind)) return
   if (payload.header_handle) return // already have one
   if (!payload.header_media_url) return // validator already requires url-or-handle
+  payload.header_handle = await uploadMediaSampleHandle(payload.header_media_url, kind, accessToken)
+}
 
+/**
+ * Upload a carousel template's card media and fill each card's
+ * `header_handle` (Meta needs one per card at creation).
+ */
+export async function ensureCarouselCardHandles(
+  payload: TemplatePayload,
+  accessToken: string,
+): Promise<void> {
+  for (const card of payload.carousel_cards ?? []) {
+    if (card.header_handle || !card.media_url) continue
+    card.header_handle = await uploadMediaSampleHandle(card.media_url, card.media_type, accessToken)
+  }
+}
+
+/** Fetch a sample file and upload it to Meta; returns the Resumable Upload handle. */
+export async function uploadMediaSampleHandle(
+  mediaUrl: string,
+  kind: 'image' | 'video' | 'document',
+  accessToken: string,
+): Promise<string> {
   const spec = MEDIA_HEADER_SPECS[kind]
 
   // The upload session must be opened on the app the token belongs to:
@@ -50,7 +72,7 @@ export async function ensureMediaHeaderHandle(
   // link-local / reserved address. Same guard as the two other
   // outbound-fetch call sites (see lib/webhooks/ssrf.ts) - matching the
   // unreachable-host message keeps the failure from being an oracle.
-  if (!(await isDeliverableUrl(payload.header_media_url))) {
+  if (!(await isDeliverableUrl(mediaUrl))) {
     throw new Error(unreachableMessage())
   }
 
@@ -58,7 +80,7 @@ export async function ensureMediaHeaderHandle(
   // a manually-pasted public link).
   let res: Response
   try {
-    res = await fetch(payload.header_media_url, {
+    res = await fetch(mediaUrl, {
       // Do NOT follow redirects - a public URL could 3xx-bounce to an
       // internal address, defeating the guard above. Bound the request so
       // a hung host can't tie up the template-submit handler.
@@ -103,5 +125,5 @@ export async function ensureMediaHeaderHandle(
     mimeType,
     bytes,
   })
-  payload.header_handle = handle
+  return handle
 }

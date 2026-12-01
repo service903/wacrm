@@ -24,6 +24,7 @@ interface Step1Props {
 
 export function Step1ChooseTemplate({ selectedTemplate, onSelect, onNext, onBack }: Step1Props) {
   const t = useTranslations('Broadcasts.wizard');
+  const tc = useTranslations('CarouselEditor');
   const [templates, setTemplates] = useState<MessageTemplate[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -136,6 +137,11 @@ export function Step1ChooseTemplate({ selectedTemplate, onSelect, onNext, onBack
                 </p>
                 <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
                   <span>{template.language ?? 'en_US'}</span>
+                  {template.carousel_cards?.length ? (
+                    <span className="rounded-full bg-primary/10 px-1.5 py-0.5 font-medium text-primary">
+                      {tc('carouselBadge', { count: template.carousel_cards.length })}
+                    </span>
+                  ) : null}
                   {/* Status is omitted on purpose - every template
                       shown here is already filtered to APPROVED,
                       so the chip carried no information. */}
