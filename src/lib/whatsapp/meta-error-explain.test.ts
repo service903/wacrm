@@ -18,7 +18,7 @@ function metaErr(overrides: Partial<MetaErrorLike> & { message?: string } = {}):
   };
 }
 
-describe("explainMetaError — access token", () => {
+describe("explainMetaError - access token", () => {
   it("maps 190 to a regenerate-the-System-User-token instruction", () => {
     const x = explainMetaError(metaErr({ code: 190, message: "Invalid OAuth access token." }), "verify_number");
     expect(x.field).toBe("access_token");
@@ -42,7 +42,7 @@ describe("explainMetaError — access token", () => {
   });
 });
 
-describe("explainMetaError — permissions", () => {
+describe("explainMetaError - permissions", () => {
   it.each([10, 200, 230, 299])("maps code %i to the missing-permission explanation", (code) => {
     const x = explainMetaError(metaErr({ code }), "subscribe_waba");
     expect(x.field).toBe("access_token");
@@ -61,7 +61,7 @@ describe("explainMetaError — permissions", () => {
   });
 });
 
-describe("explainMetaError — wrong object ids", () => {
+describe("explainMetaError - wrong object ids", () => {
   const unsupported =
     "Unsupported get request. Object with ID '123' does not exist, cannot be loaded due to missing permissions, or does not support this operation";
 
@@ -120,22 +120,22 @@ describe("explainMetaError — wrong object ids", () => {
   });
 });
 
-describe("explainMetaError — registration and PIN", () => {
-  it("133010 → number not registered → needs PIN + /register", () => {
+describe("explainMetaError - registration and PIN", () => {
+  it("133010 > number not registered > needs PIN + /register", () => {
     const x = explainMetaError(metaErr({ code: 133010 }), "verify_number");
     expect(x.field).toBe("pin");
     expect(x.side).toBe("user");
     expect(x.summary).toMatch(/\/register/);
   });
 
-  it.each([133005, 136025])("%i → wrong PIN", (code) => {
+  it.each([133005, 136025])("%i > wrong PIN", (code) => {
     const x = explainMetaError(metaErr({ code }), "register");
     expect(x.field).toBe("pin");
     expect(x.side).toBe("user");
     expect(x.summary).toMatch(/PIN is wrong/);
   });
 
-  it("133008 → too many PIN guesses is a wait, not a form fix", () => {
+  it("133008 > too many PIN guesses is a wait, not a form fix", () => {
     const x = explainMetaError(metaErr({ code: 133008 }), "register");
     expect(x.field).toBe("pin");
     expect(x.side).toBe("meta");
@@ -143,29 +143,29 @@ describe("explainMetaError — registration and PIN", () => {
   });
 });
 
-describe("explainMetaError — account state and throttling", () => {
-  it("131031 → account restricted, Meta side, nothing to fix in wacrm", () => {
+describe("explainMetaError - account state and throttling", () => {
+  it("131031 > account restricted, Meta side, nothing to fix in wacrm", () => {
     const x = explainMetaError(metaErr({ code: 131031 }), "verify_number");
     expect(x.field).toBe("meta_account");
     expect(x.side).toBe("meta");
     expect(x.summary).toMatch(/restricted or locked/);
   });
 
-  it.each([4, 80007, 130429])("%i → rate limit, retry later", (code) => {
+  it.each([4, 80007, 130429])("%i > rate limit, retry later", (code) => {
     const x = explainMetaError(metaErr({ code }), "verify_number");
     expect(x.field).toBeNull();
     expect(x.side).toBe("meta");
     expect(x.summary).toMatch(/rate-limiting/);
   });
 
-  it("131000 → temporary Meta-side failure with the code named", () => {
+  it("131000 > temporary Meta-side failure with the code named", () => {
     const x = explainMetaError(metaErr({ code: 131000 }), "subscribe_waba");
     expect(x.side).toBe("meta");
     expect(x.summary).toMatch(/code 131000/);
   });
 });
 
-describe("explainMetaError — fallbacks", () => {
+describe("explainMetaError - fallbacks", () => {
   it("keeps Meta's message, details, code and trace id for unknown codes", () => {
     const x = explainMetaError(
       metaErr({

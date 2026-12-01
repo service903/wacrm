@@ -1,12 +1,12 @@
 /**
- * CRM form definition → Meta Flow JSON (static flow, no data endpoint).
+ * CRM form definition > Meta Flow JSON (static flow, no data endpoint).
  *
  * One screen per page. Every page but the last ends with a "Continue"
  * footer that navigates to the next page; the last page's footer
  * completes the flow with every answer in the payload. Answers on
  * earlier pages are read with Flow JSON 4.0+ global references
  * (`${screen.PAGE_A.form.company_name}`), so nothing has to be carried
- * through navigate payloads — which Meta forbids for media pickers
+ * through navigate payloads - which Meta forbids for media pickers
  * anyway. Each payload value is a top-level string, as Meta requires
  * for picker values.
  *
@@ -28,7 +28,7 @@ export const FLOW_JSON_VERSION = "7.3";
 /** Meta caps a response at 10 uploaded files in total. */
 const MAX_FILES_PER_RESPONSE = 10;
 
-/** PAGE_A, PAGE_B, … (letters only — the safest screen-id alphabet). */
+/** PAGE_A, PAGE_B, … (letters only - the safest screen-id alphabet). */
 export function screenId(index: number): string {
   let n = index;
   let s = "";
@@ -144,7 +144,7 @@ export function buildFlowJson(def: FormDefinition): Json {
 }
 
 /**
- * How to read a response: field key → label, and option id → title, so
+ * How to read a response: field key > label, and option id > title, so
  * answers show the words the customer saw.
  */
 export function responseLabels(def: FormDefinition): Map<string, { label: string; options: Map<string, string> }> {

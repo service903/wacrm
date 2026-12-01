@@ -1,6 +1,6 @@
 /**
  * Starter forms for the "New form" picker. Labels respect Meta's limits
- * (see LABEL_MAX in ./definition) — templates.test.ts validates each.
+ * (see LABEL_MAX in ./definition) - templates.test.ts validates each.
  */
 
 import type { FormCategory, FormDefinition } from "./definition";

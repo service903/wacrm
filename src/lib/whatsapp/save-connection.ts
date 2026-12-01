@@ -50,7 +50,7 @@ export interface SaveConnectionInput {
 }
 
 // Lazy-initialised service-role client. We need it to detect a
-// phone_number_id already claimed by a *different* account — under RLS,
+// phone_number_id already claimed by a *different* account - under RLS,
 // the user's own session can't see other accounts' rows, so the conflict
 // would be invisible without the service role.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -66,7 +66,7 @@ function supabaseAdmin() {
 }
 
 /**
- * Shape every failed Meta call into `{ error, meta }` — the actionable
+ * Shape every failed Meta call into `{ error, meta }` - the actionable
  * text plus the code / subcode / fbtrace_id / step a user can quote to
  * Meta support. Status is 400 when the fix is on the user's side (token,
  * ids, PIN) and 502 when Meta has to change something (issue #505).
@@ -140,7 +140,7 @@ export async function saveWhatsAppConnection(
   }
 
   // Reject if another account has already claimed this phone_number_id.
-  // wacrm is single-tenant-per-WhatsApp-number — letting two accounts
+  // wacrm is single-tenant-per-WhatsApp-number - letting two accounts
   // bind the same number causes the webhook's `.single()` lookup to
   // throw PGRST116 ("multiple rows"), silently dropping every
   // inbound message. See issue #136. Post-multi-user we key on
@@ -182,7 +182,7 @@ export async function saveWhatsAppConnection(
     return metaFailure(err, 'verify_number', metaCtx)
   }
 
-  // The number resolves — now make sure it lives under the WABA the
+  // The number resolves - now make sure it lives under the WABA the
   // user typed. A foreign-but-valid WABA ID used to save fine and
   // subscribe the *wrong* account, surfacing days later as a webhook
   // that never fires. Failing here names the mismatch instead.
@@ -218,7 +218,7 @@ export async function saveWhatsAppConnection(
   // Look up any pre-existing row for this account. Two reasons: we need
   // to know whether this number is already registered with Meta (so we
   // can skip /register when the user didn't provide a PIN this time
-  // around), and we need the stored verify_token — the settings form
+  // around), and we need the stored verify_token - the settings form
   // never shows it, so a save that leaves the field blank must keep it
   // rather than null it out.
   const { data: existing } = await supabase
@@ -257,13 +257,13 @@ export async function saveWhatsAppConnection(
   // Attempted on first save AND whenever the user supplies a fresh
   // PIN (e.g. they rotated the 2FA PIN in Meta Manager). Skipped
   // when the same number is already registered and no PIN was
-  // supplied — re-registering an already-active number with a
+  // supplied - re-registering an already-active number with a
   // stale PIN would actually fail and undo the active subscription.
   let registeredAt: string | null = sameNumber ? existing.registered_at : null
   let registrationError: string | null = null
   let registrationMeta: ReturnType<typeof metaErrorPayload> | null = null
   // True when registration was deliberately skipped because no PIN
-  // was supplied (see below). Distinct from registrationError — this
+  // was supplied (see below). Distinct from registrationError - this
   // is not a failure, just an incomplete-but-valid save.
   let registrationSkipped = false
 

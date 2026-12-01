@@ -92,7 +92,7 @@ describe("buildFormSummary", () => {
       [{ label: "Passport", fileName: "p.pdf", url: "https://x.supabase.co/p.pdf" }],
     );
     expect(text).toBe(
-      "📋 Form submitted: PR eligibility\nFull name: Anu\n📎 Passport: p.pdf — https://x.supabase.co/p.pdf",
+      "📋 Form submitted: PR eligibility\nFull name: Anu\n📎 Passport: p.pdf - https://x.supabase.co/p.pdf",
     );
   });
 });

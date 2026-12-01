@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Approximate WhatsApp rendering of one page of a form, for the builder.
- * Not interactive — it shows layout and wording, not behaviour.
+ * Not interactive - it shows layout and wording, not behaviour.
  */
 export function FormPreview({
   definition,

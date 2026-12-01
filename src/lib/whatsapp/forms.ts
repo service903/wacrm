@@ -1,5 +1,5 @@
 /**
- * WhatsApp Flows ("forms") — pure helpers for the response side.
+ * WhatsApp Flows ("forms") - pure helpers for the response side.
  *
  * A customer completes a form; Meta delivers `interactive.nfm_reply`
  * with `response_json`, a JSON *string* holding `flow_token` plus one
@@ -10,7 +10,7 @@
  * `{ file_name, mime_type, sha256, id }`, downloadable with the normal
  * media API.
  *
- * No I/O here — the webhook does the downloading and the writes.
+ * No I/O here - the webhook does the downloading and the writes.
  */
 
 import { allFields, type FormDefinition } from '@/lib/forms/definition'
@@ -60,7 +60,7 @@ const MAX_ANSWERS = 100
 const MAX_VALUE_CHARS = 2000
 
 /**
- * `screen_0_Full_name_0` → `Full name`; `email_address` → `Email address`.
+ * `screen_0_Full_name_0` > `Full name`; `email_address` > `Email address`.
  * Falls back to the raw key when stripping leaves nothing.
  */
 export function humanizeFieldKey(key: string): string {
@@ -96,8 +96,8 @@ function isMediaEntry(v: unknown): v is { id: unknown; file_name?: unknown; mime
 }
 
 /**
- * How to label a response from a CRM-built form: field key → question,
- * and option id → the option text the customer saw.
+ * How to label a response from a CRM-built form: field key > question,
+ * and option id > the option text the customer saw.
  */
 export type FormLabels = Map<string, { label: string; options: Map<string, string> }>
 
@@ -185,7 +185,7 @@ export interface FormSummaryFile {
  *   📋 Form submitted: PR eligibility
  *   Full name: Anu Thomas
  *   Occupation: Engineer
- *   📎 Passport: passport.pdf — https://…
+ *   📎 Passport: passport.pdf - https://…
  */
 export function buildFormSummary(
   formName: string | null,
@@ -196,7 +196,7 @@ export function buildFormSummary(
   for (const a of answers) lines.push(`${a.label}: ${a.value}`)
   for (const f of files) {
     const name = f.fileName || 'file'
-    lines.push(f.url ? `📎 ${f.label}: ${name} — ${f.url}` : `📎 ${f.label}: ${name} (download failed)`)
+    lines.push(f.url ? `📎 ${f.label}: ${name} - ${f.url}` : `📎 ${f.label}: ${name} (download failed)`)
   }
   if (lines.length === 1) lines.push('(no answers)')
   return lines.join('\n')
@@ -254,7 +254,7 @@ export interface ParsedInboundForm {
   formName: string | null
   answers: FormAnswer[]
   files: InboundFormFile[]
-  /** CRM-built forms: field key → custom field the answer is saved to. */
+  /** CRM-built forms: field key > custom field the answer is saved to. */
   fieldLinks?: Record<string, string>
 }
 
@@ -276,7 +276,7 @@ interface MinimalDb {
 
 /**
  * Store a submitted form and copy matching answers onto the contact's
- * custom fields. Never throws — the message itself is already saved,
+ * custom fields. Never throws - the message itself is already saved,
  * and a failure here must not make Meta retry the webhook.
  */
 export async function saveFormResponse(

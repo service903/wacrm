@@ -12,7 +12,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { isFacebookOrigin, parseSignupMessage } from '@/lib/whatsapp/embedded-signup-message';
 
 /**
- * "Connect WhatsApp" — Meta Embedded Signup for Tech Providers.
+ * "Connect WhatsApp" - Meta Embedded Signup for Tech Providers.
  *
  * The customer logs into their own Facebook in Meta's popup, picks or
  * creates their business and WhatsApp account, and verifies a number.
@@ -44,7 +44,7 @@ declare global {
 const SDK_ID = 'facebook-jssdk';
 const SDK_SRC = 'https://connect.facebook.net/en_US/sdk.js';
 // The ids usually arrive (postMessage) just before the code (callback),
-// but not always — give the slower one a few seconds.
+// but not always - give the slower one a few seconds.
 const IDS_WAIT_MS = 8000;
 
 function loadSdk(appId: string, version: string): Promise<FbSdk> {

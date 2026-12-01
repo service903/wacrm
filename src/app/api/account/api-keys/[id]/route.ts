@@ -1,5 +1,5 @@
 // ============================================================
-// DELETE /api/account/api-keys/[id] — revoke a key.
+// DELETE /api/account/api-keys/[id] - revoke a key.
 //
 // Soft revoke: sets `revoked_at` rather than deleting the row, so
 // the key's name/prefix stay visible in the roster as an audit
@@ -42,7 +42,7 @@ export async function DELETE(
     // Scope the update by account_id as well as id so an admin can
     // never revoke another account's key by guessing a UUID. (RLS
     // already enforces this; the explicit filter is belt-and-braces
-    // and makes the "0 rows updated → 404" path precise.)
+    // and makes the "0 rows updated > 404" path precise.)
     const { data, error } = await ctx.supabase
       .from('api_keys')
       .update({ revoked_at: new Date().toISOString() })

@@ -28,7 +28,7 @@ import {
 // `useSearchParams` opts this page out of static prerendering unless it
 // sits under a Suspense boundary. Without one, the production build hits
 // the "missing Suspense with CSR bailout" error and the whole page bails
-// to client-side rendering — shipping a settings screen whose rail never
+// to client-side rendering - shipping a settings screen whose rail never
 // wires up its click handlers. You land on the section the URL carried
 // (the account-menu Settings link points at `?tab=whatsapp`) and can't
 // navigate away. Mirror the login/signup split: a thin wrapper supplies
@@ -49,9 +49,9 @@ function SettingsPageInner() {
   const t = useTranslations('Settings');
 
   // The URL (`?tab=`) is the single source of truth for the active
-  // section — deep-linkable, and it keeps the existing links in the
+  // section - deep-linkable, and it keeps the existing links in the
   // app sidebar/header working. Legacy tab values (tags, custom-fields)
-  // resolve onto their new home; unknown/empty → the Overview landing.
+  // resolve onto their new home; unknown/empty > the Overview landing.
   const section = resolveSection(searchParams.get('tab'));
 
   const go = (next: SettingsSection) => {

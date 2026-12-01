@@ -11,7 +11,7 @@ interface RequireRoleProps {
   min: AccountRole;
   /** What to render while the role is below `min` OR while we don't
    *  yet know the role (`profileLoading` is true). Defaults to
-   *  `null` — most call sites just want the gated element to be
+   *  `null` - most call sites just want the gated element to be
    *  absent until we're sure. Pass a placeholder if a layout slot
    *  would collapse and re-flow when the role resolves. */
   fallback?: ReactNode;
@@ -19,15 +19,15 @@ interface RequireRoleProps {
 }
 
 /**
- * `<RequireRole min="admin">…</RequireRole>` — conditional render
+ * `<RequireRole min="admin">…</RequireRole>` - conditional render
  * helper for UI gated by account role.
  *
  * Three states:
- *   1. profileLoading → render `fallback` (we don't know the role
+ *   1. profileLoading > render `fallback` (we don't know the role
  *      yet; fail closed so we never flash the gated content to an
  *      under-privileged user).
- *   2. role ≥ min     → render `children`.
- *   3. role < min     → render `fallback`.
+ *   2. role ≥ min     > render `children`.
+ *   3. role < min     > render `fallback`.
  *
  * Mirrors the server-side `requireRole(min)` from `@/lib/auth/account`
  * so client and server gates stay aligned by construction.

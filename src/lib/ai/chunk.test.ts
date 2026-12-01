@@ -15,7 +15,7 @@ describe('chunkText', () => {
     const a = 'A'.repeat(400)
     const b = 'B'.repeat(400)
     const c = 'C'.repeat(400)
-    // 400 + 2 + 400 = 802 <= 900, but adding c would exceed → new chunk.
+    // 400 + 2 + 400 = 802 <= 900, but adding c would exceed > new chunk.
     const out = chunkText(`${a}\n\n${b}\n\n${c}`, { maxChars: 900 })
     expect(out).toHaveLength(2)
     expect(out[0]).toBe(`${a}\n\n${b}`)

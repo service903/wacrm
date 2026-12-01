@@ -1,11 +1,11 @@
 // ============================================================
 // /api/forms/[id]
 //
-//   GET    — one form with its definition (any member).
-//   PATCH  — save name / category / definition (admin+). Marks the form
+//   GET    - one form with its definition (any member).
+//   PATCH  - save name / category / definition (admin+). Marks the form
 //            as having unpublished changes; nothing goes to Meta until
 //            Publish.
-//   DELETE — delete the form (admin+). Its Meta Flow is deleted if it is
+//   DELETE - delete the form (admin+). Its Meta Flow is deleted if it is
 //            a draft, or retired if it was published (Meta never deletes
 //            published Flows). Past answers stay in form_responses.
 // ============================================================

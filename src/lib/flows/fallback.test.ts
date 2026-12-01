@@ -95,7 +95,7 @@ describe("decideFallback", () => {
   });
 
   it("escalates to handoff once max_reprompts is exceeded", () => {
-    // count=3 with max=2 → exhaust → handoff
+    // count=3 with max=2 > exhaust > handoff
     expect(
       decideFallback({ policy: POLICY_REPROMPT_2_HANDOFF, reprompt_count: 3 }),
     ).toEqual({ type: "handoff" });
@@ -116,7 +116,7 @@ describe("decideFallback", () => {
       ...POLICY_REPROMPT_2_HANDOFF,
       max_reprompts: 0,
     };
-    // count=1 already > max=0 → exhaust
+    // count=1 already > max=0 > exhaust
     expect(decideFallback({ policy, reprompt_count: 1 })).toEqual({
       type: "handoff",
     });

@@ -22,7 +22,7 @@ const EMBEDDED_SIGNUP_GRAPH_VERSION = 'v21.0'
  *
  * Tells the settings page whether the "Connect WhatsApp" button can be
  * shown, and with which public ids. The app id and configuration id are
- * not secrets — Meta's own snippet puts both in the page.
+ * not secrets - Meta's own snippet puts both in the page.
  */
 export async function GET() {
   try {

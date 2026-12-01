@@ -8,7 +8,7 @@
 
 export type SignupMessage =
   | { kind: 'finish'; phoneNumberId: string; wabaId: string }
-  /** Coexistence (WhatsApp Business app) onboarding — not supported yet. */
+  /** Coexistence (WhatsApp Business app) onboarding - not supported yet. */
   | { kind: 'finish_business_app'; wabaId: string | null }
   | { kind: 'cancel'; step: string | null }
   | { kind: 'error'; message: string | null }

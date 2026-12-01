@@ -14,7 +14,7 @@ describe('normalizeStatus', () => {
   it('uppercases lowercase input', () => {
     expect(normalizeStatus('approved')).toBe('APPROVED');
   });
-  it('maps PENDING_REVIEW → PENDING', () => {
+  it('maps PENDING_REVIEW > PENDING', () => {
     expect(normalizeStatus('PENDING_REVIEW')).toBe('PENDING');
   });
   it('falls back to PENDING for unknown values (so the row is still visible)', () => {

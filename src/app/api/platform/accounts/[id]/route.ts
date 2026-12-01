@@ -11,10 +11,10 @@ import { parseAccessUntil } from '@/lib/auth/account-access';
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit';
 
 /**
- * DELETE /api/platform/accounts/:id — the operator permanently deletes a
+ * DELETE /api/platform/accounts/:id - the operator permanently deletes a
  * customer account (data, files, member logins).
  *
- * Body: { confirmName: string } — must equal the account name.
+ * Body: { confirmName: string } - must equal the account name.
  * The operator's own account can't be deleted here (use Settings instead),
  * so a slip on this page can never take down the business account.
  */
@@ -72,7 +72,7 @@ export async function DELETE(
 }
 
 /**
- * PATCH /api/platform/accounts/:id — the operator changes a customer
+ * PATCH /api/platform/accounts/:id - the operator changes a customer
  * account's access (migration 064). Body, one of:
  *   { action: "pause", reason?: string }
  *   { action: "resume" }

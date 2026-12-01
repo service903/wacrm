@@ -42,7 +42,7 @@ export interface ShouldNotifyOptions {
   /** Conversation the user has open in the inbox (`/inbox?c=<id>`), or null. */
   viewingConversationId: string | null;
   /**
-   * Recently notified message ids → timestamp. Mutated in place: ids
+   * Recently notified message ids > timestamp. Mutated in place: ids
    * that pass are recorded, stale ones are pruned. Callers keep one Map
    * per listener (a ref) so a replayed INSERT never double-fires.
    */
@@ -56,7 +56,7 @@ export interface ShouldNotifyOptions {
  *
  * - Only customer messages qualify (agent/bot sends are our own).
  * - Skipped when the tab is visible AND the user already has that
- *   conversation open — the thread itself is the notification.
+ *   conversation open - the thread itself is the notification.
  * - Deduped by message id within DEDUPE_WINDOW_MS (Realtime can replay
  *   an event on reconnect).
  */

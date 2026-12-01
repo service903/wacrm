@@ -13,7 +13,7 @@ type Entry = { name: string; id: string | null };
 function fakeAdmin(opts: {
   account?: { id: string; name: string } | null;
   memberIds?: string[];
-  files?: Record<string, Record<string, Entry[]>>; // bucket → folder → entries
+  files?: Record<string, Record<string, Entry[]>>; // bucket > folder > entries
   deleteUserError?: string;
 }) {
   const calls: string[] = [];
@@ -30,7 +30,7 @@ function fakeAdmin(opts: {
         return { error: null };
       },
     });
-    // profiles list → awaited directly after .eq()
+    // profiles list > awaited directly after .eq()
     chain.then = (resolve: (v: unknown) => unknown) =>
       resolve({
         data: (opts.memberIds ?? []).map((user_id) => ({ user_id })),

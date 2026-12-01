@@ -21,7 +21,7 @@ const CONFIG_COLUMNS =
 /**
  * Load and decrypt the account's AI config for *use* (draft or
  * auto-reply). Returns `null` when there's no row or the master switch
- * (`is_active`) is off — both mean "AI is not available", which callers
+ * (`is_active`) is off - both mean "AI is not available", which callers
  * treat identically. Throws only if the stored key can't be decrypted
  * (mismatched `ENCRYPTION_KEY`), so that distinct failure surfaces
  * rather than looking like "not configured".
@@ -53,7 +53,7 @@ export async function loadAiConfig(
   // rather than letting decrypt() throw on null.
   if (!row.api_key) return null
 
-  // The embeddings key is optional and independent of the chat key —
+  // The embeddings key is optional and independent of the chat key -
   // a corrupt/undecryptable one should downgrade to lexical KB, not
   // take down draft/auto-reply, so decrypt failures are swallowed here.
   let embeddingsApiKey: string | null = null
@@ -61,10 +61,10 @@ export async function loadAiConfig(
     try {
       embeddingsApiKey = decrypt(row.embeddings_api_key)
     } catch {
-      // Not silent — a rotated/mismatched ENCRYPTION_KEY here means
+      // Not silent - a rotated/mismatched ENCRYPTION_KEY here means
       // semantic search quietly stops working, so leave a breadcrumb.
       console.error(
-        `[ai config] embeddings key for account ${accountId} could not be decrypted — check ENCRYPTION_KEY; semantic search is disabled until it is re-entered.`,
+        `[ai config] embeddings key for account ${accountId} could not be decrypted - check ENCRYPTION_KEY; semantic search is disabled until it is re-entered.`,
       )
       embeddingsApiKey = null
     }
@@ -109,7 +109,7 @@ export async function loadEmbeddingsKey(
     return { key: decrypt(data.embeddings_api_key), corrupt: false }
   } catch {
     console.error(
-      `[ai config] embeddings key for account ${accountId} could not be decrypted — check ENCRYPTION_KEY.`,
+      `[ai config] embeddings key for account ${accountId} could not be decrypted - check ENCRYPTION_KEY.`,
     )
     return { key: null, corrupt: true }
   }

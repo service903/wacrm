@@ -37,7 +37,7 @@ export async function getWabaContext(
     return { ok: false, error: "Connect WhatsApp in Settings first." };
   }
   if (!data.waba_id) {
-    return { ok: false, error: "The WhatsApp Business Account ID is missing in Settings → WhatsApp." };
+    return { ok: false, error: "The WhatsApp Business Account ID is missing in Settings > WhatsApp." };
   }
   return { ok: true, ctx: { wabaId: data.waba_id, accessToken: decrypt(data.access_token) } };
 }

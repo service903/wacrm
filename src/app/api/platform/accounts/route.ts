@@ -20,7 +20,7 @@ export interface PlatformAccountRow {
 }
 
 /**
- * GET /api/platform/accounts — every customer account, for the operator.
+ * GET /api/platform/accounts - every customer account, for the operator.
  * 404 for anyone who isn't a platform admin, so the page's existence isn't
  * revealed.
  */

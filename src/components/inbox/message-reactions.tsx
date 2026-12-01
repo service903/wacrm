@@ -7,7 +7,7 @@ import { groupReactions } from "@/lib/inbox/business-reaction";
 
 interface MessageReactionsProps {
   reactions: MessageReaction[];
-  /** Toggle the agent's reaction. If the agent already has this emoji →
+  /** Toggle the agent's reaction. If the agent already has this emoji >
    *  caller should send empty to remove; otherwise swap/add. */
   onToggle: (emoji: string) => void;
 }

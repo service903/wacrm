@@ -43,7 +43,7 @@ export function Step1ChooseTemplate({ selectedTemplate, onSelect, onNext, onBack
     async function fetchTemplates() {
       try {
         const supabase = createClient();
-        // Only APPROVED templates can be sent via Meta — anything else
+        // Only APPROVED templates can be sent via Meta - anything else
         // would 400 at broadcast time. Hide them rather than letting
         // the user pick a template that will fail.
         const { data, error: fetchError } = await supabase
@@ -136,7 +136,7 @@ export function Step1ChooseTemplate({ selectedTemplate, onSelect, onNext, onBack
                 </p>
                 <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
                   <span>{template.language ?? 'en_US'}</span>
-                  {/* Status is omitted on purpose — every template
+                  {/* Status is omitted on purpose - every template
                       shown here is already filtered to APPROVED,
                       so the chip carried no information. */}
                 </div>

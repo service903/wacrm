@@ -108,7 +108,7 @@ describe('buildMetaTemplatePayload', () => {
     ]);
   });
 
-  it('orders components HEADER → BODY → FOOTER → BUTTONS', () => {
+  it('orders components HEADER > BODY > FOOTER > BUTTONS', () => {
     const payload = buildMetaTemplatePayload({
       ...base,
       header_type: 'text',

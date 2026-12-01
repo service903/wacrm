@@ -43,7 +43,7 @@ describe("loadMediaBlob", () => {
     const second = await loadMediaBlob(`${PROXY}1`, fetchImpl);
 
     expect(fetchImpl.calls).toEqual([`${PROXY}1`]);
-    // Same Blob instance — the thumbnail, the viewer and a download all end
+    // Same Blob instance - the thumbnail, the viewer and a download all end
     // up holding the bytes that were fetched once.
     expect(second).toBe(first);
   });
@@ -83,7 +83,7 @@ describe("loadMediaBlob", () => {
     await loadMediaBlob(`${PROXY}0`, fetchImpl); // still cached
     expect(fetchImpl.calls.length).toBe(before);
 
-    await loadMediaBlob(`${PROXY}1`, fetchImpl); // evicted → refetched
+    await loadMediaBlob(`${PROXY}1`, fetchImpl); // evicted > refetched
     expect(fetchImpl.calls.length).toBe(before + 1);
   });
 

@@ -1,8 +1,8 @@
 // ============================================================
-// /api/forms — the CRM form builder's forms.
+// /api/forms - the CRM form builder's forms.
 //
-//   GET  — list this account's forms (any member).
-//   POST — create a form from a name, category and definition (admin+).
+//   GET  - list this account's forms (any member).
+//   POST - create a form from a name, category and definition (admin+).
 //
 // Rows go through the caller's RLS client; crm_forms policies (migration
 // 063) mirror the role checks here.

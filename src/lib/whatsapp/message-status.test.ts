@@ -6,7 +6,7 @@ import {
 } from './message-status'
 
 describe('canAdvanceMessageStatus', () => {
-  it('moves forward along sending → sent → delivered → read', () => {
+  it('moves forward along sending > sent > delivered > read', () => {
     expect(canAdvanceMessageStatus('sending', 'sent')).toBe(true)
     expect(canAdvanceMessageStatus('sent', 'delivered')).toBe(true)
     expect(canAdvanceMessageStatus('sent', 'read')).toBe(true)

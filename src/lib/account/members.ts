@@ -2,7 +2,7 @@ import type { AccountMember } from '@/types';
 
 /**
  * Fetch the current account's members from the API (which applies the
- * email-visibility rules — agents/viewers don't see emails). Best-effort:
+ * email-visibility rules - agents/viewers don't see emails). Best-effort:
  * returns `[]` on any error or on an older deployment without the
  * endpoint, so callers can fall back to a queue-only / raw-id picker.
  *
@@ -19,7 +19,7 @@ export async function fetchAccountMembers(): Promise<AccountMember[]> {
   }
 }
 
-/** Display label for a member: full name → email → raw id. */
+/** Display label for a member: full name > email > raw id. */
 export function memberLabel(m: AccountMember): string {
   return m.full_name || m.email || m.user_id;
 }

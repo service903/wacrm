@@ -83,7 +83,7 @@ describe("rateLimitResponse", () => {
   });
 
   it("clamps Retry-After to a minimum of 1 second", () => {
-    // Reset already in the past — the ceiling math would otherwise give 0.
+    // Reset already in the past - the ceiling math would otherwise give 0.
     const res = rateLimitResponse({
       success: false,
       remaining: 0,
@@ -107,7 +107,7 @@ describe("RATE_LIMITS presets", () => {
     __resetRateLimitForTests();
     const { RATE_LIMITS } = await import("./rate-limit");
     // A campaign is NOT one call: the wizard posts a batch of 10
-    // recipients roughly every 1–2 s, so it needs ~45+ calls of headroom
+    // recipients roughly every 1-2 s, so it needs ~45+ calls of headroom
     // per minute. Sized below that, every batch past the cap comes back
     // 429 and its recipients are written off as failed (issue #472).
     expect(RATE_LIMITS.broadcast.limit).toBeGreaterThanOrEqual(45);

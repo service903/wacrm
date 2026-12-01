@@ -58,7 +58,7 @@ describe('isPrivateOrReservedIp', () => {
     expect(isPrivateOrReservedIp('::ffff:8.8.8.8')).toBe(false);
   });
 
-  // GHSA-m4cp-pqxq-x9f7 — the WHATWG URL parser rewrites the dotted
+  // GHSA-m4cp-pqxq-x9f7 - the WHATWG URL parser rewrites the dotted
   // tail of an IPv4-mapped literal to hex, which the previous
   // dotted-decimal regex could not see.
   it('flags IPv4-mapped addresses written in hexadecimal', () => {
@@ -74,15 +74,15 @@ describe('isPrivateOrReservedIp', () => {
     expect(isPrivateOrReservedIp('::ffff:808:808')).toBe(false); // 8.8.8.8
   });
 
-  // GHSA-q4p6-pj4g-26xx — IPv6 transition encodings carry an IPv4
+  // GHSA-q4p6-pj4g-26xx - IPv6 transition encodings carry an IPv4
   // address inside a prefix that looks like ordinary global unicast.
   it('flags IPv4 embedded in 6to4 / NAT64 / Teredo encodings', () => {
     for (const ip of [
-      '2002:7f00:0001::', // 6to4 → 127.0.0.1
-      '2002:a9fe:a9fe::', // 6to4 → 169.254.169.254
-      '2002:a00:1::', // 6to4 → 10.0.0.1
-      '64:ff9b::7f00:1', // NAT64 → 127.0.0.1
-      '64:ff9b::a9fe:a9fe', // NAT64 → 169.254.169.254
+      '2002:7f00:0001::', // 6to4 > 127.0.0.1
+      '2002:a9fe:a9fe::', // 6to4 > 169.254.169.254
+      '2002:a00:1::', // 6to4 > 10.0.0.1
+      '64:ff9b::7f00:1', // NAT64 > 127.0.0.1
+      '64:ff9b::a9fe:a9fe', // NAT64 > 169.254.169.254
       '64:ff9b::169.254.169.254', // NAT64, dotted tail
       '64:ff9b:1::a9fe:a9fe', // NAT64 local-use prefix
       '2001:0:53aa:64c:0:7f9a:a9fe:a9fe', // Teredo

@@ -21,7 +21,7 @@ const RECHECK_MS = 5 * 60_000;
  * Wraps the dashboard pages. When the operator has paused the account or
  * its access period ended, the pages are replaced by an explanation;
  * shortly before the end date, a reminder banner shows above them. The
- * server enforces the same rule on every API call — this is the
+ * server enforces the same rule on every API call - this is the
  * friendly face of it.
  */
 export function AccountAccessGate({ children }: { children: React.ReactNode }) {

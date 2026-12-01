@@ -24,7 +24,7 @@ interface CustomFieldsManagerProps {
 
 /**
  * Dialog wrapper around {@link CustomFieldsPanel}, used on the Contacts page.
- * The same panel is rendered inline under Settings → Custom Fields, so the
+ * The same panel is rendered inline under Settings > Custom Fields, so the
  * editing UI lives in one place. Radix unmounts the dialog content on close,
  * so the panel remounts (and refetches) on each open.
  */
@@ -50,8 +50,8 @@ export function CustomFieldsManager({
 
 /**
  * Create / rename / delete account-wide custom contact field definitions.
- * Per-contact values are edited elsewhere (contact detail → Custom Fields);
- * this only manages the field catalogue. Admin+ gated by the caller — the
+ * Per-contact values are edited elsewhere (contact detail > Custom Fields);
+ * this only manages the field catalogue. Admin+ gated by the caller - the
  * `custom_fields` RLS also rejects non-admin writes as defense in depth.
  */
 export function CustomFieldsPanel() {
@@ -77,8 +77,8 @@ export function CustomFieldsPanel() {
   }, [supabase, accountId]);
 
   // Load the field list on mount once the account is known. The setters
-  // inside fetchFields run after the Supabase await — not synchronously in
-  // the effect body — so the cascade the lint rule warns about doesn't apply.
+  // inside fetchFields run after the Supabase await - not synchronously in
+  // the effect body - so the cascade the lint rule warns about doesn't apply.
   useEffect(() => {
     if (accountId) {
       // eslint-disable-next-line react-hooks/set-state-in-effect

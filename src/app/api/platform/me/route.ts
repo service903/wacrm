@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { NotPlatformAdminError, requirePlatformAdmin } from '@/lib/auth/platform';
 
 /**
- * GET /api/platform/me — { isPlatformAdmin } for the signed-in user.
+ * GET /api/platform/me - { isPlatformAdmin } for the signed-in user.
  * Lets the sidebar show the operator's "Customers" link. Always 200 so it
  * reveals nothing beyond "you are / aren't an operator".
  */

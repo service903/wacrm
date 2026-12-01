@@ -1,6 +1,6 @@
 // ============================================================
-// GET /api/v1/conversations/{id} — read one conversation
-// (scope: conversations:read). Account-scoped: a foreign id → 404.
+// GET /api/v1/conversations/{id} - read one conversation
+// (scope: conversations:read). Account-scoped: a foreign id > 404.
 // ============================================================
 
 import { requireApiKey } from '@/lib/auth/api-context';

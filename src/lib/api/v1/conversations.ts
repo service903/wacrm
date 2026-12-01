@@ -4,7 +4,7 @@
 // The dashboard's `Conversation`/`Message` rows carry internal columns
 // (account_id, user_id, sender_id) that shouldn't leak onto the public
 // wire. These serializers project the stable public subset and rename
-// the Meta id (`message_id` → `whatsapp_message_id`) to match the send
+// the Meta id (`message_id` > `whatsapp_message_id`) to match the send
 // endpoint's response vocabulary.
 // ============================================================
 

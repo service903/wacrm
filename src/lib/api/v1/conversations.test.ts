@@ -32,7 +32,7 @@ describe('serializeConversation', () => {
 });
 
 describe('serializeMessage', () => {
-  it('maps message_id → whatsapp_message_id and derives direction', () => {
+  it('maps message_id > whatsapp_message_id and derives direction', () => {
     const inbound = {
       id: 'm1',
       conversation_id: 'conv1',

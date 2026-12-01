@@ -60,8 +60,8 @@ function InboxPageInner() {
   );
   /**
    * Bumped whenever we want children (ConversationList, MessageThread)
-   * to refetch from the DB — used as a safety net against missed
-   * realtime events. Bumped on WS reconnect and on tab visibility →
+   * to refetch from the DB - used as a safety net against missed
+   * realtime events. Bumped on WS reconnect and on tab visibility >
    * visible. The initial mount fetches don't depend on this; they fire
    * once on conversationId-change as usual.
    */
@@ -97,7 +97,7 @@ function InboxPageInner() {
     });
   }, []);
 
-  // Fire the deep-link auto-select exactly once per URL — subsequent
+  // Fire the deep-link auto-select exactly once per URL - subsequent
   // list refreshes (realtime, manual refetch) must not snap the user
   // back to the deep-linked conversation if they've already clicked
   // elsewhere.
@@ -112,7 +112,7 @@ function InboxPageInner() {
   /**
    * Synchronous mirror of the conversation ids currently in `conversations`
    * state. Event handlers need to know "do we already have this conv?"
-   * without waiting for a setState updater to run — updaters fire during
+   * without waiting for a setState updater to run - updaters fire during
    * reconciliation, *after* the synchronous handler code returns, so a
    * `let foundInList = false; setState(p => { foundInList = ...; return ... })`
    * flag reads as `false` in the same tick (this exact bug shipped in #105
@@ -129,7 +129,7 @@ function InboxPageInner() {
 
   // Pull the conversation row with its `contact` joined and merge it
   // into state. Needed because Supabase Realtime payloads only carry the
-  // row's own columns — a brand-new conversation arrives without a
+  // row's own columns - a brand-new conversation arrives without a
   // contact, which surfaced as "Unknown" names, empty avatars, and
   // (when the conv-INSERT event was delayed past the message-INSERT)
   // conversations stuck on "No messages yet" until the user reloaded.
@@ -146,7 +146,7 @@ function InboxPageInner() {
         .eq("id", convId)
         .maybeSingle();
       if (error) {
-        // Supabase errors have non-enumerable properties — log fields
+        // Supabase errors have non-enumerable properties - log fields
         // explicitly so the console message isn't just `{}`.
         console.error("Failed to hydrate conversation:", {
           message: error.message,
@@ -161,7 +161,7 @@ function InboxPageInner() {
       setConversations((prev) => {
         const existing = prev.find((c) => c.id === fetched.id);
         if (existing) {
-          // Already in state — keep its fields (a realtime UPDATE may
+          // Already in state - keep its fields (a realtime UPDATE may
           // have landed while the fetch was in flight and patched
           // last_message_text / unread_count to fresher values than
           // the row we just read). Only backfill `contact`, which the
@@ -192,7 +192,7 @@ function InboxPageInner() {
 
       // whatsapp_config is one-row-per-account post-multi-user, so
       // the previous `.eq('user_id', user.id)` would miss the row
-      // for any teammate who didn't personally save the config —
+      // for any teammate who didn't personally save the config -
       // the "WhatsApp not connected" banner would show in the
       // shared inbox even though the admin had it configured.
       // Resolve account_id via the profile and query by that.
@@ -235,7 +235,7 @@ function InboxPageInner() {
 
         // Update conversation list preview. We need to know *synchronously*
         // whether the conv is already in state to decide between patching
-        // the preview and triggering a hydrate — see the comment on
+        // the preview and triggering a hydrate - see the comment on
         // knownConvIdsRef for why a closure flag inside the updater would
         // always read false here.
         if (knownConvIdsRef.current.has(newMsg.conversation_id)) {
@@ -287,7 +287,7 @@ function InboxPageInner() {
         // Prepend immediately for snappy UX so the new conv shows in the
         // list right away, then hydrate to fill in the `contact` join
         // (realtime payloads never include joins). Skip both if we
-        // already have the row — that shouldn't happen normally, but
+        // already have the row - that shouldn't happen normally, but
         // out-of-order delivery would have us prepending a duplicate.
         if (!knownConvIdsRef.current.has(conv.id)) {
           setConversations((prev) => {
@@ -301,7 +301,7 @@ function InboxPageInner() {
       if (event.eventType === "UPDATE") {
         if (knownConvIdsRef.current.has(conv.id)) {
           // If this UPDATE is for the conv the user is currently viewing,
-          // suppress the incoming unread_count — the user is reading it
+          // suppress the incoming unread_count - the user is reading it
           // RIGHT NOW, so any positive value would just flicker the badge
           // back on for the ~100ms it takes for the reset effect's server
           // UPDATE to round-trip. Non-active convs take the value as-is.
@@ -319,7 +319,7 @@ function InboxPageInner() {
           );
         } else {
           // UPDATE arrived before the INSERT (or after a missed INSERT)
-          // — fetch the row so it surfaces with its contact joined. The
+          // - fetch the row so it surfaces with its contact joined. The
           // patch contained in `conv` will already be reflected in what
           // the hydrate fetch returns.
           hydrateConversation(conv.id);
@@ -349,7 +349,7 @@ function InboxPageInner() {
 
   /**
    * Bump `resyncToken` whenever the realtime channel transitions from
-   * disconnected → connected *after* the initial connect. The initial
+   * disconnected > connected *after* the initial connect. The initial
    * connect is covered by the children's on-mount fetches; only later
    * reconnects need a manual refetch to fill the gap.
    *
@@ -361,7 +361,7 @@ function InboxPageInner() {
   const initialConnectDoneRef = useRef(false);
   useEffect(() => {
     if (isConnected && !wasConnectedRef.current) {
-      // false → true transition
+      // false > true transition
       if (initialConnectDoneRef.current) {
         setResyncToken((n) => n + 1);
       } else {
@@ -374,7 +374,7 @@ function InboxPageInner() {
   /**
    * Refetch when the tab regains focus. Background tabs may have their
    * WS throttled by the browser even without a full disconnect, so a
-   * visibilitychange → visible is a reliable signal that we may have
+   * visibilitychange > visible is a reliable signal that we may have
    * missed events. Cheap to fire; the children dedupe on their own.
    */
   useEffect(() => {
@@ -392,7 +392,7 @@ function InboxPageInner() {
   /**
    * Manual refresh trigger for the thread-header refresh button.
    * Bumps the same resyncToken the reconnect / visibility paths use,
-   * so it goes through the existing dedupe & refetch plumbing — no
+   * so it goes through the existing dedupe & refetch plumbing - no
    * separate code path to keep in sync.
    */
   const handleManualRefresh = useCallback(() => {
@@ -402,7 +402,7 @@ function InboxPageInner() {
   const handleConversationsLoaded = useCallback(
     (loaded: Conversation[]) => {
       setConversations(loaded);
-      // Resolve a pending deep-link here rather than in an effect — this
+      // Resolve a pending deep-link here rather than in an effect - this
       // is an event handler, so the setState calls below are allowed by
       // react-hooks/set-state-in-effect. Runs once per ?c=<id> URL value
       // via the ref, so realtime refreshes of the list can't snap the
@@ -418,7 +418,7 @@ function InboxPageInner() {
         // router.replace()'d the URL, which made the ConversationList
         // refetch and land us back here), do NOT re-apply it. Doing so
         // would setMessages([]) on a thread whose messages have
-        // already been loaded by MessageThread — and because
+        // already been loaded by MessageThread - and because
         // conversationId didn't change, MessageThread wouldn't
         // refetch. The thread would read "No messages yet" until a
         // full page reload rehydrated state from scratch.
@@ -429,7 +429,7 @@ function InboxPageInner() {
           setActiveContact(match.contact ?? null);
           setMessages([]);
           // Mirror the optimistic unread reset that handleSelectConversation
-          // does — the user just deep-linked into this conv, treat that the
+          // does - the user just deep-linked into this conv, treat that the
           // same as a click. Leaves activeConversation.unread_count alone so
           // the MessageThread reset effect still fires the server UPDATE.
           if (match.unread_count > 0) {
@@ -449,7 +449,7 @@ function InboxPageInner() {
     (conv: Conversation) => {
       // Re-clicking the already-active conversation would clear the
       // messages array, but the fetch effect in MessageThread only re-runs
-      // when conversationId changes — so messages would stay empty until
+      // when conversationId changes - so messages would stay empty until
       // the user navigated away and back. Bail out early instead.
       if (activeConversation?.id === conv.id) return;
       setActiveConversation(conv);
@@ -458,11 +458,11 @@ function InboxPageInner() {
       // Optimistically clear the unread badge for this conv. The
       // server-side reset is fired by the unread-reset effect inside
       // MessageThread (which reads activeConversation.unread_count, not
-      // the list copy — so we deliberately leave that intact below to
+      // the list copy - so we deliberately leave that intact below to
       // keep the effect firing), and the realtime UPDATE that comes
       // back will sync to 0 again as a no-op. Zeroing the list copy
       // here means the user sees the badge disappear the instant they
-      // click instead of waiting for the round-trip — and it persists
+      // click instead of waiting for the round-trip - and it persists
       // even if the realtime UPDATE is dropped.
       setConversations((prev) =>
         prev.map((c) =>
@@ -487,7 +487,7 @@ function InboxPageInner() {
     [activeConversation?.id, router]
   );
 
-  // Mobile "back" — deselect the conversation so the list pane comes
+  // Mobile "back" - deselect the conversation so the list pane comes
   // back. Also clears the ?c= param so a refresh lands on the list
   // instead of re-opening the thread the user just backed out of.
   const handleCloseConversation = useCallback(() => {
@@ -495,7 +495,7 @@ function InboxPageInner() {
     setActiveContact(null);
     setMessages([]);
     // Clearing the ref lets the deep-link auto-selector fire again if
-    // the user later visits /inbox?c=<same-id> — desirable UX.
+    // the user later visits /inbox?c=<same-id> - desirable UX.
     autoSelectedForDeepLinkRef.current = null;
     router.replace("/inbox", { scroll: false });
   }, [router]);
@@ -558,8 +558,8 @@ function InboxPageInner() {
     [activeConversation]
   );
 
-  // On mobile (<lg) we show a SINGLE pane — either the list or the
-  // thread — rather than cramming both side-by-side. Selecting a
+  // On mobile (<lg) we show a SINGLE pane - either the list or the
+  // thread - rather than cramming both side-by-side. Selecting a
   // conversation slides the thread in; the thread's back button pops
   // it back to the list. On lg+ both panes render side-by-side as
   // before, unchanged.
@@ -567,7 +567,7 @@ function InboxPageInner() {
 
   return (
     <div className="-m-4 flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden sm:-m-6">
-      {/* WhatsApp connection banner — in the flex column, not absolute,
+      {/* WhatsApp connection banner - in the flex column, not absolute,
           so it pushes the panels down instead of overlapping them. */}
       {whatsappConnected === false && (
         <div className="flex shrink-0 items-center justify-center gap-2 border-b border-amber-500/20 bg-amber-500/10 px-4 py-2">
@@ -632,10 +632,10 @@ function InboxPageInner() {
           />
         </div>
 
-        {/* Right panel: Contact sidebar — desktop only, and only when the
+        {/* Right panel: Contact sidebar - desktop only, and only when the
             agent hasn't collapsed it via the thread-header toggle (#258).
             On mobile it's always hidden (the `lg:block` below), so the
-            toggle — which is itself desktop-only — never affects it. */}
+            toggle - which is itself desktop-only - never affects it. */}
         {contactPanelOpen && (
           <div className="hidden lg:block">
             <ContactSidebar contact={activeContact} />

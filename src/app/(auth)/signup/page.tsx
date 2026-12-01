@@ -19,7 +19,7 @@ import {
 import { MessageSquare, CheckCircle, UsersRound } from "lucide-react";
 
 // `useSearchParams` opts the component out of static prerendering
-// unless wrapped in Suspense — same pattern as /login.
+// unless wrapped in Suspense - same pattern as /login.
 // Where prospective customers request access while sign-up is
 // invite-only.
 const BOOKING_URL = "https://www.lglright.com/book/f0e3185b";
@@ -35,8 +35,8 @@ export default function SignupPage() {
 function SignupPageInner() {
   const searchParams = useSearchParams();
   // When the user lands here from `/join/<token>` we carry the
-  // invite token in the query so it survives the signup → email
-  // verification → redirect round-trip. `emailRedirectTo` below
+  // invite token in the query so it survives the signup > email
+  // verification > redirect round-trip. `emailRedirectTo` below
   // sends the verified user to /join/<token> so they land on the
   // redeem step instead of being dropped on /dashboard.
   const inviteToken = searchParams.get("invite");
@@ -69,14 +69,14 @@ function SignupPageInner() {
 
     // Always name our own origin as the place the confirmation link
     // returns to. Previously this was left unset unless an invite was
-    // involved, so Supabase fell back to its Site URL — which on a
+    // involved, so Supabase fell back to its Site URL - which on a
     // freshly-created or self-hosted project is `http://localhost:3000`
-    // (issue #595) — and even when the Site URL was right the link
+    // (issue #595) - and even when the Site URL was right the link
     // landed on `/` with an unexchanged `?code=`, so the user had to
     // sign in again after verifying. /auth/callback exchanges the link
     // for a session and forwards to `next` (issue #592). Supabase still
-    // has to allow this origin under Authentication → URL Configuration
-    // → Redirect URLs; see docs/auth-emails.md.
+    // has to allow this origin under Authentication > URL Configuration
+    // > Redirect URLs; see docs/auth-emails.md.
     const next = inviteToken
       ? `/join/${encodeURIComponent(inviteToken)}`
       : "/dashboard";

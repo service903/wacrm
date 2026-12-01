@@ -1,7 +1,7 @@
 import { supabaseAdmin } from './admin-client'
 
 // ------------------------------------------------------------
-// Builder payload → flat rows for automation_steps.
+// Builder payload > flat rows for automation_steps.
 // Root steps arrive in order. A Condition step carries its children
 // under `branches: { yes: [...], no: [...] }`. We walk the tree and
 // assign stable UUIDs so parent_step_id references resolve in a

@@ -30,7 +30,7 @@ interface SheetRow {
 }
 
 /**
- * Settings → Google Sheets. The customer pastes a generated Apps Script
+ * Settings > Google Sheets. The customer pastes a generated Apps Script
  * into their own sheet, deploys it as a web app and pastes the URL back;
  * new contacts, form answers, ad leads and messages then arrive as rows.
  */
@@ -206,7 +206,7 @@ export function GoogleSheetsSettings() {
                     }}
                   />
                   <span>
-                    <span className="text-foreground">{t(`events.${ev}`)}</span>
+                    <span className="text-foreground">{t(`events.${ev.replace(".", "_")}`)}</span>
                     <span className="block text-xs text-muted-foreground">
                       {t("tabName", { tab: SHEET_TABS[ev] })}
                     </span>

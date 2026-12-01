@@ -1,11 +1,11 @@
 // ============================================================
-// GET /api/v1/broadcasts/{id} — broadcast status + counts
+// GET /api/v1/broadcasts/{id} - broadcast status + counts
 // (scope: broadcasts:send).
 //
 // Poll this after POST /api/v1/broadcasts to watch the fan-out
-// progress. `status` moves 'sending' → 'sent'; the delivered/read
+// progress. `status` moves 'sending' > 'sent'; the delivered/read
 // counts continue to climb as Meta delivery webhooks arrive.
-// Account-scoped: a foreign id → 404.
+// Account-scoped: a foreign id > 404.
 // ============================================================
 
 import { requireApiKey } from '@/lib/auth/api-context';

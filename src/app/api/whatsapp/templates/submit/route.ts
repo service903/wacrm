@@ -30,7 +30,7 @@ function buildTemplateRow(
   },
 ) {
   return {
-    // Account tenancy — required NOT NULL on message_templates as
+    // Account tenancy - required NOT NULL on message_templates as
     // of migration 017. Without this an INSERT throws on the
     // not-null constraint.
     account_id: accountId,
@@ -105,8 +105,8 @@ async function saveTemplateRow(
 /**
  * Submit a template to Meta for approval AND persist it locally.
  *
- * Auth → fetch whatsapp_config → validate → (DRY_RUN short-circuit) →
- * POST to Meta → insert the local row, or update the caller's own
+ * Auth > fetch whatsapp_config > validate > (DRY_RUN short-circuit) >
+ * POST to Meta > insert the local row, or update the caller's own
  * unsubmitted DRAFT, with
  * status, meta_template_id, sample_values, last_submitted_at.
  *
@@ -114,7 +114,7 @@ async function saveTemplateRow(
  * insert a row with a synthetic `dry-run-<uuid>` meta_template_id so
  * CI / local dev can exercise the full UI without a real Meta App.
  *
- * On the Meta side this is a one-way trip — a row can only be
+ * On the Meta side this is a one-way trip - a row can only be
  * submitted; editing or deleting requires hsm_id and lives in PR 4.
  */
 export async function POST(request: Request) {
@@ -123,7 +123,7 @@ export async function POST(request: Request) {
     // message_templates_insert/update RLS policies (migration 017) both
     // require 'admin'. Resolving account_id off the profile only proved
     // membership, so a viewer or agent could push a template to Meta for
-    // approval — an external side effect RLS can't roll back — before the
+    // approval - an external side effect RLS can't roll back - before the
     // local upsert was refused.
     const { supabase, accountId, userId } = await requireRole('admin')
 
@@ -276,7 +276,7 @@ export async function POST(request: Request) {
 
     if (saveErr) {
       // The submit succeeded on Meta's side but we failed to persist
-      // locally. That's a data-drift state — surface the meta_template_id
+      // locally. That's a data-drift state - surface the meta_template_id
       // so the user can recover via "Sync from Meta".
       return NextResponse.json(
         {
@@ -294,7 +294,7 @@ export async function POST(request: Request) {
     })
   } catch (error) {
     // Auth failures map to 401/403. Handled before the generic branch
-    // below, which surfaces `error.message` as a 500 — reporting "you
+    // below, which surfaces `error.message` as a 500 - reporting "you
     // aren't an admin" as a template submission failure would send the
     // user chasing the wrong problem.
     if (

@@ -14,9 +14,9 @@ import {
  *
  * Needs three server env vars, generated once with
  * `npx web-push generate-vapid-keys`:
- *   VAPID_PUBLIC_KEY   — also handed to browsers when they subscribe
- *   VAPID_PRIVATE_KEY  — secret; signs every push
- *   VAPID_SUBJECT      — contact for push services, e.g. https://crm.example.com
+ *   VAPID_PUBLIC_KEY   - also handed to browsers when they subscribe
+ *   VAPID_PRIVATE_KEY  - secret; signs every push
+ *   VAPID_SUBJECT      - contact for push services, e.g. https://crm.example.com
  * Without them push is simply off and the rest of the CRM is unaffected.
  */
 
@@ -48,7 +48,7 @@ export interface PushSubscriptionInput {
 /**
  * Validate the JSON a browser's `PushSubscription.toJSON()` produced.
  * Returns null when anything is missing or malformed. The endpoint must
- * be https — every real push service is, and it stops the server being
+ * be https - every real push service is, and it stops the server being
  * pointed at an internal address.
  */
 export function parsePushSubscription(raw: unknown): PushSubscriptionInput | null {
@@ -109,7 +109,7 @@ interface SubscriptionRow {
  * every member of the account. Only devices whose owner is still a
  * member of the account receive it.
  *
- * Never throws — a failed push must not disturb webhook processing.
+ * Never throws - a failed push must not disturb webhook processing.
  * Subscriptions the push service reports as gone (404 / 410) are
  * deleted so they aren't retried forever.
  */

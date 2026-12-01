@@ -110,7 +110,7 @@ async function retireSupersededTag(
 }
 
 export interface ResolveImportTagsResult {
-  /** Lowercase tag name → tag id. */
+  /** Lowercase tag name > tag id. */
   tagIdByKey: Map<string, string>;
   /** Names that could not be matched and were not created. */
   skippedNames: string[];
@@ -211,8 +211,8 @@ export interface ContactTagAssignment {
 /**
  * Insert contact_tags rows for imported contacts (ignores duplicates).
  *
- * Returns the number of contact–tag pairs *requested* for upsert, not
- * rows actually inserted — `ignoreDuplicates` can drop pairs that already
+ * Returns the number of contact-tag pairs *requested* for upsert, not
+ * rows actually inserted - `ignoreDuplicates` can drop pairs that already
  * exist without changing the returned count.
  */
 export async function assignImportedContactTags(

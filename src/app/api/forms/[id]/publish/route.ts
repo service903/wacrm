@@ -1,8 +1,8 @@
 // ============================================================
-// POST /api/forms/[id]/publish — send the saved form to Meta and publish
+// POST /api/forms/[id]/publish - send the saved form to Meta and publish
 // it, so it appears in the inbox "Send form" list (admin+).
 //
-// Returns { ok, errors } — `errors` are readable problems (ours or
+// Returns { ok, errors } - `errors` are readable problems (ours or
 // Meta's validation) to show next to the Publish button. The outcome is
 // stored on the row either way, so a half-done publish (Flow created but
 // rejected) is retried against the same Flow next time.

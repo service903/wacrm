@@ -4,12 +4,12 @@ import { NotPlatformAdminError, requirePlatformAdmin } from '@/lib/auth/platform
 import { supabaseServiceRole } from '@/lib/supabase/admin';
 
 /**
- * /api/platform/allowlist — emails allowed to sign up while sign-up is
+ * /api/platform/allowlist - emails allowed to sign up while sign-up is
  * invite-only (migration 060). Operator only; 404 for everyone else.
  *
- *   GET    — the list, newest first
- *   POST   — { email, note? } approve an email
- *   DELETE — { email } remove an approval that hasn't been used
+ *   GET    - the list, newest first
+ *   POST   - { email, note? } approve an email
+ *   DELETE - { email } remove an approval that hasn't been used
  */
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

@@ -2,7 +2,7 @@
  * Suggest contact-field mappings for a template's body variables.
  *
  * Meta stores only sample text for each variable (e.g. "Contact Name"),
- * not what the variable should be filled with — that rule lives in
+ * not what the variable should be filled with - that rule lives in
  * whichever app created the template (Odoo maps {{1}} to the contact's
  * name). Reading the sample (or a named variable's key) lets the
  * broadcast wizard pre-select the obvious contact field so a send doesn't

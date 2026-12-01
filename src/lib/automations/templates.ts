@@ -31,7 +31,7 @@ export interface AutomationTemplateDefinition {
 
 const t = getT('StarterAutomations')
 
-/** Comma-separated keyword list from the catalogue → trimmed array. */
+/** Comma-separated keyword list from the catalogue > trimmed array. */
 function keywords(key: string): string[] {
   return t(key)
     .split(',')

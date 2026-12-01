@@ -7,12 +7,12 @@
 // `redeem_invitation` RPC from migration 019.
 //
 // Refusal contract (from the RPC)
-//   - SQLSTATE 42501 → 401 (caller not authenticated)
-//   - SQLSTATE 22023 → 400 (invitation not_found / used / expired)
-//   - SQLSTATE 23505 → 409 (caller's account already has data /
+//   - SQLSTATE 42501 > 401 (caller not authenticated)
+//   - SQLSTATE 22023 > 400 (invitation not_found / used / expired)
+//   - SQLSTATE 23505 > 409 (caller's account already has data /
 //     they're already in this or another shared account)
 //
-// Rate limit (per IP) is the same shape as peek but tighter —
+// Rate limit (per IP) is the same shape as peek but tighter -
 // a successful redeem changes data, and the RPC's data-loss
 // guard makes brute-force retries pointless past a few attempts.
 // ============================================================

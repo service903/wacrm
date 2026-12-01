@@ -14,7 +14,7 @@ interface FormResponseRow {
   created_at: string;
 }
 
-/** Only http(s) links are rendered as links — never javascript: or data:. */
+/** Only http(s) links are rendered as links - never javascript: or data:. */
 function safeHref(url: string | null): string | null {
   if (!url) return null;
   try {

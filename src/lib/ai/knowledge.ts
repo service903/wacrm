@@ -22,8 +22,8 @@ interface MatchRow {
 }
 
 /**
- * (Re)build the chunks for one document. Re-chunks the content and —
- * when the account has an embeddings key — embeds each chunk. Runs under
+ * (Re)build the chunks for one document. Re-chunks the content and -
+ * when the account has an embeddings key - embeds each chunk. Runs under
  * whatever client the caller passes (service-role for ingest routes).
  */
 export async function ingestDocument(
@@ -82,7 +82,7 @@ export async function ingestDocument(
  * Retrieve up to `k` knowledge excerpts relevant to `queryText`.
  *
  * Semantic-primary when an embeddings key is configured (embed the
- * query → cosine-nearest chunks), then topped up with lexical full-text
+ * query > cosine-nearest chunks), then topped up with lexical full-text
  * matches to fill `k`. Lexical-only when there's no key. Best-effort:
  * any failure (no KB, embedding error, RPC error) degrades to fewer or
  * zero results and never throws into the draft / auto-reply path.
@@ -97,7 +97,7 @@ export async function retrieveKnowledge(
   const query = queryText.trim()
   if (!query || k <= 0) return []
 
-  // Skip everything when the account has no knowledge base — otherwise
+  // Skip everything when the account has no knowledge base - otherwise
   // every draft / auto-reply would pay for a query embedding + two RPCs
   // just to get []. One cheap indexed COUNT (head, no rows) instead of a
   // paid embeddings call on the hot path.
@@ -111,7 +111,7 @@ export async function retrieveKnowledge(
     return []
   }
 
-  const picked = new Map<string, string>() // id → content, preserves order
+  const picked = new Map<string, string>() // id > content, preserves order
 
   // Semantic path.
   if (config.embeddingsApiKey) {

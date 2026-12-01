@@ -10,14 +10,14 @@ import { fetchAiAccountStatus } from "@/lib/ai/account-status-cache";
 
 interface AiThreadBannerProps {
   conversationId: string;
-  /** `conversations.ai_autoreply_disabled` — bot paused on this thread. */
+  /** `conversations.ai_autoreply_disabled` - bot paused on this thread. */
   disabled: boolean;
-  /** `conversations.ai_handoff_summary` — note the bot left on handoff. */
+  /** `conversations.ai_handoff_summary` - note the bot left on handoff. */
   handoffSummary?: string | null;
   /** Current assignee; when a human owns the thread the bot won't run,
    *  so the "AI active" banner is suppressed. */
   assignedAgentId?: string | null;
-  /** The acting agent — "Take over" assigns the thread to them. */
+  /** The acting agent - "Take over" assigns the thread to them. */
   currentUserId?: string | null;
   /** Called after a successful toggle so the parent can patch its local
    *  conversation state (the realtime UPDATE also arrives, but this keeps
@@ -31,8 +31,8 @@ interface AiThreadBannerProps {
 /**
  * Inbox banner that surfaces + controls the AI auto-reply bot per
  * conversation:
- *   - bot active here → "AI is replying automatically" + [Take over]
- *   - bot paused here → the handoff note (if any) + [Resume AI]
+ *   - bot active here > "AI is replying automatically" + [Take over]
+ *   - bot paused here > the handoff note (if any) + [Resume AI]
  * Renders nothing when the account has no auto-reply configured, or when
  * the bot is active but a human already owns the thread (nothing to do).
  */
@@ -100,7 +100,7 @@ export function AiThreadBanner({
     [conversationId, currentUserId, onChange, t],
   );
 
-  // Account has no auto-reply → nothing to show. (Still loading → nothing.)
+  // Account has no auto-reply > nothing to show. (Still loading > nothing.)
   if (!autoReplyOn) return null;
 
   // Paused here (a human took over, or the model handed off).
@@ -122,7 +122,7 @@ export function AiThreadBanner({
     );
   }
 
-  // Active, but a human already owns it → the bot won't fire; no banner.
+  // Active, but a human already owns it > the bot won't fire; no banner.
   if (assignedAgentId) return null;
 
   // Active on this thread.

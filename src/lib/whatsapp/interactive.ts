@@ -1,5 +1,5 @@
 // ============================================================
-// Interactive message payload — shared shape + validation.
+// Interactive message payload - shared shape + validation.
 //
 // The persisted, round-trippable representation of a WhatsApp
 // interactive message (reply buttons or a list). This is the single
@@ -38,7 +38,7 @@ export interface InteractiveButtonsPayload {
   header?: string
   /** Optional grey footer line (≤ 60 chars). */
   footer?: string
-  /** 1–3 buttons. */
+  /** 1-3 buttons. */
   buttons: InteractiveButton[]
 }
 
@@ -64,13 +64,13 @@ export interface InteractiveListPayload {
   footer?: string
   /** Label of the tap-to-expand button on the message bubble (≤ 20 chars). */
   button_label: string
-  /** 1–10 rows TOTAL across all sections. */
+  /** 1-10 rows TOTAL across all sections. */
   sections: InteractiveListSection[]
 }
 
 /**
  * A WhatsApp Flow ("form"): a message with one button that opens a form
- * designed in WhatsApp Manager → Flows. The customer's answers come back
+ * designed in WhatsApp Manager > Flows. The customer's answers come back
  * as an `nfm_reply` webhook.
  */
 export interface InteractiveFlowPayload {
@@ -80,7 +80,7 @@ export interface InteractiveFlowPayload {
   footer?: string
   /** Meta's numeric Flow id. */
   flow_id: string
-  /** The form's name in WhatsApp Manager — display only. */
+  /** The form's name in WhatsApp Manager - display only. */
   flow_name?: string
   /** Label of the button that opens the form (≤ 30 chars). */
   cta: string
@@ -266,7 +266,7 @@ export function validateInteractivePayload(
 
 /**
  * Short single-line summary used for `conversations.last_message_text`
- * and quick-reply list rows — the body, trimmed, or a sensible fallback.
+ * and quick-reply list rows - the body, trimmed, or a sensible fallback.
  */
 export function interactivePayloadPreviewText(
   payload: InteractiveMessagePayload,

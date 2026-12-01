@@ -9,10 +9,10 @@ import { supabaseServiceRole } from '@/lib/supabase/admin';
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit';
 
 /**
- * POST /api/account/delete — the account OWNER permanently deletes their
+ * POST /api/account/delete - the account OWNER permanently deletes their
  * company account: all data, uploaded files and every member's login.
  *
- * Body: { confirmName: string } — must equal the account name.
+ * Body: { confirmName: string } - must equal the account name.
  */
 export async function POST(request: Request) {
   try {

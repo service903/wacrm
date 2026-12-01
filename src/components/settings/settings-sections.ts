@@ -20,7 +20,7 @@ import {
  *
  * The flat tab strip became a grouped left rail with a new Overview
  * landing. The URL query param stays `?tab=` (deep-linkable, and it
- * keeps the existing links in sidebar.tsx / header.tsx working) — we
+ * keeps the existing links in sidebar.tsx / header.tsx working) - we
  * just map the old values onto the new sections.
  */
 export const SETTINGS_SECTIONS = [
@@ -79,7 +79,7 @@ function isSection(value: string | null): value is SettingsSection {
 
 /**
  * Resolve a raw `?tab=` value to a section. Legacy tabs from the old
- * flat layout collapse onto their new home (Tags + Custom fields → the
+ * flat layout collapse onto their new home (Tags + Custom fields > the
  * merged "Fields & tags" section). Anything unknown falls back to the
  * Overview landing.
  */

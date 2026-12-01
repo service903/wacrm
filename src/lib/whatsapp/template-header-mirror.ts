@@ -5,7 +5,7 @@ import { MIRROR_BUCKET, type MirrorStorage } from './mirror-inbound-media'
  * Keep a permanent copy of a template's sample header media.
  *
  * Templates created outside this app (Odoo, WhatsApp Manager) arrive via
- * "Sync from Meta" with only `example.header_handle` — a signed,
+ * "Sync from Meta" with only `example.header_handle` - a signed,
  * short-lived CDN link to the sample image Meta reviewed. It can't be
  * used at send time (it expires), so without a stored
  * `header_media_url` every broadcast of such a template needs a link
@@ -31,7 +31,7 @@ export interface MirrorTemplateHeaderArgs {
   accountId: string
   templateName: string
   language: string
-  /** Meta's `example.header_handle[0]` — only http(s) links are fetched. */
+  /** Meta's `example.header_handle[0]` - only http(s) links are fetched. */
   sampleUrl: string | null | undefined
   /** Injectable for tests. */
   fetchImpl?: typeof fetch

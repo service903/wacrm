@@ -4,10 +4,10 @@ import { NotPlatformAdminError, requirePlatformAdmin } from '@/lib/auth/platform
 import { supabaseServiceRole } from '@/lib/supabase/admin';
 
 /**
- * /api/platform/settings — platform-wide sign-up settings (operator only).
+ * /api/platform/settings - platform-wide sign-up settings (operator only).
  *
- *   GET   — { inviteOnly, defaultTrialDays }
- *   PATCH — { defaultTrialDays: 1–365 | null } trial length for NEW
+ *   GET   - { inviteOnly, defaultTrialDays }
+ *   PATCH - { defaultTrialDays: 1-365 | null } trial length for NEW
  *           accounts (migration 064); null = new accounts have no end date
  *
  * Invite-only sign-up is reported but not switchable here on purpose:

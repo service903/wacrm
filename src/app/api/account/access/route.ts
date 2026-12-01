@@ -1,5 +1,5 @@
 // ============================================================
-// GET /api/account/access — is the caller's account paused or past its
+// GET /api/account/access - is the caller's account paused or past its
 // end date (migration 064)? Powers the dashboard's "paused" screen and
 // the "access ends in N days" banner. Resolves even for a blocked
 // account (that's the point), and only reveals the caller's own state.

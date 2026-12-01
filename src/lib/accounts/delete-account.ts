@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 /**
  * Permanently delete one customer account and everything that belongs to
- * it. Shared by the owner's "Delete company account" (Settings → Team
+ * it. Shared by the owner's "Delete company account" (Settings > Team
  * members) and the operator's /platform page.
  *
  * What goes, in this order:
@@ -10,7 +10,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
  *      (inbound media copies, template header images, uploads) and each
  *      member's profile photo folder in the avatars bucket.
  *   2. The `accounts` row. Every table that holds account data references
- *      accounts(id) ON DELETE CASCADE (contacts, conversations → messages,
+ *      accounts(id) ON DELETE CASCADE (contacts, conversations > messages,
  *      broadcasts, automations, flows, deals, templates, AI config and
  *      knowledge, API keys, webhooks, WhatsApp config, profiles, …), so
  *      Postgres removes all of it in the same statement.
@@ -18,7 +18,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
  *      accounts.owner_user_id is ON DELETE RESTRICT, so the owner's login
  *      can't be removed while their account exists.
  *
- * Not covered: the customer's WhatsApp number stays registered with Meta —
+ * Not covered: the customer's WhatsApp number stays registered with Meta -
  * the operator removes it in Meta Business Manager if needed.
  *
  * Must run with the service-role client. Never throws after the account
@@ -113,7 +113,7 @@ export async function deleteAccountCompletely(
   const warnings: string[] = [];
   let deletedFiles = 0;
 
-  // 1. Files first — afterwards nothing points at them any more.
+  // 1. Files first - afterwards nothing points at them any more.
   const fileJobs: Array<{ bucket: string; prefix: string }> = [
     { bucket: CHAT_MEDIA_BUCKET, prefix: `account-${accountId}` },
     ...userIds.map((id) => ({ bucket: AVATARS_BUCKET, prefix: id })),
@@ -132,7 +132,7 @@ export async function deleteAccountCompletely(
     }
   }
 
-  // 2. The account and — by cascade — all of its data.
+  // 2. The account and - by cascade - all of its data.
   const { error: deleteErr } = await admin.from('accounts').delete().eq('id', accountId);
   if (deleteErr) throw new Error(`Could not delete account: ${deleteErr.message}`);
 

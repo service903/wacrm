@@ -14,7 +14,7 @@ const WEB_APP = "https://script.google.com/macros/s/AKfycbx1234567890abcdef/exec
 
 /**
  * Run the generated Apps Script against an in-memory spreadsheet, so the
- * real script text is exercised — not a copy of its logic.
+ * real script text is exercised - not a copy of its logic.
  */
 function runScript(key: string, requestKey: string, body: unknown) {
   const sheets = new Map<string, unknown[][]>();

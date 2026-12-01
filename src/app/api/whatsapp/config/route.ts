@@ -21,7 +21,7 @@ const t = getT('Api')
  * Resolve the caller's account_id from their profile. Inlined here
  * (rather than going through `@/lib/auth/account.getCurrentAccount`)
  * because the GET handler wants to return shaped 200s for every
- * non-auth failure mode, not throw — keeping the helper minimal lets
+ * non-auth failure mode, not throw - keeping the helper minimal lets
  * the existing response branches stay as-is.
  *
  * Returns null if the user has no profile or no account; callers
@@ -149,7 +149,7 @@ export async function GET() {
     }
 
     // Credentials work. Also report whether the WABA is subscribed to
-    // this app — valid credentials with an unsubscribed WABA is exactly
+    // this app - valid credentials with an unsubscribed WABA is exactly
     // the "connected but no messages arrive" state (issue #505). Never
     // fatal: the token may lack whatsapp_business_management and still
     // be fine for sending.
@@ -200,7 +200,7 @@ export async function GET() {
  * Verifies credentials with Meta first, then encrypts and stores.
  *
  * Every Meta failure answers `{ error, meta: { code, subcode,
- * fbtrace_id, step, field, message } }` — `error` is the actionable
+ * fbtrace_id, step, field, message } }` - `error` is the actionable
  * text, `meta` is what to quote to Meta support. 400 = fix it on the
  * form (token / ids / PIN), 502 = Meta has to change something.
  */

@@ -102,7 +102,7 @@ async function ensureAdTag(db: SupabaseClient, accountId: string, ownerUserId: s
 }
 
 /**
- * Store the referral and tag the contact. Never throws — the message is
+ * Store the referral and tag the contact. Never throws - the message is
  * already saved, and a failure here must not make Meta retry.
  */
 export async function saveAdReferral(

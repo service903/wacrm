@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 /**
- * Web app manifest — makes the CRM installable ("Add to Home Screen" on
+ * Web app manifest - makes the CRM installable ("Add to Home Screen" on
  * Android and iPhone, "Install app" in desktop Chrome / Edge). Served by
  * Next at /manifest.webmanifest and linked from every page automatically.
  *
@@ -13,7 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "Legalright CRM",
     short_name: "Legalright",
-    description: "WhatsApp CRM — shared inbox, contacts, broadcasts and automations.",
+    description: "WhatsApp CRM - shared inbox, contacts, broadcasts and automations.",
     start_url: "/inbox",
     scope: "/",
     display: "standalone",

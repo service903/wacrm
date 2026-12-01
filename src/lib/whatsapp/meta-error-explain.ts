@@ -1,7 +1,7 @@
 /**
  * Turn a Meta Graph API failure into something a person can act on.
  *
- * Meta's error envelope is precise but terse — "(#100) Unsupported get
+ * Meta's error envelope is precise but terse - "(#100) Unsupported get
  * request" says nothing about *which* of the four values on the settings
  * form is wrong. This module maps `code` / `error_subcode` (plus the
  * step of the connect flow that failed) onto: a plain-English summary,
@@ -9,7 +9,7 @@
  * (HTTP 400) or Meta's (HTTP 502). The raw code, subcode and
  * `fbtrace_id` ride along so the user can quote them to Meta support.
  *
- * Pure — no I/O, no env. Issue #505.
+ * Pure - no I/O, no env. Issue #505.
  *
  * Error codes: https://developers.facebook.com/docs/whatsapp/cloud-api/support/error-codes
  */
@@ -32,7 +32,7 @@ export type MetaErrorField =
   | null
 
 /**
- * Structural shape of `MetaApiError` from ./meta-api — declared here so
+ * Structural shape of `MetaApiError` from ./meta-api - declared here so
  * this module stays free of I/O imports and so callers can feed it any
  * object carrying Meta's envelope fields.
  */
@@ -61,7 +61,7 @@ export interface MetaErrorExplanation {
   metaMessage: string
 }
 
-/** Values the caller already knows — quoted back so the text names the id that failed. */
+/** Values the caller already knows - quoted back so the text names the id that failed. */
 export interface MetaErrorContext {
   phoneNumberId?: string | null
   wabaId?: string | null
@@ -76,7 +76,7 @@ const STEP_LABEL: Record<MetaConnectStep, string> = {
 }
 
 const TOKEN_HINT =
-  'Generate a permanent token in Meta Business Settings → System Users → Generate token, ' +
+  'Generate a permanent token in Meta Business Settings > System Users > Generate token, ' +
   'with the whatsapp_business_management and whatsapp_business_messaging permissions, ' +
   'and paste it into Permanent Access Token.'
 
@@ -92,7 +92,7 @@ function isMetaErrorLike(err: unknown): err is MetaErrorLike {
   )
 }
 
-/** Which id the failing step was addressing — and the field it lives in. */
+/** Which id the failing step was addressing - and the field it lives in. */
 function objectForStep(
   step: MetaConnectStep,
   ctx: MetaErrorContext,
@@ -177,7 +177,7 @@ export function explainMetaError(
       `The access token is not allowed to perform this action (${STEP_LABEL[step]}). ` +
         'Its System User needs the whatsapp_business_management and whatsapp_business_messaging ' +
         'permissions AND must be assigned to this WhatsApp Business Account ' +
-        '(Business Settings → System Users → Add assets → WhatsApp accounts). Then generate a new token.',
+        '(Business Settings > System Users > Add assets > WhatsApp accounts). Then generate a new token.',
       'access_token',
       'user',
     )
@@ -204,7 +204,7 @@ export function explainMetaError(
   if (looksLikeMissingObject) {
     return build(
       `Meta cannot find ${withId(target.noun, target.id)}, or the business that owns the access token ` +
-        `does not own it. Copy the ${target.noun} exactly from Meta → WhatsApp → API Setup and check the ` +
+        `does not own it. Copy the ${target.noun} exactly from Meta > WhatsApp > API Setup and check the ` +
         'token was generated inside the same Business portfolio.',
       target.field,
       'user',
@@ -215,7 +215,7 @@ export function explainMetaError(
     if (step === 'register' && /pin/i.test(err.message)) {
       return build(
         `Meta rejected the two-step verification PIN: ${err.message}. Enter the 6-digit PIN set in ` +
-          'WhatsApp Manager → Phone numbers → Two-step verification.',
+          'WhatsApp Manager > Phone numbers > Two-step verification.',
         'pin',
         'user',
       )
@@ -239,8 +239,8 @@ export function explainMetaError(
   }
   if (code === 133005 || code === 136025) {
     return build(
-      'The two-step verification PIN is wrong. Use the 6-digit PIN set in WhatsApp Manager → ' +
-        'Phone numbers → Two-step verification (or reset it there), then save again.',
+      'The two-step verification PIN is wrong. Use the 6-digit PIN set in WhatsApp Manager > ' +
+        'Phone numbers > Two-step verification (or reset it there), then save again.',
       'pin',
       'user',
     )
@@ -255,7 +255,7 @@ export function explainMetaError(
   }
   if (code === 133006) {
     return build(
-      'Meta requires this phone number to be re-verified. Open WhatsApp Manager → Phone numbers, ' +
+      'Meta requires this phone number to be re-verified. Open WhatsApp Manager > Phone numbers, ' +
         'complete verification (SMS or voice), then save again.',
       'meta_account',
       'meta',
@@ -264,7 +264,7 @@ export function explainMetaError(
   if (code === 133015) {
     return build(
       'This phone number was recently deleted from WhatsApp and cannot be registered yet. ' +
-        'Meta blocks re-registration for a period after deletion — try again later.',
+        'Meta blocks re-registration for a period after deletion - try again later.',
       'meta_account',
       'meta',
     )
@@ -274,7 +274,7 @@ export function explainMetaError(
   if (code === 131031) {
     return build(
       'Meta has restricted or locked this WhatsApp Business Account, so nothing in Legalright CRM can ' +
-        'connect it. Open Meta Business Manager → Account quality (or WhatsApp Manager → Overview) ' +
+        'connect it. Open Meta Business Manager > Account quality (or WhatsApp Manager > Overview) ' +
         'to see the restriction and appeal it.',
       'meta_account',
       'meta',
@@ -283,7 +283,7 @@ export function explainMetaError(
   if (code === 368) {
     return build(
       'Meta has temporarily blocked this account for a policy violation. Review the notice in ' +
-        'Meta Business Manager → Account quality; the block lifts on its own or after an appeal.',
+        'Meta Business Manager > Account quality; the block lifts on its own or after an appeal.',
       'meta_account',
       'meta',
     )
@@ -293,7 +293,7 @@ export function explainMetaError(
   if (RATE_LIMIT_CODES.has(code ?? -1)) {
     return build(
       'Meta is rate-limiting this app or WhatsApp Business Account right now. Nothing needs ' +
-        'changing — wait a few minutes and try again.',
+        'changing - wait a few minutes and try again.',
       null,
       'meta',
     )
@@ -319,7 +319,7 @@ export function explainMetaError(
 
 /**
  * The `meta` object POST /api/whatsapp/config attaches to every failed
- * Meta call — everything a user needs to quote to support.
+ * Meta call - everything a user needs to quote to support.
  */
 export function metaErrorPayload(x: MetaErrorExplanation): {
   code: number | null

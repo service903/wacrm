@@ -48,8 +48,8 @@ export function blockedMessage(state: AccessState): string {
 
 /**
  * Access state of an account, read with a service-role client. Fails
- * open ("active") when the row can't be read — e.g. before migration 064
- * is applied — so an outage here never silently drops customer traffic.
+ * open ("active") when the row can't be read - e.g. before migration 064
+ * is applied - so an outage here never silently drops customer traffic.
  */
 export async function getAccountAccessState(
   db: SupabaseClient,
@@ -65,7 +65,7 @@ export async function getAccountAccessState(
 }
 
 /**
- * "YYYY-MM-DD" → end of that day (UTC+5:30 ≈ India) as ISO; null clears.
+ * "YYYY-MM-DD" > end of that day (UTC+5:30 ≈ India) as ISO; null clears.
  * undefined = invalid input.
  */
 export function parseAccessUntil(raw: unknown): string | null | undefined {

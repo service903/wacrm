@@ -1,5 +1,5 @@
 /**
- * CRM-built WhatsApp forms — the editable model.
+ * CRM-built WhatsApp forms - the editable model.
  *
  * A form is a list of pages, each with fields. The CRM stores this model
  * (crm_forms.definition) and converts it to Meta's Flow JSON on publish
@@ -101,7 +101,7 @@ export const HELPER_TYPES: ReadonlySet<FieldType> = new Set([
   "short_text", "long_text", "email", "phone", "number", "date", "document", "photo",
 ]);
 
-/** `Company name` → `company_name` (letters, digits, underscores; starts with a letter). */
+/** `Company name` > `company_name` (letters, digits, underscores; starts with a letter). */
 export function slugifyKey(label: string): string {
   const base = label
     .toLowerCase()

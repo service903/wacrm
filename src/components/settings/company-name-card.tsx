@@ -18,7 +18,7 @@ import {
 } from '@/lib/accounts/company-name';
 
 /**
- * Company name — shown in invites ("Join <company> on Legalright CRM"),
+ * Company name - shown in invites ("Join <company> on Legalright CRM"),
  * the sidebar and the operator's /platform page. Owners and admins can
  * change it (RLS policy accounts_update requires admin or above).
  */

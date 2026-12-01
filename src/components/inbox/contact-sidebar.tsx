@@ -83,7 +83,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
   }, [fetchContactData]);
 
   const handleCopyPhone = useCallback(async () => {
-    // Copies whatever the row displays — a BSUID-only contact has no
+    // Copies whatever the row displays - a BSUID-only contact has no
     // phone number to copy, but its @username still identifies them.
     const handle = contact ? contactHandle(contact) : '';
     if (!handle) return;
@@ -91,7 +91,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
     // Dep is the whole `contact` object (not `contact?.phone`) so the
-    // React Compiler's inference agrees with the manual dep list —
+    // React Compiler's inference agrees with the manual dep list -
     // fixes the `preserve-manual-memoization` lint error.
   }, [contact]);
 

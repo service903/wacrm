@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 // Lazy, shared service-role client for server-only maintenance work
-// (account deletion, the operator's /platform page). Bypasses RLS — only
+// (account deletion, the operator's /platform page). Bypasses RLS - only
 // call it after an explicit role / platform-admin check.
 let _client: SupabaseClient | null = null;
 

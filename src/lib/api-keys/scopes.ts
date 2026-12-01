@@ -1,11 +1,11 @@
 // ============================================================
-// API key scopes — pure, unit-testable, no I/O.
+// API key scopes - pure, unit-testable, no I/O.
 //
 // Authorization for the public API is *scopes-only*: a key's
 // capabilities are defined entirely by the scopes granted to it at
 // creation, independent of the role of the user who minted it. (We
 // still gate *key creation* at admin+, so only trusted members can
-// hand out capabilities — see the management routes.)
+// hand out capabilities - see the management routes.)
 //
 // A scope is `<resource>:<action>`. Endpoints declare the single
 // scope they require; `requireApiKey(request, scope)` enforces it.
@@ -47,7 +47,7 @@ export function isApiScope(value: unknown): value is ApiScope {
 /**
  * Validate and de-duplicate a caller-supplied scope list. Returns
  * the cleaned list, or `null` if any entry is not a known scope
- * (callers turn that into a 400). An empty input is valid — it
+ * (callers turn that into a 400). An empty input is valid - it
  * yields a key that authenticates but can't do anything beyond the
  * scope-free endpoints (e.g. `GET /api/v1/me`).
  */
@@ -63,7 +63,7 @@ export function normalizeScopes(input: unknown): ApiScope[] | null {
 
 /**
  * True iff `granted` contains `required`. The single source of
- * truth for "is this key allowed to do X?" — both `requireApiKey`
+ * truth for "is this key allowed to do X?" - both `requireApiKey`
  * and any future inline check should call this rather than poking
  * at the array directly.
  */

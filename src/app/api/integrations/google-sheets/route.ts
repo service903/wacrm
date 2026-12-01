@@ -1,11 +1,11 @@
 // ============================================================
-// /api/integrations/google-sheets — connect Google Sheets (admin+).
+// /api/integrations/google-sheets - connect Google Sheets (admin+).
 //
-//   GET    — connected sheets (key hidden)
-//   POST   — { url, key, events } connect a deployed Apps Script web
+//   GET    - connected sheets (key hidden)
+//   POST   - { url, key, events } connect a deployed Apps Script web
 //            app; then sends a test row and reports whether it arrived
-//   PATCH  — { id } send another test row
-//   DELETE — { id } disconnect
+//   PATCH  - { id } send another test row
+//   DELETE - { id } disconnect
 //
 // A connection is a row in webhook_endpoints whose URL is the web app
 // plus `?key=…` (see src/lib/integrations/google-sheets.ts). Rows go

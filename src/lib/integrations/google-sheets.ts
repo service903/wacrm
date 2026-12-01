@@ -80,10 +80,10 @@ export function maskedSheetUrl(url: string): string {
 export function buildAppsScript(key: string): string {
   if (!isSheetKey(key)) throw new Error("Invalid sheet key");
   return `/**
- * Legalright CRM → Google Sheets
+ * Legalright CRM > Google Sheets
  *
- * Paste this into Extensions → Apps Script of your Google Sheet, then
- * Deploy → New deployment → Web app (Execute as: Me, Who has access:
+ * Paste this into Extensions > Apps Script of your Google Sheet, then
+ * Deploy > New deployment > Web app (Execute as: Me, Who has access:
  * Anyone). Each CRM event becomes a new row in its own tab.
  * Keep the KEY secret: it is what lets the CRM write to this sheet.
  */
@@ -140,7 +140,7 @@ function flatten(obj, out) {
   });
 }
 
-// contact_name → Contact name
+// contact_name > Contact name
 function label(k) {
   var s = String(k).replace(/_/g, ' ');
   return s.charAt(0).toUpperCase() + s.slice(1);

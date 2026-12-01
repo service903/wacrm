@@ -29,8 +29,8 @@ interface Profile {
   role: string | null;
   /**
    * Opted-in beta feature keys for this account. No current feature
-   * reads this — Flows was the last user and went to soft-GA in PR
-   * #134 — but the column survives for future beta gates.
+   * reads this - Flows was the last user and went to soft-GA in PR
+   * #134 - but the column survives for future beta gates.
    */
   beta_features: string[];
   account_id: string | null;
@@ -51,7 +51,7 @@ interface AccountSummary {
  * `unlinked` and `error` are the states worth surfacing: every RLS
  * policy checks `is_account_member(account_id, …)` and every `useCan`
  * gate returns false without a role, so in both the app silently
- * becomes read-only — the whole UI renders, and nothing saves. That is
+ * becomes read-only - the whole UI renders, and nothing saves. That is
  * indistinguishable from a bug unless we say so (issue #471).
  */
 export type AccountStatus =
@@ -77,13 +77,13 @@ interface AuthContextValue {
   /**
    * Profile-row loading. Stays true until `fetchProfile` settles
    * (success, missing row, or error). Code that branches on
-   * `profile.beta_features` MUST gate on this — otherwise it sees the
+   * `profile.beta_features` MUST gate on this - otherwise it sees the
    * `{ loading: false, profile: null }` window during initial load
    * and may take the "not opted in" branch incorrectly.
    */
   profileLoading: boolean;
   signOut: () => Promise<void>;
-  /** Re-fetch the current user's profile row — call after a save from
+  /** Re-fetch the current user's profile row - call after a save from
    *  the settings form so header/sidebar reflect the change without a
    *  full page reload. */
   refreshProfile: () => Promise<void>;
@@ -99,7 +99,7 @@ interface AuthContextValue {
 
   /**
    * Outcome of resolving this user's account + role. Anything other
-   * than `ready` means writes will be rejected — render
+   * than `ready` means writes will be rejected - render
    * `<AccountAccessAlert />` (already mounted in the dashboard shell)
    * rather than letting the user discover it one failed save at a time.
    */
@@ -110,7 +110,7 @@ interface AuthContextValue {
   accountId: string | null;
   /** Role within that account. Null while loading. */
   accountRole: AccountRole | null;
-  /** Lightweight account meta — id + name + default_currency. Null while loading. */
+  /** Lightweight account meta - id + name + default_currency. Null while loading. */
   account: AccountSummary | null;
   /** Account default deal currency. Falls back to DEFAULT_CURRENCY
    *  while loading or when no account is resolved, so callers can use
@@ -118,7 +118,7 @@ interface AuthContextValue {
   defaultCurrency: string;
   /** True if `accountRole === 'owner'`. */
   isOwner: boolean;
-  /** True if `accountRole === 'admin'` (does NOT include owner — use canManageMembers for "admin or above"). */
+  /** True if `accountRole === 'admin'` (does NOT include owner - use canManageMembers for "admin or above"). */
   isAdmin: boolean;
   /** True if `accountRole === 'agent'`. */
   isAgent: boolean;
@@ -155,7 +155,7 @@ interface ProfileRow {
 }
 
 /**
- * AuthProvider — wrap this around the dashboard layout.
+ * AuthProvider - wrap this around the dashboard layout.
  * Makes ONE getSession() call for the whole tree instead of one per
  * component, avoiding internal lock contention in the Supabase client.
  */
@@ -170,7 +170,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Tracked separately from `loading`. The session settles fast (one
   // local cookie read); the profile fetch crosses the network and
   // settles later. Callers that gate on `profile.*` need to know which
-  // window they're in — see the type doc above.
+  // window they're in - see the type doc above.
   const [profileLoading, setProfileLoading] = useState(true);
 
   // Tracks the user ID we've successfully initiated/completed fetching
@@ -225,10 +225,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (data) {
         // Load the account with a plain lookup by id instead of an
         // embedded FK join. The embed (`account:accounts!inner(...)`)
-        // forces PostgREST to resolve the profiles.account_id →
+        // forces PostgREST to resolve the profiles.account_id >
         // accounts.id relationship from its schema cache; a stale cache
         // (common right after a migration adds the FK) makes it fail
-        // hard with PGRST200 and blanks the whole profile — the user
+        // hard with PGRST200 and blanks the whole profile - the user
         // then loses account context everywhere (issue #294). A point
         // lookup by id needs no relationship inference, so the profile
         // (with account_id / account_role) still resolves even if the
@@ -261,7 +261,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Narrow the DB enum into our AccountRole union. The DB
         // constraint should make this unconditional, but a future
         // migration that broadens the enum without updating TS would
-        // otherwise crash here — fall back to null and let UI gates
+        // otherwise crash here - fall back to null and let UI gates
         // treat the caller as least-privileged.
         const accountRole = isAccountRole(data.account_role)
           ? data.account_role
@@ -275,7 +275,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           role: data.role,
           // `beta_features` is `NOT NULL DEFAULT ARRAY[]` in the DB, but
           // narrow defensively in case the column hasn't been migrated yet
-          // (older deployments running 011 lazily) — `null` reads as no
+          // (older deployments running 011 lazily) - `null` reads as no
           // opt-ins, which is the safe default for any future beta gate.
           beta_features: data.beta_features ?? [],
           account_id: data.account_id ?? null,
@@ -331,13 +331,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(currentUser);
 
         if (currentUser) {
-          // Don't block session loading on profile fetch — chrome
+          // Don't block session loading on profile fetch - chrome
           // (header, sidebar) can render from the user object alone,
           // profile enriches async. Callers that need to branch on
           // profile data gate on `profileLoading` instead.
           fetchProfile(currentUser.id);
         } else {
-          // No user → no profile to load. Flip profileLoading off so
+          // No user > no profile to load. Flip profileLoading off so
           // pages that gate on it don't wait forever on the logged-out
           // path (the route guard or redirect should fire instead).
           setProfileLoading(false);
@@ -413,7 +413,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [profile?.account_role, profile?.account_id]);
 
-  // Signed out is not a broken account — the shell redirects to /login
+  // Signed out is not a broken account - the shell redirects to /login
   // before anything reads this.
   const accountStatus: AccountStatus = !user
     ? "loading"
@@ -447,7 +447,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 /**
- * useAuth — read the shared auth state from context.
+ * useAuth - read the shared auth state from context.
  * Must be used inside an <AuthProvider>.
  */
 export function useAuth(): AuthContextValue {
@@ -455,7 +455,7 @@ export function useAuth(): AuthContextValue {
   if (!ctx) {
     // Fallback for components rendered outside the provider (shouldn't
     // happen in normal flow, but don't crash the page). Account state
-    // collapses to least-privileged null — every `canX` boolean is
+    // collapses to least-privileged null - every `canX` boolean is
     // false so UI gates fail closed.
     return {
       user: null,
@@ -468,7 +468,7 @@ export function useAuth(): AuthContextValue {
       refreshProfile: async () => {},
       account: null,
       defaultCurrency: DEFAULT_CURRENCY,
-      // Outside the provider there is nothing to resolve yet — 'loading'
+      // Outside the provider there is nothing to resolve yet - 'loading'
       // keeps the access alert from firing on, say, the login page.
       accountStatus: "loading",
       accountStatusDetail: null,

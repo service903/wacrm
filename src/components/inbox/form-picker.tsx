@@ -34,7 +34,7 @@ interface FormSummary {
 }
 
 /**
- * "Send form" — pick a WhatsApp Flow (designed in WhatsApp Manager →
+ * "Send form" - pick a WhatsApp Flow (designed in WhatsApp Manager >
  * Flows), write the message around it, and send. Like every interactive
  * message this needs the 24-hour window; outside it, a template with a
  * form button does the job.

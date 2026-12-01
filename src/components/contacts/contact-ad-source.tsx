@@ -27,7 +27,7 @@ function safeUrl(url: string | null): string | null {
 }
 
 /**
- * "Came from an ad" — the Click-to-WhatsApp ads this contact tapped
+ * "Came from an ad" - the Click-to-WhatsApp ads this contact tapped
  * (migration 065), newest first. Renders nothing when there are none.
  */
 export function ContactAdSource({ contactId, compact = false }: { contactId: string; compact?: boolean }) {

@@ -1,5 +1,5 @@
 // ============================================================
-// GET /api/ads/leads?days=30 — Click-to-WhatsApp ad leads (migration 065)
+// GET /api/ads/leads?days=30 - Click-to-WhatsApp ad leads (migration 065)
 // for the "Ad leads" page: one row per ad with its lead count, plus the
 // most recent leads. Any member may read. Through the caller's RLS
 // client, scoped to their account.

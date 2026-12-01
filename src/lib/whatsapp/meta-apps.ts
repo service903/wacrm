@@ -3,9 +3,9 @@ import { getTokenAppId } from '@/lib/whatsapp/meta-api'
 /**
  * Legalright CRM talks to Meta through up to two apps:
  *
- * - `META_APP_ID` — the operator's original app, used by numbers that
- *   were connected by pasting a token into Settings → WhatsApp.
- * - `META_ES_APP_ID` — the Tech Provider app behind the "Connect
+ * - `META_APP_ID` - the operator's original app, used by numbers that
+ *   were connected by pasting a token into Settings > WhatsApp.
+ * - `META_ES_APP_ID` - the Tech Provider app behind the "Connect
  *   WhatsApp" (Embedded Signup) button. Its secret is
  *   `META_ES_APP_SECRET`, its Facebook Login for Business configuration
  *   is `META_ES_CONFIG_ID`.

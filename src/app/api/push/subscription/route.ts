@@ -1,10 +1,10 @@
 // ============================================================
-// /api/push/subscription — phone (Web Push) notifications.
+// /api/push/subscription - phone (Web Push) notifications.
 //
-//   GET    — the VAPID public key browsers need to subscribe, or
+//   GET    - the VAPID public key browsers need to subscribe, or
 //            { publicKey: null } when push isn't configured.
-//   POST   — save this device's push subscription for the caller.
-//   DELETE — remove this device's subscription (body: { endpoint }).
+//   POST   - save this device's push subscription for the caller.
+//   DELETE - remove this device's subscription (body: { endpoint }).
 //
 // Authenticated with the normal cookie session. Writes go through the
 // service role because a device's endpoint is unique: when a second

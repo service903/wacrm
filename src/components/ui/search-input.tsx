@@ -14,7 +14,7 @@ interface SearchInputProps {
 }
 
 /**
- * The standard list search box — same look as the Contacts search, with
+ * The standard list search box - same look as the Contacts search, with
  * a clear (×) button once something is typed and Esc to clear.
  */
 export function SearchInput({

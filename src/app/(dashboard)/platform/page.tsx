@@ -25,7 +25,7 @@ import { AccessBadge, AccountAccessControls } from '@/components/platform/accoun
 
 /**
  * Operator page: who may sign up, and every customer account on this
- * Legalright CRM — pause / resume it, set its access end date, or
+ * Legalright CRM - pause / resume it, set its access end date, or
  * permanently delete it (e.g. when a customer leaves).
  * Only for emails listed in PLATFORM_ADMIN_EMAILS; everyone else gets a
  * "not found" message. Operator-facing, so English only.
@@ -77,7 +77,7 @@ export default function PlatformPage() {
       const warn = Array.isArray(data.warnings) && data.warnings.length > 0;
       toast.success(
         `Deleted "${target.name}": ${data.deletedUsers} login(s), ${data.deletedFiles} file(s).` +
-          (warn ? ' Some items need a manual check — see the server log.' : ''),
+          (warn ? ' Some items need a manual check - see the server log.' : ''),
       );
       setTarget(null);
       await load();
@@ -140,7 +140,7 @@ export default function PlatformPage() {
                       </Badge>
                     </p>
                     <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
-                      Owner: {a.ownerName || '—'} · {a.ownerEmail || '—'} · {a.members}{' '}
+                      Owner: {a.ownerName || '-'} · {a.ownerEmail || '-'} · {a.members}{' '}
                       member{a.members === 1 ? '' : 's'} · since{' '}
                       {new Date(a.createdAt).toLocaleDateString()}
                     </p>

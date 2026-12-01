@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 
 /**
- * Platform operator ("super admin") access — the person running Legalright
+ * Platform operator ("super admin") access - the person running Legalright
  * CRM as a service, above every customer account.
  *
  * Granted only by the PLATFORM_ADMIN_EMAILS environment variable

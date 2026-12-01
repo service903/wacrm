@@ -22,7 +22,7 @@ describe("roleRank", () => {
 
   it("matches the SQL helper's numeric mapping", () => {
     // Keep these in lockstep with `is_account_member`'s CASE expression
-    // in supabase/migrations/017_account_sharing.sql — any change here
+    // in supabase/migrations/017_account_sharing.sql - any change here
     // means the SQL helper needs the same change.
     expect(roleRank("owner")).toBe(4);
     expect(roleRank("admin")).toBe(3);
@@ -44,7 +44,7 @@ describe("hasMinRole", () => {
     expect(hasMinRole("admin", "owner")).toBe(false);
   });
 
-  // The full matrix — useful as a regression net if anyone reshuffles
+  // The full matrix - useful as a regression net if anyone reshuffles
   // the rank table.
   it.each<[AccountRole, AccountRole, boolean]>([
     ["owner", "owner", true],
@@ -63,7 +63,7 @@ describe("hasMinRole", () => {
     ["viewer", "admin", false],
     ["viewer", "agent", false],
     ["viewer", "viewer", true],
-  ])("%s vs min %s → %s", (role, min, expected) => {
+  ])("%s vs min %s > %s", (role, min, expected) => {
     expect(hasMinRole(role, min)).toBe(expected);
   });
 });

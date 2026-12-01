@@ -1,8 +1,8 @@
 // ============================================================
-// GET /api/whatsapp/forms — the WhatsApp Flows ("forms") on this
+// GET /api/whatsapp/forms - the WhatsApp Flows ("forms") on this
 // account's WhatsApp Business Account, for the inbox "Send form" picker.
 //
-// Forms are designed in WhatsApp Manager → Flows; this only lists them.
+// Forms are designed in WhatsApp Manager > Flows; this only lists them.
 // Agents need it to send one, so 'agent' is the minimum role. The
 // config row (and its encrypted token) is read with the service role,
 // scoped to the caller's account, and the token never leaves the server.
@@ -40,7 +40,7 @@ export async function GET() {
     }
     if (!config.waba_id) {
       return NextResponse.json(
-        { error: 'The WhatsApp Business Account ID is missing in Settings → WhatsApp.' },
+        { error: 'The WhatsApp Business Account ID is missing in Settings > WhatsApp.' },
         { status: 400 },
       )
     }

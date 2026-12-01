@@ -36,7 +36,7 @@ vi.mock('./admin-client', () => ({
   supabaseAdmin: () => ({
     from: (table: string) => {
       if (table === 'automations') {
-        // .select().eq().eq().in().limit() → active auto-responders
+        // .select().eq().eq().in().limit() > active auto-responders
         const chain = {
           select: () => chain,
           eq: () => chain,
@@ -136,7 +136,7 @@ beforeEach(() => {
   h.sendTypingIndicator.mockResolvedValue(undefined)
 })
 
-describe('dispatchInboundToAiReply — eligibility gates', () => {
+describe('dispatchInboundToAiReply - eligibility gates', () => {
   it('claims a slot and sends on the happy path', async () => {
     await dispatchInboundToAiReply(ARGS)
     expect(h.state.rpcCalls).toEqual([
@@ -274,7 +274,7 @@ describe('dispatchInboundToAiReply — eligibility gates', () => {
   })
 })
 
-describe('dispatchInboundToAiReply — typing indicator (#527)', () => {
+describe('dispatchInboundToAiReply - typing indicator (#527)', () => {
   it('shows "typing…" on the inbound wamid before calling the LLM', async () => {
     await dispatchInboundToAiReply(ARGS)
     expect(h.loadAccountMetaCredentials).toHaveBeenCalledWith(
@@ -338,7 +338,7 @@ describe('dispatchInboundToAiReply — typing indicator (#527)', () => {
   })
 })
 
-describe('dispatchInboundToAiReply — handoff', () => {
+describe('dispatchInboundToAiReply - handoff', () => {
   it('disables auto-reply, writes a summary, and does not send on handoff', async () => {
     h.generateReply.mockResolvedValue({ text: '', handoff: true })
     await dispatchInboundToAiReply(ARGS)
@@ -348,7 +348,7 @@ describe('dispatchInboundToAiReply — handoff', () => {
     expect(h.state.updatePayload?.ai_handoff_summary).toContain(
       'AI agent handed off',
     )
-    // No handoff target configured → conversation left unassigned.
+    // No handoff target configured > conversation left unassigned.
     expect(h.state.updatePayload).not.toHaveProperty('assigned_agent_id')
   })
 

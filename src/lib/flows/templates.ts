@@ -3,8 +3,8 @@
  *
  * Three pre-canned flows users can clone with one click instead of
  * building from scratch. Each template is a plain JS object describing
- * the same shape `/api/flows` PUT accepts — name, trigger config,
- * entry_node_id, fallback_policy, nodes[] — keyed by a stable
+ * the same shape `/api/flows` PUT accepts - name, trigger config,
+ * entry_node_id, fallback_policy, nodes[] - keyed by a stable
  * `slug`.
  *
  * The clone path (`/api/flows` POST with `template_slug`) creates a
@@ -70,7 +70,7 @@ export interface FlowTemplate {
 
 const t = getT("StarterFlows");
 
-/** Comma-separated keyword list from the catalogue → trimmed array. */
+/** Comma-separated keyword list from the catalogue > trimmed array. */
 function keywords(key: string): string[] {
   return t(key)
     .split(",")
@@ -79,7 +79,7 @@ function keywords(key: string): string[] {
 }
 
 // ============================================================
-// 1. Welcome menu — the example from the owner's brief
+// 1. Welcome menu - the example from the owner's brief
 // ============================================================
 const WELCOME_MENU: FlowTemplate = {
   slug: "welcome_menu",
@@ -133,7 +133,7 @@ const WELCOME_MENU: FlowTemplate = {
 };
 
 // ============================================================
-// 2. FAQ bot — list-message answers, fully automated
+// 2. FAQ bot - list-message answers, fully automated
 // ============================================================
 const FAQ_BOT: FlowTemplate = {
   slug: "faq_bot",
@@ -232,7 +232,7 @@ const FAQ_BOT: FlowTemplate = {
 };
 
 // ============================================================
-// 3. Lead capture — collect_input chain, ends in a handoff
+// 3. Lead capture - collect_input chain, ends in a handoff
 // ============================================================
 const LEAD_CAPTURE: FlowTemplate = {
   slug: "lead_capture",

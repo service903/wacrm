@@ -1,12 +1,12 @@
 "use client";
 
 // ============================================================
-// /reset-password — the form the password-reset email leads to.
+// /reset-password - the form the password-reset email leads to.
 //
 // The emailed link lands on /auth/callback, which exchanges it for a
 // session and 303s here. So on arrival the visitor either has a
 // recovery session (show the form) or doesn't (the link was spent,
-// expired, or opened in a browser without the PKCE verifier cookie —
+// expired, or opened in a browser without the PKCE verifier cookie -
 // say so, with a way to request a new one). Bouncing to /login with
 // no explanation was the locked-out experience issue #592 describes.
 //
@@ -46,7 +46,7 @@ export default function ResetPasswordPage() {
   useEffect(() => {
     let cancelled = false;
     // The callback wrote the session cookies server-side; the browser
-    // client reads them here. No user → the link didn't yield a session.
+    // client reads them here. No user > the link didn't yield a session.
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (!cancelled) setStatus(user ? "ready" : "expired");
     });
