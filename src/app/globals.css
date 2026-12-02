@@ -229,6 +229,37 @@ html[data-theme="rose"] {
   --sidebar-ring: oklch(0.645 0.22 16);
 }
 
+/* Legalright brand: navy #033249 + orange #FF8038.
+   Dark mode: orange buttons with navy text. Light mode: navy buttons
+   (orange text on white is too faint to read) with an orange focus ring. */
+html[data-theme="legalright"] {
+  --primary: #ff8038;
+  --primary-foreground: #033249;
+  --primary-hover: #ff9358;
+  --primary-soft: rgb(255 128 56 / 0.14);
+  --primary-soft-2: rgb(255 128 56 / 0.24);
+  --ring: #ff8038;
+  --chart-1: #ff8038;
+  --chart-2: #5b9bc0;
+  --sidebar-primary: #ff8038;
+  --sidebar-primary-foreground: #033249;
+  --sidebar-ring: #ff8038;
+}
+
+html[data-theme="legalright"][data-mode="light"] {
+  --primary: #033249;
+  --primary-foreground: #ffffff;
+  --primary-hover: #0a4363;
+  --primary-soft: rgb(3 50 73 / 0.08);
+  --primary-soft-2: rgb(3 50 73 / 0.16);
+  --ring: #ff8038;
+  --chart-1: #033249;
+  --chart-2: #ff8038;
+  --sidebar-primary: #033249;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-ring: #ff8038;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
