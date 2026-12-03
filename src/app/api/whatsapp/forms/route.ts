@@ -59,10 +59,31 @@ export async function GET() {
       )
     }
 
+    // Message and button saved on the CRM form that owns each Flow.
+    const sendText = new Map<string, { message: string | null; button: string | null }>()
+    const { data: crmForms } = await supabaseServiceRole()
+      .from('crm_forms')
+      .select('definition, flow_ids')
+      .eq('account_id', accountId)
+    for (const form of crmForms ?? []) {
+      const def = (form.definition ?? {}) as { sendMessage?: unknown; sendButton?: unknown }
+      const message = typeof def.sendMessage === 'string' && def.sendMessage.trim() ? def.sendMessage.trim() : null
+      const button = typeof def.sendButton === 'string' && def.sendButton.trim() ? def.sendButton.trim() : null
+      if (!message && !button) continue
+      for (const flowId of (form.flow_ids as string[] | null) ?? []) sendText.set(flowId, { message, button })
+    }
+
     return NextResponse.json({
       forms: flows
         .filter((f) => SENDABLE.has(f.status))
-        .map((f) => ({ id: f.id, name: f.name, status: f.status, categories: f.categories })),
+        .map((f) => ({
+          id: f.id,
+          name: f.name,
+          status: f.status,
+          categories: f.categories,
+          message: sendText.get(f.id)?.message ?? null,
+          button: sendText.get(f.id)?.button ?? null,
+        })),
     })
   } catch (err) {
     return toErrorResponse(err)

@@ -52,6 +52,10 @@ export interface FormDefinition {
   pages: FormPage[];
   /** Label of the final button. */
   submitLabel: string;
+  /** Chat message sent with the form from the inbox (optional; a default is used when empty). */
+  sendMessage?: string;
+  /** Button on that chat message that opens the form (optional). */
+  sendButton?: string;
 }
 
 export const FORM_CATEGORIES = [
@@ -91,6 +95,8 @@ export const LIMITS = {
   optionTitle: 30,
   maxOptions: { dropdown: 200, single_choice: 20, multi_choice: 20 } as Record<string, number>,
   submitLabel: 35,
+  sendMessage: 1024,
+  sendButton: 30,
   consentPerPage: 5,
 } as const;
 
@@ -146,6 +152,13 @@ export function validateDefinition(raw: unknown): ValidationResult {
     errors.push("The submit button needs a label.");
   } else if (def.submitLabel.length > LIMITS.submitLabel) {
     errors.push(`The submit button label can be at most ${LIMITS.submitLabel} characters.`);
+  }
+
+  if (typeof def.sendMessage === "string" && def.sendMessage.length > LIMITS.sendMessage) {
+    errors.push(`The message sent with the form can be at most ${LIMITS.sendMessage} characters.`);
+  }
+  if (typeof def.sendButton === "string" && def.sendButton.length > LIMITS.sendButton) {
+    errors.push(`The button that opens the form can be at most ${LIMITS.sendButton} characters.`);
   }
 
   if (!Array.isArray(def.pages) || def.pages.length === 0) {

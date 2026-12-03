@@ -31,6 +31,9 @@ interface FormSummary {
   id: string;
   name: string;
   status: string;
+  /** Saved on the CRM form; prefilled when the form is picked. */
+  message?: string | null;
+  button?: string | null;
 }
 
 /**
@@ -150,7 +153,11 @@ function FormPickerContent({
               <button
                 key={f.id}
                 type="button"
-                onClick={() => setSelected(f)}
+                onClick={() => {
+                  setSelected(f);
+                  setBody(f.message || t('defaultBody'));
+                  setCta(f.button || t('defaultCta'));
+                }}
                 className={cn(
                   'flex w-full items-center justify-between gap-2 rounded-md border p-2.5 text-left text-sm transition-colors',
                   selected?.id === f.id

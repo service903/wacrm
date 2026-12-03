@@ -355,6 +355,33 @@ export function FormBuilder({ formId }: { formId: string }) {
                 onChange={(e) => update({ ...def, submitLabel: e.target.value })}
               />
             </div>
+            <div className="space-y-1 sm:col-span-2">
+              <Label className="text-xs">{t("sendMessage")}</Label>
+              <Textarea
+                rows={2}
+                value={def.sendMessage ?? ""}
+                maxLength={LIMITS.sendMessage}
+                disabled={readOnly}
+                placeholder={t("sendMessagePlaceholder")}
+                onChange={(e) => update({ ...def, sendMessage: e.target.value })}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">
+                {t("sendButton")}{" "}
+                <span className="text-muted-foreground">
+                  ({(def.sendButton ?? "").length}/{LIMITS.sendButton})
+                </span>
+              </Label>
+              <Input
+                value={def.sendButton ?? ""}
+                maxLength={LIMITS.sendButton}
+                disabled={readOnly}
+                placeholder={t("sendButtonPlaceholder")}
+                onChange={(e) => update({ ...def, sendButton: e.target.value })}
+              />
+            </div>
+            <p className="self-end text-xs text-muted-foreground">{t("sendHint")}</p>
           </div>
 
           {def.pages.map((page, pi) => (

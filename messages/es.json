@@ -3149,7 +3149,12 @@
       "optional": "(optional)",
       "uploadFile": "Upload document",
       "takePhoto": "Take or choose photo"
-    }
+    },
+    "sendMessage": "Message sent with the form (optional)",
+    "sendMessagePlaceholder": "Please fill in this short form so we can help you faster.",
+    "sendButton": "Button that opens the form",
+    "sendButtonPlaceholder": "Open form",
+    "sendHint": "Filled in automatically when you send this form from a chat. You can still change it there."
   },
   "AdLeads": {
     "title": "Ad leads",
