@@ -271,6 +271,29 @@ html[data-theme="legalright"][data-mode="light"] {
   --sidebar-ring: #ff8038;
 }
 
+/* Legalright light: brochure cream surfaces, white cards, navy sidebar. */
+html[data-theme="legalright"][data-mode="light"] {
+  --background: #F7F5F1;
+  --card-2: #FBFAF7;
+  --secondary: #EFEBE4;
+  --muted: #EFEBE4;
+  --muted-foreground: #6E675E;
+  --accent: #EFEBE4;
+  --border: #E6E1D8;
+  --input: #E6E1D8;
+}
+html[data-theme="legalright"][data-mode="light"] .app-sidebar {
+  color-scheme: dark;
+  --card: #033249;
+  --foreground: #F2F7FA;
+  --muted-foreground: #A9B8C2;
+  --muted: #0A4363;
+  --accent: #0A4363;
+  --border: #0E4A6B;
+  --primary: #FF8038;
+  --primary-foreground: #033249;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
