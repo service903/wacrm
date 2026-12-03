@@ -1130,9 +1130,24 @@ async function processMessage(
       conversation_id: conversation.id,
       form: form.formName,
       answers: Object.fromEntries(form.answers.map((a) => [a.label, a.value])),
-      files: Object.fromEntries(form.files.map((f) => [f.label, f.url])),
+      // One column per upload question; several files under the same
+      // question share the cell, one link per line. Links open only for
+      // signed-in team members (private storage, migration 068).
+      files: groupFileLinks(form.files),
     })
   }
+}
+
+function groupFileLinks(
+  files: Array<{ label: string; url: string | null }>
+): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const f of files) {
+    if (!f.url) continue
+    out[f.label] = out[f.label] ? `${out[f.label]}
+${f.url}` : f.url
+  }
+  return out
 }
 
 async function parseMessageContent(

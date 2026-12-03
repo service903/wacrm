@@ -26,6 +26,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
  */
 
 export const CHAT_MEDIA_BUCKET = 'chat-media';
+export const CUSTOMER_FILES_BUCKET = 'customer-files';
 export const AVATARS_BUCKET = 'avatars';
 const REMOVE_BATCH = 100;
 const LIST_PAGE = 1000;
@@ -116,6 +117,7 @@ export async function deleteAccountCompletely(
   // 1. Files first - afterwards nothing points at them any more.
   const fileJobs: Array<{ bucket: string; prefix: string }> = [
     { bucket: CHAT_MEDIA_BUCKET, prefix: `account-${accountId}` },
+    { bucket: CUSTOMER_FILES_BUCKET, prefix: `account-${accountId}` },
     ...userIds.map((id) => ({ bucket: AVATARS_BUCKET, prefix: id })),
   ];
   for (const job of fileJobs) {

@@ -264,7 +264,13 @@ export interface ParsedInboundForm {
  */
 export function absoluteMediaUrl(url: string | null): string | null {
   if (!url || !url.startsWith('/')) return url
-  const base = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '')
+  // Vercel sets VERCEL_PROJECT_PRODUCTION_URL (host only) on every
+  // deployment, so links in Google Sheets stay clickable even when
+  // NEXT_PUBLIC_SITE_URL was never configured.
+  const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
+  const base = (
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() || (vercelHost ? `https://${vercelHost}` : '')
+  ).replace(/\/+$/, '')
   return base ? `${base}${url}` : url
 }
 

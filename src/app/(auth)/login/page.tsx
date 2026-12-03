@@ -3,6 +3,7 @@
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { safeNextPath } from "@/lib/storage/private-files";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -77,9 +78,11 @@ function LoginPageInner() {
     // back to /login - which looks like the page "just refreshing"
     // instead of signing in (issue #365). Mirrors the deliberate full
     // reload the invite-accept flow already uses in join/[token].
+    // `next` brings the user back to what they opened before signing
+    // in, such as a private file link from a Google Sheet.
     const destination = inviteToken
       ? `/join/${encodeURIComponent(inviteToken)}`
-      : "/dashboard";
+      : safeNextPath(searchParams.get("next")) ?? "/dashboard";
     window.location.href = destination;
   };
 

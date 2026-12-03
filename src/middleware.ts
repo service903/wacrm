@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { safeNextPath } from '@/lib/storage/private-files'
 
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
@@ -63,7 +64,10 @@ export async function middleware(request: NextRequest) {
       url.pathname = `/join/${encodeURIComponent(inviteToken)}`
       url.search = ''
     } else {
-      url.pathname = '/dashboard'
+      const next = request.nextUrl.pathname === '/login'
+        ? safeNextPath(request.nextUrl.searchParams.get('next'))
+        : null
+      url.pathname = next ?? '/dashboard'
       url.search = ''
     }
     return withRefreshedCookies(NextResponse.redirect(url))

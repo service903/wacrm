@@ -1,5 +1,5 @@
 import { buildMediaPath, MEDIA_MAX_BYTES } from '@/lib/storage/upload-media'
-import { MIRROR_BUCKET, type MirrorStorage } from './mirror-inbound-media'
+import { PUBLIC_MEDIA_BUCKET, type MirrorStorage } from './mirror-inbound-media'
 
 /**
  * Keep a permanent copy of a template's sample header media.
@@ -80,7 +80,7 @@ export async function mirrorTemplateHeaderSample(
       null,
       TEMPLATE_HEADER_FOLDER,
     )
-    const { error } = await storage.from(MIRROR_BUCKET).upload(path, buffer, {
+    const { error } = await storage.from(PUBLIC_MEDIA_BUCKET).upload(path, buffer, {
       contentType: mime,
       cacheControl: '3600',
       upsert: true,
@@ -91,7 +91,7 @@ export async function mirrorTemplateHeaderSample(
     }
     const {
       data: { publicUrl },
-    } = storage.from(MIRROR_BUCKET).getPublicUrl(path)
+    } = storage.from(PUBLIC_MEDIA_BUCKET).getPublicUrl(path)
     return publicUrl || null
   } catch (err) {
     console.warn(

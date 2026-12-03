@@ -1,6 +1,7 @@
 import { downloadMedia } from "./meta-api";
 import { extensionForMime } from "@/lib/media/filename";
 import { buildMediaPath, MEDIA_MAX_BYTES } from "@/lib/storage/upload-media";
+import { PRIVATE_FILES_BUCKET, privateFileUrl } from "@/lib/storage/private-files";
 
 /**
  * Copies inbound WhatsApp media into the `chat-media` bucket so it
@@ -35,8 +36,15 @@ export interface MirrorStorage {
   };
 }
 
-/** Bucket the composer already writes to; inbound joins it. */
-export const MIRROR_BUCKET = "chat-media";
+/**
+ * Inbound copies go to the PRIVATE `customer-files` bucket (migration
+ * 068): customers send passports, IDs and medical reports, which must
+ * not sit behind a public link. They are served through `/api/files/*`.
+ */
+export const MIRROR_BUCKET = PRIVATE_FILES_BUCKET;
+
+/** Public bucket for media the business sends (Meta must fetch it). */
+export const PUBLIC_MEDIA_BUCKET = "chat-media";
 
 /**
  * Second path segment for mirrored inbound objects, so a bucket listing
@@ -142,7 +150,7 @@ export function mirrorFileName(args: {
 /**
  * Download the bytes from Meta and put them in `chat-media`.
  *
- * @returns the durable public URL, or `null` if the mirror was skipped
+ * @returns the durable `/api/files/...` link, or `null` if the mirror was skipped
  *          or failed - in which case the caller must fall back to the
  *          proxy URL.
  */
@@ -226,10 +234,9 @@ export async function mirrorInboundMedia(
       return null;
     }
 
-    const {
-      data: { publicUrl },
-    } = storage.from(MIRROR_BUCKET).getPublicUrl(path);
-    return publicUrl || null;
+    // Private object: store the CRM's login-checked link, never a
+    // storage URL.
+    return privateFileUrl(path);
   } catch (error) {
     console.warn(
       `[mirror-media] could not mirror ${mediaId}:`,
