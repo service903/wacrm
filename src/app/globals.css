@@ -34,6 +34,8 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-bubble-out: var(--bubble-out);
+  --color-bubble-out-foreground: var(--bubble-out-foreground);
   --color-primary: var(--primary);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
@@ -93,6 +95,9 @@
 :root,
 html[data-mode="dark"] {
   color-scheme: dark;
+  /* Sent chat bubbles: the theme colour unless a theme sets its own */
+  --bubble-out: var(--primary);
+  --bubble-out-foreground: var(--primary-foreground);
   --background: oklch(0.13 0.01 260);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.18 0.01 260);
@@ -235,6 +240,8 @@ html[data-theme="rose"] {
    Dark mode: orange buttons with navy text. Light mode: navy buttons
    (orange text on white is too faint to read) with an orange focus ring. */
 html[data-theme="legalright"] {
+  --bubble-out: #0E4A6B;
+  --bubble-out-foreground: #F2F7FA;
   --primary: #ff8038;
   --primary-foreground: #033249;
   --primary-hover: #ff9358;
@@ -249,6 +256,8 @@ html[data-theme="legalright"] {
 }
 
 html[data-theme="legalright"][data-mode="light"] {
+  --bubble-out: #033249;
+  --bubble-out-foreground: #ffffff;
   --primary: #033249;
   --primary-foreground: #ffffff;
   --primary-hover: #0a4363;

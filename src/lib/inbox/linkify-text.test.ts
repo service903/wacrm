@@ -59,7 +59,7 @@ describe('LinkifyText', () => {
 
   it('uses the outgoing link color for agent messages', () => {
     expect(render('https://example.com', true)).toContain(
-      'class="text-primary-foreground underline underline-offset-2 wrap-anywhere hover:opacity-80"'
+      'class="text-bubble-out-foreground underline underline-offset-2 wrap-anywhere hover:opacity-80"'
     );
   });
 });
