@@ -97,6 +97,24 @@ describe("buildFormSummary", () => {
   });
 });
 
+describe("buildFormSummary with stored files", () => {
+  it("does not repeat the file name before a stored file link", () => {
+    const text = buildFormSummary(
+      "Upload test",
+      [],
+      [
+        { label: "Document", fileName: "IMG_2797.HEIC", url: "https://crm.lglright.com/api/files/account-a/inbound/48615-IMG_2797.jpg" },
+        { label: "PAN", fileName: "pan.pdf", url: null },
+      ],
+    );
+    expect(text.split("\n")).toEqual([
+      "📋 Form submitted: Upload test",
+      "📎 Document: https://crm.lglright.com/api/files/account-a/inbound/48615-IMG_2797.jpg",
+      "📎 PAN: pan.pdf (download failed)",
+    ]);
+  });
+});
+
 describe("matchAnswersToCustomFields", () => {
   it("matches by name ignoring case and spacing", () => {
     const matches = matchAnswersToCustomFields(

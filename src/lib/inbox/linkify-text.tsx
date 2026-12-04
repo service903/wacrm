@@ -1,5 +1,7 @@
 import Linkify from 'linkify-react';
 
+import { linkLabel } from './link-label';
+
 interface LinkifyTextProps {
   text: string;
   isAgent: boolean;
@@ -14,6 +16,9 @@ export function LinkifyText({ text, isAgent, className }: LinkifyTextProps) {
       className={className}
       options={{
         defaultProtocol: 'https',
+        // Stored file links show just the file name; very long links are
+        // shortened. The href stays the full link.
+        format: (value: string) => linkLabel(value),
         target: '_blank',
         rel: 'noopener noreferrer nofollow',
         // wrap-anywhere: a long URL (e.g. a stored file link) breaks inside

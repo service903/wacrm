@@ -15,6 +15,7 @@
 
 import { allFields, type FormDefinition } from '@/lib/forms/definition'
 import { responseLabels } from '@/lib/forms/flow-json'
+import { isPrivateFileUrl } from '@/lib/storage/private-files'
 
 /** Prefix on the flow_token we send, so a response can be matched to its form. */
 export const FORM_TOKEN_PREFIX = 'lrcrm_form:'
@@ -185,7 +186,10 @@ export interface FormSummaryFile {
  *   📋 Form submitted: PR eligibility
  *   Full name: Anu Thomas
  *   Occupation: Engineer
- *   📎 Passport: passport.pdf - https://…
+ *   📎 Passport: https://…/passport.pdf
+ *
+ * The inbox shows a stored file link as just its file name, so the line
+ * reads "📎 Passport: passport.pdf" there.
  */
 export function buildFormSummary(
   formName: string | null,
@@ -196,7 +200,10 @@ export function buildFormSummary(
   for (const a of answers) lines.push(`${a.label}: ${a.value}`)
   for (const f of files) {
     const name = f.fileName || 'file'
-    lines.push(f.url ? `📎 ${f.label}: ${name} - ${f.url}` : `📎 ${f.label}: ${name} (download failed)`)
+    if (!f.url) lines.push(`📎 ${f.label}: ${name} (download failed)`)
+    // A stored file link already ends in the file name (and shows as it).
+    else if (isPrivateFileUrl(f.url)) lines.push(`📎 ${f.label}: ${f.url}`)
+    else lines.push(`📎 ${f.label}: ${name} - ${f.url}`)
   }
   if (lines.length === 1) lines.push('(no answers)')
   return lines.join('\n')
