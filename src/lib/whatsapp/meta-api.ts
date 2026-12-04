@@ -42,6 +42,9 @@ interface MetaErrorResponse {
     error_subcode?: number
     type?: string
     fbtrace_id?: string
+    /** Plain language reason Meta shows its own users, e.g. for template rejections. */
+    error_user_title?: string
+    error_user_msg?: string
     /** WhatsApp-specific envelope - `details` is the human-readable part. */
     error_data?: { messaging_product?: string; details?: string }
   }
@@ -65,6 +68,8 @@ export class MetaApiError extends Error {
   readonly httpStatus: number
   /** `error.error_data.details` - WhatsApp endpoints put the useful text here. */
   readonly details: string | null
+  /** `error_user_title` + `error_user_msg` - the real reason behind a bare "Invalid parameter". */
+  readonly userMessage: string | null
 
   constructor(
     message: string,
@@ -75,6 +80,7 @@ export class MetaApiError extends Error {
       fbtraceId?: string | null
       httpStatus: number
       details?: string | null
+      userMessage?: string | null
     },
   ) {
     super(message)
@@ -85,6 +91,7 @@ export class MetaApiError extends Error {
     this.fbtraceId = fields.fbtraceId ?? null
     this.httpStatus = fields.httpStatus
     this.details = fields.details ?? null
+    this.userMessage = fields.userMessage ?? null
   }
 }
 
@@ -109,7 +116,27 @@ async function readMetaError(response: Response, fallback: string): Promise<Meta
     fbtraceId: envelope?.fbtrace_id ?? null,
     httpStatus: response.status,
     details: envelope?.error_data?.details ?? null,
+    userMessage: joinUserMessage(envelope?.error_user_title, envelope?.error_user_msg),
   })
+}
+
+function joinUserMessage(title?: string, msg?: string): string | null {
+  const parts = [title, msg].map((x) => (typeof x === 'string' ? x.trim() : '')).filter(Boolean)
+  if (parts.length === 0) return null
+  return parts.join(': ')
+}
+
+/**
+ * The most useful text in a Meta failure for a person to read: Meta's own
+ * user facing reason, then the WhatsApp details, then the bare message.
+ */
+export function describeMetaError(e: unknown, fallback: string): string {
+  if (e instanceof MetaApiError) {
+    const reason = e.userMessage ?? e.details
+    if (reason && reason !== e.message) return `${e.message}: ${reason}`
+    return e.message
+  }
+  return e instanceof Error ? e.message : fallback
 }
 
 export async function throwMetaError(response: Response, fallback: string): Promise<never> {

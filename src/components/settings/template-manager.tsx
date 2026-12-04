@@ -14,6 +14,7 @@ import {
   Pencil,
   RotateCcw,
   Upload,
+  Braces,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import {
@@ -186,6 +187,41 @@ export function TemplateManager() {
   const [uploadingHeader, setUploadingHeader] = useState(false);
   const tc = useTranslations('CarouselEditor');
   const headerFileRef = useRef<HTMLInputElement>(null);
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
+
+  // Insert the next {{n}} at the cursor, like Meta's own "Add variable"
+  // button, so nobody has to type the curly braces by hand.
+  function insertBodyVariable() {
+    const el = bodyRef.current;
+    const text = form.body_text;
+    const token = `{{${extractVariableIndices(text).length + 1}}}`;
+    const start = el?.selectionStart ?? text.length;
+    const end = el?.selectionEnd ?? text.length;
+    const before = text.slice(0, start);
+    const after = text.slice(end);
+    const pad = before && !/\s$/.test(before) ? ' ' : '';
+    const next = `${before}${pad}${token}${after}`;
+    if (next.length > TEMPLATE_LIMITS.bodyMaxLength) return;
+    setForm({ ...form, body_text: next });
+    const caret = before.length + pad.length + token.length;
+    requestAnimationFrame(() => {
+      el?.focus();
+      el?.setSelectionRange(caret, caret);
+    });
+  }
+
+  function insertHeaderVariable() {
+    if (extractVariableIndices(form.header_content).length > 0) return;
+    const base = form.header_content;
+    const next = `${base}${base && !/\s$/.test(base) ? ' ' : ''}{{1}}`;
+    if (next.length > TEMPLATE_LIMITS.headerTextMaxLength) return;
+    setForm({ ...form, header_content: next });
+  }
+
+  // What the customer will see: variables replaced by their sample values
+  // when given, otherwise left as {{n}}.
+  const fillSamples = (text: string, samples: string[]) =>
+    text.replace(/\{\{(\d+)\}\}/g, (m, n) => samples[Number(n) - 1]?.trim() || m);
 
   // Body variable indices - `[1, 2, 3]` for "{{1}} {{2}} {{3}}". We
   // re-run the extractor on every render to keep the sample-value rows
@@ -896,6 +932,7 @@ export function TemplateManager() {
 
               {form.header_format === 'text' && (
                 <div className="space-y-2 mt-2">
+                  <div className="flex items-center gap-2">
                   <Input
                     id="template-header-text"
                     aria-label={t('headerTextLabel')}
@@ -907,6 +944,18 @@ export function TemplateManager() {
                     maxLength={TEMPLATE_LIMITS.headerTextMaxLength}
                     className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
                   />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={insertHeaderVariable}
+                    disabled={headerVarCount > 0}
+                    className="h-9 shrink-0 text-xs"
+                  >
+                    <Braces className="size-3.5" />
+                    {t('addVariable')}
+                  </Button>
+                  </div>
                   {headerVarCount > 0 && (
                     <Input
                       id="template-header-sample"
@@ -987,8 +1036,21 @@ export function TemplateManager() {
             )}
 
             <div className="space-y-2">
-              <Label className="text-muted-foreground">{t('bodyText')}</Label>
+              <div className="flex items-center justify-between">
+                <Label className="text-muted-foreground">{t('bodyText')}</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={insertBodyVariable}
+                  className="h-7 text-xs"
+                >
+                  <Braces className="size-3" />
+                  {t('addVariable')}
+                </Button>
+              </div>
               <Textarea
+                ref={bodyRef}
                 placeholder={t.raw('bodyPlaceholder')}
                 value={form.body_text}
                 onChange={(e) =>
@@ -998,9 +1060,12 @@ export function TemplateManager() {
                 maxLength={TEMPLATE_LIMITS.bodyMaxLength}
                 className="bg-muted border-border text-foreground placeholder:text-muted-foreground resize-none"
               />
-              <p className="text-[11px] text-muted-foreground">
-                {t.raw('bodyHint')}
-              </p>
+              <div className="flex items-start justify-between gap-3 text-[11px] text-muted-foreground">
+                <p>{t.raw('bodyHint')}</p>
+                <span className="shrink-0 tabular-nums">
+                  {form.body_text.length}/{TEMPLATE_LIMITS.bodyMaxLength}
+                </span>
+              </div>
 
               {bodyVarCount > 0 && (
                 <div className="space-y-1.5 pt-1">
@@ -1186,6 +1251,46 @@ export function TemplateManager() {
               )}
             </div>
               </>
+            )}
+
+            {form.body_text.trim() && (
+              <div className="space-y-2">
+                <Label className="text-muted-foreground">{t('preview')}</Label>
+                <div className="rounded-lg bg-[#E7DDD3] p-3">
+                  <div className="max-w-[85%] rounded-lg rounded-tl-none bg-white px-3 py-2 text-sm text-[#111B21] shadow-sm">
+                    {form.header_format === 'text' && form.header_content.trim() && (
+                      <p className="mb-1 font-semibold">
+                        {fillSamples(form.header_content, [form.header_sample])}
+                      </p>
+                    )}
+                    {headerNeedsMedia && (
+                      <p className="mb-1 rounded bg-black/5 px-2 py-3 text-center text-xs text-[#667781]">
+                        {form.header_format}
+                      </p>
+                    )}
+                    <p className="whitespace-pre-wrap break-words">
+                      {fillSamples(form.body_text, form.body_samples)}
+                    </p>
+                    {!form.carousel_cards && form.footer_text.trim() && (
+                      <p className="mt-1 text-xs text-[#667781]">{form.footer_text}</p>
+                    )}
+                  </div>
+                  {!form.carousel_cards && form.buttons.some((b) => b.text.trim()) && (
+                    <div className="mt-1 flex max-w-[85%] flex-col gap-1">
+                      {form.buttons
+                        .filter((b) => b.text.trim())
+                        .map((b, i) => (
+                          <div
+                            key={i}
+                            className="rounded-lg bg-white px-3 py-1.5 text-center text-sm font-medium text-[#027EB5] shadow-sm"
+                          >
+                            {b.text}
+                          </div>
+                        ))}
+                    </div>
+                  )}
+                </div>
+              </div>
             )}
           </div>
 

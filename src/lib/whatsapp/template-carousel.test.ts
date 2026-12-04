@@ -47,7 +47,7 @@ describe('create payload', () => {
       name: 'services_carousel',
       category: 'Marketing' as const,
       language: 'en_US',
-      body_text: 'Our services for {{1}}',
+      body_text: 'Our services for {{1}} this month',
       sample_values: { body: ['Anu'] },
       carousel_cards: [card(1), card(2)],
     }
@@ -81,7 +81,7 @@ describe('send payload', () => {
       user_id: 'u',
       name: 'services_carousel',
       category: 'Marketing',
-      body_text: 'Our services for {{1}}',
+      body_text: 'Our services for {{1}} this month',
       carousel_cards: [card(1), card(2)],
       created_at: '',
     } as MessageTemplate

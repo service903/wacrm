@@ -120,6 +120,20 @@ function assertBodyContiguous(indices: number[]): void {
   }
 }
 
+/**
+ * Meta rejects a body that starts or ends with a variable (it answers with a
+ * bare "Invalid parameter"). Trailing punctuation does not help:
+ * "... on {{2}}." still counts as ending with a variable.
+ */
+function assertNoEdgeVariable(bodyText: string): void {
+  const trimmed = bodyText.trim();
+  const startsWithVar = /^\{\{[A-Za-z0-9_]+\}\}/.test(trimmed);
+  const endsWithVar = /\{\{[A-Za-z0-9_]+\}\}[\s.,!?;:)]*$/.test(trimmed);
+  if (startsWithVar || endsWithVar) {
+    throw new Error(t('bodyVariableAtEdge'));
+  }
+}
+
 export function validateBody(bodyText: string): number[] {
   if (!bodyText.trim()) throw new Error(t('bodyRequired'));
   if (bodyText.length > TEMPLATE_LIMITS.bodyMaxLength) {
@@ -129,6 +143,7 @@ export function validateBody(bodyText: string): number[] {
   }
   const indices = extractVariableIndices(bodyText);
   assertBodyContiguous(indices);
+  assertNoEdgeVariable(bodyText);
   return indices;
 }
 

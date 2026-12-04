@@ -59,7 +59,13 @@ describe('validateBody', () => {
     expect(() => validateBody('Hi {{1}} {{3}}')).toThrow(/contiguous/);
   });
   it('accepts contiguous variables', () => {
-    expect(validateBody('Hi {{1}} {{2}}')).toEqual([1, 2]);
+    expect(validateBody('Hi {{1}} {{2}} today')).toEqual([1, 2]);
+  });
+  it('rejects a variable at the start or end, even before punctuation', () => {
+    expect(() => validateBody('{{1}} is ready')).toThrow(/start or end/);
+    expect(() => validateBody('See you on {{1}}')).toThrow(/start or end/);
+    expect(() => validateBody('See you on {{1}}.')).toThrow(/start or end/);
+    expect(validateBody('See you on {{1}}. Reply YES to confirm.')).toEqual([1]);
   });
 });
 
@@ -272,7 +278,7 @@ describe('validateTemplatePayload - integration', () => {
     expect(() =>
       validateTemplatePayload({
         ...baseValid,
-        body_text: 'Hi {{1}}',
+        body_text: 'Hi {{1}}, welcome',
       }),
     ).toThrow(/exactly 1 sample/);
   });

@@ -6,10 +6,7 @@ import {
   toErrorResponse,
 } from '@/lib/auth/account'
 import { decrypt } from '@/lib/whatsapp/encryption'
-import {
-  deleteMessageTemplate,
-  editMessageTemplate,
-} from '@/lib/whatsapp/meta-api'
+import { deleteMessageTemplate, describeMetaError, editMessageTemplate } from '@/lib/whatsapp/meta-api'
 import {
   validateTemplatePayload,
   type TemplatePayload,
@@ -184,7 +181,7 @@ export async function PATCH(
           category: categoryChanged ? metaPayload.category : undefined,
         })
       } catch (e) {
-        const message = e instanceof Error ? e.message : t('templates.metaEditFailed')
+        const message = describeMetaError(e, t('templates.metaEditFailed'))
         await supabase
           .from('message_templates')
           .update({
@@ -300,7 +297,7 @@ export async function DELETE(
           metaTemplateId: existing.meta_template_id,
         })
       } catch (e) {
-        const message = e instanceof Error ? e.message : t('templates.metaDeleteFailed')
+        const message = describeMetaError(e, t('templates.metaDeleteFailed'))
         return NextResponse.json({ error: message }, { status: 502 })
       }
     }
