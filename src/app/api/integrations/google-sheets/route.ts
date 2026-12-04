@@ -1,7 +1,9 @@
 // ============================================================
 // /api/integrations/google-sheets - connect Google Sheets (admin+).
 //
-//   GET    - connected sheets (key hidden)
+//   GET    - connected sheets (key hidden); ?script=<id> returns the
+//            current Apps Script for that sheet, with its own key, so an
+//            older copy can be replaced without reconnecting
 //   POST   - { url, key, events } connect a deployed Apps Script web
 //            app; then sends a test row and reports whether it arrived
 //   PATCH  - { id } send another test row
@@ -18,8 +20,10 @@ import { NextResponse } from "next/server";
 import { requireRole, toErrorResponse } from "@/lib/auth/account";
 import {
   SHEET_EVENTS,
+  buildAppsScript,
   deliveryUrl,
   isSheetKey,
+  keyFromDeliveryUrl,
   maskedSheetUrl,
   parseWebAppUrl,
 } from "@/lib/integrations/google-sheets";
@@ -41,9 +45,22 @@ function parseEvents(raw: unknown): string[] | null {
   return events.length > 0 && events.length === raw.length ? events : null;
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const { supabase, accountId } = await requireRole("admin");
+    const scriptFor = new URL(request.url).searchParams.get("script");
+    if (scriptFor) {
+      const { data: row } = await supabase
+        .from("webhook_endpoints")
+        .select("url")
+        .eq("id", scriptFor)
+        .eq("account_id", accountId)
+        .like("url", `${APPS_SCRIPT_PREFIX}%`)
+        .maybeSingle();
+      const key = row ? keyFromDeliveryUrl(row.url) : null;
+      if (!key) return NextResponse.json({ error: "Sheet not found." }, { status: 404 });
+      return NextResponse.json({ script: buildAppsScript(key) });
+    }
     const { data, error } = await supabase
       .from("webhook_endpoints")
       .select("id, url, events, is_active, last_delivery_at, failure_count, created_at")

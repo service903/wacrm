@@ -35,8 +35,10 @@ export const DELIVERY_TIMEOUT_MS = 5000;
  * slowly and answer a POST with a 302 to script.googleusercontent.com
  * once doPost has run. Give them longer, and count that redirect as
  * delivered - it's never followed, so the SSRF stance is unchanged.
+ * Form answers with uploads take longest: the script copies each file
+ * into Drive before it answers (the row itself is written first).
  */
-export const APPS_SCRIPT_TIMEOUT_MS = 12000;
+export const APPS_SCRIPT_TIMEOUT_MS = 30000;
 
 export function isAppsScriptUrl(url: string): boolean {
   try {

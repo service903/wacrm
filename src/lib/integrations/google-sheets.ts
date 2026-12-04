@@ -5,7 +5,8 @@
  * Apps Script into their own sheet and deploys it as a web app. The CRM
  * registers that web-app URL as an outgoing webhook (webhook_endpoints)
  * for the events they pick; the script appends one row per event to a
- * tab named after the event.
+ * tab named after the event, or after the form for form answers, and
+ * copies files customers upload into the sheet owner's Drive.
  *
  * Apps Script can't read request headers, so it can't check our HMAC
  * signature. Instead the URL carries a random `key` that the script
@@ -85,15 +86,39 @@ export function maskedSheetUrl(url: string): string {
   }
 }
 
+/** Bump when the script changes, so an outdated copy can be spotted. */
+export const SCRIPT_VERSION = 2;
+
+/** Tab for one form's answers. */
+export function formTabName(form: string | null | undefined): string {
+  const name = (form ?? "").replace(/[[\]*?/\\:]/g, " ").replace(/\s+/g, " ").trim().slice(0, 90);
+  return name ? `Form: ${name}` : SHEET_TABS["form.submitted"];
+}
+
+/**
+ * The key inside a stored delivery URL, so an updated script can be
+ * built for a sheet that is already connected.
+ */
+export function keyFromDeliveryUrl(url: string): string | null {
+  try {
+    const key = new URL(url).searchParams.get("key");
+    return isSheetKey(key) ? key : null;
+  } catch {
+    return null;
+  }
+}
+
 /** The Apps Script the customer pastes into their sheet. */
 export function buildAppsScript(key: string): string {
   if (!isSheetKey(key)) throw new Error("Invalid sheet key");
   return `/**
- * Legalright CRM > Google Sheets
+ * Legalright CRM > Google Sheets (script version ${SCRIPT_VERSION})
  *
  * Paste this into Extensions > Apps Script of your Google Sheet, then
  * Deploy > New deployment > Web app (Execute as: Me, Who has access:
- * Anyone). Each CRM event becomes a new row in its own tab.
+ * Anyone). Each CRM event becomes a new row in its own tab. Each WhatsApp
+ * form gets its own tab, and files customers upload are copied into a
+ * Drive folder next to this sheet.
  * Keep the KEY secret: it is what lets the CRM write to this sheet.
  */
 const KEY = '${key}';
@@ -110,34 +135,183 @@ function doPost(e) {
   } catch (err) {
     return reply({ ok: false, error: 'bad json' });
   }
-  var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try {
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var name = TABS[body.event] || String(body.event || 'Events');
-    var sheet = ss.getSheetByName(name) || ss.insertSheet(name);
-
-    var row = { 'Received at': body.occurred_at ? new Date(body.occurred_at) : new Date() };
+  if (body.event === 'form.submitted') return reply(saveForm(body));
+  withLock(function () {
+    var row = { 'Received at': receivedAt(body) };
     flatten(body.data || {}, row);
-
-    var headers = sheet.getLastRow() > 0
-      ? sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0]
-      : [];
-    Object.keys(row).forEach(function (k) {
-      if (headers.indexOf(k) === -1) headers.push(k);
-    });
-    sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
-    sheet.setFrozenRows(1);
-    sheet.appendRow(headers.map(function (h) {
-      return row[h] === undefined ? '' : safe(row[h]);
-    }));
-  } finally {
-    lock.releaseLock();
-  }
+    writeRow(sheetFor(TABS[body.event] || String(body.event || 'Events')), row);
+  });
   return reply({ ok: true });
 }
 
-// Nested objects (form answers, files) become their own columns.
+// Run once from the editor (choose authorize, click Run) so Google asks
+// for permission to save uploaded files in your Drive.
+function authorize() {
+  return DriveApp.getRootFolder().getName();
+}
+
+// One tab per form. Customer details first, then one column per
+// question, then one column per upload question.
+function saveForm(body) {
+  var d = body.data || {};
+  var form = text(d.form);
+  var row = {};
+  row['Received at'] = receivedAt(body);
+  row['Form'] = form;
+  row['WhatsApp name'] = text(d.contact_name);
+  row['Phone'] = text(d.contact_phone);
+
+  var answers = d.answers || {};
+  Object.keys(answers).forEach(function (q) {
+    put(row, q, answers[q], ' (answer)');
+  });
+
+  var uploads = Array.isArray(d.uploads) ? d.uploads : null;
+  var groups = {};
+  var order = [];
+  if (uploads) {
+    uploads.forEach(function (u) {
+      var q = text(u.question) || 'File';
+      if (!groups[q]) { groups[q] = []; order.push(q); }
+      groups[q].push(u);
+    });
+  }
+  var columns = {};
+  if (uploads) {
+    order.forEach(function (q) {
+      columns[q] = put(row, q, groups[q].map(firstLink).join('\\n'), ' (file)');
+    });
+  } else if (d.files) {
+    Object.keys(d.files).forEach(function (q) { put(row, q, d.files[q], ' (file)'); });
+  }
+  put(row, 'Contact id', text(d.contact_id), ' (CRM)');
+
+  var sheet, rowNumber, headers;
+  withLock(function () {
+    sheet = sheetFor(formTab(form));
+    var written = writeRow(sheet, row);
+    rowNumber = written.row;
+    headers = written.headers;
+  });
+
+  if (order.length) {
+    var folder = null;
+    try {
+      folder = uploadFolder(form, (row['WhatsApp name'] + ' ' + row['Phone']).trim());
+    } catch (err) {
+      folder = null;
+    }
+    if (folder) {
+      order.forEach(function (q) {
+        var links = groups[q].map(function (u) { return copyToDrive(u, folder); });
+        var col = headers.indexOf(columns[q]) + 1;
+        if (col > 0) sheet.getRange(rowNumber, col).setValue(links.join('\\n'));
+      });
+    }
+  }
+  return { ok: true };
+}
+
+// What the cell shows before (or without) the Drive copy.
+function firstLink(u) {
+  if (u.status === 'failed' || !u.crm_link) {
+    return 'Download failed' + (u.file_name ? ' (' + u.file_name + ')' : '');
+  }
+  return u.crm_link;
+}
+
+function copyToDrive(u, folder) {
+  if (!u.download_url) return firstLink(u);
+  try {
+    var res = UrlFetchApp.fetch(u.download_url, { muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) return firstLink(u);
+    var blob = res.getBlob().setName(text(u.file_name) || text(u.question) || 'file');
+    return folder.createFile(blob).getUrl();
+  } catch (err) {
+    return firstLink(u);
+  }
+}
+
+// <sheet name> uploads / <form> / <customer>, next to this sheet.
+function uploadFolder(form, customer) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var parents = DriveApp.getFileById(ss.getId()).getParents();
+  var base = parents.hasNext() ? parents.next() : DriveApp.getRootFolder();
+  var folder;
+  withLock(function () {
+    folder = child(child(child(base, ss.getName() + ' uploads'), form || 'Forms'), customer || 'Unknown customer');
+  });
+  return folder;
+}
+
+function child(parent, name) {
+  var found = parent.getFoldersByName(name);
+  return found.hasNext() ? found.next() : parent.createFolder(name);
+}
+
+function formTab(form) {
+  var name = String(form || '').replace(/[\\[\\]*?\\/\\\\:]/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 90);
+  return name ? 'Form: ' + name : TABS['form.submitted'];
+}
+
+// Adds a column, renaming it when the name is already taken. Returns
+// the column name used.
+function put(row, name, value, suffix) {
+  var col = String(name);
+  if (col in row) col = col + suffix;
+  var n = 2;
+  var base = col;
+  while (col in row) { col = base + ' ' + n; n++; }
+  row[col] = Array.isArray(value) ? value.join(', ') : value;
+  return col;
+}
+
+function writeRow(sheet, row) {
+  var headers = sheet.getLastRow() > 0
+    ? sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0]
+    : [];
+  Object.keys(row).forEach(function (k) {
+    if (headers.indexOf(k) === -1) headers.push(k);
+  });
+  sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+  sheet.setFrozenRows(1);
+  sheet.appendRow(headers.map(function (h) {
+    return row[h] === undefined ? '' : safe(row[h]);
+  }));
+  return { row: sheet.getLastRow(), headers: headers };
+}
+
+function sheetFor(name) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(name);
+  if (sheet) return sheet;
+  try {
+    return ss.insertSheet(name);
+  } catch (err) {
+    var plain = name.replace(/:/g, '');
+    return ss.getSheetByName(plain) || ss.insertSheet(plain);
+  }
+}
+
+function withLock(fn) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    fn();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function receivedAt(body) {
+  return body.occurred_at ? new Date(body.occurred_at) : new Date();
+}
+
+function text(v) {
+  return v === null || v === undefined ? '' : String(v);
+}
+
+// Nested objects (answers, files) become their own columns.
 function flatten(obj, out) {
   Object.keys(obj).forEach(function (k) {
     var v = obj[k];

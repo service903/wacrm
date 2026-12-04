@@ -3228,7 +3228,17 @@
     "testSent": "Test row sent. Check the \"Connection test\" tab.",
     "testFailed": "The test row didn't arrive. Check the deployment settings.",
     "remove": "Disconnect",
-    "removeError": "Could not disconnect the sheet."
+    "removeError": "Could not disconnect the sheet.",
+    "formTabs": "Tabs: one per form, for example \"Form: Visa enquiry\". Uploaded files are copied to a Drive folder next to the sheet.",
+    "copyUpdated": "Copy updated script",
+    "updateCopied": "Updated script copied. Follow the steps below.",
+    "updateFailed": "Could not get the updated script.",
+    "updateTitle": "Update the script in your sheet",
+    "update1": "In the Google Sheet, open Extensions > Apps Script.",
+    "update2": "Select all the old code, delete it, paste the copied script and click Save.",
+    "update3": "In the menu next to Run at the top, choose authorize, then click Run. Allow access when Google asks (choose Advanced > Go to project if it warns). This lets the script save uploads in your Drive.",
+    "update4": "Click Deploy > Manage deployments, click the pencil, set Version to New version and click Deploy. The web app URL stays the same.",
+    "update5": "Come back here and click Send test row."
   },
   "FacebookLeads": {
     "title": "Facebook Lead Ads",

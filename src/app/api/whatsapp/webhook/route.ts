@@ -32,6 +32,7 @@ import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations
 import { dispatchInboundToFlows } from '@/lib/flows/engine'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
+import { buildFormUploads } from '@/lib/integrations/form-uploads'
 import { sendInboundMessagePush, sendPushToAccount } from '@/lib/notifications/web-push'
 import { getAccountAccessState, isBlocked } from '@/lib/auth/account-access'
 import { adLabel, ensureNamedTag, parseReferral, saveAdReferral } from '@/lib/ads/referral'
@@ -1134,6 +1135,9 @@ async function processMessage(
       // question share the cell, one link per line. Links open only for
       // signed-in team members (private storage, migration 068).
       files: groupFileLinks(form.files),
+      // Every upload with its question, file name and a temporary
+      // download link, so the Google Sheet script can copy it to Drive.
+      uploads: await buildFormUploads(supabaseAdmin().storage, accountId, form.files),
     })
   }
 }

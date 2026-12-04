@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, Copy, ExternalLink, Loader2, RefreshCw, Sheet, Trash2 } from "lucide-react";
+import { Check, Copy, ExternalLink, FileCode, Loader2, RefreshCw, Sheet, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -47,6 +47,9 @@ export function GoogleSheetsSettings() {
     () => new Set<SheetEvent>(["contact.created", "form.submitted", "ad.lead"]),
   );
   const [busy, setBusy] = useState<string | null>(null);
+  // The connected sheet whose updated script was just copied: its
+  // update steps stay open until the page is left.
+  const [updating, setUpdating] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/integrations/google-sheets", { cache: "no-store" });
@@ -103,6 +106,29 @@ export function GoogleSheetsSettings() {
       if (res.ok && data.testDelivered) toast.success(t("testSent"));
       else toast.error(t("testFailed"));
       await load();
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  // Copy the latest script for a sheet that is already connected. It
+  // keeps that sheet's key, so the CRM connection stays as it is.
+  const copyUpdatedScript = async (id: string) => {
+    setBusy(`script:${id}`);
+    try {
+      const res = await fetch(`/api/integrations/google-sheets?script=${encodeURIComponent(id)}`, {
+        cache: "no-store",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || typeof data.script !== "string") {
+        toast.error(t("updateFailed"));
+        return;
+      }
+      await navigator.clipboard.writeText(data.script);
+      setUpdating(id);
+      toast.success(t("updateCopied"));
+    } catch {
+      toast.error(t("copyFailed"));
     } finally {
       setBusy(null);
     }
@@ -208,7 +234,7 @@ export function GoogleSheetsSettings() {
                   <span>
                     <span className="text-foreground">{t(`events.${ev.replace(".", "_")}`)}</span>
                     <span className="block text-xs text-muted-foreground">
-                      {t("tabName", { tab: SHEET_TABS[ev] })}
+                      {ev === "form.submitted" ? t("formTabs") : t("tabName", { tab: SHEET_TABS[ev] })}
                     </span>
                   </span>
                 </label>
@@ -260,6 +286,19 @@ export function GoogleSheetsSettings() {
                         ` · ${t("lastRow", { date: new Date(s.lastDeliveryAt).toLocaleString() })}`}
                     </p>
                   </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={busy !== null}
+                    onClick={() => void copyUpdatedScript(s.id)}
+                  >
+                    {busy === `script:${s.id}` ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <FileCode className="size-4" />
+                    )}
+                    {t("copyUpdated")}
+                  </Button>
                   <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => void test(s.id)}>
                     {busy === s.id ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
                     {t("sendTest")}
@@ -273,6 +312,18 @@ export function GoogleSheetsSettings() {
                   >
                     <Trash2 className="size-4" />
                   </Button>
+                  {updating === s.id && (
+                    <div className="w-full rounded-md border border-border bg-muted/40 p-3">
+                      <p className="text-sm font-medium text-foreground">{t("updateTitle")}</p>
+                      <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
+                        <li>{t("update1")}</li>
+                        <li>{t("update2")}</li>
+                        <li>{t("update3")}</li>
+                        <li>{t("update4")}</li>
+                        <li>{t("update5")}</li>
+                      </ol>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
