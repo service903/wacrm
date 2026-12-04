@@ -12,6 +12,11 @@ describe("linkLabel", () => {
     expect(linkLabel("crm.lglright.com/api/files/account-a/forms/my%20cv.pdf")).toBe("View file");
   });
 
+  it("shows a Google Sheet link as Open in Google Sheet", () => {
+    expect(linkLabel("https://docs.google.com/spreadsheets/d/abc/edit#gid=1&range=A5")).toBe("Open in Google Sheet");
+    expect(linkLabel("https://docs.google.com/document/d/abc/edit")).toBe("https://docs.google.com/document/d/abc/edit");
+  });
+
   it("shortens long links and leaves short ones alone", () => {
     expect(linkLabel("https://example.com/path?q=1")).toBe("https://example.com/path?q=1");
     expect(linkLabel("www.example.com")).toBe("www.example.com");

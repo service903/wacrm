@@ -16,6 +16,9 @@ export const LINK_LABEL_MAX = 45;
 /** What a stored file link reads as. */
 export const FILE_LINK_LABEL = "View file";
 
+/** What a link to a Google Sheet reads as. */
+export const SHEET_LINK_LABEL = "Open in Google Sheet";
+
 export function linkLabel(href: string): string {
   let url: URL | null = null;
   try {
@@ -25,6 +28,9 @@ export function linkLabel(href: string): string {
   }
 
   if (url && url.pathname.startsWith(PRIVATE_FILE_PREFIX)) return FILE_LINK_LABEL;
+  if (url && url.hostname === "docs.google.com" && url.pathname.startsWith("/spreadsheets/")) {
+    return SHEET_LINK_LABEL;
+  }
 
   const plain = href.replace(/^https?:\/\//i, "").replace(/^www\./i, "");
   return plain.length > LINK_LABEL_MAX ? `${plain.slice(0, LINK_LABEL_MAX)}…` : href;

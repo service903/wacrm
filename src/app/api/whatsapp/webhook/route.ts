@@ -33,6 +33,7 @@ import { dispatchInboundToFlows } from '@/lib/flows/engine'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import { buildFormUploads } from '@/lib/integrations/form-uploads'
+import { sheetRowLink } from '@/lib/integrations/google-sheets'
 import { sendInboundMessagePush, sendPushToAccount } from '@/lib/notifications/web-push'
 import { getAccountAccessState, isBlocked } from '@/lib/auth/account-access'
 import { adLabel, ensureNamedTag, parseReferral, saveAdReferral } from '@/lib/ads/referral'
@@ -1126,7 +1127,7 @@ async function processMessage(
     })
   }
   if (form) {
-    await dispatchWebhookEvent(supabaseAdmin(), accountId, 'form.submitted', {
+    const replies = await dispatchWebhookEvent(supabaseAdmin(), accountId, 'form.submitted', {
       ...contactSummary,
       conversation_id: conversation.id,
       form: form.formName,
@@ -1139,6 +1140,16 @@ async function processMessage(
       // download link, so the Google Sheet script can copy it to Drive.
       uploads: await buildFormUploads(supabaseAdmin().storage, accountId, form.files),
     })
+    // A Google Sheet that saved the answers says where: add a link to
+    // that row under the form in the chat (shown as "Open in Google Sheet").
+    const rowLink = (replies ?? []).map(sheetRowLink).find((l) => l !== null)
+    if (rowLink && contentText) {
+      const { error } = await supabaseAdmin()
+        .from('messages')
+        .update({ content_text: `${contentText}\n📊 ${rowLink}` })
+        .eq('id', insertedRows[0].id)
+      if (error) console.error('[forms] adding the sheet link failed:', error)
+    }
   }
 }
 

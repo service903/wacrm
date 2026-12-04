@@ -87,7 +87,25 @@ export function maskedSheetUrl(url: string): string {
 }
 
 /** Bump when the script changes, so an outdated copy can be spotted. */
-export const SCRIPT_VERSION = 2;
+export const SCRIPT_VERSION = 3;
+
+/**
+ * Link to the exact row the script wrote, from its reply to a
+ * form.submitted delivery: { ok, spreadsheet_id, gid, row }. Built here
+ * from checked parts, never taken as a URL from the reply.
+ */
+export function sheetRowLink(reply: unknown): string | null {
+  if (!reply || typeof reply !== "object") return null;
+  const r = reply as Record<string, unknown>;
+  if (r.ok !== true) return null;
+  const id = r.spreadsheet_id;
+  const gid = r.gid;
+  const row = r.row;
+  if (typeof id !== "string" || !/^[A-Za-z0-9_-]{20,100}$/.test(id)) return null;
+  if (typeof gid !== "number" || !Number.isSafeInteger(gid) || gid < 0) return null;
+  if (typeof row !== "number" || !Number.isSafeInteger(row) || row < 2) return null;
+  return `https://docs.google.com/spreadsheets/d/${id}/edit#gid=${gid}&range=A${row}`;
+}
 
 /** Tab for one form's answers. */
 export function formTabName(form: string | null | undefined): string {
@@ -209,7 +227,13 @@ function saveForm(body) {
       });
     }
   }
-  return { ok: true };
+  // Tells the CRM where the row is, so the chat can link to it.
+  return {
+    ok: true,
+    spreadsheet_id: SpreadsheetApp.getActiveSpreadsheet().getId(),
+    gid: sheet.getSheetId(),
+    row: rowNumber
+  };
 }
 
 // What the cell shows before (or without) the Drive copy.

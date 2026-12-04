@@ -7,6 +7,7 @@ import {
   generateSheetKey,
   isSheetKey,
   keyFromDeliveryUrl,
+  sheetRowLink,
   maskedSheetUrl,
   parseWebAppUrl,
 } from "./google-sheets";
@@ -44,6 +45,7 @@ function runScript(key: string, requestKey: string, body: unknown, drive: FakeDr
         },
       }),
       setFrozenRows: () => undefined,
+      getSheetId: () => [...sheets.keys()].indexOf(name) + 100,
       appendRow: (r: unknown[]) => rows.push(r),
     };
   };
@@ -178,7 +180,8 @@ describe("the generated Apps Script", () => {
         answers: { Country: "Canada", "Visa types": "Work, Study", Name: "Anu Thomas", Phone: "9000000000" },
       }),
     );
-    expect(result).toEqual({ ok: true });
+    // The script says where it wrote, so the chat can link to the row.
+    expect(result).toEqual({ ok: true, spreadsheet_id: "sheet-id", gid: 100, row: 2 });
     const rows = sheets.get("Form: Visa enquiry")!;
     expect(rows[0]).toEqual([
       "Received at",
@@ -256,6 +259,19 @@ describe("the generated Apps Script", () => {
     const rows = sheets.get("Form responses")!;
     expect(rows[0]).toEqual(["Received at", "Form", "WhatsApp name", "Phone", "Country", "CV", "Contact id"]);
     expect(rows[1][5]).toBe("https://crm/api/files/cv");
+  });
+
+  it("builds the row link only from checked parts", () => {
+    const id = "1p7BkPjTO0rYi5Pzib36ATrwWUXTuufhbd99bk06I6VM";
+    expect(sheetRowLink({ ok: true, spreadsheet_id: id, gid: 2053257, row: 5 })).toBe(
+      `https://docs.google.com/spreadsheets/d/${id}/edit#gid=2053257&range=A5`,
+    );
+    expect(sheetRowLink({ ok: true, spreadsheet_id: "../evil", gid: 1, row: 2 })).toBeNull();
+    expect(sheetRowLink({ ok: true, spreadsheet_id: id, gid: "1", row: 2 })).toBeNull();
+    expect(sheetRowLink({ ok: true, spreadsheet_id: id, gid: 1, row: 1 })).toBeNull();
+    expect(sheetRowLink({ ok: false, spreadsheet_id: id, gid: 1, row: 2 })).toBeNull();
+    expect(sheetRowLink({ ok: true })).toBeNull();
+    expect(sheetRowLink(null)).toBeNull();
   });
 
   it("names form tabs safely", () => {

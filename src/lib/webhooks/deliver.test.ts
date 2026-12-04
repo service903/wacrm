@@ -123,6 +123,39 @@ describe('dispatchWebhookEvent', () => {
     expect(calls.rpcs[0].name).toBe('record_webhook_failure');
   });
 
+  it("reads a Google Sheets script's reply from its fixed Google host only", async () => {
+    const sheetUrl = 'https://script.google.com/macros/s/AKfycbx1234567890abcdef/exec?key=k';
+    const redirect = (location: string) =>
+      ({ ok: false, status: 302, headers: new Headers({ location }) }) as Response;
+    const replyBody = { ok: true, spreadsheet_id: 'x', gid: 1, row: 2 };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(redirect('https://script.googleusercontent.com/macros/echo?id=1'))
+      .mockResolvedValueOnce({ ok: true, status: 200, text: async () => JSON.stringify(replyBody) } as Response);
+    vi.stubGlobal('fetch', fetchMock);
+
+    const replies = await dispatchWebhookEvent(
+      makeDb([{ id: 's', url: sheetUrl, secret: 's4' }], emptyCalls()),
+      'acct-1',
+      'form.submitted',
+      {}
+    );
+    expect(replies).toEqual([replyBody]);
+    expect(String(fetchMock.mock.calls[1][0])).toBe('https://script.googleusercontent.com/macros/echo?id=1');
+
+    // A redirect anywhere else is never followed.
+    const evil = vi.fn().mockResolvedValueOnce(redirect('https://evil.example/steal'));
+    vi.stubGlobal('fetch', evil);
+    const none = await dispatchWebhookEvent(
+      makeDb([{ id: 's', url: sheetUrl, secret: 's4' }], emptyCalls()),
+      'acct-1',
+      'form.submitted',
+      {}
+    );
+    expect(none).toEqual([]);
+    expect(evil).toHaveBeenCalledTimes(1);
+  });
+
   it('does nothing when no endpoints are subscribed', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);

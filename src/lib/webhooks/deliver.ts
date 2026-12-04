@@ -54,6 +54,36 @@ export function isDelivered(url: string, status: number): boolean {
   return isAppsScriptUrl(url) && (status === 302 || status === 303);
 }
 
+/**
+ * Apps Script answers a POST with a redirect to this host, where the
+ * script's JSON reply waits. Only this fixed Google host is ever
+ * followed, so the SSRF stance is unchanged.
+ */
+const APPS_SCRIPT_REPLY_HOST = 'script.googleusercontent.com';
+const REPLY_TIMEOUT_MS = 8000;
+const MAX_REPLY_BYTES = 16 * 1024;
+
+/** The script's JSON reply behind an Apps Script redirect, or null. */
+async function readAppsScriptReply(location: string | null): Promise<unknown> {
+  if (!location) return null;
+  let u: URL;
+  try {
+    u = new URL(location);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== 'https:' || u.hostname !== APPS_SCRIPT_REPLY_HOST) return null;
+  try {
+    const res = await fetch(u, { redirect: 'manual', signal: AbortSignal.timeout(REPLY_TIMEOUT_MS) });
+    if (!res.ok) return null;
+    const text = await res.text();
+    if (text.length > MAX_REPLY_BYTES) return null;
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
 /** Auto-disable an endpoint after this many consecutive failures. */
 export const MAX_CONSECUTIVE_FAILURES = 15;
 
@@ -65,14 +95,15 @@ interface EndpointRow {
 
 /**
  * Deliver `event` (+ `data`) to every active endpoint of `accountId`
- * subscribed to it. Never throws.
+ * subscribed to it. Never throws. Returns the JSON replies of Google
+ * Sheets scripts that answered (other endpoints' bodies are not read).
  */
 export async function dispatchWebhookEvent(
   db: SupabaseClient,
   accountId: string,
   event: WebhookEvent,
   data: unknown
-): Promise<void> {
+): Promise<unknown[]> {
   try {
     const { data: rows, error } = await db
       .from('webhook_endpoints')
@@ -81,7 +112,7 @@ export async function dispatchWebhookEvent(
       .eq('is_active', true)
       .contains('events', [event]);
 
-    if (error || !rows || rows.length === 0) return;
+    if (error || !rows || rows.length === 0) return [];
 
     // Sign the exact bytes we send so a receiver can recompute the
     // HMAC over the raw request body. `id` is a per-delivery uuid the
@@ -96,15 +127,25 @@ export async function dispatchWebhookEvent(
     });
     const tsSeconds = Math.floor(Date.now() / 1000);
 
-    await Promise.allSettled(
+    const results = await Promise.allSettled(
       (rows as EndpointRow[]).map((row) =>
         deliverOne(db, row, event, payload, tsSeconds)
       )
     );
+    return results
+      .map((r) => (r.status === 'fulfilled' ? r.value.reply : null))
+      .filter((r) => r !== null && r !== undefined);
   } catch (err) {
     // Never let a delivery problem bubble into the webhook response.
     console.error('[webhooks] dispatch failed:', err);
+    return [];
   }
+}
+
+interface DeliveryResult {
+  delivered: boolean;
+  /** Google Sheets script reply, when there was one. */
+  reply: unknown;
 }
 
 async function deliverOne(
@@ -113,14 +154,14 @@ async function deliverOne(
   event: WebhookEvent | 'test',
   payload: string,
   tsSeconds: number
-): Promise<boolean> {
+): Promise<DeliveryResult> {
   // SSRF guard: refuse to POST to a host that resolves to a private /
   // loopback / link-local address. Counts as a failure so a
   // misconfigured internal URL surfaces and eventually auto-disables.
   if (!(await isDeliverableUrl(row.url))) {
     console.warn('[webhooks] refusing non-public delivery target for', row.id);
     await recordFailure(db, row);
-    return false;
+    return { delivered: false, reply: null };
   }
 
   let secret: string;
@@ -131,7 +172,7 @@ async function deliverOne(
     // signature - count it as a failure so it eventually auto-disables.
     console.error('[webhooks] secret decrypt failed for', row.id, err);
     await recordFailure(db, row);
-    return false;
+    return { delivered: false, reply: null };
   }
 
   try {
@@ -153,20 +194,23 @@ async function deliverOne(
       ),
     });
     if (!isDelivered(row.url, res.status)) throw new Error(`endpoint responded ${res.status}`);
+    const reply = isAppsScriptUrl(row.url) && res.status >= 300
+      ? await readAppsScriptReply(res.headers.get('location'))
+      : null;
 
     // Success: clear the failure streak.
     await db
       .from('webhook_endpoints')
       .update({ failure_count: 0, last_delivery_at: new Date().toISOString() })
       .eq('id', row.id);
-    return true;
+    return { delivered: true, reply };
   } catch (err) {
     console.warn(
       `[webhooks] delivery to ${row.id} failed:`,
       err instanceof Error ? err.message : err
     );
     await recordFailure(db, row);
-    return false;
+    return { delivered: false, reply: null };
   }
 }
 
@@ -194,7 +238,8 @@ export async function deliverTestEvent(
     account_id: accountId,
     data,
   });
-  return deliverOne(db, row as EndpointRow, 'test', payload, Math.floor(Date.now() / 1000));
+  const result = await deliverOne(db, row as EndpointRow, 'test', payload, Math.floor(Date.now() / 1000));
+  return result.delivered;
 }
 
 async function recordFailure(db: SupabaseClient, row: EndpointRow): Promise<void> {
