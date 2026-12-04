@@ -188,8 +188,8 @@ export interface FormSummaryFile {
  *   Occupation: Engineer
  *   📎 Passport: https://…/passport.pdf
  *
- * The inbox shows a stored file link as just its file name, so the line
- * reads "📎 Passport: passport.pdf" there.
+ * The inbox shows a stored file link as "View file", so the line reads
+ * "📎 Passport: View file" there.
  */
 export function buildFormSummary(
   formName: string | null,

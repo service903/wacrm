@@ -32,11 +32,11 @@ describe('LinkifyText', () => {
     );
   });
 
-  it('shows a stored file link as its file name but keeps the full href', () => {
+  it('shows a stored file link as View file but keeps the full href', () => {
     const href = 'https://crm.lglright.com/api/files/account-a/inbound/4861547747450451-IMG_2797.jpg';
     const markup = render(`📎 Upload your document: ${href}`);
     expect(markup).toContain(`href="${href}"`);
-    expect(markup).toContain('>IMG_2797.jpg</a>');
+    expect(markup).toContain('>View file</a>');
   });
 
   it('renders HTML-like message content as text', () => {
