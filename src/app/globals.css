@@ -277,16 +277,22 @@ html[data-theme="legalright"][data-mode="light"] {
   --card-2: #FBFAF7;
   --secondary: #EFEBE4;
   --muted: #EFEBE4;
-  --muted-foreground: #6E675E;
+  /* Crisp, high contrast text on the cream background. */
+  --foreground: #0F1B24;
+  --card-foreground: #0F1B24;
+  --popover-foreground: #0F1B24;
+  --secondary-foreground: #0F1B24;
+  --accent-foreground: #0F1B24;
+  --muted-foreground: #4A443C;
   --accent: #EFEBE4;
-  --border: #E6E1D8;
-  --input: #E6E1D8;
+  --border: #DDD7CC;
+  --input: #D6CFC3;
 }
 html[data-theme="legalright"][data-mode="light"] .app-sidebar {
   color-scheme: dark;
   --card: #033249;
-  --foreground: #F2F7FA;
-  --muted-foreground: #A9B8C2;
+  --foreground: #FFFFFF;
+  --muted-foreground: #D3DFE7;
   --muted: #0A4363;
   --accent: #0A4363;
   --border: #0E4A6B;
