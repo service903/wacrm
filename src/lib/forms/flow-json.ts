@@ -28,6 +28,20 @@ export const FLOW_JSON_VERSION = "7.3";
 /** Meta caps a response at 10 uploaded files in total. */
 const MAX_FILES_PER_RESPONSE = 10;
 
+/**
+ * Meta also caps the combined maximum size of every picker in the
+ * completion payload at 100 MB (102400 KB), counting each file at its
+ * `max-file-size-kb` (25600 KB when unset). So each file's limit is that
+ * total shared by the most files a customer can attach, never above
+ * Meta's own 25 MB per file.
+ */
+const MAX_TOTAL_UPLOAD_KB = 102400;
+const MAX_FILE_KB = 25600;
+
+export function maxFileSizeKb(totalFiles: number): number {
+  return Math.min(MAX_FILE_KB, Math.floor(MAX_TOTAL_UPLOAD_KB / Math.max(1, totalFiles)));
+}
+
 /** PAGE_A, PAGE_B, … (letters only - the safest screen-id alphabet). */
 export function screenId(index: number): string {
   let n = index;
@@ -45,7 +59,7 @@ function dataSource(options: string[] | undefined): Json[] {
   return cleanOptions(options).map((title, i) => ({ id: optionId(i, title), title }));
 }
 
-function component(f: FormField, filesPerUpload: number): Json {
+function component(f: FormField, filesPerUpload: number, fileKb: number): Json {
   const helper = f.helper?.trim() ? { "helper-text": f.helper.trim() } : {};
   switch (f.type) {
     case "short_text":
@@ -80,6 +94,7 @@ function component(f: FormField, filesPerUpload: number): Json {
         ...(f.helper?.trim() ? { description: f.helper.trim() } : {}),
         "min-uploaded-documents": f.required ? 1 : 0,
         "max-uploaded-documents": filesPerUpload,
+        "max-file-size-kb": fileKb,
       };
     case "photo":
       return {
@@ -90,6 +105,7 @@ function component(f: FormField, filesPerUpload: number): Json {
         "photo-source": "camera_gallery",
         "min-uploaded-photos": f.required ? 1 : 0,
         "max-uploaded-photos": filesPerUpload,
+        "max-file-size-kb": fileKb,
       };
     case "paragraph":
       return { type: "TextBody", text: f.label };
@@ -100,11 +116,12 @@ function component(f: FormField, filesPerUpload: number): Json {
 export function buildFlowJson(def: FormDefinition): Json {
   const uploadCount = allFields(def).filter((f) => UPLOAD_TYPES.has(f.type)).length;
   const filesPerUpload = Math.max(1, Math.floor(MAX_FILES_PER_RESPONSE / Math.max(1, uploadCount)));
+  const fileKb = maxFileSizeKb(filesPerUpload * uploadCount);
   const lastIndex = def.pages.length - 1;
 
   const screens = def.pages.map((page, pi) => {
     const isLast = pi === lastIndex;
-    const children: Json[] = page.fields.map((f) => component(f, filesPerUpload));
+    const children: Json[] = page.fields.map((f) => component(f, filesPerUpload, fileKb));
 
     if (isLast) {
       const payload: Record<string, string> = {};

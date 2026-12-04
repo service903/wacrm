@@ -8,7 +8,7 @@ import {
   uniqueKey,
   validateDefinition,
 } from "./definition";
-import { buildFlowJson, responseLabels, screenId } from "./flow-json";
+import { buildFlowJson, maxFileSizeKb, responseLabels, screenId } from "./flow-json";
 import { parseCategory, parseDefinitionShape, parseFormName } from "./input";
 import { formStatus } from "./status";
 import { FORM_TEMPLATES } from "./templates";
@@ -136,13 +136,36 @@ describe("buildFlowJson", () => {
   it("maps field types to Meta components", () => {
     const [name, cv] = json.screens[0].layout.children;
     expect(name).toMatchObject({ type: "TextInput", "input-type": "text", required: true, "helper-text": "As on passport" });
-    expect(cv).toMatchObject({ type: "DocumentPicker", "min-uploaded-documents": 0, "max-uploaded-documents": 10 });
+    expect(cv).toMatchObject({
+      type: "DocumentPicker",
+      "min-uploaded-documents": 0,
+      "max-uploaded-documents": 10,
+      "max-file-size-kb": 10240,
+    });
     const [intro, country] = json.screens[1].layout.children;
     expect(intro).toEqual({ type: "TextBody", text: "Almost done." });
     expect(country["data-source"]).toEqual([
       { id: "0_Australia", title: "Australia" },
       { id: "1_Canada", title: "Canada" },
     ]);
+  });
+
+  it("keeps every upload within Meta's 100 MB total", () => {
+    expect(maxFileSizeKb(10)).toBe(10240);
+    expect(maxFileSizeKb(9)).toBe(11377);
+    expect(maxFileSizeKb(4)).toBe(25600);
+    expect(maxFileSizeKb(1)).toBe(25600);
+    // Every starter form with uploads stays under the limit.
+    for (const tpl of FORM_TEMPLATES) {
+      let total = 0;
+      for (const screen of (buildFlowJson(tpl.definition) as { screens: Array<{ layout: { children: Array<Record<string, number>> } }> }).screens) {
+        for (const c of screen.layout.children) {
+          const count = c["max-uploaded-documents"] ?? c["max-uploaded-photos"];
+          if (count) total += count * c["max-file-size-kb"];
+        }
+      }
+      expect(total).toBeLessThanOrEqual(102400);
+    }
   });
 
   it("names screens past Z", () => {
