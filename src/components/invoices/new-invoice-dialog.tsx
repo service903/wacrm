@@ -213,7 +213,7 @@ export function NewInvoiceDialog({
                 <Input
                   aria-label={t("new.item")}
                   placeholder={t("new.item")}
-                  className="col-span-12 sm:col-span-5"
+                  className="col-span-12 sm:col-span-4"
                   maxLength={200}
                   value={l.name}
                   onChange={(e) => setLine(i, { name: e.target.value })}
@@ -245,7 +245,7 @@ export function NewInvoiceDialog({
                 />
                 <select
                   aria-label="GST"
-                  className={`${SELECT_CLASS} col-span-3 px-1 sm:col-span-1`}
+                  className={`${SELECT_CLASS} col-span-3 px-1 sm:col-span-2`}
                   value={registered ? l.gstRate : "0"}
                   disabled={!registered}
                   onChange={(e) => setLine(i, { gstRate: e.target.value })}
