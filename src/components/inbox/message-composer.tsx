@@ -27,6 +27,7 @@ import {
   PhoneCall,
   Package,
   ReceiptText,
+  FileSignature,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GatedButton } from "@/components/ui/gated-button";
@@ -183,6 +184,7 @@ export function MessageComposer({
   const [formPickerOpen, setFormPickerOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [invoiceOpen, setInvoiceOpen] = useState(false);
+  const [quoteOpen, setQuoteOpen] = useState(false);
   const [catalogOpen, setCatalogOpen] = useState(false);
 
   const askCallPermission = async () => {
@@ -773,6 +775,10 @@ export function MessageComposer({
                     <IndianRupee className="mr-2 h-4 w-4" />
                     {t("requestPayment")}
                   </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setQuoteOpen(true)}>
+                    <FileSignature className="mr-2 h-4 w-4" />
+                    {t("createQuotation")}
+                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setInvoiceOpen(true)}>
                     <ReceiptText className="mr-2 h-4 w-4" />
                     {t("createInvoice")}
@@ -900,6 +906,16 @@ export function MessageComposer({
       <NewInvoiceDialog
         open={invoiceOpen}
         onOpenChange={setInvoiceOpen}
+        conversationId={conversationId}
+        customerName={customerName}
+        customerPhone={customerPhone}
+      />
+
+      {/* Quotation with Accept / Ask a question buttons, sent in this chat. */}
+      <NewInvoiceDialog
+        mode="quotation"
+        open={quoteOpen}
+        onOpenChange={setQuoteOpen}
         conversationId={conversationId}
         customerName={customerName}
         customerPhone={customerPhone}

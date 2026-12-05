@@ -60,10 +60,12 @@ export interface InvoiceSettings {
   defaultGstRate: number
   defaultHsnSac: string | null
   autoSend: boolean
+  quotePrefix: string
+  quoteValidDays: number
 }
 
 export const SETTINGS_COLUMNS =
-  'legal_name, trade_name, gst_registered, gstin, address, state_code, phone, email, prefix, bank_details, terms, default_gst_rate, default_hsn_sac, auto_send'
+  'legal_name, trade_name, gst_registered, gstin, address, state_code, phone, email, prefix, bank_details, terms, default_gst_rate, default_hsn_sac, auto_send, quote_prefix, quote_valid_days'
 
 export function rowToSettings(r: Record<string, unknown>): InvoiceSettings {
   return {
@@ -81,6 +83,8 @@ export function rowToSettings(r: Record<string, unknown>): InvoiceSettings {
     defaultGstRate: Number(r.default_gst_rate ?? 0),
     defaultHsnSac: (r.default_hsn_sac as string | null) ?? null,
     autoSend: r.auto_send !== false,
+    quotePrefix: String(r.quote_prefix ?? 'QT'),
+    quoteValidDays: Number(r.quote_valid_days ?? 15),
   }
 }
 
@@ -457,7 +461,24 @@ export async function onPaymentPaid(accountId: string, paymentId: string): Promi
     const settings = await loadInvoiceSettings(db, accountId)
     if (!settings || !settings.autoSend) return
 
-    const contact = (Array.isArray(payment.contact) ? payment.contact[0] : payment.contact) as
+    const paid = {
+      method: (payment.method as string | null) ?? null,
+      transactionId: (payment.transaction_id as string | null) ?? null,
+      paidAt: (payment.paid_at as string | null) ?? new Date().toISOString(),
+    }
+
+    // A payment that came from an accepted quotation: the invoice repeats
+    // the quotation's own lines and customer details.
+    const { quoteForPayment, invoiceFromQuote } = await import('@/lib/quotations/quotes')
+    const quote = await quoteForPayment(db, accountId, payment.id)
+    if (quote) {
+      if (quote.invoice_id) return
+      const fromQuote = await invoiceFromQuote(db, accountId, settings, quote, { paid, paymentId: payment.id })
+      if (!fromQuote.sent_at && !fromQuote.send_error) await sendInvoice(db, accountId, fromQuote)
+      return
+    }
+
+    const contact =(Array.isArray(payment.contact) ? payment.contact[0] : payment.contact) as
       | { name?: string | null; phone?: string | null }
       | null
     const invoice = await issueInvoice(db, accountId, settings, {
@@ -469,11 +490,7 @@ export async function onPaymentPaid(accountId: string, paymentId: string): Promi
         { items: payment.items, amount: payment.amount as number, description: payment.description },
         settings,
       ),
-      paid: {
-        method: (payment.method as string | null) ?? null,
-        transactionId: (payment.transaction_id as string | null) ?? null,
-        paidAt: (payment.paid_at as string | null) ?? new Date().toISOString(),
-      },
+      paid,
     })
     if (!invoice.sent_at && !invoice.send_error) await sendInvoice(db, accountId, invoice)
   } catch (err) {

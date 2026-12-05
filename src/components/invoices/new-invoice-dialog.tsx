@@ -35,6 +35,14 @@ interface Line {
 
 const blankLine = (rate = "18"): Line => ({ name: "", hsnSac: "", quantity: "1", price: "", gstRate: rate });
 
+/** A filled form, e.g. when duplicating a quotation. Prices are in paise. */
+export interface DocumentPrefill {
+  customer: { name: string; phone: string | null; gstin: string | null; address: string };
+  placeOfSupply: string | null;
+  lines: { name: string; hsnSac: string; quantity: number; unitPrice: number; gstRate: number }[];
+  notes: string;
+}
+
 export interface NewInvoiceDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -43,6 +51,9 @@ export interface NewInvoiceDialogProps {
   customerName?: string;
   customerPhone?: string;
   onCreated?: () => void;
+  /** "quotation" makes a quotation instead of an invoice. */
+  mode?: "invoice" | "quotation";
+  prefill?: DocumentPrefill | null;
 }
 
 export function NewInvoiceDialog({
@@ -52,8 +63,13 @@ export function NewInvoiceDialog({
   customerName = "",
   customerPhone = "",
   onCreated,
+  mode = "invoice",
+  prefill = null,
 }: NewInvoiceDialogProps) {
   const t = useTranslations("Invoices");
+  const tq = useTranslations("Quotations");
+  const quote = mode === "quotation";
+  const [validDays, setValidDays] = useState("15");
   const [name, setName] = useState(customerName);
   const [phone, setPhone] = useState(customerPhone);
   const [gstin, setGstin] = useState("");
@@ -69,15 +85,25 @@ export function NewInvoiceDialog({
   // Fresh form each time it opens, with the business's default GST.
   useEffect(() => {
     if (!open) return;
-    setName(customerName);
-    setPhone(customerPhone);
-    setGstin("");
-    setAddress("");
-    setPos("");
-    setPaid(true);
-    setNotes("");
+    setName(prefill?.customer.name ?? customerName);
+    setPhone(prefill?.customer.phone ?? customerPhone);
+    setGstin(prefill?.customer.gstin ?? "");
+    setAddress(prefill?.customer.address ?? "");
+    setPos(prefill?.placeOfSupply ?? "");
+    setPaid(!quote);
+    setNotes(prefill?.notes ?? "");
     setSend(Boolean(conversationId));
-    setLines([blankLine()]);
+    setLines(
+      prefill && prefill.lines.length > 0
+        ? prefill.lines.map((l) => ({
+            name: l.name,
+            hsnSac: l.hsnSac ?? "",
+            quantity: String(l.quantity),
+            price: (l.unitPrice / 100).toFixed(2).replace(/\.00$/, ""),
+            gstRate: String(l.gstRate),
+          }))
+        : [blankLine()],
+    );
     let cancelled = false;
     fetch("/api/invoices/settings", { cache: "no-store" })
       .then((r) => r.json())
@@ -86,13 +112,14 @@ export function NewInvoiceDialog({
         const s = d.settings;
         const rate = String(s.defaultGstRate ?? 18);
         setDefaults({ rate, hsn: s.defaultHsnSac ?? "", registered: s.gstRegistered !== false });
-        setLines([{ ...blankLine(rate), hsnSac: s.defaultHsnSac ?? "" }]);
+        if (s.quoteValidDays) setValidDays(String(s.quoteValidDays));
+        if (!prefill) setLines([{ ...blankLine(rate), hsnSac: s.defaultHsnSac ?? "" }]);
       })
       .catch(() => undefined);
     return () => {
       cancelled = true;
     };
-  }, [open, customerName, customerPhone, conversationId]);
+  }, [open, customerName, customerPhone, conversationId, prefill, quote]);
 
   const setLine = (i: number, patch: Partial<Line>) =>
     setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)));
@@ -128,7 +155,12 @@ export function NewInvoiceDialog({
     }
     setSaving(true);
     try {
-      const res = await fetch("/api/invoices", {
+      const days = Number(validDays);
+      if (quote && (!Number.isInteger(days) || days < 1 || days > 365)) {
+        toast.error(tq("new.daysBad"));
+        return;
+      }
+      const res = await fetch(quote ? "/api/quotations" : "/api/invoices", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -136,8 +168,9 @@ export function NewInvoiceDialog({
           customer: { name, phone, gstin, address },
           placeOfSupply: pos || null,
           lines: payloadLines,
-          paid,
+          paid: quote ? false : paid,
           notes,
+          validDays: quote ? days : undefined,
           send: Boolean(conversationId) && send,
         }),
       });
@@ -146,8 +179,12 @@ export function NewInvoiceDialog({
         toast.error(data.error ?? t("new.error"));
         return;
       }
-      const inv = data.invoice;
-      if (inv?.send_error) toast.warning(t("new.madeNotSent", { number: inv.number, error: inv.send_error }));
+      const inv = quote ? data.quotation : data.invoice;
+      if (quote) {
+        if (inv?.send_error) toast.warning(tq("new.madeNotSent", { number: inv.number, error: inv.send_error }));
+        else if (inv?.sent_at) toast.success(tq("new.madeAndSent", { number: inv.number }));
+        else toast.success(tq("new.made", { number: inv?.number ?? "" }));
+      } else if (inv?.send_error) toast.warning(t("new.madeNotSent", { number: inv.number, error: inv.send_error }));
       else if (inv?.sent_at) toast.success(t("new.madeAndSent", { number: inv.number }));
       else toast.success(t("new.made", { number: inv?.number ?? "" }));
       onOpenChange(false);
@@ -161,8 +198,8 @@ export function NewInvoiceDialog({
     <Dialog open={open} onOpenChange={onOpenChange} disablePointerDismissal>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{t("new.title")}</DialogTitle>
-          <DialogDescription>{t("new.description")}</DialogDescription>
+          <DialogTitle>{quote ? tq("new.title") : t("new.title")}</DialogTitle>
+          <DialogDescription>{quote ? tq("new.description") : t("new.description")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -288,14 +325,27 @@ export function NewInvoiceDialog({
             <Textarea id="ni-notes" rows={2} maxLength={600} value={notes} onChange={(e) => setNotes(e.target.value)} />
           </div>
 
-          <label className="flex items-center gap-2 text-sm">
-            <Checkbox checked={paid} onCheckedChange={(v) => setPaid(v === true)} />
-            {t("new.alreadyPaid")}
-          </label>
+          {quote ? (
+            <div className="flex items-center gap-2 text-sm">
+              <Label htmlFor="ni-days" className="text-sm font-normal">{tq("new.validDays")}</Label>
+              <Input
+                id="ni-days"
+                inputMode="numeric"
+                className="h-8 w-20"
+                value={validDays}
+                onChange={(e) => setValidDays(e.target.value.replace(/\D/g, "").slice(0, 3))}
+              />
+            </div>
+          ) : (
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox checked={paid} onCheckedChange={(v) => setPaid(v === true)} />
+              {t("new.alreadyPaid")}
+            </label>
+          )}
           {conversationId && (
             <label className="flex items-center gap-2 text-sm">
               <Checkbox checked={send} onCheckedChange={(v) => setSend(v === true)} />
-              {t("new.sendInChat")}
+              {quote ? tq("new.sendInChat") : t("new.sendInChat")}
             </label>
           )}
         </div>
@@ -306,7 +356,7 @@ export function NewInvoiceDialog({
           </Button>
           <Button onClick={submit} disabled={saving || !name.trim() || gstinBad || total <= 0}>
             {saving && <Loader2 className="size-4 animate-spin" />}
-            {t("new.create")}
+            {quote ? tq("new.create") : t("new.create")}
           </Button>
         </DialogFooter>
       </DialogContent>

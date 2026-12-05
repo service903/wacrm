@@ -1,0 +1,461 @@
+// ============================================================
+// Quotations (migration 071).
+//
+// A quotation is drawn like an invoice (same PDF, GST maths and seller
+// details) and sent in the chat with two buttons:
+//   Accept          -> marked accepted, payment request sent at once;
+//                      when it is paid the GST invoice uses the
+//                      quotation's own lines (see invoices/issue.ts).
+//   Ask a question  -> a short reply; the team answers in the inbox.
+// ============================================================
+
+import type { SupabaseClient } from '@supabase/supabase-js'
+
+import { supabaseAdmin } from '@/lib/flows/admin-client'
+import {
+  computeInvoice,
+  financialYear,
+  formatAmount,
+  indiaDate,
+  invoiceNumber,
+  isStateCode,
+  isValidGstin,
+  type InvoiceLine,
+  type InvoiceLineInput,
+} from '@/lib/invoices/gst'
+import {
+  defaultPlaceOfSupply,
+  InvoiceError,
+  issueInvoice,
+  loadInvoiceSettings,
+  loadSignature,
+  sellerSnapshot,
+  type InvoiceRow,
+  type InvoiceSettings,
+} from '@/lib/invoices/issue'
+import { renderInvoicePdf, type SellerSnapshot } from '@/lib/invoices/pdf'
+import { createPaymentRequest, loadPaymentSettings } from '@/lib/payments/create-request'
+import { ITEM_NAME_MAX, MAX_AMOUNT_PAISE, MAX_ITEMS, type PaymentItem } from '@/lib/payments/whatsapp-pay'
+import { PRIVATE_FILES_BUCKET, privateFileUrl } from '@/lib/storage/private-files'
+import type { InteractiveButtonsPayload } from '@/lib/whatsapp/interactive'
+import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
+
+import { QUOTE_REPLY_PREFIX } from './reply-prefix'
+
+export const QUOTE_COLUMNS =
+  'id, number, fy, seq, quote_date, valid_until, doc_type, status, contact_id, conversation_id, seller, customer_name, customer_phone, customer_gstin, customer_address, place_of_supply, items, taxable, cgst, sgst, igst, total, notes, pdf_path, sent_at, send_error, accepted_at, payment_id, invoice_id, cancelled_at, created_at'
+
+export interface QuotationRow {
+  id: string
+  number: string
+  fy: string
+  seq: number
+  quote_date: string
+  valid_until: string
+  doc_type: 'tax_invoice' | 'bill_of_supply'
+  status: 'open' | 'accepted' | 'declined' | 'cancelled'
+  contact_id: string | null
+  conversation_id: string | null
+  seller: SellerSnapshot
+  customer_name: string
+  customer_phone: string | null
+  customer_gstin: string | null
+  customer_address: string
+  place_of_supply: string
+  items: InvoiceLine[]
+  taxable: number
+  cgst: number
+  sgst: number
+  igst: number
+  total: number
+  notes: string
+  pdf_path: string | null
+  sent_at: string | null
+  send_error: string | null
+  accepted_at: string | null
+  payment_id: string | null
+  invoice_id: string | null
+  cancelled_at: string | null
+  created_at: string
+}
+
+// ------------------------------------------------------------
+// Pure helpers
+// ------------------------------------------------------------
+
+export const quoteReplyId = {
+  accept: (id: string) => `${QUOTE_REPLY_PREFIX}acc:${id}`,
+  ask: (id: string) => `${QUOTE_REPLY_PREFIX}ask:${id}`,
+}
+
+export function parseQuoteReplyId(id: string | null | undefined): { action: 'accept' | 'ask'; quoteId: string } | null {
+  if (!id) return null
+  const m = /^qt:(acc|ask):([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(id)
+  if (!m) return null
+  return { action: m[1] === 'acc' ? 'accept' : 'ask', quoteId: m[2].toLowerCase() }
+}
+
+/** YYYY-MM-DD plus whole days. */
+export function addDays(isoDate: string, days: number): string {
+  const d = new Date(`${isoDate}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+
+/** An open quotation past its last valid day (dates in India). */
+export function isExpired(q: Pick<QuotationRow, 'status' | 'valid_until'>, today = indiaDate()): boolean {
+  return q.status === 'open' && q.valid_until < today
+}
+
+/** The quotation's lines as invoice inputs, so the invoice matches it exactly. */
+export function quoteLinesAsInputs(items: InvoiceLine[]): InvoiceLineInput[] {
+  return items.map((l) => ({
+    name: l.name,
+    hsnSac: l.hsnSac,
+    quantity: l.quantity,
+    unitPrice: Math.round(l.total / l.quantity),
+    gstRate: l.gstRate,
+  }))
+}
+
+/**
+ * What goes in the WhatsApp payment request. WhatsApp allows at most 10
+ * lines of up to 60 characters; a longer quotation is sent as one line.
+ */
+export function paymentItemsForQuote(q: Pick<QuotationRow, 'number' | 'items' | 'total'>): PaymentItem[] {
+  const lines = Array.isArray(q.items) ? q.items : []
+  const exact = lines.every((l) => l.total % l.quantity === 0)
+  if (lines.length > 0 && lines.length <= MAX_ITEMS && exact) {
+    return lines.map((l) => ({
+      name: l.name.length > ITEM_NAME_MAX ? `${l.name.slice(0, ITEM_NAME_MAX - 1).trimEnd()}…` : l.name,
+      amount: l.total / l.quantity,
+      quantity: l.quantity,
+      gst_rate: l.gstRate,
+      hsn_sac: l.hsnSac,
+    }))
+  }
+  return [{ name: `Quotation ${q.number}`.slice(0, ITEM_NAME_MAX), amount: q.total, quantity: 1 }]
+}
+
+function fmtDate(iso: string): string {
+  const [y, m, d] = iso.split('-')
+  return `${d}-${m}-${y}`
+}
+
+export function quoteButtons(q: Pick<QuotationRow, 'id' | 'number' | 'total' | 'valid_until'>): InteractiveButtonsPayload {
+  return {
+    kind: 'buttons',
+    body: `Quotation *${q.number}* for *₹${formatAmount(q.total)}*.\nValid until ${fmtDate(q.valid_until)}.\n\nTap *Accept* to go ahead, or ask us anything.`,
+    buttons: [
+      { id: quoteReplyId.accept(q.id), title: 'Accept' },
+      { id: quoteReplyId.ask(q.id), title: 'Ask a question' },
+    ],
+  }
+}
+
+// ------------------------------------------------------------
+// Making, drawing and sending
+// ------------------------------------------------------------
+
+export interface QuoteInput {
+  conversationId?: string | null
+  contactId?: string | null
+  customer: { name: string; phone?: string | null; gstin?: string | null; address?: string | null }
+  placeOfSupply?: string | null
+  lines: InvoiceLineInput[]
+  notes?: string
+  validDays?: number | null
+  createdBy?: string | null
+}
+
+export async function issueQuotation(
+  db: SupabaseClient,
+  accountId: string,
+  settings: InvoiceSettings,
+  input: QuoteInput,
+): Promise<QuotationRow> {
+  if (input.lines.length === 0) throw new InvoiceError('Add at least one line.')
+  const billOfSupply = !settings.gstRegistered
+  const pos =
+    input.placeOfSupply && isStateCode(input.placeOfSupply)
+      ? input.placeOfSupply
+      : defaultPlaceOfSupply(settings.stateCode, input.customer.gstin)
+  const totals = computeInvoice(input.lines, { sellerState: settings.stateCode, placeOfSupply: pos, billOfSupply })
+  if (totals.total <= 0) throw new InvoiceError('The total must be more than zero.')
+
+  const date = indiaDate()
+  const fy = financialYear(date)
+  const { data: seq, error: seqError } = await db.rpc('next_quotation_seq', { p_account_id: accountId, p_fy: fy })
+  if (seqError || typeof seq !== 'number') throw new InvoiceError('Could not get the next quotation number.', 500)
+  const days = input.validDays && input.validDays > 0 && input.validDays <= 365 ? input.validDays : settings.quoteValidDays
+
+  const gstin = input.customer.gstin?.trim().toUpperCase() || null
+  const { data: row, error } = await db
+    .from('quotations')
+    .insert({
+      account_id: accountId,
+      number: invoiceNumber(settings.quotePrefix, fy, seq),
+      fy,
+      seq,
+      quote_date: date,
+      valid_until: addDays(date, days),
+      doc_type: billOfSupply ? 'bill_of_supply' : 'tax_invoice',
+      contact_id: input.contactId ?? null,
+      conversation_id: input.conversationId ?? null,
+      seller: sellerSnapshot(settings),
+      customer_name: input.customer.name.trim().slice(0, 120),
+      customer_phone: input.customer.phone ?? null,
+      customer_gstin: gstin && isValidGstin(gstin) ? gstin : null,
+      customer_address: (input.customer.address ?? '').trim().slice(0, 400),
+      place_of_supply: pos,
+      items: totals.lines,
+      taxable: totals.taxable,
+      cgst: totals.cgst,
+      sgst: totals.sgst,
+      igst: totals.igst,
+      total: totals.total,
+      notes: (input.notes ?? '').trim().slice(0, 600),
+      created_by: input.createdBy ?? null,
+    })
+    .select(QUOTE_COLUMNS)
+    .single()
+  if (error || !row) {
+    console.error('[quotations] insert failed:', error)
+    throw new InvoiceError('Could not save the quotation.', 500)
+  }
+  const quote = row as QuotationRow
+  try {
+    return await ensureQuotePdf(db, accountId, quote)
+  } catch (err) {
+    console.error('[quotations] PDF failed:', err)
+    return quote
+  }
+}
+
+export function quotePdfPath(accountId: string, q: Pick<QuotationRow, 'fy' | 'number'>): string {
+  return `account-${accountId}/quotations/${q.fy}/${q.number.replace(/\//g, '-')}.pdf`
+}
+
+export async function ensureQuotePdf(
+  db: SupabaseClient,
+  accountId: string,
+  q: QuotationRow,
+  force = false,
+): Promise<QuotationRow> {
+  if (q.pdf_path && !force) return q
+  const signature = await loadSignature(db, accountId)
+  const lines = Array.isArray(q.items) ? q.items : []
+  const bytes = await renderInvoicePdf({
+    kind: 'quotation',
+    number: q.number,
+    date: q.quote_date,
+    validUntil: q.valid_until,
+    docType: q.doc_type,
+    seller: q.seller,
+    customer: { name: q.customer_name, phone: q.customer_phone, gstin: q.customer_gstin, address: q.customer_address },
+    placeOfSupply: q.place_of_supply,
+    totals: { lines, taxable: q.taxable, cgst: q.cgst, sgst: q.sgst, igst: q.igst, total: q.total },
+    paid: null,
+    notes: q.notes,
+    cancelled: q.status === 'cancelled',
+    signature,
+  })
+  const path = quotePdfPath(accountId, q)
+  const { error } = await db.storage
+    .from(PRIVATE_FILES_BUCKET)
+    .upload(path, bytes, { contentType: 'application/pdf', upsert: true })
+  if (error) throw new Error(`upload failed: ${error.message}`)
+  if (q.pdf_path !== path) {
+    await db.from('quotations').update({ pdf_path: path, updated_at: new Date().toISOString() }).eq('id', q.id)
+  }
+  return { ...q, pdf_path: path }
+}
+
+/**
+ * Sends the PDF and the Accept / Ask a question buttons in the chat.
+ * Never throws: the outcome is kept on the quotation.
+ */
+export async function sendQuotation(
+  db: SupabaseClient,
+  accountId: string,
+  quote: QuotationRow,
+  senderId: string | null = null,
+): Promise<QuotationRow> {
+  const now = new Date().toISOString()
+  const fail = async (message: string) => {
+    await db.from('quotations').update({ send_error: message, updated_at: now }).eq('id', quote.id)
+    return { ...quote, send_error: message }
+  }
+  if (!quote.conversation_id) return fail('This quotation has no chat to send it to.')
+  if (quote.status !== 'open') return fail('Only an open quotation can be sent.')
+  if (isExpired(quote)) return fail('This quotation has expired. Make a new one.')
+
+  try {
+    const q = await ensureQuotePdf(db, accountId, quote)
+    const path = q.pdf_path!
+    const { data: signed, error: signError } = await db.storage.from(PRIVATE_FILES_BUCKET).createSignedUrl(path, 3600)
+    if (signError || !signed?.signedUrl) throw new Error('Could not make a link to the PDF.')
+
+    const doc = await sendMessageToConversation(db, accountId, {
+      conversationId: q.conversation_id!,
+      messageType: 'document',
+      mediaUrl: signed.signedUrl,
+      filename: `${q.number.replace(/\//g, '-')}.pdf`,
+      contentText: `Quotation ${q.number}`,
+      senderId,
+    })
+    await db.from('messages').update({ media_url: privateFileUrl(path) }).eq('id', doc.messageId)
+    await sendMessageToConversation(db, accountId, {
+      conversationId: q.conversation_id!,
+      messageType: 'interactive',
+      interactivePayload: quoteButtons(q),
+      senderId,
+    })
+    await db.from('quotations').update({ sent_at: now, send_error: null, updated_at: now }).eq('id', q.id)
+    return { ...q, sent_at: now, send_error: null }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Sending failed.'
+    console.warn('[quotations] send failed:', message)
+    return fail(message.slice(0, 300))
+  }
+}
+
+/** Makes an invoice from a quotation (after payment, or by hand). */
+export async function invoiceFromQuote(
+  db: SupabaseClient,
+  accountId: string,
+  settings: InvoiceSettings,
+  q: QuotationRow,
+  opts: {
+    paid: { method: string | null; transactionId: string | null; paidAt: string } | null
+    paymentId?: string | null
+    createdBy?: string | null
+  },
+): Promise<InvoiceRow> {
+  const invoice = await issueInvoice(db, accountId, settings, {
+    paymentId: opts.paymentId ?? null,
+    conversationId: q.conversation_id,
+    contactId: q.contact_id,
+    customer: { name: q.customer_name, phone: q.customer_phone, gstin: q.customer_gstin, address: q.customer_address },
+    placeOfSupply: q.place_of_supply,
+    lines: quoteLinesAsInputs(q.items),
+    paid: opts.paid,
+    notes: q.notes,
+    createdBy: opts.createdBy ?? null,
+  })
+  await db
+    .from('quotations')
+    .update({ invoice_id: invoice.id, updated_at: new Date().toISOString() })
+    .eq('id', q.id)
+  return invoice
+}
+
+// ------------------------------------------------------------
+// Customer taps (webhook)
+// ------------------------------------------------------------
+
+async function sendText(accountId: string, conversationId: string, text: string) {
+  await sendMessageToConversation(supabaseAdmin(), accountId, { conversationId, messageType: 'text', contentText: text })
+}
+
+/**
+ * Handles a tap on a quotation's Accept or Ask a question button.
+ * Returns true when it answered. Never throws.
+ */
+export async function dispatchQuotationTap(args: {
+  accountId: string
+  conversationId: string
+  replyId: string | null
+}): Promise<boolean> {
+  const reply = parseQuoteReplyId(args.replyId)
+  if (!reply) return false
+  const { accountId, conversationId } = args
+  const db = supabaseAdmin()
+  try {
+    const { data } = await db
+      .from('quotations')
+      .select(QUOTE_COLUMNS)
+      .eq('id', reply.quoteId)
+      .eq('account_id', accountId)
+      .maybeSingle()
+    const q = data as QuotationRow | null
+    // Only the chat it was sent to can act on it.
+    if (!q || q.conversation_id !== conversationId) {
+      await sendText(accountId, conversationId, 'Thank you! Our team will get back to you shortly.')
+      return true
+    }
+
+    if (reply.action === 'ask') {
+      await sendText(accountId, conversationId, `Sure! Please type your question about quotation *${q.number}* and our team will reply soon.`)
+      return true
+    }
+
+    // Accept.
+    if (q.status === 'accepted') {
+      await sendText(accountId, conversationId, `Quotation *${q.number}* is already accepted. Thank you!`)
+      return true
+    }
+    if (q.status !== 'open') {
+      await sendText(accountId, conversationId, `Quotation *${q.number}* is no longer open. Our team will get back to you.`)
+      return true
+    }
+    if (isExpired(q)) {
+      await sendText(
+        accountId,
+        conversationId,
+        `Quotation *${q.number}* expired on ${fmtDate(q.valid_until)}. Our team will send you a fresh one.`,
+      )
+      return true
+    }
+
+    const now = new Date().toISOString()
+    const { data: claimed } = await db
+      .from('quotations')
+      .update({ status: 'accepted', accepted_at: now, updated_at: now })
+      .eq('id', q.id)
+      .eq('status', 'open')
+      .select('id')
+    if (!claimed || claimed.length === 0) return true // a double tap: the first one answers
+
+    const paySettings = await loadPaymentSettings(db, accountId)
+    if (!paySettings || q.total > MAX_AMOUNT_PAISE) {
+      await sendText(
+        accountId,
+        conversationId,
+        `Thank you for accepting quotation *${q.number}*! Our team will share the payment details shortly.`,
+      )
+      return true
+    }
+    const payment = await createPaymentRequest(db, accountId, {
+      conversationId,
+      items: paymentItemsForQuote(q),
+      note: `Thank you for accepting quotation *${q.number}*!\nTotal ₹${formatAmount(q.total)}. Tap the button below to pay by UPI.`,
+      settings: paySettings,
+    })
+    if (payment?.id) {
+      await db.from('quotations').update({ payment_id: payment.id as string }).eq('id', q.id)
+    }
+    return true
+  } catch (err) {
+    console.error('[quotations] tap handling failed:', err instanceof Error ? err.message : err)
+    try {
+      await sendText(accountId, conversationId, 'Thank you! Our team will get back to you shortly.')
+    } catch {
+      // nothing more we can do
+    }
+    return true
+  }
+}
+
+/** For onPaymentPaid: the quotation a payment came from, if any. */
+export async function quoteForPayment(db: SupabaseClient, accountId: string, paymentId: string): Promise<QuotationRow | null> {
+  const { data } = await db
+    .from('quotations')
+    .select(QUOTE_COLUMNS)
+    .eq('account_id', accountId)
+    .eq('payment_id', paymentId)
+    .maybeSingle()
+  return (data as QuotationRow | null) ?? null
+}
+
+export { loadInvoiceSettings }

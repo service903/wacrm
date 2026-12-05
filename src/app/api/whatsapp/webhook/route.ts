@@ -31,6 +31,8 @@ import { readCappedBody } from '@/lib/whatsapp/webhook-body'
 import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations/engine'
 import { CATALOG_REPLY_PREFIX } from '@/lib/catalog/reply-prefix'
 import { dispatchInboundToCatalog } from '@/lib/catalog/send'
+import { QUOTE_REPLY_PREFIX } from '@/lib/quotations/reply-prefix'
+import { dispatchQuotationTap } from '@/lib/quotations/quotes'
 import { onPaymentPaid } from '@/lib/invoices/issue'
 import { dispatchInboundToFlows } from '@/lib/flows/engine'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
@@ -963,15 +965,19 @@ async function processMessage(
   const isFormSubmission = form !== null
   // Catalog taps ("Buy now", "Ask a question", browse list rows) answer
   // themselves. Their ids start with "cat:", which no bot menu uses.
-  const catalogTapConsumed =
-    isFormSubmission || !interactiveReplyId?.startsWith(CATALOG_REPLY_PREFIX)
-      ? false
-      : await dispatchInboundToCatalog({
+  // Quotation taps ("Accept", "Ask a question") start with "qt:".
+  const catalogTapConsumed = isFormSubmission
+    ? false
+    : interactiveReplyId?.startsWith(CATALOG_REPLY_PREFIX)
+      ? await dispatchInboundToCatalog({
           accountId,
           conversationId: conversation.id,
           replyId: interactiveReplyId,
           text: '',
         })
+      : interactiveReplyId?.startsWith(QUOTE_REPLY_PREFIX)
+        ? await dispatchQuotationTap({ accountId, conversationId: conversation.id, replyId: interactiveReplyId })
+        : false
   const flowResult = isFormSubmission || catalogTapConsumed
     ? { consumed: false }
     : await dispatchInboundToFlows({

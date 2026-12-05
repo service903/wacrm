@@ -32,6 +32,8 @@ interface Form {
   defaultGstRate: string;
   defaultHsnSac: string;
   autoSend: boolean;
+  quotePrefix: string;
+  quoteValidDays: string;
 }
 
 const EMPTY: Form = {
@@ -49,6 +51,8 @@ const EMPTY: Form = {
   defaultGstRate: "18",
   defaultHsnSac: "",
   autoSend: true,
+  quotePrefix: "QT",
+  quoteValidDays: "15",
 };
 
 /**
@@ -88,6 +92,8 @@ export function InvoiceSettings() {
             defaultGstRate: String(s.defaultGstRate ?? 0),
             defaultHsnSac: s.defaultHsnSac ?? "",
             autoSend: s.autoSend !== false,
+            quotePrefix: s.quotePrefix ?? "QT",
+            quoteValidDays: String(s.quoteValidDays ?? 15),
           });
         }
         setLoaded(true);
@@ -107,7 +113,11 @@ export function InvoiceSettings() {
       const res = await fetch("/api/invoices/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, defaultGstRate: Number(form.defaultGstRate || 0) }),
+        body: JSON.stringify({
+          ...form,
+          defaultGstRate: Number(form.defaultGstRate || 0),
+          quoteValidDays: Number(form.quoteValidDays || 15),
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) toast.error(data.error ?? t("saveError"));
@@ -251,6 +261,31 @@ export function InvoiceSettings() {
             <div className="space-y-1.5">
               <Label htmlFor="inv-terms" className="text-xs">{t("terms")}</Label>
               <Textarea id="inv-terms" rows={2} maxLength={600} value={form.terms} onChange={(e) => set("terms", e.target.value)} />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="inv-qprefix" className="text-xs">{t("quotePrefix")}</Label>
+                <Input
+                  id="inv-qprefix"
+                  maxLength={4}
+                  value={form.quotePrefix}
+                  onChange={(e) => set("quotePrefix", e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+                />
+                <p className="text-xs text-muted-foreground">
+                  {t("prefixHint", { example: `${form.quotePrefix || "QT"}/26-27/0001` })}
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="inv-qdays" className="text-xs">{t("quoteValidDays")}</Label>
+                <Input
+                  id="inv-qdays"
+                  inputMode="numeric"
+                  maxLength={3}
+                  value={form.quoteValidDays}
+                  onChange={(e) => set("quoteValidDays", e.target.value.replace(/\D/g, ""))}
+                />
+              </div>
             </div>
 
             <SignatureBox />

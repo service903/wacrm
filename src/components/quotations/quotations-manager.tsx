@@ -1,0 +1,317 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { AlertTriangle, CheckCircle2, FileSignature, Loader2, MoreHorizontal, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
+
+import { NewInvoiceDialog, type DocumentPrefill } from "@/components/invoices/new-invoice-dialog";
+import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { GatedButton } from "@/components/ui/gated-button";
+import { SearchInput } from "@/components/ui/search-input";
+import { useCan } from "@/hooks/use-can";
+import { formatAmount } from "@/lib/invoices/gst";
+import { cn } from "@/lib/utils";
+
+interface QuoteLine {
+  name: string;
+  hsnSac: string | null;
+  quantity: number;
+  gstRate: number;
+  total: number;
+}
+
+interface Quotation {
+  id: string;
+  number: string;
+  quote_date: string;
+  valid_until: string;
+  status: "open" | "accepted" | "declined" | "cancelled";
+  conversation_id: string | null;
+  customer_name: string;
+  customer_phone: string | null;
+  customer_gstin: string | null;
+  customer_address: string;
+  place_of_supply: string;
+  items: QuoteLine[];
+  notes: string;
+  total: number;
+  sent_at: string | null;
+  send_error: string | null;
+  payment_id: string | null;
+  invoice_id: string | null;
+}
+
+type Shown = Quotation["status"] | "expired" | "invoiced";
+
+const FILTERS = ["all", "open", "expired", "accepted", "declined", "cancelled"] as const;
+
+function fmtDate(iso: string): string {
+  const [y, m, d] = iso.split("-");
+  return `${d}-${m}-${y}`;
+}
+
+function todayInIndia(): string {
+  return new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
+}
+
+export function QuotationsManager() {
+  const t = useTranslations("Quotations");
+  const tGate = useTranslations("GatedButton");
+  const canAct = useCan("send-messages");
+
+  const [quotes, setQuotes] = useState<Quotation[] | null>(null);
+  const [today, setToday] = useState(todayInIndia());
+  const [ready, setReady] = useState(true);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
+  const [newOpen, setNewOpen] = useState(false);
+  const [prefill, setPrefill] = useState<DocumentPrefill | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const p = new URLSearchParams();
+    if (filter !== "all") p.set("status", filter);
+    if (query.trim()) p.set("q", query.trim());
+    const res = await fetch(`/api/quotations?${p.toString()}`, { cache: "no-store" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      toast.error(data.error ?? t("loadError"));
+      setQuotes([]);
+      return;
+    }
+    if (data.today) setToday(data.today);
+    setQuotes(data.quotations ?? []);
+  }, [filter, query, t]);
+
+  useEffect(() => {
+    const id = setTimeout(load, 250);
+    return () => clearTimeout(id);
+  }, [load]);
+
+  useEffect(() => {
+    fetch("/api/invoices/settings", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => setReady(Boolean(d.settings)))
+      .catch(() => undefined);
+  }, []);
+
+  const shown = (q: Quotation): Shown => {
+    if (q.invoice_id) return "invoiced";
+    if (q.status === "open" && q.valid_until < today) return "expired";
+    return q.status;
+  };
+
+  const act = async (q: Quotation, action: "send" | "cancel" | "decline" | "invoice") => {
+    if (action === "cancel" && !window.confirm(t("cancelConfirm", { number: q.number }))) return;
+    if (action === "invoice" && !window.confirm(t("invoiceConfirm", { number: q.number }))) return;
+    setBusyId(q.id);
+    try {
+      const res = await fetch(`/api/quotations/${q.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, send: action === "invoice" }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) toast.error(data.error ?? t("actionError"));
+      else if (action === "invoice") toast.success(t("done.invoice", { number: data.invoice?.number ?? "" }));
+      else toast.success(t(`done.${action}`, { number: q.number }));
+      if (data.quotation) setQuotes((list) => (list ?? []).map((x) => (x.id === q.id ? { ...x, ...data.quotation } : x)));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const duplicate = (q: Quotation) => {
+    setPrefill({
+      customer: { name: q.customer_name, phone: q.customer_phone, gstin: q.customer_gstin, address: q.customer_address },
+      placeOfSupply: q.place_of_supply,
+      lines: (q.items ?? []).map((l) => ({
+        name: l.name,
+        hsnSac: l.hsnSac ?? "",
+        quantity: l.quantity,
+        unitPrice: Math.round(l.total / l.quantity),
+        gstRate: l.gstRate,
+      })),
+      notes: q.notes,
+    });
+    setNewOpen(true);
+  };
+
+  const badge = (s: Shown) => (
+    <Badge
+      variant="outline"
+      className={cn(
+        s === "open" && "border-sky-500/40 text-sky-700 dark:text-sky-400",
+        (s === "accepted" || s === "invoiced") && "border-emerald-500/40 text-emerald-700 dark:text-emerald-400",
+        s === "expired" && "border-amber-500/40 text-amber-700 dark:text-amber-400",
+        (s === "declined" || s === "cancelled") && "border-destructive/40 text-destructive",
+      )}
+    >
+      {t(`status.${s}`)}
+    </Badge>
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold text-foreground">{t("title")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
+        </div>
+        <GatedButton
+          canAct={canAct}
+          gateReason={tGate("reasons.sendMessages")}
+          onClick={() => {
+            setPrefill(null);
+            setNewOpen(true);
+          }}
+        >
+          <Plus className="h-4 w-4" />
+          {t("newQuotation")}
+        </GatedButton>
+      </div>
+
+      {!ready && (
+        <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-400">
+          {t("setupMissing")}{" "}
+          <Link href="/settings?tab=invoices" className="font-medium underline">
+            {t("setupLink")}
+          </Link>
+        </div>
+      )}
+
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <SearchInput value={query} onChange={setQuery} placeholder={t("search")} className="lg:max-w-xs" />
+        <div className="flex flex-wrap gap-1.5">
+          {FILTERS.map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setFilter(s)}
+              className={cn(
+                "rounded-full border px-3 py-1 text-xs",
+                filter === s
+                  ? "border-primary bg-primary/10 font-medium text-primary"
+                  : "border-border text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {s === "all" ? t("all") : t(`status.${s}`)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {quotes === null ? (
+        <Loader2 className="size-5 animate-spin text-primary" />
+      ) : quotes.length === 0 ? (
+        <div className="rounded-lg border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
+          <FileSignature className="mx-auto mb-2 size-6" />
+          {t("empty")}
+        </div>
+      ) : (
+        <div className="overflow-x-auto rounded-lg border border-border">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
+              <tr>
+                <th className="px-3 py-2 font-medium">{t("col.number")}</th>
+                <th className="px-3 py-2 font-medium">{t("col.date")}</th>
+                <th className="px-3 py-2 font-medium">{t("col.validUntil")}</th>
+                <th className="px-3 py-2 font-medium">{t("col.customer")}</th>
+                <th className="px-3 py-2 text-right font-medium">{t("col.total")}</th>
+                <th className="px-3 py-2 font-medium">{t("col.status")}</th>
+                <th className="px-3 py-2 font-medium">{t("col.chat")}</th>
+                <th className="px-3 py-2" />
+              </tr>
+            </thead>
+            <tbody>
+              {quotes.map((q) => {
+                const s = shown(q);
+                const live = s === "open";
+                return (
+                  <tr key={q.id} className="border-t border-border">
+                    <td className="whitespace-nowrap px-3 py-2 font-medium text-foreground">
+                      <a href={`/api/quotations/${q.id}`} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                        {q.number}
+                      </a>
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2">{fmtDate(q.quote_date)}</td>
+                    <td className="whitespace-nowrap px-3 py-2">{fmtDate(q.valid_until)}</td>
+                    <td className="px-3 py-2">
+                      <div className="text-foreground">{q.customer_name}</div>
+                      {q.customer_phone && <div className="text-xs text-muted-foreground">{q.customer_phone}</div>}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2 text-right">₹{formatAmount(q.total)}</td>
+                    <td className="px-3 py-2">{badge(s)}</td>
+                    <td className="px-3 py-2 text-xs">
+                      {q.sent_at ? (
+                        <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+                          <CheckCircle2 className="size-3.5" />
+                          {t("sent")}
+                        </span>
+                      ) : q.send_error ? (
+                        <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400" title={q.send_error}>
+                          <AlertTriangle className="size-3.5" />
+                          {t("notSent")}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">{q.conversation_id ? "" : t("noChat")}</span>
+                      )}
+                    </td>
+                    <td className="px-3 py-2 text-right">
+                      {busyId === q.id ? (
+                        <Loader2 className="ml-auto size-4 animate-spin" />
+                      ) : (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger
+                            className="ml-auto flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                            aria-label={t("actions")}
+                          >
+                            <MoreHorizontal className="size-4" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => window.open(`/api/quotations/${q.id}`, "_blank", "noopener")}>
+                              {t("openPdf")}
+                            </DropdownMenuItem>
+                            {canAct && live && q.conversation_id && (
+                              <DropdownMenuItem onClick={() => act(q, "send")}>
+                                {q.sent_at ? t("resend") : t("send")}
+                              </DropdownMenuItem>
+                            )}
+                            {canAct && (
+                              <DropdownMenuItem onClick={() => duplicate(q)}>{t("duplicate")}</DropdownMenuItem>
+                            )}
+                            {canAct && !q.invoice_id && (s === "open" || s === "expired" || s === "accepted") && (
+                              <DropdownMenuItem onClick={() => act(q, "invoice")}>{t("makeInvoice")}</DropdownMenuItem>
+                            )}
+                            {canAct && (s === "open" || s === "expired") && (
+                              <DropdownMenuItem onClick={() => act(q, "decline")}>{t("markDeclined")}</DropdownMenuItem>
+                            )}
+                            {canAct && !q.invoice_id && q.status !== "cancelled" && q.status !== "declined" && (
+                              <DropdownMenuItem className="text-destructive" onClick={() => act(q, "cancel")}>
+                                {t("cancelQuotation")}
+                              </DropdownMenuItem>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <NewInvoiceDialog mode="quotation" open={newOpen} onOpenChange={setNewOpen} prefill={prefill} onCreated={load} />
+    </div>
+  );
+}

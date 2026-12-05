@@ -20,6 +20,13 @@ export function parseSettings(body: Record<string, unknown>): { row: Record<stri
   }
   const prefix = str(body.prefix, 4).toUpperCase() || 'INV'
   if (!/^[A-Z0-9]{1,4}$/.test(prefix)) return { error: 'The invoice prefix can have up to 4 letters or numbers.' }
+  const quotePrefix = str(body.quotePrefix, 4).toUpperCase() || 'QT'
+  if (!/^[A-Z0-9]{1,4}$/.test(quotePrefix)) return { error: 'The quotation prefix can have up to 4 letters or numbers.' }
+  if (quotePrefix === prefix) return { error: 'Use a different prefix for quotations and invoices.' }
+  const validDays = Number(body.quoteValidDays ?? 15)
+  if (!Number.isInteger(validDays) || validDays < 1 || validDays > 365) {
+    return { error: 'Quotations can be valid for 1 to 365 days.' }
+  }
   const rate = Number(body.defaultGstRate ?? 0)
   if (!Number.isFinite(rate) || rate < 0 || rate > 40) return { error: 'The GST rate must be between 0 and 40.' }
   const hsn = str(body.defaultHsnSac, 8)
@@ -40,6 +47,8 @@ export function parseSettings(body: Record<string, unknown>): { row: Record<stri
       default_gst_rate: Math.round(rate * 100) / 100,
       default_hsn_sac: hsn || null,
       auto_send: body.autoSend !== false,
+      quote_prefix: quotePrefix,
+      quote_valid_days: validDays,
     },
   }
 }

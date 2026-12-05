@@ -46,7 +46,8 @@
     "forms": "Forms",
     "adLeads": "Ad leads",
     "catalog": "Catalog",
-    "invoices": "Invoices"
+    "invoices": "Invoices",
+    "quotations": "Quotations"
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -70,7 +71,8 @@
     "forms": "Forms",
     "adLeads": "Ad leads",
     "catalog": "Catalog",
-    "invoices": "Invoices"
+    "invoices": "Invoices",
+    "quotations": "Quotations"
   },
   "ModeToggle": {
     "switchMode": "Switch to {mode} mode"
@@ -461,7 +463,8 @@
       "askCallPermission": "Ask permission to call",
       "callPermissionSent": "Call permission request sent. You can call once the customer allows it.",
       "callPermissionError": "Could not send the call permission request.",
-      "sendFromCatalog": "Send from catalog"
+      "sendFromCatalog": "Send from catalog",
+      "createQuotation": "Create quotation"
     },
     "bubble": {
       "photo": "Photo",
@@ -3648,6 +3651,65 @@
       "madeNotSent": "Invoice {number} made, but not sent: {error}"
     }
   },
+  "Quotations": {
+    "title": "Quotations",
+    "subtitle": "Send a price quote in the chat. When the customer taps Accept, they get a UPI payment request, and the GST invoice follows once it is paid.",
+    "newQuotation": "New quotation",
+    "setupMissing": "Quotations use your invoice details. Fill them in first.",
+    "setupLink": "Open Settings, Invoices",
+    "search": "Search number, name or phone",
+    "all": "All",
+    "empty": "No quotations yet.",
+    "loadError": "Could not load quotations.",
+    "actionError": "That did not work. Please try again.",
+    "actions": "Actions",
+    "sent": "Sent",
+    "notSent": "Not sent",
+    "noChat": "No chat",
+    "openPdf": "Open PDF",
+    "send": "Send in chat",
+    "resend": "Send again",
+    "duplicate": "Duplicate",
+    "makeInvoice": "Make unpaid invoice",
+    "markDeclined": "Mark declined",
+    "cancelQuotation": "Cancel quotation",
+    "cancelConfirm": "Cancel quotation {number}? The customer can no longer accept it.",
+    "invoiceConfirm": "Make an unpaid invoice from quotation {number}? Use this when the customer pays by bank transfer.",
+    "status": {
+      "open": "Open",
+      "expired": "Expired",
+      "accepted": "Accepted",
+      "invoiced": "Invoiced",
+      "declined": "Declined",
+      "cancelled": "Cancelled"
+    },
+    "col": {
+      "number": "Number",
+      "date": "Date",
+      "validUntil": "Valid until",
+      "customer": "Customer",
+      "total": "Total",
+      "status": "Status",
+      "chat": "Chat"
+    },
+    "done": {
+      "send": "Quotation {number} sent.",
+      "cancel": "Quotation {number} cancelled.",
+      "decline": "Quotation {number} marked declined.",
+      "invoice": "Invoice {number} made."
+    },
+    "new": {
+      "title": "New quotation",
+      "description": "The customer gets the PDF with Accept and Ask a question buttons.",
+      "validDays": "Valid for (days)",
+      "daysBad": "Valid days must be from 1 to 365.",
+      "sendInChat": "Send it in this chat",
+      "create": "Make quotation",
+      "made": "Quotation {number} made.",
+      "madeAndSent": "Quotation {number} made and sent.",
+      "madeNotSent": "Quotation {number} made, but not sent: {error}"
+    }
+  },
   "InvoiceSettings": {
     "title": "Invoices",
     "description": "Your business details, printed on every GST invoice. When a WhatsApp payment is marked paid, the CRM makes the invoice and sends the PDF in the same chat.",
@@ -3686,6 +3748,8 @@
     "signatureTooBig": "The image must be 1 MB or smaller.",
     "signatureError": "Could not save the signature.",
     "signatureSaved": "Signature saved.",
-    "signatureRemoved": "Signature removed."
+    "signatureRemoved": "Signature removed.",
+    "quotePrefix": "Quotation prefix",
+    "quoteValidDays": "Quotations valid for (days)"
   }
 }
