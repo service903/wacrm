@@ -16,6 +16,8 @@ export const WEBHOOK_EVENTS = [
   'ad.lead', // a customer messaged from a Click-to-WhatsApp ad or post
   'facebook.lead', // someone filled in a Facebook / Instagram lead form
   'payment.received', // a customer paid a WhatsApp payment request
+  'invoice.updated', // an invoice was made or changed (sent, paid, cancelled)
+  'quotation.updated', // a quotation was made or changed (sent, accepted, cancelled)
 ] as const;
 
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
@@ -31,6 +33,8 @@ export const WEBHOOK_EVENT_DESCRIPTIONS: Record<WebhookEvent, string> = {
   'ad.lead': 'A customer messaged you from a Click-to-WhatsApp ad or post',
   'facebook.lead': 'Someone filled in one of your Facebook or Instagram lead forms',
   'payment.received': 'A customer paid a WhatsApp payment request',
+  'invoice.updated': 'An invoice was made, sent, paid or cancelled',
+  'quotation.updated': 'A quotation was made, sent, accepted, declined or cancelled',
 };
 
 /** Type-narrow an unknown value into a valid `WebhookEvent`. */

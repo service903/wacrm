@@ -22,6 +22,8 @@ export const SHEET_EVENTS = [
   "ad.lead",
   "facebook.lead",
   "payment.received",
+  "invoice.updated",
+  "quotation.updated",
   "message.received",
 ] as const satisfies
   readonly WebhookEvent[];
@@ -34,6 +36,8 @@ export const SHEET_TABS: Record<SheetEvent | "test", string> = {
   "ad.lead": "Ad leads",
   "facebook.lead": "Facebook leads",
   "payment.received": "Payments",
+  "invoice.updated": "Invoices",
+  "quotation.updated": "Quotations",
   "message.received": "Messages",
   test: "Connection test",
 };
@@ -87,7 +91,7 @@ export function maskedSheetUrl(url: string): string {
 }
 
 /** Bump when the script changes, so an outdated copy can be spotted. */
-export const SCRIPT_VERSION = 3;
+export const SCRIPT_VERSION = 4;
 
 /**
  * Link to the exact row the script wrote, from its reply to a
@@ -136,7 +140,9 @@ export function buildAppsScript(key: string): string {
  * Deploy > New deployment > Web app (Execute as: Me, Who has access:
  * Anyone). Each CRM event becomes a new row in its own tab. Each WhatsApp
  * form gets its own tab, and files customers upload are copied into a
- * Drive folder next to this sheet.
+ * Drive folder next to this sheet. Invoices and quotations keep one row
+ * each (updated when paid, accepted or cancelled) and their PDFs are
+ * saved in Drive, in a folder per financial year.
  * Keep the KEY secret: it is what lets the CRM write to this sheet.
  */
 const KEY = '${key}';
@@ -154,6 +160,9 @@ function doPost(e) {
     return reply({ ok: false, error: 'bad json' });
   }
   if (body.event === 'form.submitted') return reply(saveForm(body));
+  if (body.event === 'invoice.updated' || body.event === 'quotation.updated') {
+    return reply(saveDocument(body));
+  }
   withLock(function () {
     var row = { 'Received at': receivedAt(body) };
     flatten(body.data || {}, row);
@@ -234,6 +243,84 @@ function saveForm(body) {
     gid: sheet.getSheetId(),
     row: rowNumber
   };
+}
+
+// Invoices and quotations: one row per number, updated in place, and
+// the PDF in <sheet name> documents / Invoices 26-27 (or Quotations).
+function saveDocument(body) {
+  var d = body.data || {};
+  var row = d.row || {};
+  if (!row.Number) return { ok: false, error: 'no number' };
+  if (d.pdf) row['PDF'] = row['PDF'] || '';
+  var sheet, rowNumber, headers;
+  withLock(function () {
+    sheet = sheetFor(TABS[body.event]);
+    var written = upsertRow(sheet, row, 'Number');
+    rowNumber = written.row;
+    headers = written.headers;
+  });
+  if (d.pdf && d.pdf.download_url) {
+    var link = '';
+    try {
+      link = savePdf(d.pdf, text(d.folder) || 'Documents');
+    } catch (err) {
+      link = '';
+    }
+    var col = headers.indexOf('PDF') + 1;
+    if (link && col > 0) sheet.getRange(rowNumber, col).setValue(link);
+  }
+  return { ok: true };
+}
+
+// Saves the PDF, replacing an older copy of the same document.
+function savePdf(pdf, folderName) {
+  var res = UrlFetchApp.fetch(pdf.download_url, { muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) return '';
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var parents = DriveApp.getFileById(ss.getId()).getParents();
+  var base = parents.hasNext() ? parents.next() : DriveApp.getRootFolder();
+  var folder;
+  withLock(function () {
+    folder = child(child(base, ss.getName() + ' documents'), folderName);
+  });
+  var name = text(pdf.file_name) || 'document.pdf';
+  var old = folder.getFilesByName(name);
+  while (old.hasNext()) old.next().setTrashed(true);
+  return folder.createFile(res.getBlob().setName(name)).getUrl();
+}
+
+// Updates the row whose key column matches, or adds a new row. Columns
+// the update leaves out keep their value (e.g. the PDF link).
+function upsertRow(sheet, row, keyName) {
+  var headers = sheet.getLastRow() > 0
+    ? sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0]
+    : [];
+  Object.keys(row).forEach(function (k) {
+    if (headers.indexOf(k) === -1) headers.push(k);
+  });
+  sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+  sheet.setFrozenRows(1);
+  var keyCol = headers.indexOf(keyName) + 1;
+  var last = sheet.getLastRow();
+  var at = 0;
+  if (keyCol > 0 && last > 1) {
+    var keys = sheet.getRange(2, keyCol, last - 1, 1).getValues();
+    for (var i = 0; i < keys.length; i++) {
+      if (String(keys[i][0]) === String(row[keyName])) { at = i + 2; break; }
+    }
+  }
+  if (!at) {
+    sheet.appendRow(headers.map(function (h) {
+      return row[h] === undefined ? '' : safe(row[h]);
+    }));
+    return { row: sheet.getLastRow(), headers: headers };
+  }
+  var current = sheet.getRange(at, 1, 1, headers.length).getValues()[0];
+  var values = headers.map(function (h, j) {
+    return row[h] === undefined || (h === 'PDF' && row[h] === '') ? current[j] : safe(row[h]);
+  });
+  sheet.getRange(at, 1, 1, headers.length).setValues([values]);
+  return { row: at, headers: headers };
 }
 
 // What the cell shows before (or without) the Drive copy.

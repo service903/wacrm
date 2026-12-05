@@ -10,6 +10,7 @@ import { getCurrentAccount, requireRole, toErrorResponse } from '@/lib/auth/acco
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { indiaDate } from '@/lib/invoices/gst'
 import { INVOICE_COLUMNS, InvoiceError, issueInvoice, loadInvoiceSettings, sendInvoice } from '@/lib/invoices/issue'
+import { syncLater } from '@/lib/integrations/document-sync'
 import { invoicesCsv, parseManualInvoice, type CsvInvoice } from '@/lib/invoices/manual'
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
@@ -102,6 +103,7 @@ export async function POST(request: Request) {
       createdBy: userId,
     })
     if (input.send && invoice.conversation_id) invoice = await sendInvoice(db, accountId, invoice, userId)
+    syncLater(db, accountId, { invoiceId: invoice.id })
     return NextResponse.json({ invoice })
   } catch (err) {
     if (err instanceof InvoiceError) return NextResponse.json({ error: err.message }, { status: err.status })

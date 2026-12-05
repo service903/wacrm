@@ -11,6 +11,7 @@ import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { indiaDate } from '@/lib/invoices/gst'
 import { InvoiceError, loadInvoiceSettings } from '@/lib/invoices/issue'
 import { parseManualInvoice } from '@/lib/invoices/manual'
+import { syncLater } from '@/lib/integrations/document-sync'
 import { issueQuotation, QUOTE_COLUMNS, sendQuotation } from '@/lib/quotations/quotes'
 
 export async function GET(request: Request) {
@@ -92,6 +93,7 @@ export async function POST(request: Request) {
       createdBy: userId,
     })
     if (input.send && quote.conversation_id) quote = await sendQuotation(db, accountId, quote, userId)
+    syncLater(db, accountId, { quoteId: quote.id })
     return NextResponse.json({ quotation: quote })
   } catch (err) {
     if (err instanceof InvoiceError) return NextResponse.json({ error: err.message }, { status: err.status })

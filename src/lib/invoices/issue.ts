@@ -475,6 +475,8 @@ export async function onPaymentPaid(accountId: string, paymentId: string): Promi
       if (quote.invoice_id) return
       const fromQuote = await invoiceFromQuote(db, accountId, settings, quote, { paid, paymentId: payment.id })
       if (!fromQuote.sent_at && !fromQuote.send_error) await sendInvoice(db, accountId, fromQuote)
+      const { syncLater } = await import('@/lib/integrations/document-sync')
+      syncLater(db, accountId, { invoiceId: fromQuote.id, quoteId: quote.id })
       return
     }
 
@@ -493,6 +495,8 @@ export async function onPaymentPaid(accountId: string, paymentId: string): Promi
       paid,
     })
     if (!invoice.sent_at && !invoice.send_error) await sendInvoice(db, accountId, invoice)
+    const { syncLater } = await import('@/lib/integrations/document-sync')
+    syncLater(db, accountId, { invoiceId: invoice.id })
   } catch (err) {
     console.error('[invoices] onPaymentPaid failed:', err)
   }

@@ -9,6 +9,7 @@ import { NextResponse } from 'next/server'
 import { getCurrentAccount, requireRole, toErrorResponse } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { ensurePdf, INVOICE_COLUMNS, sendInvoice, type InvoiceRow } from '@/lib/invoices/issue'
+import { syncLater } from '@/lib/integrations/document-sync'
 import { privateFileUrl } from '@/lib/storage/private-files'
 
 type Ctx = { params: Promise<{ id: string }> }
@@ -87,6 +88,7 @@ export async function PATCH(request: Request, { params }: Ctx) {
     } else {
       return NextResponse.json({ error: 'Unknown action.' }, { status: 400 })
     }
+    syncLater(db, accountId, { invoiceId: invoice.id })
     return NextResponse.json({ invoice })
   } catch (err) {
     return toErrorResponse(err)

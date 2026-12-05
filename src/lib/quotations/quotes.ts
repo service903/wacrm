@@ -435,6 +435,8 @@ export async function dispatchQuotationTap(args: {
     if (payment?.id) {
       await db.from('quotations').update({ payment_id: payment.id as string }).eq('id', q.id)
     }
+    const { syncLater } = await import('@/lib/integrations/document-sync')
+    syncLater(db, accountId, { quoteId: q.id })
     return true
   } catch (err) {
     console.error('[quotations] tap handling failed:', err instanceof Error ? err.message : err)

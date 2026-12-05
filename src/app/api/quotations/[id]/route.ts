@@ -9,6 +9,7 @@ import { NextResponse } from 'next/server'
 
 import { getCurrentAccount, requireRole, toErrorResponse } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
+import { syncLater } from '@/lib/integrations/document-sync'
 import { InvoiceError, loadInvoiceSettings, sendInvoice } from '@/lib/invoices/issue'
 import {
   ensureQuotePdf,
@@ -92,10 +93,12 @@ export async function PATCH(request: Request, { params }: Ctx) {
         .eq('id', quote.id)
         .select(QUOTE_COLUMNS)
         .single()
+      syncLater(db, accountId, { invoiceId: invoice.id, quoteId: quote.id })
       return NextResponse.json({ quotation: data, invoice })
     } else {
       return NextResponse.json({ error: 'Unknown action.' }, { status: 400 })
     }
+    syncLater(db, accountId, { quoteId: quote.id })
     return NextResponse.json({ quotation: quote })
   } catch (err) {
     if (err instanceof InvoiceError) return NextResponse.json({ error: err.message }, { status: err.status })

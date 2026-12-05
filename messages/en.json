@@ -3197,7 +3197,7 @@
   },
   "GoogleSheets": {
     "title": "Google Sheets",
-    "description": "Send new contacts, form answers, ad leads and messages to a Google Sheet automatically, one row each. Takes about 3 minutes to set up.",
+    "description": "Send new contacts, form answers, ad leads, payments, invoices, quotations and messages to a Google Sheet automatically. Invoice and quotation PDFs are saved in your Google Drive. Takes about 3 minutes to set up.",
     "adminOnly": "Only admins can connect Google Sheets.",
     "step1Title": "Create a Google Sheet",
     "step1Link": "Open a new blank sheet",
@@ -3223,7 +3223,9 @@
       "ad_lead": "Leads from Click-to-WhatsApp ads",
       "message_received": "Every incoming message (busy accounts: many rows)",
       "facebook_lead": "Leads from Facebook and Instagram lead forms",
-      "payment_received": "Payments received in WhatsApp"
+      "payment_received": "Payments received in WhatsApp",
+      "invoice_updated": "Invoices (one row each, PDF saved in Drive)",
+      "quotation_updated": "Quotations (one row each, PDF saved in Drive)"
     },
     "connect": "Connect sheet",
     "connectError": "Could not connect the sheet.",
@@ -3247,9 +3249,11 @@
     "updateTitle": "Update the script in your sheet",
     "update1": "In the Google Sheet, open Extensions > Apps Script.",
     "update2": "Select all the old code, delete it, paste the copied script and click Save.",
-    "update3": "In the menu next to Run at the top, choose authorize, then click Run. Allow access when Google asks (choose Advanced > Go to project if it warns). This lets the script save uploads in your Drive.",
+    "update3": "In the menu next to Run at the top, choose authorize, then click Run. Allow access when Google asks (choose Advanced > Go to project if it warns). This lets the script save uploads, invoices and quotations in your Drive.",
     "update4": "Click Deploy > Manage deployments, click the pencil, set Version to New version and click Deploy. The web app URL stays the same.",
-    "update5": "Come back here and click Send test row."
+    "update5": "Come back here and click Send test row.",
+    "addDocs": "Add invoices and quotations",
+    "addDocsFailed": "Could not update the sheet. Please try again."
   },
   "FacebookLeads": {
     "title": "Facebook Lead Ads",

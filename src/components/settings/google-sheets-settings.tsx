@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, Copy, ExternalLink, FileCode, Loader2, RefreshCw, Sheet, Trash2 } from "lucide-react";
+import { Check, Copy, ExternalLink, FileCode, Loader2, ReceiptText, RefreshCw, Sheet, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -18,6 +18,8 @@ import {
   generateSheetKey,
   type SheetEvent,
 } from "@/lib/integrations/google-sheets";
+
+const DOC_EVENTS: SheetEvent[] = ["invoice.updated", "quotation.updated"];
 
 interface SheetRow {
   id: string;
@@ -44,7 +46,8 @@ export function GoogleSheetsSettings() {
   const [copied, setCopied] = useState(false);
   const [url, setUrl] = useState("");
   const [events, setEvents] = useState<Set<SheetEvent>>(
-    () => new Set<SheetEvent>(["contact.created", "form.submitted", "ad.lead"]),
+    () =>
+      new Set<SheetEvent>(["contact.created", "form.submitted", "ad.lead", "invoice.updated", "quotation.updated"]),
   );
   const [busy, setBusy] = useState<string | null>(null);
   // The connected sheet whose updated script was just copied: its
@@ -109,6 +112,27 @@ export function GoogleSheetsSettings() {
     } finally {
       setBusy(null);
     }
+  };
+
+  // An older sheet: start sending invoices and quotations too, then copy
+  // the updated script (version 4 knows how to save them).
+  const addDocuments = async (id: string) => {
+    setBusy(`docs:${id}`);
+    try {
+      const res = await fetch("/api/integrations/google-sheets", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, addEvents: DOC_EVENTS }),
+      });
+      if (!res.ok) {
+        toast.error(t("addDocsFailed"));
+        return;
+      }
+      await load();
+    } finally {
+      setBusy(null);
+    }
+    await copyUpdatedScript(id);
   };
 
   // Copy the latest script for a sheet that is already connected. It
@@ -286,6 +310,17 @@ export function GoogleSheetsSettings() {
                         ` · ${t("lastRow", { date: new Date(s.lastDeliveryAt).toLocaleString() })}`}
                     </p>
                   </div>
+                  {!DOC_EVENTS.every((e) => s.events.includes(e)) && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={busy !== null}
+                      onClick={() => void addDocuments(s.id)}
+                    >
+                      {busy === `docs:${s.id}` ? <Loader2 className="size-4 animate-spin" /> : <ReceiptText className="size-4" />}
+                      {t("addDocs")}
+                    </Button>
+                  )}
                   <Button
                     variant="outline"
                     size="sm"

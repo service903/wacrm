@@ -7,6 +7,7 @@
 //   POST   - { url, key, events } connect a deployed Apps Script web
 //            app; then sends a test row and reports whether it arrived
 //   PATCH  - { id } send another test row
+//            { id, addEvents } also send these events to the sheet
 //   DELETE - { id } disconnect
 //
 // A connection is a row in webhook_endpoints whose URL is the web app
@@ -129,8 +130,28 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
   try {
     const { supabase, accountId } = await requireRole("admin");
-    const body = (await request.json().catch(() => null)) as { id?: unknown } | null;
+    const body = (await request.json().catch(() => null)) as { id?: unknown; addEvents?: unknown } | null;
     if (typeof body?.id !== "string") return NextResponse.json({ error: "Missing id." }, { status: 400 });
+    if (body.addEvents !== undefined) {
+      const add = parseEvents(body.addEvents);
+      if (!add) return NextResponse.json({ error: "Unknown event." }, { status: 400 });
+      const { data: row } = await supabase
+        .from("webhook_endpoints")
+        .select("events")
+        .eq("id", body.id)
+        .eq("account_id", accountId)
+        .like("url", `${APPS_SCRIPT_PREFIX}%`)
+        .maybeSingle();
+      if (!row) return NextResponse.json({ error: "Sheet not found." }, { status: 404 });
+      const events = [...new Set([...((row.events as string[] | null) ?? []), ...add])];
+      const { error } = await supabase
+        .from("webhook_endpoints")
+        .update({ events })
+        .eq("id", body.id)
+        .eq("account_id", accountId);
+      if (error) throw new Error(error.message);
+      return NextResponse.json({ events });
+    }
     // Re-enable a connection that was switched off after repeated errors,
     // then try a test row.
     await supabase
