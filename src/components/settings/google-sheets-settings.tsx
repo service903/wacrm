@@ -285,7 +285,7 @@ export function GoogleSheetsSettings() {
             <ul className="divide-y divide-border rounded-lg border border-border">
               {sheets.map((s) => (
                 <li key={s.id} className="flex flex-wrap items-center gap-2 px-3 py-2.5 text-sm">
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 basis-64">
                     <p className="flex flex-wrap items-center gap-2 font-medium text-foreground">
                       <span className="[overflow-wrap:anywhere]">{s.label}</span>
                       {s.isActive ? (
