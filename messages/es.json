@@ -3660,6 +3660,8 @@
     "registered": "GST registered",
     "registeredHint": "Turn off if you are not registered. You will issue a Bill of Supply without GST.",
     "gstin": "GSTIN",
+    "gstinLabelOptional": "GSTIN (optional)",
+    "gstinOptional": "You can leave this empty and add it later. Invoices print your GSTIN only once it is added.",
     "gstinBad": "This GSTIN is not valid.",
     "state": "State",
     "address": "Address",

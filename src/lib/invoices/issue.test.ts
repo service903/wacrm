@@ -50,3 +50,16 @@ describe('helpers', () => {
     )
   })
 })
+
+describe('parseSettings', () => {
+  it('lets a registered business leave the GSTIN empty for now', async () => {
+    const { parseSettings } = await import('./settings')
+    const base = { legalName: 'Legalright', stateCode: '32', gstRegistered: true }
+    const empty = parseSettings({ ...base, gstin: '' })
+    expect('row' in empty && empty.row.gstin).toBe(null)
+    expect(parseSettings({ ...base, gstin: '32ABC' })).toEqual({ error: 'Enter a valid 15 character GSTIN.' })
+    expect(parseSettings({ ...base, gstin: '27AAPFU0939F1ZV' })).toEqual({
+      error: 'The GSTIN does not belong to the state you chose.',
+    })
+  })
+})

@@ -161,7 +161,7 @@ export function InvoiceSettings() {
             <div className="grid gap-4 sm:grid-cols-2">
               {form.gstRegistered && (
                 <div className="space-y-1.5">
-                  <Label htmlFor="inv-gstin" className="text-xs">{t("gstin")}</Label>
+                  <Label htmlFor="inv-gstin" className="text-xs">{t("gstinLabelOptional")}</Label>
                   <Input
                     id="inv-gstin"
                     maxLength={15}
@@ -174,6 +174,7 @@ export function InvoiceSettings() {
                     }}
                   />
                   {gstinBad && <p className="text-xs text-destructive">{t("gstinBad")}</p>}
+                  {!form.gstin && <p className="text-xs text-muted-foreground">{t("gstinOptional")}</p>}
                 </div>
               )}
               <div className="space-y-1.5">

@@ -13,7 +13,8 @@ export function parseSettings(body: Record<string, unknown>): { row: Record<stri
   if (!isStateCode(stateCode)) return { error: 'Choose your state.' }
   const gstRegistered = body.gstRegistered !== false
   const gstin = str(body.gstin, 15).toUpperCase()
-  if (gstRegistered) {
+  // GSTIN may be left empty for now; if typed, it must be right.
+  if (gstRegistered && gstin) {
     if (!isValidGstin(gstin)) return { error: 'Enter a valid 15 character GSTIN.' }
     if (gstin.slice(0, 2) !== stateCode) return { error: 'The GSTIN does not belong to the state you chose.' }
   }
@@ -28,7 +29,7 @@ export function parseSettings(body: Record<string, unknown>): { row: Record<stri
       legal_name: legalName,
       trade_name: opt(body.tradeName, 120),
       gst_registered: gstRegistered,
-      gstin: gstRegistered ? gstin : null,
+      gstin: gstRegistered && gstin ? gstin : null,
       address: str(body.address, 400),
       state_code: stateCode,
       phone: opt(body.phone, 30),
