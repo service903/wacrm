@@ -108,6 +108,16 @@ function cancelledRibbon(p: PDFPage, font: PDFFont) {
   })
 }
 
+// Union territories are not called "State".
+const UNION_TERRITORIES = new Set(['01', '04', '07', '26', '31', '34', '35', '38', '97'])
+
+/** "Kerala State", or just the name for a union territory such as Delhi. */
+export function sellerStateLine(code: string): string {
+  const name = stateName(code)
+  if (!name) return ''
+  return UNION_TERRITORIES.has(code) ? name : `${name} State`
+}
+
 /** PNG files start with these bytes; anything else is treated as JPEG. */
 function isPng(b: Uint8Array): boolean {
   return b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47
@@ -213,7 +223,7 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
   const sellerLines = [
     ...(inv.seller.tradeName && inv.seller.tradeName !== inv.seller.legalName ? [inv.seller.legalName] : []),
     ...wrap(inv.seller.address, font, 9, 330),
-    `State: ${stateName(inv.seller.stateCode)} (${inv.seller.stateCode})`,
+    sellerStateLine(inv.seller.stateCode),
     ...(inv.seller.gstRegistered && inv.seller.gstin ? [`GSTIN: ${inv.seller.gstin}`] : []),
     ...(inv.seller.phone ? [`Tel: ${displayPhone(inv.seller.phone)}`] : []),
     ...(inv.seller.email ? [`E-mail: ${inv.seller.email}`] : []),

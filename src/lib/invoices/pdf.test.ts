@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import { computeInvoice } from './gst'
-import { cleanText, displayPhone, renderInvoicePdf, type InvoicePdfInput } from './pdf'
+import { cleanText, displayPhone, sellerStateLine, renderInvoicePdf, type InvoicePdfInput } from './pdf'
 
 function sample(over: Partial<InvoicePdfInput> = {}): InvoicePdfInput {
   const totals = computeInvoice(
@@ -100,5 +100,13 @@ describe('cancelled', () => {
     const bytes = await renderInvoicePdf({ ...sample(), cancelled: true })
     expect(Buffer.from(bytes.slice(0, 5)).toString()).toBe('%PDF-')
     if (process.env.INVOICE_PDF_OUT) writeFileSync(process.env.INVOICE_PDF_OUT.replace('.pdf', '-cancelled.pdf'), bytes)
+  })
+})
+
+describe('sellerStateLine', () => {
+  it('writes the state name', () => {
+    expect(sellerStateLine('32')).toBe('Kerala State')
+    expect(sellerStateLine('07')).toBe('Delhi')
+    expect(sellerStateLine('00')).toBe('')
   })
 })
