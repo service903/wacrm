@@ -94,3 +94,11 @@ describe('signature', () => {
     expect(Buffer.from(bytes.slice(0, 5)).toString()).toBe('%PDF-')
   })
 })
+
+describe('cancelled', () => {
+  it('draws the CANCELLED ribbon', async () => {
+    const bytes = await renderInvoicePdf({ ...sample(), cancelled: true })
+    expect(Buffer.from(bytes.slice(0, 5)).toString()).toBe('%PDF-')
+    if (process.env.INVOICE_PDF_OUT) writeFileSync(process.env.INVOICE_PDF_OUT.replace('.pdf', '-cancelled.pdf'), bytes)
+  })
+})

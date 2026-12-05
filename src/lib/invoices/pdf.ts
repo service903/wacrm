@@ -11,7 +11,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import fontkit from '@pdf-lib/fontkit'
-import { PDFDocument, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
+import { degrees, PDFDocument, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
 
 import { amountInWords, formatAmount, stateName, type InvoiceTotals } from './gst'
 
@@ -73,6 +73,39 @@ export function displayPhone(raw: string): string {
   if (d.length === 11 && d.startsWith('0') && ten.test(d.slice(1))) return `+91 ${d.slice(1)}`
   if (d.length === 12 && d.startsWith('91') && ten.test(d.slice(2))) return `+91 ${d.slice(2)}`
   return raw.trim()
+}
+
+/**
+ * A red band across the top right corner with CANCELLED on it, so it
+ * never sits on top of the invoice number or anything else.
+ */
+function cancelledRibbon(p: PDFPage, font: PDFFont) {
+  const near = 32 // where the band's inner edge meets the page edges
+  const far = 70 // and its outer edge (clear of the title)
+  // SVG path coordinates run downwards from the page's top left corner.
+  p.drawSvgPath(`M ${A4.w - far} 0 L ${A4.w - near} 0 L ${A4.w} ${near} L ${A4.w} ${far} Z`, {
+    x: 0,
+    y: A4.h,
+    color: rgb(0.75, 0.1, 0.1),
+  })
+  const label = 'CANCELLED'
+  const size = 8.5
+  const w = font.widthOfTextAtSize(label, size)
+  const mid = (near + far) / 4 // centre of the band, measured from the corner along each edge
+  const cx = A4.w - mid
+  const cy = A4.h - mid
+  const k = Math.SQRT1_2
+  // Reading direction (down and right) and the direction "up" from the text.
+  const dir = { x: k, y: -k }
+  const up = { x: k, y: k }
+  p.drawText(label, {
+    x: cx - (w / 2) * dir.x - size * 0.35 * up.x,
+    y: cy - (w / 2) * dir.y - size * 0.35 * up.y,
+    size,
+    font,
+    color: rgb(1, 1, 1),
+    rotate: degrees(-45),
+  })
 }
 
 /** PNG files start with these bytes; anything else is treated as JPEG. */
@@ -174,7 +207,6 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
     y -= 20
   }
   right(title, A4.w - M, A4.h - M - 10, 14, bold, BRAND)
-  if (inv.cancelled) right('CANCELLED', A4.w - M, A4.h - M - 28, 11, bold, rgb(0.75, 0.1, 0.1))
 
   // Seller details
   y -= 2
@@ -369,6 +401,7 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
 
   const pages = doc.getPages()
   pages.forEach((p, i) => {
+    if (inv.cancelled) cancelledRibbon(p, bold)
     const footer = `This is a computer generated ${tax ? 'invoice' : 'bill'}.  ·  Page ${i + 1} of ${pages.length}`
     p.drawText(footer, {
       x: (A4.w - font.widthOfTextAtSize(footer, 7.5)) / 2,
