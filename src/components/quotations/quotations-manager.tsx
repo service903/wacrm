@@ -129,6 +129,23 @@ export function QuotationsManager() {
     }
   };
 
+  const remove = async (q: Quotation) => {
+    if (!window.confirm(t("deleteConfirm", { number: q.number }))) return;
+    setBusyId(q.id);
+    try {
+      const res = await fetch(`/api/quotations/${q.id}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(data.error ?? t("actionError"));
+        return;
+      }
+      toast.success(t("done.delete", { number: q.number }));
+      setQuotes((list) => (list ?? []).filter((x) => x.id !== q.id));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const duplicate = (q: Quotation) => {
     setPrefill({
       customer: { name: q.customer_name, phone: q.customer_phone, gstin: q.customer_gstin, address: q.customer_address },
@@ -297,6 +314,11 @@ export function QuotationsManager() {
                             {canAct && !q.invoice_id && q.status !== "cancelled" && q.status !== "declined" && (
                               <DropdownMenuItem className="text-destructive" onClick={() => act(q, "cancel")}>
                                 {t("cancelQuotation")}
+                              </DropdownMenuItem>
+                            )}
+                            {canAct && !q.invoice_id && (
+                              <DropdownMenuItem className="text-destructive" onClick={() => void remove(q)}>
+                                {t("deleteQuotation")}
                               </DropdownMenuItem>
                             )}
                           </DropdownMenuContent>

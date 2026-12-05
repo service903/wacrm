@@ -172,6 +172,29 @@ export async function syncQuotation(db: SupabaseClient, accountId: string, quote
 }
 
 /**
+ * A quotation that was deleted: its sheet row is marked "Deleted" (the
+ * row and the Drive copy stay for the owner to remove). Takes the row as
+ * it was, since it is gone from the database. Never throws.
+ */
+export function syncDeletedQuotationLater(db: SupabaseClient, accountId: string, q: QuotationRow) {
+  const task = async () => {
+    try {
+      if (!(await wanted(db, accountId, 'quotation.updated'))) return
+      const doc = quotationSheetDocument(q, null, { today: '', invoiceNumber: null })
+      doc.row.Status = 'Deleted'
+      await dispatchWebhookEvent(db, accountId, 'quotation.updated', doc)
+    } catch (err) {
+      console.warn('[document-sync] deleted quotation failed:', err instanceof Error ? err.message : err)
+    }
+  }
+  try {
+    after(task)
+  } catch {
+    void task()
+  }
+}
+
+/**
  * Runs the sync after the response is sent, so a slow Google script
  * never holds up the screen or the WhatsApp webhook.
  */

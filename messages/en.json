@@ -3700,7 +3700,8 @@
       "send": "Quotation {number} sent.",
       "cancel": "Quotation {number} cancelled.",
       "decline": "Quotation {number} marked declined.",
-      "invoice": "Invoice {number} made."
+      "invoice": "Invoice {number} made.",
+      "delete": "Quotation {number} deleted."
     },
     "new": {
       "title": "New quotation",
@@ -3712,7 +3713,9 @@
       "made": "Quotation {number} made.",
       "madeAndSent": "Quotation {number} made and sent.",
       "madeNotSent": "Quotation {number} made, but not sent: {error}"
-    }
+    },
+    "deleteQuotation": "Delete",
+    "deleteConfirm": "Delete quotation {number}? It is removed from the CRM with its PDF and cannot be brought back. The number is not used again."
   },
   "InvoiceSettings": {
     "title": "Invoices",

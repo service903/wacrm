@@ -3,13 +3,16 @@
 //   GET                                          open the PDF (any member)
 //   PATCH { action: "send" | "cancel" | "decline" | "invoice" }   (agent+)
 //     invoice: makes an unpaid invoice from it (for bank transfers)
+//   DELETE   removes a quotation that has no invoice, and its PDF (agent+).
+//            Quotations are not GST documents, so gaps in their numbers
+//            are fine; numbers are never reused.
 // ============================================================
 
 import { NextResponse } from 'next/server'
 
 import { getCurrentAccount, requireRole, toErrorResponse } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
-import { syncLater } from '@/lib/integrations/document-sync'
+import { syncDeletedQuotationLater, syncLater } from '@/lib/integrations/document-sync'
 import { InvoiceError, loadInvoiceSettings, sendInvoice } from '@/lib/invoices/issue'
 import {
   ensureQuotePdf,
@@ -18,7 +21,7 @@ import {
   sendQuotation,
   type QuotationRow,
 } from '@/lib/quotations/quotes'
-import { privateFileUrl } from '@/lib/storage/private-files'
+import { PRIVATE_FILES_BUCKET, privateFileUrl } from '@/lib/storage/private-files'
 
 type Ctx = { params: Promise<{ id: string }> }
 
@@ -102,6 +105,37 @@ export async function PATCH(request: Request, { params }: Ctx) {
     return NextResponse.json({ quotation: quote })
   } catch (err) {
     if (err instanceof InvoiceError) return NextResponse.json({ error: err.message }, { status: err.status })
+    return toErrorResponse(err)
+  }
+}
+
+export async function DELETE(_request: Request, { params }: Ctx) {
+  try {
+    const { accountId } = await requireRole('agent')
+    const { id } = await params
+    const db = supabaseAdmin()
+    const quote = await load(accountId, id)
+    if (!quote) return NextResponse.json({ error: 'Quotation not found.' }, { status: 404 })
+    if (quote.invoice_id) {
+      return NextResponse.json(
+        { error: 'This quotation has an invoice, so it is kept for your records.' },
+        { status: 400 },
+      )
+    }
+    const { error } = await db
+      .from('quotations')
+      .delete()
+      .eq('id', quote.id)
+      .eq('account_id', accountId)
+      .is('invoice_id', null)
+    if (error) return NextResponse.json({ error: 'Could not delete the quotation.' }, { status: 500 })
+    if (quote.pdf_path) {
+      const { error: rmError } = await db.storage.from(PRIVATE_FILES_BUCKET).remove([quote.pdf_path])
+      if (rmError) console.warn('[quotations] PDF remove failed:', rmError.message)
+    }
+    syncDeletedQuotationLater(db, accountId, quote)
+    return NextResponse.json({ ok: true })
+  } catch (err) {
     return toErrorResponse(err)
   }
 }
