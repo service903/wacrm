@@ -69,4 +69,13 @@ describe('LinkifyText', () => {
       'class="text-bubble-out-foreground underline underline-offset-2 wrap-anywhere hover:opacity-80"'
     );
   });
+
+  it('shows WhatsApp bold and still links URLs inside it', () => {
+    const markup = render('*Pay at https://example.com/pay* now');
+    expect(markup).toContain('<strong class="font-semibold">Pay at <a href="https://example.com/pay"');
+    expect(markup).not.toContain('*');
+    expect(render('*Legalright CRM*\nTotal')).toBe(
+      '<span><strong class="font-semibold">Legalright CRM</strong>\nTotal</span>'
+    );
+  });
 });

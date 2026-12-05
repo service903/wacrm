@@ -3548,7 +3548,8 @@
       "activeHint": "Hidden items can't be sent or browsed.",
       "save": "Save item",
       "saved": "Item saved.",
-      "saveError": "Could not save the item."
+      "saveError": "Could not save the item.",
+      "pricePlaceholder": "Enter price"
     }
   },
   "CatalogPicker": {

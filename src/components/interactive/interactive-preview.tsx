@@ -1,6 +1,7 @@
 "use client";
 
 import { ClipboardList, IndianRupee, List, Phone, Reply } from "lucide-react";
+import { formatWhatsAppText } from "@/lib/inbox/formatted-text";
 import { formatRupees } from "@/lib/payments/whatsapp-pay";
 import { cn } from "@/lib/utils";
 import type { InteractiveMessagePayload } from "@/lib/whatsapp/interactive";
@@ -57,7 +58,7 @@ export function InteractivePreview({
           </p>
         ) : null}
         <p className="whitespace-pre-wrap break-words text-sm">
-          {payload.body || (
+          {(payload.body && formatWhatsAppText(payload.body)) || (
             <span className="text-muted-foreground">{bodyLabel}</span>
           )}
         </p>

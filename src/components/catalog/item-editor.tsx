@@ -409,7 +409,7 @@ function EditorContent({
               id="cat-price"
               inputMode="decimal"
               value={draft.price}
-              placeholder="4999"
+              placeholder={t("editor.pricePlaceholder")}
               onChange={(e) => set({ price: e.target.value })}
             />
           </div>
