@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { daysLeft, type AccessState } from '@/lib/auth/account-access';
+import { daysLeft, graceOf, type AccessState } from '@/lib/auth/account-access';
 import { cn } from '@/lib/utils';
 
 /** YYYY-MM-DD in India time, for the date input. */
@@ -24,6 +24,14 @@ export function AccessBadge({ state, accessUntil }: { state: AccessState; access
   }
   if (state === 'expired') {
     return <Badge className="border-red-500/40 bg-red-500/15 text-red-700 dark:text-red-300">Access ended</Badge>;
+  }
+  const grace = state === 'active' ? graceOf(accessUntil) : null;
+  if (grace) {
+    return (
+      <Badge className="border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300">
+        Unpaid · pauses in {grace.daysLeft} day{grace.daysLeft === 1 ? '' : 's'}
+      </Badge>
+    );
   }
   if (accessUntil) {
     const left = daysLeft(accessUntil);

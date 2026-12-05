@@ -80,14 +80,48 @@
   "AccountAccess": {
     "pausedTitle": "Your account is paused",
     "pausedBody": "Legalright has paused this account, so the CRM can't be used right now.",
-    "expiredTitle": "Your access period has ended",
-    "expiredBody": "Your trial or paid period for Legalright CRM is over. Renew to continue.",
+    "expiredTitle": "Your plan has ended",
+    "expiredBody": "Your trial or paid period for Legalright CRM is over. Pay below to continue.",
     "dataSafe": "Your contacts, chats and settings are safe, and incoming WhatsApp messages are still being saved.",
     "contact": "Contact Legalright",
     "contactLink": "https://wa.me/919074511603",
     "signOut": "Sign out",
     "endsSoon": "Your Legalright CRM access ends in {days, plural, =0 {less than a day} =1 {1 day} other {# days}} ({date}).",
-    "renew": "Renew"
+    "renew": "Pay now",
+    "graceBanner": "Your Legalright CRM plan ended on {date}. Please pay within {days, plural, =1 {1 day} other {# days}} to avoid a pause.",
+    "payNow": "Pay now"
+  },
+  "Billing": {
+    "title": "Your CRM plan",
+    "description": "Your Legalright CRM subscription.",
+    "price": "Legalright CRM: ₹{amount} per month.",
+    "operatorNote": "This is the operator account, so billing does not apply here. Customer payments are checked on the Platform page.",
+    "paidUntil": "Paid until {date}.",
+    "noEndDate": "Your plan has no end date at the moment.",
+    "graceStatus": "Your plan ended on {date}. Please pay within {days, plural, =1 {1 day} other {# days}} to keep using the CRM.",
+    "expiredStatus": "Your plan has ended. Pay below and the CRM opens again once Legalright confirms the payment.",
+    "waiting": "Payment sent. Legalright will confirm it shortly, usually the same day.",
+    "notSetUp": "Online payment is not set up yet. Please contact Legalright to renew.",
+    "adminOnly": "Only the owner or an admin of this account can pay.",
+    "months": "Pay for",
+    "monthsOption": "{count, plural, =1 {1 month} other {# months}} (₹{amount})",
+    "monthsShort": "{count, plural, =1 {1 month} other {# months}}",
+    "step1": "Scan the QR code with any UPI app (GPay, PhonePe, Paytm, BHIM), or tap Open UPI app on your phone, and pay.",
+    "step2": "Then enter the UPI reference number (UTR) from your UPI app below and tap Send.",
+    "openUpi": "Open UPI app",
+    "copied": "UPI ID copied.",
+    "qrAlt": "UPI QR code for the CRM payment",
+    "utr": "UPI reference number (UTR)",
+    "utrHint": "You will find it in your UPI app under the payment details, usually 12 digits. Your plan is extended once Legalright confirms the payment.",
+    "paidOn": "Paid on",
+    "send": "Send",
+    "sent": "Thank you! Legalright will confirm your payment shortly.",
+    "sendError": "Could not send. Please try again.",
+    "loadError": "Could not load your plan. Please refresh the page.",
+    "history": "Payments",
+    "approved": "Confirmed, paid until {date}",
+    "rejected": "Not confirmed",
+    "pending": "Waiting for confirmation"
   },
   "Dashboard": {
     "activityFeed": {
@@ -2035,7 +2069,8 @@
       "payments": "Payments",
       "invoices": "Invoices",
       "calls": "Voice calls",
-      "website-qr": "Website & QR"
+      "website-qr": "Website & QR",
+      "billing": "Billing"
     },
     "groups": {
       "account": "Conta",

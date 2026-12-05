@@ -17,14 +17,37 @@ export interface AccessFields {
 /** Days before the end date when customers start seeing a reminder. */
 export const EXPIRY_WARNING_DAYS = 7;
 
+/**
+ * Days after the end date when the CRM still works (migration 072), with
+ * a "please pay" banner. After that the account pauses until it is paid.
+ */
+export const GRACE_DAYS = 7;
+const DAY_MS = 86_400_000;
+
 export function accessStateOf(row: AccessFields | null | undefined, now = Date.now()): AccessState {
   if (!row) return "active";
   if (row.suspended_at) return "paused";
   if (row.access_until) {
     const until = Date.parse(row.access_until);
-    if (Number.isFinite(until) && until <= now) return "expired";
+    if (Number.isFinite(until) && until + GRACE_DAYS * DAY_MS <= now) return "expired";
   }
   return "active";
+}
+
+/**
+ * Past the end date but still within the grace days: when the account
+ * pauses, and how many days are left. Null otherwise.
+ */
+export function graceOf(
+  accessUntil: string | null | undefined,
+  now = Date.now(),
+): { pausesOn: string; daysLeft: number } | null {
+  if (!accessUntil) return null;
+  const until = Date.parse(accessUntil);
+  if (!Number.isFinite(until) || until > now) return null;
+  const pauses = until + GRACE_DAYS * DAY_MS;
+  if (pauses <= now) return null;
+  return { pausesOn: new Date(pauses).toISOString(), daysLeft: Math.max(1, Math.ceil((pauses - now) / DAY_MS)) };
 }
 
 export function isBlocked(state: AccessState): boolean {
@@ -42,7 +65,7 @@ export function daysLeft(accessUntil: string | null | undefined, now = Date.now(
 /** Customer-facing explanation for a blocked account. */
 export function blockedMessage(state: AccessState): string {
   return state === "expired"
-    ? "Your Legalright CRM access period has ended. Please contact Legalright to renew."
+    ? "Your Legalright CRM plan has ended. Please pay on the Billing page or contact Legalright to renew."
     : "Your Legalright CRM account is paused. Please contact Legalright to continue.";
 }
 

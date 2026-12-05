@@ -28,6 +28,9 @@ const tablesWithoutDomainData = new Set([
   "payment_settings",
   "payments",
   "calls",
+  // Migration 072. CRM fee payments to the operator are kept (SET NULL)
+  // when an account goes, so they never block or vanish with one.
+  "billing_payments",
 ]);
 
 function accountScopedTables(): Set<string> {

@@ -8,7 +8,7 @@
 import { NextResponse } from "next/server";
 
 import { getCurrentAccount, toErrorResponse } from "@/lib/auth/account";
-import { daysLeft } from "@/lib/auth/account-access";
+import { daysLeft, graceOf } from "@/lib/auth/account-access";
 
 export async function GET() {
   try {
@@ -17,6 +17,7 @@ export async function GET() {
       state: access.isPlatformAdmin ? "active" : access.state,
       accessUntil: access.accessUntil,
       daysLeft: daysLeft(access.accessUntil),
+      grace: access.isPlatformAdmin ? null : graceOf(access.accessUntil),
     });
   } catch (err) {
     return toErrorResponse(err);

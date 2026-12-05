@@ -1,5 +1,6 @@
 import {
   Coins,
+  CreditCard,
   IndianRupee,
   FileText,
   Inbox,
@@ -47,6 +48,7 @@ export const SETTINGS_SECTIONS = [
   'calls',
   'website-qr',
   'api',
+  'billing',
 ] as const;
 
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
@@ -80,6 +82,7 @@ export const SECTION_META: Record<SettingsSection, SectionMeta> = {
   calls: { id: 'calls', label: 'Voice calls', icon: PhoneCall, group: 'workspace' },
   'website-qr': { id: 'website-qr', label: 'Website & QR', icon: QrCode, group: 'workspace' },
   api: { id: 'api', label: 'API keys', icon: KeyRound, group: 'workspace' },
+  billing: { id: 'billing', label: 'Billing', icon: CreditCard, group: 'workspace' },
 };
 
 export const RAIL_GROUPS: { label: string | null; group: SectionMeta['group'] }[] = [

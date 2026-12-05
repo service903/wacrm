@@ -1,5 +1,6 @@
 'use client';
 
+import { BillingPanel } from "@/components/billing/billing-panel";
 import { Suspense, useMemo, type ReactNode } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -95,6 +96,7 @@ function SettingsPageInner() {
     calls: <CallsSettings />,
     'website-qr': <ChatWidgetSettings />,
     api: <ApiKeysSettings />,
+    billing: <BillingPanel />,
   };
 
   return (

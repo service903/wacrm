@@ -5,6 +5,7 @@ import {
   blockedMessage,
   daysLeft,
   getAccountAccessState,
+  graceOf,
   isBlocked,
   parseAccessUntil,
 } from "./account-access";
@@ -21,9 +22,16 @@ describe("accessStateOf", () => {
       "paused",
     );
   });
-  it("expires once the end date has passed", () => {
-    expect(accessStateOf({ access_until: "2026-12-01T09:59:59Z" }, NOW)).toBe("expired");
+  it("expires once the end date and the 7 grace days have passed", () => {
+    expect(accessStateOf({ access_until: "2026-11-24T09:59:59Z" }, NOW)).toBe("expired");
+    expect(accessStateOf({ access_until: "2026-11-25T00:00:00Z" }, NOW)).toBe("active");
     expect(accessStateOf({ access_until: "2026-12-02T00:00:00Z" }, NOW)).toBe("active");
+  });
+  it("reports the grace days left", () => {
+    expect(graceOf("2026-12-02T00:00:00Z", NOW)).toBeNull();
+    expect(graceOf("2026-11-29T10:00:00Z", NOW)).toEqual({ pausesOn: "2026-12-06T10:00:00.000Z", daysLeft: 5 });
+    expect(graceOf("2026-11-20T00:00:00Z", NOW)).toBeNull();
+    expect(graceOf(null, NOW)).toBeNull();
   });
   it("ignores an unreadable date", () => {
     expect(accessStateOf({ access_until: "not a date" }, NOW)).toBe("active");

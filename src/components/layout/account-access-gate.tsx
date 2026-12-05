@@ -6,12 +6,16 @@ import { useTranslations } from "next-intl";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
+import Link from "next/link";
+
+import { BillingPanel } from "@/components/billing/billing-panel";
 import { EXPIRY_WARNING_DAYS, type AccessState } from "@/lib/auth/account-access";
 
 interface AccessInfo {
   state: AccessState;
   accessUntil: string | null;
   daysLeft: number | null;
+  grace: { pausesOn: string; daysLeft: number } | null;
 }
 
 /** Re-check now and then so a pause or renewal shows without a reload. */
@@ -58,6 +62,11 @@ export function AccountAccessGate({ children }: { children: React.ReactNode }) {
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">{expired ? t("expiredBody") : t("pausedBody")}</p>
         <p className="mt-2 text-sm text-muted-foreground">{t("dataSafe")}</p>
+        {expired && (
+          <div className="mt-6 w-full">
+            <BillingPanel compact />
+          </div>
+        )}
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <a
             href={t("contactLink")}
@@ -77,10 +86,27 @@ export function AccountAccessGate({ children }: { children: React.ReactNode }) {
   }
 
   const showReminder =
-    info?.daysLeft !== null && info?.daysLeft !== undefined && info.daysLeft <= EXPIRY_WARNING_DAYS;
+    !info?.grace &&
+    info?.daysLeft !== null &&
+    info?.daysLeft !== undefined &&
+    info.daysLeft <= EXPIRY_WARNING_DAYS;
 
   return (
     <>
+      {info?.grace && info.accessUntil && (
+        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-800 dark:text-red-200">
+          <CalendarClock className="h-4 w-4 shrink-0" />
+          <span className="min-w-0 flex-1">
+            {t("graceBanner", {
+              date: new Date(info.accessUntil).toLocaleDateString(),
+              days: info.grace.daysLeft,
+            })}
+          </span>
+          <Link href="/settings?tab=billing" className="shrink-0 font-medium underline underline-offset-2">
+            {t("payNow")}
+          </Link>
+        </div>
+      )}
       {showReminder && info?.accessUntil && (
         <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200">
           <CalendarClock className="h-4 w-4 shrink-0" />
@@ -90,14 +116,9 @@ export function AccountAccessGate({ children }: { children: React.ReactNode }) {
               date: new Date(info.accessUntil).toLocaleDateString(),
             })}
           </span>
-          <a
-            href={t("contactLink")}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="shrink-0 font-medium underline underline-offset-2"
-          >
+          <Link href="/settings?tab=billing" className="shrink-0 font-medium underline underline-offset-2">
             {t("renew")}
-          </a>
+          </Link>
         </div>
       )}
       {children}

@@ -21,6 +21,7 @@ import { confirmationMatches } from '@/lib/accounts/delete-account';
 import { filterBySearch } from '@/lib/search/match';
 import type { PlatformAccountRow } from '@/app/api/platform/accounts/route';
 import { SignupControls } from '@/components/platform/signup-controls';
+import { BillingControls } from '@/components/platform/billing-controls';
 import { AccessBadge, AccountAccessControls } from '@/components/platform/account-access-controls';
 
 /**
@@ -109,6 +110,8 @@ export default function PlatformPage() {
       </div>
 
       <SignupControls />
+
+      <BillingControls onChanged={() => void load()} />
 
       {accounts === null ? (
         <div className="flex h-40 items-center justify-center">
