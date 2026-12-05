@@ -1,9 +1,9 @@
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
 
 import { computeInvoice } from './gst'
-import { cleanText, renderInvoicePdf, type InvoicePdfInput } from './pdf'
+import { cleanText, displayPhone, renderInvoicePdf, type InvoicePdfInput } from './pdf'
 
 function sample(over: Partial<InvoicePdfInput> = {}): InvoicePdfInput {
   const totals = computeInvoice(
@@ -41,7 +41,8 @@ function sample(over: Partial<InvoicePdfInput> = {}): InvoicePdfInput {
 
 describe('renderInvoicePdf', () => {
   it('makes a PDF with the rupee font embedded', async () => {
-    const bytes = await renderInvoicePdf(sample())
+    const signature = process.env.INVOICE_SIGNATURE ? new Uint8Array(readFileSync(process.env.INVOICE_SIGNATURE)) : null
+    const bytes = await renderInvoicePdf({ ...sample(), signature })
     expect(Buffer.from(bytes.slice(0, 5)).toString()).toBe('%PDF-')
     expect(bytes.length).toBeLessThan(200_000)
     if (process.env.INVOICE_PDF_OUT) writeFileSync(process.env.INVOICE_PDF_OUT, bytes)
@@ -75,5 +76,21 @@ describe('cleanText', () => {
     const font = await doc.embedFont(readFileSync('src/lib/invoices/fonts/NotoSans-Regular.ttf'))
     expect(cleanText('Paid ₹500 👍🏽 Café', font)).toBe('Paid ₹500 Café')
     expect(cleanText('അ x', font)).toBe('? x')
+  })
+})
+
+describe('displayPhone', () => {
+  it('writes Indian mobiles as +91', () => {
+    expect(displayPhone('09526015891')).toBe('+91 9526015891')
+    expect(displayPhone('9526015891')).toBe('+91 9526015891')
+    expect(displayPhone('+91 95260 15891')).toBe('+91 9526015891')
+    expect(displayPhone('0484 2345678')).toBe('0484 2345678')
+  })
+})
+
+describe('signature', () => {
+  it('skips an image it cannot read without failing', async () => {
+    const bytes = await renderInvoicePdf({ ...sample(), signature: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]) })
+    expect(Buffer.from(bytes.slice(0, 5)).toString()).toBe('%PDF-')
   })
 })

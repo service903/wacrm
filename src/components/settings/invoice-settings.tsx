@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Loader2, ReceiptText } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -253,6 +253,8 @@ export function InvoiceSettings() {
               <Textarea id="inv-terms" rows={2} maxLength={600} value={form.terms} onChange={(e) => set("terms", e.target.value)} />
             </div>
 
+            <SignatureBox />
+
             <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-3">
               <div>
                 <p className="text-sm font-medium text-foreground">{t("autoSend")}</p>
@@ -269,5 +271,99 @@ export function InvoiceSettings() {
         )}
       </CardContent>
     </Card>
+  );
+}
+
+/**
+ * The signature printed above "Authorised signatory". Saved straight
+ * away (not with the form), and kept private.
+ */
+function SignatureBox() {
+  const t = useTranslations("InvoiceSettings");
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [version, setVersion] = useState(() => Date.now());
+  const [hasImage, setHasImage] = useState(true);
+  const [busy, setBusy] = useState(false);
+
+  const upload = async (file: File) => {
+    if (file.size > 1024 * 1024) {
+      toast.error(t("signatureTooBig"));
+      return;
+    }
+    setBusy(true);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch("/api/invoices/signature", { method: "PUT", body });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(data.error ?? t("signatureError"));
+        return;
+      }
+      setHasImage(true);
+      setVersion(Date.now());
+      toast.success(t("signatureSaved"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async () => {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/invoices/signature", { method: "DELETE" });
+      if (!res.ok) toast.error(t("signatureError"));
+      else {
+        setHasImage(false);
+        toast.success(t("signatureRemoved"));
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-1.5">
+      <Label className="text-xs">{t("signature")}</Label>
+      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border p-3">
+        <div className="flex h-16 w-48 items-center justify-center rounded-md border border-dashed border-border bg-white">
+          {hasImage ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={version}
+              src={`/api/invoices/signature?v=${version}`}
+              alt={t("signature")}
+              className="max-h-14 max-w-44 object-contain"
+              onError={() => setHasImage(false)}
+            />
+          ) : (
+            <span className="text-xs text-muted-foreground">{t("noSignature")}</span>
+          )}
+        </div>
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" disabled={busy} onClick={() => fileRef.current?.click()}>
+            {busy && <Loader2 className="size-4 animate-spin" />}
+            {hasImage ? t("changeSignature") : t("uploadSignature")}
+          </Button>
+          {hasImage && (
+            <Button variant="ghost" size="sm" disabled={busy} onClick={remove}>
+              {t("removeSignature")}
+            </Button>
+          )}
+        </div>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/png,image/jpeg"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (f) void upload(f);
+          }}
+        />
+      </div>
+      <p className="text-xs text-muted-foreground">{t("signatureHint")}</p>
+    </div>
   );
 }

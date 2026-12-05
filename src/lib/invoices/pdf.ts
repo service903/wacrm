@@ -39,6 +39,8 @@ export interface InvoicePdfInput {
   paid: { method: string | null; transactionId: string | null; paidAt: string | null } | null
   notes: string
   cancelled: boolean
+  /** The business's signature (PNG or JPEG), printed above "Authorised signatory". */
+  signature?: Uint8Array | null
 }
 
 const FONT_DIR = path.join(process.cwd(), 'src', 'lib', 'invoices', 'fonts')
@@ -62,6 +64,21 @@ const MUTED = rgb(0.38, 0.42, 0.45)
 const LINE = rgb(0.82, 0.84, 0.86)
 const BRAND = rgb(0.012, 0.196, 0.286) // #033249
 const SHADE = rgb(0.95, 0.96, 0.97)
+
+/** 09526015891 or 9526015891 -> "+91 9526015891". Anything else is shown as typed. */
+export function displayPhone(raw: string): string {
+  const d = raw.replace(/\D/g, '')
+  const ten = /^[6-9]\d{9}$/
+  if (ten.test(d)) return `+91 ${d}`
+  if (d.length === 11 && d.startsWith('0') && ten.test(d.slice(1))) return `+91 ${d.slice(1)}`
+  if (d.length === 12 && d.startsWith('91') && ten.test(d.slice(2))) return `+91 ${d.slice(2)}`
+  return raw.trim()
+}
+
+/** PNG files start with these bytes; anything else is treated as JPEG. */
+function isPng(b: Uint8Array): boolean {
+  return b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47
+}
 
 function fmtDate(iso: string): string {
   const [y, m, d] = iso.split('-')
@@ -166,7 +183,8 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
     ...wrap(inv.seller.address, font, 9, 330),
     `State: ${stateName(inv.seller.stateCode)} (${inv.seller.stateCode})`,
     ...(inv.seller.gstRegistered && inv.seller.gstin ? [`GSTIN: ${inv.seller.gstin}`] : []),
-    [inv.seller.phone, inv.seller.email].filter(Boolean).join('  ·  '),
+    ...(inv.seller.phone ? [`Tel: ${displayPhone(inv.seller.phone)}`] : []),
+    ...(inv.seller.email ? [`E-mail: ${inv.seller.email}`] : []),
   ].filter((l) => l !== '')
   for (const l of sellerLines) {
     text(l, M, y - 9, 9, l.startsWith('GSTIN') ? bold : font, l.startsWith('GSTIN') ? INK : MUTED)
@@ -331,9 +349,23 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
   if (!tax) block('', 'Composition taxable person or unregistered supplier, not eligible to collect tax on supplies.')
 
   // ---------- Signature and footer (last page) ----------
-  const sigY = Math.min(y - 10, 110)
+  const SIG_GAP = 64
+  if (y - 10 - SIG_GAP < 44) newPage()
+  const sigY = Math.min(y - 10, 120)
   right(`For ${inv.seller.legalName}`, A4.w - M, sigY, 9, bold)
-  right('Authorised signatory', A4.w - M, sigY - 34, 8, font, MUTED)
+  if (inv.signature) {
+    try {
+      const img = isPng(inv.signature) ? await doc.embedPng(inv.signature) : await doc.embedJpg(inv.signature)
+      // Fit inside 150 x 44 points, right aligned, between the two lines.
+      const scale = Math.min(150 / img.width, 44 / img.height, 1)
+      const w = img.width * scale
+      const h = img.height * scale
+      page.drawImage(img, { x: A4.w - M - w, y: sigY - 6 - h, width: w, height: h })
+    } catch (err) {
+      console.warn('[invoices] signature image skipped:', err instanceof Error ? err.message : err)
+    }
+  }
+  right('Authorised signatory', A4.w - M, sigY - SIG_GAP, 8, font, MUTED)
 
   const pages = doc.getPages()
   pages.forEach((p, i) => {

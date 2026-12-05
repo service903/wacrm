@@ -3676,6 +3676,16 @@
     "terms": "Terms (optional)",
     "autoSend": "Make and send invoices automatically",
     "autoSendHint": "When a payment is marked paid, send the invoice PDF in the chat.",
-    "save": "Save"
+    "save": "Save",
+    "signature": "Signature",
+    "noSignature": "No signature yet",
+    "uploadSignature": "Upload signature",
+    "changeSignature": "Change",
+    "removeSignature": "Remove",
+    "signatureHint": "PNG or JPG, up to 1 MB. A PNG with a clear background looks best. It prints above \"Authorised signatory\" on new invoices.",
+    "signatureTooBig": "The image must be 1 MB or smaller.",
+    "signatureError": "Could not save the signature.",
+    "signatureSaved": "Signature saved.",
+    "signatureRemoved": "Signature removed."
   }
 }

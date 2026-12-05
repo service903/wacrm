@@ -319,6 +319,27 @@ export function invoicePdfPath(accountId: string, inv: Pick<InvoiceRow, 'fy' | '
   return `account-${accountId}/invoices/${inv.fy}/${inv.number.replace(/\//g, '-')}.pdf`
 }
 
+/** The business's signature image (one per account, private). */
+export function signaturePath(accountId: string): string {
+  return `account-${accountId}/invoices/signature`
+}
+
+export const SIGNATURE_MAX_BYTES = 1024 * 1024
+
+/** PNG or JPEG, judged by the file's first bytes, or null. */
+export function imageType(b: Uint8Array): 'image/png' | 'image/jpeg' | null {
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'image/png'
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg'
+  return null
+}
+
+export async function loadSignature(db: SupabaseClient, accountId: string): Promise<Uint8Array | null> {
+  const { data, error } = await db.storage.from(PRIVATE_FILES_BUCKET).download(signaturePath(accountId))
+  if (error || !data) return null
+  const bytes = new Uint8Array(await data.arrayBuffer())
+  return imageType(bytes) ? bytes : null
+}
+
 /** Draws the PDF and stores it. `force` redraws one that exists (after a change). */
 export async function ensurePdf(
   db: SupabaseClient,
@@ -327,7 +348,8 @@ export async function ensurePdf(
   force = false,
 ): Promise<InvoiceRow> {
   if (inv.pdf_path && !force) return inv
-  const bytes = await renderInvoicePdf(pdfInputFromRow(inv))
+  const signature = await loadSignature(db, accountId)
+  const bytes = await renderInvoicePdf({ ...pdfInputFromRow(inv), signature })
   const path = invoicePdfPath(accountId, inv)
   const { error } = await db.storage
     .from(PRIVATE_FILES_BUCKET)
