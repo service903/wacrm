@@ -14,6 +14,7 @@ import { NextResponse } from 'next/server'
 
 import { getCurrentAccount, requireRole, toErrorResponse } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
+import { onPaymentPaid } from '@/lib/invoices/issue'
 import {
   ITEM_NAME_MAX,
   MAX_ITEMS,
@@ -197,6 +198,7 @@ export async function PATCH(request: Request) {
             updated_at: now,
           })
           .eq('id', payment.id)
+        await onPaymentPaid(accountId, payment.id as string)
       } else if (status?.status === 'failed') {
         await db.from('payments').update({ last_error: status.error ?? 'Payment attempt failed', updated_at: now }).eq('id', payment.id)
       }
@@ -207,6 +209,7 @@ export async function PATCH(request: Request) {
       await db.from('payments').update({ status: 'paid', paid_at: now, method: 'manual', updated_at: now }).eq('id', payment.id)
       await notifyCustomer(accountId, contact?.phone, payment.reference_id as string, 'completed',
         `Payment of ${formatRupees(payment.amount as number)} received. Thank you!`)
+      await onPaymentPaid(accountId, payment.id as string)
     } else if (action === 'cancel') {
       if (payment.status !== 'pending') {
         return NextResponse.json({ error: 'Only a pending request can be cancelled.' }, { status: 400 })

@@ -26,6 +26,7 @@ import {
   IndianRupee,
   PhoneCall,
   Package,
+  ReceiptText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GatedButton } from "@/components/ui/gated-button";
@@ -61,6 +62,8 @@ import type { InteractiveMessagePayload, QuickReply } from "@/types";
 import { QuickReplyPicker } from "./quick-reply-picker";
 import { FormPicker } from "./form-picker";
 import { PaymentRequestDialog } from "./payment-request-dialog";
+import { NewInvoiceDialog } from "@/components/invoices/new-invoice-dialog";
+
 import { CatalogPicker } from "./catalog-picker";
 
 /** Media content types an agent can send from the composer. */
@@ -125,6 +128,9 @@ interface MessageComposerProps {
   onOpenTemplates: () => void;
   replyTo?: ReplyDraft | null;
   onClearReply?: () => void;
+  /** Prefills a new invoice. */
+  customerName?: string;
+  customerPhone?: string;
 }
 
 function formatDuration(seconds: number): string {
@@ -147,6 +153,8 @@ export function MessageComposer({
   onOpenTemplates,
   replyTo,
   onClearReply,
+  customerName = "",
+  customerPhone = "",
 }: MessageComposerProps) {
   const t = useTranslations("Inbox.composer");
   const tGate = useTranslations("GatedButton");
@@ -174,6 +182,7 @@ export function MessageComposer({
   const [interactiveOpen, setInteractiveOpen] = useState(false);
   const [formPickerOpen, setFormPickerOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
+  const [invoiceOpen, setInvoiceOpen] = useState(false);
   const [catalogOpen, setCatalogOpen] = useState(false);
 
   const askCallPermission = async () => {
@@ -764,6 +773,10 @@ export function MessageComposer({
                     <IndianRupee className="mr-2 h-4 w-4" />
                     {t("requestPayment")}
                   </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setInvoiceOpen(true)}>
+                    <ReceiptText className="mr-2 h-4 w-4" />
+                    {t("createInvoice")}
+                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => void askCallPermission()}>
                     <PhoneCall className="mr-2 h-4 w-4" />
                     {t("askCallPermission")}
@@ -881,6 +894,15 @@ export function MessageComposer({
         open={paymentOpen}
         onOpenChange={setPaymentOpen}
         conversationId={conversationId}
+      />
+
+      {/* GST invoice, sent in this chat. */}
+      <NewInvoiceDialog
+        open={invoiceOpen}
+        onOpenChange={setInvoiceOpen}
+        conversationId={conversationId}
+        customerName={customerName}
+        customerPhone={customerPhone}
       />
 
       {/* WhatsApp form (Flow) picker. */}

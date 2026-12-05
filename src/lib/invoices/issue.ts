@@ -1,0 +1,460 @@
+// ============================================================
+// Making and sending GST invoices (migration 070).
+//
+// When a WhatsApp payment is marked paid, onPaymentPaid():
+//   1. takes catalog stock off, once per payment;
+//   2. if the business has filled in its invoice details and left
+//      "send automatically" on, makes the invoice and sends the PDF in
+//      the same chat.
+// Invoices can also be made by hand from the Invoices page.
+//
+// PDFs are private files (customer-files bucket). Meta fetches the PDF
+// through a signed link that lasts an hour; the chat keeps a CRM link
+// that only signed in members can open.
+// ============================================================
+
+import type { SupabaseClient } from '@supabase/supabase-js'
+
+import { supabaseAdmin } from '@/lib/flows/admin-client'
+import {
+  computeInvoice,
+  financialYear,
+  formatAmount,
+  indiaDate,
+  invoiceNumber,
+  isStateCode,
+  isValidGstin,
+  type InvoiceLine,
+  type InvoiceLineInput,
+} from '@/lib/invoices/gst'
+import { renderInvoicePdf, type InvoicePdfInput, type SellerSnapshot } from '@/lib/invoices/pdf'
+import type { PaymentItem } from '@/lib/payments/whatsapp-pay'
+import { PRIVATE_FILES_BUCKET, privateFileUrl } from '@/lib/storage/private-files'
+import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
+
+export class InvoiceError extends Error {
+  readonly status: number
+  constructor(message: string, status = 400) {
+    super(message)
+    this.name = 'InvoiceError'
+    this.status = status
+  }
+}
+
+// ------------------------------------------------------------
+// Settings
+// ------------------------------------------------------------
+
+export interface InvoiceSettings {
+  legalName: string
+  tradeName: string | null
+  gstRegistered: boolean
+  gstin: string | null
+  address: string
+  stateCode: string
+  phone: string | null
+  email: string | null
+  prefix: string
+  bankDetails: string
+  terms: string
+  defaultGstRate: number
+  defaultHsnSac: string | null
+  autoSend: boolean
+}
+
+export const SETTINGS_COLUMNS =
+  'legal_name, trade_name, gst_registered, gstin, address, state_code, phone, email, prefix, bank_details, terms, default_gst_rate, default_hsn_sac, auto_send'
+
+export function rowToSettings(r: Record<string, unknown>): InvoiceSettings {
+  return {
+    legalName: String(r.legal_name ?? ''),
+    tradeName: (r.trade_name as string | null) ?? null,
+    gstRegistered: r.gst_registered !== false,
+    gstin: (r.gstin as string | null) ?? null,
+    address: String(r.address ?? ''),
+    stateCode: String(r.state_code ?? ''),
+    phone: (r.phone as string | null) ?? null,
+    email: (r.email as string | null) ?? null,
+    prefix: String(r.prefix ?? 'INV'),
+    bankDetails: String(r.bank_details ?? ''),
+    terms: String(r.terms ?? ''),
+    defaultGstRate: Number(r.default_gst_rate ?? 0),
+    defaultHsnSac: (r.default_hsn_sac as string | null) ?? null,
+    autoSend: r.auto_send !== false,
+  }
+}
+
+export async function loadInvoiceSettings(db: SupabaseClient, accountId: string): Promise<InvoiceSettings | null> {
+  const { data } = await db.from('invoice_settings').select(SETTINGS_COLUMNS).eq('account_id', accountId).maybeSingle()
+  return data ? rowToSettings(data) : null
+}
+
+export function sellerSnapshot(s: InvoiceSettings): SellerSnapshot {
+  return {
+    legalName: s.legalName,
+    tradeName: s.tradeName,
+    gstRegistered: s.gstRegistered,
+    gstin: s.gstRegistered ? s.gstin : null,
+    address: s.address,
+    stateCode: s.stateCode,
+    phone: s.phone,
+    email: s.email,
+    bankDetails: s.bankDetails,
+    terms: s.terms,
+  }
+}
+
+// ------------------------------------------------------------
+// Invoices
+// ------------------------------------------------------------
+
+export const INVOICE_COLUMNS =
+  'id, number, fy, seq, invoice_date, doc_type, status, contact_id, conversation_id, payment_id, seller, customer_name, customer_phone, customer_gstin, customer_address, place_of_supply, items, taxable, cgst, sgst, igst, total, payment_method, transaction_id, paid_at, notes, pdf_path, sent_at, send_error, cancelled_at, created_at'
+
+export interface InvoiceRow {
+  id: string
+  number: string
+  fy: string
+  seq: number
+  invoice_date: string
+  doc_type: 'tax_invoice' | 'bill_of_supply'
+  status: 'unpaid' | 'paid' | 'cancelled'
+  contact_id: string | null
+  conversation_id: string | null
+  payment_id: string | null
+  seller: SellerSnapshot
+  customer_name: string
+  customer_phone: string | null
+  customer_gstin: string | null
+  customer_address: string
+  place_of_supply: string
+  items: InvoiceLine[]
+  taxable: number
+  cgst: number
+  sgst: number
+  igst: number
+  total: number
+  payment_method: string | null
+  transaction_id: string | null
+  paid_at: string | null
+  notes: string
+  pdf_path: string | null
+  sent_at: string | null
+  send_error: string | null
+  cancelled_at: string | null
+  created_at: string
+}
+
+export interface IssueInput {
+  paymentId?: string | null
+  conversationId?: string | null
+  contactId?: string | null
+  customer: { name: string; phone?: string | null; gstin?: string | null; address?: string | null }
+  /** Two digit state code. Defaults to the customer's GSTIN state, else the seller's. */
+  placeOfSupply?: string | null
+  lines: InvoiceLineInput[]
+  paid: { method: string | null; transactionId: string | null; paidAt: string } | null
+  notes?: string
+  createdBy?: string | null
+  /** Defaults to today in India (or the payment date). */
+  date?: string
+}
+
+/** Where the place of supply comes from when none is given. */
+export function defaultPlaceOfSupply(sellerState: string, customerGstin?: string | null): string {
+  if (customerGstin && isValidGstin(customerGstin)) return customerGstin.trim().toUpperCase().slice(0, 2)
+  return sellerState
+}
+
+/** Lines for a payment: catalog lines carry their own GST, others use the defaults. */
+export function linesFromPayment(
+  payment: { items: unknown; amount: number; description: string | null },
+  settings: Pick<InvoiceSettings, 'defaultGstRate' | 'defaultHsnSac'>,
+): InvoiceLineInput[] {
+  const items = (Array.isArray(payment.items) ? payment.items : []) as PaymentItem[]
+  const lines: InvoiceLineInput[] = items
+    .filter((it) => it && typeof it.name === 'string' && Number.isInteger(it.amount) && Number.isInteger(it.quantity) && it.quantity > 0)
+    .map((it) => {
+      const fromCatalog = typeof it.catalog_item_id === 'string'
+      return {
+        name: it.name,
+        hsnSac: fromCatalog ? (it.hsn_sac ?? settings.defaultHsnSac) : settings.defaultHsnSac,
+        quantity: it.quantity,
+        unitPrice: it.amount,
+        gstRate: fromCatalog && typeof it.gst_rate === 'number' ? it.gst_rate : settings.defaultGstRate,
+      }
+    })
+  const sum = lines.reduce((s, l) => s + l.unitPrice * l.quantity, 0)
+  if (lines.length > 0 && sum === payment.amount) return lines
+  // No usable lines, or they don't add up to what was paid: one line for the lot.
+  return [
+    {
+      name: payment.description?.trim() || 'Payment',
+      hsnSac: settings.defaultHsnSac,
+      quantity: 1,
+      unitPrice: payment.amount,
+      gstRate: settings.defaultGstRate,
+    },
+  ]
+}
+
+async function findByPayment(db: SupabaseClient, accountId: string, paymentId: string): Promise<InvoiceRow | null> {
+  const { data } = await db
+    .from('invoices')
+    .select(INVOICE_COLUMNS)
+    .eq('account_id', accountId)
+    .eq('payment_id', paymentId)
+    .maybeSingle()
+  return (data as InvoiceRow | null) ?? null
+}
+
+/**
+ * Makes an invoice and its PDF. For a payment it is made once: a second
+ * call returns the first invoice.
+ */
+export async function issueInvoice(
+  db: SupabaseClient,
+  accountId: string,
+  settings: InvoiceSettings,
+  input: IssueInput,
+): Promise<InvoiceRow> {
+  if (input.paymentId) {
+    const existing = await findByPayment(db, accountId, input.paymentId)
+    if (existing) return existing
+  }
+  if (input.lines.length === 0) throw new InvoiceError('Add at least one line.')
+
+  const billOfSupply = !settings.gstRegistered
+  const pos =
+    input.placeOfSupply && isStateCode(input.placeOfSupply)
+      ? input.placeOfSupply
+      : defaultPlaceOfSupply(settings.stateCode, input.customer.gstin)
+  const totals = computeInvoice(input.lines, { sellerState: settings.stateCode, placeOfSupply: pos, billOfSupply })
+  if (totals.total <= 0) throw new InvoiceError('The invoice total must be more than zero.')
+
+  const date = input.date ?? indiaDate(input.paid ? new Date(input.paid.paidAt) : new Date())
+  const fy = financialYear(date)
+  const { data: seq, error: seqError } = await db.rpc('next_invoice_seq', { p_account_id: accountId, p_fy: fy })
+  if (seqError || typeof seq !== 'number') throw new InvoiceError('Could not get the next invoice number.', 500)
+
+  const gstin = input.customer.gstin?.trim().toUpperCase() || null
+  const { data: row, error } = await db
+    .from('invoices')
+    .insert({
+      account_id: accountId,
+      number: invoiceNumber(settings.prefix, fy, seq),
+      fy,
+      seq,
+      invoice_date: date,
+      doc_type: billOfSupply ? 'bill_of_supply' : 'tax_invoice',
+      status: input.paid ? 'paid' : 'unpaid',
+      contact_id: input.contactId ?? null,
+      conversation_id: input.conversationId ?? null,
+      payment_id: input.paymentId ?? null,
+      seller: sellerSnapshot(settings),
+      customer_name: input.customer.name.trim().slice(0, 120),
+      customer_phone: input.customer.phone ?? null,
+      customer_gstin: gstin && isValidGstin(gstin) ? gstin : null,
+      customer_address: (input.customer.address ?? '').trim().slice(0, 400),
+      place_of_supply: pos,
+      items: totals.lines,
+      taxable: totals.taxable,
+      cgst: totals.cgst,
+      sgst: totals.sgst,
+      igst: totals.igst,
+      total: totals.total,
+      payment_method: input.paid?.method ?? null,
+      transaction_id: input.paid?.transactionId ?? null,
+      paid_at: input.paid?.paidAt ?? null,
+      notes: (input.notes ?? '').trim().slice(0, 600),
+      created_by: input.createdBy ?? null,
+    })
+    .select(INVOICE_COLUMNS)
+    .single()
+  if (error || !row) {
+    // Two paid events for the same payment at once: the other one won.
+    if (error?.code === '23505' && input.paymentId) {
+      const existing = await findByPayment(db, accountId, input.paymentId)
+      if (existing) return existing
+    }
+    console.error('[invoices] insert failed:', error)
+    throw new InvoiceError('Could not save the invoice.', 500)
+  }
+
+  const invoice = row as InvoiceRow
+  try {
+    return await ensurePdf(db, accountId, invoice)
+  } catch (err) {
+    // The invoice stands; the PDF is made again when it is opened or sent.
+    console.error('[invoices] PDF failed:', err)
+    return invoice
+  }
+}
+
+export function pdfInputFromRow(inv: InvoiceRow): InvoicePdfInput {
+  const lines = Array.isArray(inv.items) ? inv.items : []
+  return {
+    number: inv.number,
+    date: inv.invoice_date,
+    docType: inv.doc_type,
+    seller: inv.seller,
+    customer: {
+      name: inv.customer_name,
+      phone: inv.customer_phone,
+      gstin: inv.customer_gstin,
+      address: inv.customer_address,
+    },
+    placeOfSupply: inv.place_of_supply,
+    totals: { lines, taxable: inv.taxable, cgst: inv.cgst, sgst: inv.sgst, igst: inv.igst, total: inv.total },
+    paid:
+      inv.status === 'paid' && inv.paid_at
+        ? { method: inv.payment_method, transactionId: inv.transaction_id, paidAt: inv.paid_at }
+        : null,
+    notes: inv.notes,
+    cancelled: inv.status === 'cancelled',
+  }
+}
+
+export function invoicePdfPath(accountId: string, inv: Pick<InvoiceRow, 'fy' | 'number'>): string {
+  return `account-${accountId}/invoices/${inv.fy}/${inv.number.replace(/\//g, '-')}.pdf`
+}
+
+/** Draws the PDF and stores it. `force` redraws one that exists (after a change). */
+export async function ensurePdf(
+  db: SupabaseClient,
+  accountId: string,
+  inv: InvoiceRow,
+  force = false,
+): Promise<InvoiceRow> {
+  if (inv.pdf_path && !force) return inv
+  const bytes = await renderInvoicePdf(pdfInputFromRow(inv))
+  const path = invoicePdfPath(accountId, inv)
+  const { error } = await db.storage
+    .from(PRIVATE_FILES_BUCKET)
+    .upload(path, bytes, { contentType: 'application/pdf', upsert: true })
+  if (error) throw new Error(`upload failed: ${error.message}`)
+  if (inv.pdf_path !== path) {
+    await db.from('invoices').update({ pdf_path: path, updated_at: new Date().toISOString() }).eq('id', inv.id)
+  }
+  return { ...inv, pdf_path: path }
+}
+
+export function invoiceCaption(inv: Pick<InvoiceRow, 'number' | 'total' | 'doc_type'>): string {
+  const kind = inv.doc_type === 'bill_of_supply' ? 'Bill' : 'Invoice'
+  return `${kind} ${inv.number} for ₹${formatAmount(inv.total)}. Thank you!`
+}
+
+/**
+ * Sends the PDF in the invoice's chat. Never throws: the outcome is kept
+ * on the invoice (sent_at or send_error), because WhatsApp refuses free
+ * messages once the 24 hour window has closed.
+ */
+export async function sendInvoice(
+  db: SupabaseClient,
+  accountId: string,
+  invoice: InvoiceRow,
+  senderId: string | null = null,
+): Promise<InvoiceRow> {
+  const now = new Date().toISOString()
+  const fail = async (message: string) => {
+    await db.from('invoices').update({ send_error: message, updated_at: now }).eq('id', invoice.id)
+    return { ...invoice, send_error: message }
+  }
+  if (!invoice.conversation_id) return fail('This invoice has no chat to send it to.')
+  if (invoice.status === 'cancelled') return fail('A cancelled invoice is not sent.')
+
+  try {
+    const inv = await ensurePdf(db, accountId, invoice)
+    const path = inv.pdf_path!
+    const { data: signed, error: signError } = await db.storage.from(PRIVATE_FILES_BUCKET).createSignedUrl(path, 3600)
+    if (signError || !signed?.signedUrl) throw new Error('Could not make a link to the PDF.')
+
+    const sent = await sendMessageToConversation(db, accountId, {
+      conversationId: inv.conversation_id!,
+      messageType: 'document',
+      mediaUrl: signed.signedUrl,
+      filename: `${inv.number.replace(/\//g, '-')}.pdf`,
+      contentText: invoiceCaption(inv),
+      senderId,
+    })
+    // The chat keeps the members only link, not the expiring one.
+    await db.from('messages').update({ media_url: privateFileUrl(path) }).eq('id', sent.messageId)
+    await db.from('invoices').update({ sent_at: now, send_error: null, updated_at: now }).eq('id', inv.id)
+    return { ...inv, sent_at: now, send_error: null }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Sending failed.'
+    console.warn('[invoices] send failed:', message)
+    return fail(message.slice(0, 300))
+  }
+}
+
+// ------------------------------------------------------------
+// Paid payments
+// ------------------------------------------------------------
+
+/**
+ * Runs after a payment becomes paid (webhook, "Check status" or "Mark
+ * paid"). Safe to call more than once for the same payment. Never throws.
+ */
+export async function onPaymentPaid(accountId: string, paymentId: string): Promise<void> {
+  try {
+    const db = supabaseAdmin()
+    const { data: payment } = await db
+      .from('payments')
+      .select(
+        'id, status, items, amount, description, conversation_id, contact_id, method, transaction_id, paid_at, stock_applied, contact:contacts(name, phone)',
+      )
+      .eq('id', paymentId)
+      .eq('account_id', accountId)
+      .maybeSingle()
+    if (!payment || payment.status !== 'paid') return
+
+    // 1. Stock, once.
+    if (!payment.stock_applied) {
+      const { data: claimed } = await db
+        .from('payments')
+        .update({ stock_applied: true })
+        .eq('id', payment.id)
+        .eq('stock_applied', false)
+        .select('id')
+      if (claimed && claimed.length > 0) {
+        const items = (Array.isArray(payment.items) ? payment.items : []) as PaymentItem[]
+        for (const it of items) {
+          if (typeof it?.catalog_item_id !== 'string') continue
+          const { error } = await db.rpc('take_catalog_stock', {
+            p_account_id: accountId,
+            p_item_id: it.catalog_item_id,
+            p_qty: it.quantity,
+          })
+          if (error) console.warn('[invoices] stock update failed:', error.message)
+        }
+      }
+    }
+
+    // 2. Invoice, if the business wants them sent automatically.
+    const settings = await loadInvoiceSettings(db, accountId)
+    if (!settings || !settings.autoSend) return
+
+    const contact = (Array.isArray(payment.contact) ? payment.contact[0] : payment.contact) as
+      | { name?: string | null; phone?: string | null }
+      | null
+    const invoice = await issueInvoice(db, accountId, settings, {
+      paymentId: payment.id,
+      conversationId: payment.conversation_id,
+      contactId: payment.contact_id,
+      customer: { name: contact?.name?.trim() || contact?.phone || 'Customer', phone: contact?.phone ?? null },
+      lines: linesFromPayment(
+        { items: payment.items, amount: payment.amount as number, description: payment.description },
+        settings,
+      ),
+      paid: {
+        method: (payment.method as string | null) ?? null,
+        transactionId: (payment.transaction_id as string | null) ?? null,
+        paidAt: (payment.paid_at as string | null) ?? new Date().toISOString(),
+      },
+    })
+    if (!invoice.sent_at && !invoice.send_error) await sendInvoice(db, accountId, invoice)
+  } catch (err) {
+    console.error('[invoices] onPaymentPaid failed:', err)
+  }
+}

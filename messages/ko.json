@@ -45,7 +45,8 @@
     "customers": "고객",
     "forms": "Forms",
     "adLeads": "Ad leads",
-    "catalog": "Catalog"
+    "catalog": "Catalog",
+    "invoices": "Invoices"
   },
   "Header": {
     "dashboard": "대시보드",
@@ -68,7 +69,8 @@
     "platform": "고객 계정",
     "forms": "Forms",
     "adLeads": "Ad leads",
-    "catalog": "Catalog"
+    "catalog": "Catalog",
+    "invoices": "Invoices"
   },
   "ModeToggle": {
     "switchMode": "{mode} 모드로 전환"
@@ -455,6 +457,7 @@
       "uploadFailed": "업로드에 실패했습니다.",
       "sendForm": "Send form",
       "requestPayment": "Request payment",
+      "createInvoice": "Create invoice",
       "askCallPermission": "Ask permission to call",
       "callPermissionSent": "Call permission request sent. You can call once the customer allows it.",
       "callPermissionError": "Could not send the call permission request.",
@@ -2027,6 +2030,7 @@
       "google-sheets": "Google Sheets",
       "facebook-leads": "Facebook Lead Ads",
       "payments": "Payments",
+      "invoices": "Invoices",
       "calls": "Voice calls",
       "website-qr": "Website & QR"
     },
@@ -3569,5 +3573,107 @@
     "send": "Send {count, plural, =0 {} =1 {1 item} other {# items}}",
     "sent": "{count, plural, =1 {Item sent.} other {# items sent.}}",
     "sendError": "Could not send the items."
+  },
+  "Invoices": {
+    "title": "Invoices",
+    "subtitle": "GST invoices made by the CRM. Paid WhatsApp payments get one automatically and the PDF is sent in the chat.",
+    "export": "Export CSV",
+    "newInvoice": "New invoice",
+    "setupMissing": "Add your business details (name, GSTIN, address) before invoices can be made.",
+    "setupLink": "Open invoice settings",
+    "search": "Search number, name or phone",
+    "all": "All",
+    "from": "From date",
+    "to": "to",
+    "toDate": "To date",
+    "empty": "No invoices yet. They appear here when a payment is marked paid, or when you make one.",
+    "loadError": "Could not load invoices.",
+    "actionError": "That did not work. Please try again.",
+    "cancelConfirm": "Cancel invoice {number}? The number stays used and the PDF will say CANCELLED.",
+    "bos": "Bill of Supply",
+    "sent": "Sent",
+    "notSent": "Not sent",
+    "noChat": "No chat",
+    "actions": "Actions",
+    "openPdf": "Open PDF",
+    "send": "Send in chat",
+    "resend": "Send again",
+    "markPaid": "Mark paid",
+    "cancelInvoice": "Cancel invoice",
+    "done": {
+      "resend": "Invoice {number} sent.",
+      "cancel": "Invoice {number} cancelled.",
+      "mark_paid": "Invoice {number} marked paid."
+    },
+    "status": {
+      "paid": "Paid",
+      "unpaid": "Unpaid",
+      "cancelled": "Cancelled"
+    },
+    "col": {
+      "number": "Invoice No.",
+      "date": "Date",
+      "customer": "Customer",
+      "total": "Total",
+      "status": "Status",
+      "chat": "WhatsApp"
+    },
+    "new": {
+      "title": "New invoice",
+      "description": "Prices include GST. The CRM works out the taxable value and CGST, SGST or IGST.",
+      "customer": "Customer name",
+      "phone": "Phone",
+      "gstin": "Customer GSTIN (optional)",
+      "gstinBad": "This GSTIN is not valid.",
+      "placeOfSupply": "Place of supply",
+      "posDefault": "Same as my state",
+      "address": "Customer address (optional)",
+      "lines": "Items",
+      "item": "Item or service",
+      "qty": "Qty",
+      "price": "Price ₹",
+      "removeLine": "Remove line",
+      "addLine": "Add line",
+      "total": "Total",
+      "priceHint": "Price is for one, including GST.",
+      "notes": "Notes (optional)",
+      "alreadyPaid": "Already paid",
+      "sendInChat": "Send the PDF in this chat",
+      "cancel": "Cancel",
+      "create": "Create invoice",
+      "lineIncomplete": "Line {n}: enter the item and its price.",
+      "error": "Could not make the invoice.",
+      "made": "Invoice {number} made.",
+      "madeAndSent": "Invoice {number} made and sent.",
+      "madeNotSent": "Invoice {number} made, but not sent: {error}"
+    }
+  },
+  "InvoiceSettings": {
+    "title": "Invoices",
+    "description": "Your business details, printed on every GST invoice. When a WhatsApp payment is marked paid, the CRM makes the invoice and sends the PDF in the same chat.",
+    "adminOnly": "Only admins can change invoice settings.",
+    "loadError": "Could not load invoice settings.",
+    "saveError": "Could not save invoice settings.",
+    "saved": "Invoice settings saved.",
+    "legalName": "Business name (as registered)",
+    "tradeName": "Trade name (optional)",
+    "registered": "GST registered",
+    "registeredHint": "Turn off if you are not registered. You will issue a Bill of Supply without GST.",
+    "gstin": "GSTIN",
+    "gstinBad": "This GSTIN is not valid.",
+    "state": "State",
+    "address": "Address",
+    "phone": "Phone (optional)",
+    "email": "Email (optional)",
+    "prefix": "Invoice prefix",
+    "prefixHint": "Numbers look like {example} and start again each April.",
+    "defaultRate": "Default GST rate",
+    "defaultHsn": "Default HSN/SAC",
+    "defaultsHint": "Used for payment lines that did not come from the catalog. Catalog items use their own GST rate and HSN/SAC.",
+    "bank": "Bank details (optional)",
+    "terms": "Terms (optional)",
+    "autoSend": "Make and send invoices automatically",
+    "autoSendHint": "When a payment is marked paid, send the invoice PDF in the chat.",
+    "save": "Save"
   }
 }

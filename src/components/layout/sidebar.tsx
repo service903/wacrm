@@ -29,6 +29,7 @@ import {
   ClipboardList,
   Megaphone,
   Package,
+  ReceiptText,
 } from "lucide-react";
 import type { AccountRole } from "@/lib/auth/roles";
 
@@ -104,6 +105,7 @@ const navItems: NavItem[] = [
   { href: "/flows", labelKey: "flows", icon: Workflow },
   { href: "/forms", labelKey: "forms", icon: ClipboardList },
   { href: "/catalog", labelKey: "catalog", icon: Package },
+  { href: "/invoices", labelKey: "invoices", icon: ReceiptText },
   { href: "/ads", labelKey: "adLeads", icon: Megaphone },
   { href: "/agents", labelKey: "aiAgents", icon: Bot },
 ];

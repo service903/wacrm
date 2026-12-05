@@ -31,6 +31,7 @@ import { readCappedBody } from '@/lib/whatsapp/webhook-body'
 import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations/engine'
 import { CATALOG_REPLY_PREFIX } from '@/lib/catalog/reply-prefix'
 import { dispatchInboundToCatalog } from '@/lib/catalog/send'
+import { onPaymentPaid } from '@/lib/invoices/issue'
 import { dispatchInboundToFlows } from '@/lib/flows/engine'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
@@ -1967,6 +1968,9 @@ async function processPaymentStatus(
       }
     }
   }
+
+  // Stock, and the GST invoice in the same chat when switched on.
+  await onPaymentPaid(accountId, payment.id)
 
   await dispatchWebhookEvent(db, accountId, 'payment.received', {
     reference_id: payment.reference_id,

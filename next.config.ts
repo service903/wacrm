@@ -81,6 +81,12 @@ const nextConfig: NextConfig = {
   // Docker image can run without node_modules or the Next CLI.
   // Harmless outside Docker: `next start` keeps working as before.
   output: "standalone",
+  // Invoice PDFs read their fonts from disk at run time, which file
+  // tracing can't see. They are small (about 25 KB each), so every API
+  // route gets them.
+  outputFileTracingIncludes: {
+    "/api/**": ["./src/lib/invoices/fonts/*.ttf"],
+  },
   experimental: {
     turbopackPluginRuntimeStrategy: "workerThreads",
     cpus: 4,

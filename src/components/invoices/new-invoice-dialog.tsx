@@ -1,0 +1,315 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { Loader2, Plus, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { formatAmount, GST_STATES, isValidGstin } from "@/lib/invoices/gst";
+import { rupeesToPaise } from "@/lib/payments/whatsapp-pay";
+
+const SELECT_CLASS =
+  "h-9 w-full rounded-lg border border-input bg-transparent px-2 text-sm text-foreground outline-none focus-visible:border-ring dark:bg-input/30";
+const RATES = ["0", "3", "5", "12", "18", "28", "40"];
+
+interface Line {
+  name: string;
+  hsnSac: string;
+  quantity: string;
+  price: string;
+  gstRate: string;
+}
+
+const blankLine = (rate = "18"): Line => ({ name: "", hsnSac: "", quantity: "1", price: "", gstRate: rate });
+
+export interface NewInvoiceDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** From the inbox: the invoice belongs to this chat and can be sent in it. */
+  conversationId?: string | null;
+  customerName?: string;
+  customerPhone?: string;
+  onCreated?: () => void;
+}
+
+export function NewInvoiceDialog({
+  open,
+  onOpenChange,
+  conversationId = null,
+  customerName = "",
+  customerPhone = "",
+  onCreated,
+}: NewInvoiceDialogProps) {
+  const t = useTranslations("Invoices");
+  const [name, setName] = useState(customerName);
+  const [phone, setPhone] = useState(customerPhone);
+  const [gstin, setGstin] = useState("");
+  const [address, setAddress] = useState("");
+  const [pos, setPos] = useState("");
+  const [lines, setLines] = useState<Line[]>([blankLine()]);
+  const [paid, setPaid] = useState(true);
+  const [notes, setNotes] = useState("");
+  const [send, setSend] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [defaults, setDefaults] = useState<{ rate: string; hsn: string; registered: boolean } | null>(null);
+
+  // Fresh form each time it opens, with the business's default GST.
+  useEffect(() => {
+    if (!open) return;
+    setName(customerName);
+    setPhone(customerPhone);
+    setGstin("");
+    setAddress("");
+    setPos("");
+    setPaid(true);
+    setNotes("");
+    setSend(Boolean(conversationId));
+    setLines([blankLine()]);
+    let cancelled = false;
+    fetch("/api/invoices/settings", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (cancelled || !d.settings) return;
+        const s = d.settings;
+        const rate = String(s.defaultGstRate ?? 18);
+        setDefaults({ rate, hsn: s.defaultHsnSac ?? "", registered: s.gstRegistered !== false });
+        setLines([{ ...blankLine(rate), hsnSac: s.defaultHsnSac ?? "" }]);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [open, customerName, customerPhone, conversationId]);
+
+  const setLine = (i: number, patch: Partial<Line>) =>
+    setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)));
+
+  const total = useMemo(
+    () =>
+      lines.reduce((sum, l) => {
+        const p = rupeesToPaise(l.price);
+        const q = Number(l.quantity);
+        return p && Number.isInteger(q) && q > 0 ? sum + p * q : sum;
+      }, 0),
+    [lines],
+  );
+
+  const gstinBad = gstin.length > 0 && !isValidGstin(gstin);
+  const registered = defaults?.registered !== false;
+
+  const submit = async () => {
+    const payloadLines = [];
+    for (const [i, l] of lines.entries()) {
+      const unitPrice = rupeesToPaise(l.price);
+      if (!l.name.trim() || !unitPrice) {
+        toast.error(t("new.lineIncomplete", { n: i + 1 }));
+        return;
+      }
+      payloadLines.push({
+        name: l.name,
+        hsnSac: l.hsnSac,
+        quantity: Number(l.quantity),
+        unitPrice,
+        gstRate: registered ? Number(l.gstRate) : 0,
+      });
+    }
+    setSaving(true);
+    try {
+      const res = await fetch("/api/invoices", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          conversationId,
+          customer: { name, phone, gstin, address },
+          placeOfSupply: pos || null,
+          lines: payloadLines,
+          paid,
+          notes,
+          send: Boolean(conversationId) && send,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(data.error ?? t("new.error"));
+        return;
+      }
+      const inv = data.invoice;
+      if (inv?.send_error) toast.warning(t("new.madeNotSent", { number: inv.number, error: inv.send_error }));
+      else if (inv?.sent_at) toast.success(t("new.madeAndSent", { number: inv.number }));
+      else toast.success(t("new.made", { number: inv?.number ?? "" }));
+      onOpenChange(false);
+      onCreated?.();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange} disablePointerDismissal>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{t("new.title")}</DialogTitle>
+          <DialogDescription>{t("new.description")}</DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="ni-name" className="text-xs">{t("new.customer")}</Label>
+              <Input id="ni-name" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="ni-phone" className="text-xs">{t("new.phone")}</Label>
+              <Input id="ni-phone" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="ni-gstin" className="text-xs">{t("new.gstin")}</Label>
+              <Input
+                id="ni-gstin"
+                maxLength={15}
+                value={gstin}
+                onChange={(e) => {
+                  const v = e.target.value.toUpperCase().replace(/\s/g, "");
+                  setGstin(v);
+                  if (isValidGstin(v)) setPos(v.slice(0, 2));
+                }}
+              />
+              {gstinBad && <p className="text-xs text-destructive">{t("new.gstinBad")}</p>}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="ni-pos" className="text-xs">{t("new.placeOfSupply")}</Label>
+              <select id="ni-pos" className={SELECT_CLASS} value={pos} onChange={(e) => setPos(e.target.value)}>
+                <option value="">{t("new.posDefault")}</option>
+                {GST_STATES.map((s) => (
+                  <option key={s.code} value={s.code}>
+                    {s.name} ({s.code})
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="ni-address" className="text-xs">{t("new.address")}</Label>
+            <Textarea id="ni-address" rows={2} maxLength={400} value={address} onChange={(e) => setAddress(e.target.value)} />
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-xs">{t("new.lines")}</Label>
+            {lines.map((l, i) => (
+              <div key={i} className="grid grid-cols-12 gap-2 rounded-lg border border-border p-2">
+                <Input
+                  aria-label={t("new.item")}
+                  placeholder={t("new.item")}
+                  className="col-span-12 sm:col-span-5"
+                  maxLength={200}
+                  value={l.name}
+                  onChange={(e) => setLine(i, { name: e.target.value })}
+                />
+                <Input
+                  aria-label="HSN/SAC"
+                  placeholder="HSN/SAC"
+                  inputMode="numeric"
+                  className="col-span-4 sm:col-span-2"
+                  maxLength={8}
+                  value={l.hsnSac}
+                  onChange={(e) => setLine(i, { hsnSac: e.target.value.replace(/\D/g, "") })}
+                />
+                <Input
+                  aria-label={t("new.qty")}
+                  placeholder={t("new.qty")}
+                  inputMode="numeric"
+                  className="col-span-2 sm:col-span-1"
+                  value={l.quantity}
+                  onChange={(e) => setLine(i, { quantity: e.target.value.replace(/\D/g, "") })}
+                />
+                <Input
+                  aria-label={t("new.price")}
+                  placeholder={t("new.price")}
+                  inputMode="decimal"
+                  className="col-span-4 sm:col-span-2"
+                  value={l.price}
+                  onChange={(e) => setLine(i, { price: e.target.value })}
+                />
+                <select
+                  aria-label="GST"
+                  className={`${SELECT_CLASS} col-span-1 px-1 sm:col-span-1`}
+                  value={registered ? l.gstRate : "0"}
+                  disabled={!registered}
+                  onChange={(e) => setLine(i, { gstRate: e.target.value })}
+                >
+                  {RATES.map((r) => (
+                    <option key={r} value={r}>{r}%</option>
+                  ))}
+                </select>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="col-span-1 self-center"
+                  aria-label={t("new.removeLine")}
+                  disabled={lines.length === 1}
+                  onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))}
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              </div>
+            ))}
+            <div className="flex items-center justify-between">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={lines.length >= 50}
+                onClick={() => setLines((ls) => [...ls, { ...blankLine(defaults?.rate), hsnSac: defaults?.hsn ?? "" }])}
+              >
+                <Plus className="size-4" />
+                {t("new.addLine")}
+              </Button>
+              <p className="text-sm font-medium text-foreground">
+                {t("new.total")}: ₹{formatAmount(total)}
+              </p>
+            </div>
+            <p className="text-xs text-muted-foreground">{t("new.priceHint")}</p>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="ni-notes" className="text-xs">{t("new.notes")}</Label>
+            <Textarea id="ni-notes" rows={2} maxLength={600} value={notes} onChange={(e) => setNotes(e.target.value)} />
+          </div>
+
+          <label className="flex items-center gap-2 text-sm">
+            <Checkbox checked={paid} onCheckedChange={(v) => setPaid(v === true)} />
+            {t("new.alreadyPaid")}
+          </label>
+          {conversationId && (
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox checked={send} onCheckedChange={(v) => setSend(v === true)} />
+              {t("new.sendInChat")}
+            </label>
+          )}
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
+            {t("new.cancel")}
+          </Button>
+          <Button onClick={submit} disabled={saving || !name.trim() || gstinBad || total <= 0}>
+            {saving && <Loader2 className="size-4 animate-spin" />}
+            {t("new.create")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

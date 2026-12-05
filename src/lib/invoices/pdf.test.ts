@@ -1,0 +1,79 @@
+import { writeFileSync } from 'node:fs'
+
+import { describe, expect, it } from 'vitest'
+
+import { computeInvoice } from './gst'
+import { cleanText, renderInvoicePdf, type InvoicePdfInput } from './pdf'
+
+function sample(over: Partial<InvoicePdfInput> = {}): InvoicePdfInput {
+  const totals = computeInvoice(
+    [
+      { name: 'Private limited company registration with all filings and DSC for two directors', hsnSac: '998231', quantity: 1, unitPrice: 1499900, gstRate: 18 },
+      { name: 'GST returns, November', hsnSac: '998231', quantity: 2, unitPrice: 225000, gstRate: 18 },
+    ],
+    { sellerState: '32', placeOfSupply: '32', billOfSupply: false },
+  )
+  return {
+    number: 'INV/26-27/0001',
+    date: '2026-12-05',
+    docType: 'tax_invoice',
+    seller: {
+      legalName: 'Sample Business Consultancy',
+      tradeName: null,
+      gstRegistered: true,
+      gstin: '32AAAAA0000A1Z5',
+      address: 'First Floor, Sample Building, MG Road\nKochi, Kerala 682016',
+      stateCode: '32',
+      phone: '+91 90000 00000',
+      email: 'hello@example.com',
+      bankDetails: 'Bank: Sample Bank, A/c 000000000000, IFSC SAMP0000001',
+      terms: 'Thank you for your business.',
+    },
+    customer: { name: 'Anjali Menon', phone: '+91 98765 43210', gstin: null, address: '' },
+    placeOfSupply: '32',
+    totals,
+    paid: { method: 'upi', transactionId: 'T2612051234', paidAt: '2026-12-05T08:23:00Z' },
+    notes: '',
+    cancelled: false,
+    ...over,
+  }
+}
+
+describe('renderInvoicePdf', () => {
+  it('makes a PDF with the rupee font embedded', async () => {
+    const bytes = await renderInvoicePdf(sample())
+    expect(Buffer.from(bytes.slice(0, 5)).toString()).toBe('%PDF-')
+    expect(bytes.length).toBeLessThan(200_000)
+    if (process.env.INVOICE_PDF_OUT) writeFileSync(process.env.INVOICE_PDF_OUT, bytes)
+  })
+
+  it('makes a Bill of Supply and long invoices', async () => {
+    const lines = Array.from({ length: 40 }, (_, i) => ({ name: `Item ${i + 1}`, quantity: 1, unitPrice: 10000, gstRate: 0 }))
+    const totals = computeInvoice(lines, { sellerState: '32', placeOfSupply: '29', billOfSupply: true })
+    const bytes = await renderInvoicePdf(sample({ docType: 'bill_of_supply', totals, paid: null }))
+    expect(Buffer.from(bytes.slice(0, 5)).toString()).toBe('%PDF-')
+    if (process.env.INVOICE_PDF_OUT) writeFileSync(process.env.INVOICE_PDF_OUT.replace('.pdf', '-bos.pdf'), bytes)
+  })
+
+  it('copes with emoji and other scripts', async () => {
+    const base = sample()
+    const bytes = await renderInvoicePdf({
+      ...base,
+      customer: { ...base.customer, name: 'Anjali 🙏🏽 അഞ്ജലി', address: 'Café Road Kochi' },
+    })
+    expect(Buffer.from(bytes.slice(0, 5)).toString()).toBe('%PDF-')
+  })
+})
+
+describe('cleanText', () => {
+  it('drops emoji and marks missing letters', async () => {
+    const { PDFDocument } = await import('pdf-lib')
+    const fontkit = (await import('@pdf-lib/fontkit')).default
+    const { readFileSync } = await import('node:fs')
+    const doc = await PDFDocument.create()
+    doc.registerFontkit(fontkit)
+    const font = await doc.embedFont(readFileSync('src/lib/invoices/fonts/NotoSans-Regular.ttf'))
+    expect(cleanText('Paid ₹500 👍🏽 Café', font)).toBe('Paid ₹500 Café')
+    expect(cleanText('അ x', font)).toBe('? x')
+  })
+})

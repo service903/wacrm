@@ -1325,6 +1325,8 @@ export function MessageThread({
         onOpenTemplates={handleOpenTemplates}
         replyTo={replyTo}
         onClearReply={() => setReplyTo(null)}
+        customerName={contact.name ?? ""}
+        customerPhone={contact.phone ?? ""}
       />
 
       <TemplatePicker

@@ -274,6 +274,9 @@ vi.mock('@/lib/flows/engine', () => ({
 vi.mock('@/lib/catalog/send', () => ({
   dispatchInboundToCatalog: h.dispatchInboundToCatalog,
 }))
+vi.mock('@/lib/invoices/issue', () => ({
+  onPaymentPaid: vi.fn(async () => undefined),
+}))
 vi.mock('@/lib/ai/auto-reply', () => ({
   dispatchInboundToAiReply: h.dispatchInboundToAiReply,
 }))

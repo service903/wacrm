@@ -1,0 +1,351 @@
+// ============================================================
+// GST invoice PDF (A4), drawn with pdf-lib.
+//
+// Noto Sans, trimmed to Latin and ₹ with fonttools, is embedded whole (fontkit
+// subsetting drops glyphs), so ₹ and Indian names print
+// correctly. Fonts live next to this file and are read at run time;
+// next.config.ts makes sure they are deployed with the API routes.
+// ============================================================
+
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
+
+import fontkit from '@pdf-lib/fontkit'
+import { PDFDocument, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
+
+import { amountInWords, formatAmount, stateName, type InvoiceTotals } from './gst'
+
+export interface SellerSnapshot {
+  legalName: string
+  tradeName: string | null
+  gstRegistered: boolean
+  gstin: string | null
+  address: string
+  stateCode: string
+  phone: string | null
+  email: string | null
+  bankDetails: string
+  terms: string
+}
+
+export interface InvoicePdfInput {
+  number: string
+  date: string // YYYY-MM-DD
+  docType: 'tax_invoice' | 'bill_of_supply'
+  seller: SellerSnapshot
+  customer: { name: string; phone: string | null; gstin: string | null; address: string }
+  placeOfSupply: string
+  totals: InvoiceTotals
+  paid: { method: string | null; transactionId: string | null; paidAt: string | null } | null
+  notes: string
+  cancelled: boolean
+}
+
+const FONT_DIR = path.join(process.cwd(), 'src', 'lib', 'invoices', 'fonts')
+let fontCache: Promise<[Uint8Array, Uint8Array]> | null = null
+
+function loadFonts() {
+  fontCache ??= Promise.all([
+    readFile(path.join(FONT_DIR, 'NotoSans-Regular.ttf')),
+    readFile(path.join(FONT_DIR, 'NotoSans-Bold.ttf')),
+  ]).catch((err) => {
+    fontCache = null
+    throw err
+  })
+  return fontCache
+}
+
+const A4 = { w: 595.28, h: 841.89 }
+const M = 40 // margin
+const INK = rgb(0.1, 0.13, 0.16)
+const MUTED = rgb(0.38, 0.42, 0.45)
+const LINE = rgb(0.82, 0.84, 0.86)
+const BRAND = rgb(0.012, 0.196, 0.286) // #033249
+const SHADE = rgb(0.95, 0.96, 0.97)
+
+function fmtDate(iso: string): string {
+  const [y, m, d] = iso.split('-')
+  return `${d}-${m}-${y}`
+}
+
+const charSets = new WeakMap<PDFFont, Set<number>>()
+
+/**
+ * The trimmed fonts cover Latin and the rupee sign only. Emoji are dropped
+ * and any other character the font lacks becomes "?", so a name typed in
+ * another script never breaks the PDF.
+ */
+export function cleanText(s: string, font: PDFFont): string {
+  let have = charSets.get(font)
+  if (!have) {
+    have = new Set(font.getCharacterSet())
+    charSets.set(font, have)
+  }
+  return Array.from(s.normalize('NFC'), (ch) => {
+    if (ch === '\n' || ch === '\r' || have.has(ch.codePointAt(0)!)) return ch
+    if (/[\p{Extended_Pictographic}‍️\u{1F3FB}-\u{1F3FF}]/u.test(ch)) return ''
+    return /\s/.test(ch) ? ' ' : '?'
+  })
+    .join('')
+    .replace(/ {2,}/g, ' ')
+}
+
+/** Splits text into lines that fit `width`, keeping the author's line breaks. */
+function wrap(raw: string, font: PDFFont, size: number, width: number): string[] {
+  const text = cleanText(raw, font)
+  const out: string[] = []
+  for (const para of text.split(/\r?\n/)) {
+    const words = para.split(/\s+/).filter(Boolean)
+    if (words.length === 0) {
+      out.push('')
+      continue
+    }
+    let line = ''
+    for (const word of words) {
+      const next = line ? `${line} ${word}` : word
+      if (font.widthOfTextAtSize(next, size) <= width) {
+        line = next
+        continue
+      }
+      if (line) out.push(line)
+      // A single word wider than the column is cut.
+      let w = word
+      while (font.widthOfTextAtSize(w, size) > width && w.length > 1) {
+        let cut = w.length - 1
+        while (cut > 1 && font.widthOfTextAtSize(w.slice(0, cut), size) > width) cut--
+        out.push(w.slice(0, cut))
+        w = w.slice(cut)
+      }
+      line = w
+    }
+    if (line) out.push(line)
+  }
+  return out
+}
+
+export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array> {
+  const [regularBytes, boldBytes] = await loadFonts()
+  const doc = await PDFDocument.create()
+  doc.registerFontkit(fontkit)
+  const font = await doc.embedFont(regularBytes, { subset: false })
+  const bold = await doc.embedFont(boldBytes, { subset: false })
+  doc.setTitle(`Invoice ${inv.number}`)
+  doc.setAuthor(cleanText(inv.seller.legalName, font))
+  doc.setCreator('Legalright CRM')
+
+  let page: PDFPage = doc.addPage([A4.w, A4.h])
+  let y = A4.h - M
+
+  const text = (s: string, x: number, yy: number, size = 9, f: PDFFont = font, color = INK) =>
+    page.drawText(cleanText(s, f), { x, y: yy, size, font: f, color })
+  const right = (s: string, xRight: number, yy: number, size = 9, f: PDFFont = font, color = INK) =>
+    text(s, xRight - f.widthOfTextAtSize(cleanText(s, f), size), yy, size, f, color)
+  const hline = (yy: number, x1 = M, x2 = A4.w - M, color = LINE) =>
+    page.drawLine({ start: { x: x1, y: yy }, end: { x: x2, y: yy }, thickness: 0.6, color })
+
+  const newPage = () => {
+    page = doc.addPage([A4.w, A4.h])
+    y = A4.h - M
+  }
+
+  // ---------- Title band ----------
+  const title = inv.docType === 'bill_of_supply' ? 'BILL OF SUPPLY' : 'TAX INVOICE'
+  page.drawRectangle({ x: 0, y: A4.h - 6, width: A4.w, height: 6, color: BRAND })
+  const sellerName = inv.seller.tradeName || inv.seller.legalName
+  for (const l of wrap(sellerName, bold, 16, 330)) {
+    text(l, M, y - 10, 16, bold, BRAND)
+    y -= 20
+  }
+  right(title, A4.w - M, A4.h - M - 10, 14, bold, BRAND)
+  if (inv.cancelled) right('CANCELLED', A4.w - M, A4.h - M - 28, 11, bold, rgb(0.75, 0.1, 0.1))
+
+  // Seller details
+  y -= 2
+  const sellerLines = [
+    ...(inv.seller.tradeName && inv.seller.tradeName !== inv.seller.legalName ? [inv.seller.legalName] : []),
+    ...wrap(inv.seller.address, font, 9, 330),
+    `State: ${stateName(inv.seller.stateCode)} (${inv.seller.stateCode})`,
+    ...(inv.seller.gstRegistered && inv.seller.gstin ? [`GSTIN: ${inv.seller.gstin}`] : []),
+    [inv.seller.phone, inv.seller.email].filter(Boolean).join('  ·  '),
+  ].filter((l) => l !== '')
+  for (const l of sellerLines) {
+    text(l, M, y - 9, 9, l.startsWith('GSTIN') ? bold : font, l.startsWith('GSTIN') ? INK : MUTED)
+    y -= 12
+  }
+
+  // Invoice facts (right column)
+  const facts: Array<[string, string]> = [
+    ['Invoice No.', inv.number],
+    ['Date', fmtDate(inv.date)],
+    ['Place of supply', `${stateName(inv.placeOfSupply)} (${inv.placeOfSupply})`],
+  ]
+  let fy = A4.h - M - 34
+  for (const [k, v] of facts) {
+    right(k, A4.w - M - 120, fy, 9, font, MUTED)
+    right(v, A4.w - M, fy, 9, bold)
+    fy -= 13
+  }
+  y = Math.min(y, fy) - 10
+  hline(y)
+
+  // ---------- Bill to ----------
+  y -= 16
+  text('BILL TO', M, y, 8, bold, MUTED)
+  y -= 14
+  text(inv.customer.name || 'Customer', M, y, 11, bold)
+  y -= 13
+  const custLines = [
+    ...(inv.customer.address ? wrap(inv.customer.address, font, 9, 300) : []),
+    ...(inv.customer.phone ? [`Phone: ${inv.customer.phone}`] : []),
+    ...(inv.customer.gstin ? [`GSTIN: ${inv.customer.gstin}`] : []),
+  ]
+  for (const l of custLines) {
+    text(l, M, y, 9, font, MUTED)
+    y -= 12
+  }
+  y -= 8
+
+  // ---------- Items table ----------
+  const tax = inv.docType === 'tax_invoice'
+  const inter = inv.totals.igst > 0
+  // Column right edges (x) and labels.
+  const cols = tax
+    ? [
+        { key: 'n', label: '#', x: M + 16, align: 'left' as const, left: M + 4 },
+        { key: 'desc', label: 'Description', x: 0, align: 'left' as const, left: M + 22 },
+        { key: 'hsn', label: 'HSN/SAC', x: 0, align: 'left' as const, left: 250 },
+        { key: 'qty', label: 'Qty', x: 330, align: 'right' as const },
+        { key: 'rate', label: 'Rate', x: 390, align: 'right' as const },
+        { key: 'taxable', label: 'Taxable', x: 450, align: 'right' as const },
+        { key: 'gst', label: 'GST', x: 490, align: 'right' as const },
+        { key: 'total', label: 'Amount', x: A4.w - M - 4, align: 'right' as const },
+      ]
+    : [
+        { key: 'n', label: '#', x: M + 16, align: 'left' as const, left: M + 4 },
+        { key: 'desc', label: 'Description', x: 0, align: 'left' as const, left: M + 22 },
+        { key: 'hsn', label: 'HSN/SAC', x: 0, align: 'left' as const, left: 300 },
+        { key: 'qty', label: 'Qty', x: 400, align: 'right' as const },
+        { key: 'rate', label: 'Rate', x: 470, align: 'right' as const },
+        { key: 'total', label: 'Amount', x: A4.w - M - 4, align: 'right' as const },
+      ]
+  const descWidth = (cols.find((c) => c.key === 'hsn')!.left ?? 250) - (M + 22) - 8
+
+  const header = () => {
+    page.drawRectangle({ x: M, y: y - 6, width: A4.w - 2 * M, height: 20, color: SHADE })
+    for (const c of cols) {
+      if (c.align === 'right') right(c.label, c.x, y, 8, bold, MUTED)
+      else text(c.label, c.left!, y, 8, bold, MUTED)
+    }
+    y -= 22
+  }
+  header()
+
+  inv.totals.lines.forEach((l, i) => {
+    const descLines = wrap(l.name, font, 9, descWidth)
+    const h = Math.max(1, descLines.length) * 12 + 6
+    if (y - h < 200) {
+      newPage()
+      header()
+    }
+    const values: Record<string, string> = {
+      n: String(i + 1),
+      hsn: l.hsnSac ?? '',
+      qty: String(l.quantity),
+      rate: formatAmount(tax ? l.unitTaxable : l.total / l.quantity),
+      taxable: formatAmount(l.taxable),
+      gst: `${l.gstRate}%`,
+      total: formatAmount(l.total),
+    }
+    for (const c of cols) {
+      if (c.key === 'desc') {
+        descLines.forEach((d, j) => text(d, c.left!, y - j * 12, 9))
+      } else if (c.align === 'right') {
+        right(values[c.key], c.x, y, 9)
+      } else {
+        text(values[c.key], c.left!, y, 9)
+      }
+    }
+    y -= h
+    hline(y + 8)
+  })
+
+  // ---------- Totals ----------
+  if (y < 230) newPage()
+  y -= 8
+  const totalsX = A4.w - M - 4
+  const labelX = 380
+  const row = (label: string, value: string, strong = false) => {
+    text(label, labelX, y, strong ? 10 : 9, strong ? bold : font, strong ? INK : MUTED)
+    right(value, totalsX, y, strong ? 11 : 9, strong ? bold : font)
+    y -= strong ? 18 : 14
+  }
+  if (tax) {
+    row('Taxable value', formatAmount(inv.totals.taxable))
+    if (inter) {
+      row('IGST', formatAmount(inv.totals.igst))
+    } else {
+      row('CGST', formatAmount(inv.totals.cgst))
+      row('SGST', formatAmount(inv.totals.sgst))
+    }
+  }
+  hline(y + 9, labelX, A4.w - M)
+  y -= 4
+  row('Total (₹)', `₹${formatAmount(inv.totals.total)}`, true)
+
+  // Amount in words, left of the totals.
+  let wy = y + 12
+  for (const l of wrap(amountInWords(inv.totals.total), bold, 9, A4.w - 2 * M)) {
+    text(l, M, wy - 18, 9, bold)
+    wy -= 12
+  }
+  y = Math.min(y, wy - 18) - 12
+
+  if (inv.paid && !inv.cancelled) {
+    const via = [inv.paid.method ? `via ${inv.paid.method.toUpperCase()}` : '', inv.paid.transactionId ? `ref ${inv.paid.transactionId}` : '']
+      .filter(Boolean)
+      .join(', ')
+    const when = inv.paid.paidAt ? ` on ${fmtDate(inv.paid.paidAt.slice(0, 10))}` : ''
+    page.drawRectangle({ x: M, y: y - 5, width: 220, height: 18, color: rgb(0.9, 0.97, 0.93) })
+    text(`PAID${when}${via ? ` (${via})` : ''}`.slice(0, 60), M + 6, y, 9, bold, rgb(0.1, 0.45, 0.25))
+    y -= 26
+  } else if (!inv.cancelled) {
+    text('Payment due', M, y, 9, bold, rgb(0.7, 0.4, 0.05))
+    y -= 20
+  }
+
+  const block = (label: string, body: string) => {
+    if (!body.trim()) return
+    const lines = wrap(body, font, 8.5, A4.w - 2 * M)
+    if (y - lines.length * 11 - 16 < 70) newPage()
+    text(label, M, y, 8, bold, MUTED)
+    y -= 12
+    for (const l of lines) {
+      text(l, M, y, 8.5, font, INK)
+      y -= 11
+    }
+    y -= 8
+  }
+  block('NOTES', inv.notes)
+  block('BANK DETAILS', inv.seller.bankDetails)
+  block('TERMS', inv.seller.terms)
+  if (!tax) block('', 'Composition taxable person or unregistered supplier, not eligible to collect tax on supplies.')
+
+  // ---------- Signature and footer (last page) ----------
+  const sigY = Math.min(y - 10, 110)
+  right(`For ${inv.seller.legalName}`, A4.w - M, sigY, 9, bold)
+  right('Authorised signatory', A4.w - M, sigY - 34, 8, font, MUTED)
+
+  const pages = doc.getPages()
+  pages.forEach((p, i) => {
+    const footer = `This is a computer generated ${tax ? 'invoice' : 'bill'}.  ·  Page ${i + 1} of ${pages.length}`
+    p.drawText(footer, {
+      x: (A4.w - font.widthOfTextAtSize(footer, 7.5)) / 2,
+      y: 24,
+      size: 7.5,
+      font,
+      color: MUTED,
+    })
+  })
+
+  return doc.save()
+}
