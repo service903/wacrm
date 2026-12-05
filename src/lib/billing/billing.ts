@@ -66,7 +66,7 @@ export interface BillingPaymentRow {
 export const BILLING_PAYMENT_COLUMNS =
   "id, account_id, account_name, plan, months, amount, utr, paid_on, status, note, review_note, period_start, period_end, reviewed_at, created_at";
 
-export const UPI_ID_RE = /^[A-Za-z0-9._-]{2,256}@[A-Za-z0-9.-]{2,64}$/;
+export const UPI_ID_RE = /^[A-Za-z0-9._-]{2,64}@[A-Za-z0-9.-]{2,64}$/;
 
 /** Billing is on only when a price and a UPI ID are set. Service-role client. */
 export async function loadBillingSettings(db: SupabaseClient): Promise<BillingSettings | null> {

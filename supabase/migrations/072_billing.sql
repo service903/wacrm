@@ -17,7 +17,7 @@
 ALTER TABLE platform_settings ADD COLUMN IF NOT EXISTS billing_price BIGINT
   CHECK (billing_price IS NULL OR billing_price BETWEEN 100 AND 100000000);
 ALTER TABLE platform_settings ADD COLUMN IF NOT EXISTS billing_upi_id TEXT
-  CHECK (billing_upi_id IS NULL OR billing_upi_id ~ '^[A-Za-z0-9._-]{2,256}@[A-Za-z0-9.-]{2,64}$');
+  CHECK (billing_upi_id IS NULL OR billing_upi_id ~ '^[A-Za-z0-9._-]{2,64}@[A-Za-z0-9.-]{2,64}$');
 ALTER TABLE platform_settings ADD COLUMN IF NOT EXISTS billing_payee TEXT
   CHECK (billing_payee IS NULL OR char_length(billing_payee) <= 60);
 
