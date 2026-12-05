@@ -420,6 +420,7 @@ export async function sendMessageToConversation(
           to: phone,
           bodyText: p.body,
           headerText: p.header || undefined,
+          headerMedia: p.header_media,
           footerText: p.footer || undefined,
           buttons: p.buttons,
           contextMessageId,

@@ -29,6 +29,8 @@ import {
 } from '@/lib/whatsapp/webhook-signature'
 import { readCappedBody } from '@/lib/whatsapp/webhook-body'
 import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations/engine'
+import { CATALOG_REPLY_PREFIX } from '@/lib/catalog/reply-prefix'
+import { dispatchInboundToCatalog } from '@/lib/catalog/send'
 import { dispatchInboundToFlows } from '@/lib/flows/engine'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
@@ -958,7 +960,18 @@ async function processMessage(
   // a waiting automation, keyword triggers and the AI reply all sit it
   // out (the summary text would otherwise read as a typed message).
   const isFormSubmission = form !== null
-  const flowResult = isFormSubmission
+  // Catalog taps ("Buy now", "Ask a question", browse list rows) answer
+  // themselves. Their ids start with "cat:", which no bot menu uses.
+  const catalogTapConsumed =
+    isFormSubmission || !interactiveReplyId?.startsWith(CATALOG_REPLY_PREFIX)
+      ? false
+      : await dispatchInboundToCatalog({
+          accountId,
+          conversationId: conversation.id,
+          replyId: interactiveReplyId,
+          text: '',
+        })
+  const flowResult = isFormSubmission || catalogTapConsumed
     ? { consumed: false }
     : await dispatchInboundToFlows({
     accountId,
@@ -980,7 +993,7 @@ async function processMessage(
           },
     isFirstInboundMessage,
   })
-  const flowConsumed = flowResult.consumed
+  const flowConsumed = flowResult.consumed || catalogTapConsumed
 
   // Fire any automations that react to this webhook event. All dispatches
   // run here (not earlier) so the contact, conversation, and inbound
@@ -1008,7 +1021,18 @@ async function processMessage(
           interactive_reply_id: interactiveReplyId ?? undefined,
         },
       })
-  const contentConsumed = flowConsumed || automationConsumed
+  // The catalog browse keyword (e.g. "catalog"), when the business
+  // turned customer browsing on. Bot menus and waiting automations win.
+  const catalogKeywordConsumed =
+    flowConsumed || automationConsumed || isFormSubmission || interactiveReplyId
+      ? false
+      : await dispatchInboundToCatalog({
+          accountId,
+          conversationId: conversation.id,
+          replyId: null,
+          text: inboundText,
+        })
+  const contentConsumed = flowConsumed || automationConsumed || catalogKeywordConsumed
 
   const automationTriggers: (
     | 'new_contact_created'

@@ -32,6 +32,11 @@ export interface PaymentItem {
   /** Price of one, in paise. */
   amount: number
   quantity: number
+  /** Set when the line came from the catalog (kept for invoices). */
+  catalog_item_id?: string
+  /** GST rate in percent; `amount` already includes it. */
+  gst_rate?: number
+  hsn_sac?: string | null
 }
 
 /** Persisted on the message (interactive_payload) and sent to Meta. */

@@ -18,17 +18,19 @@ import {
   ITEM_NAME_MAX,
   MAX_ITEMS,
   formatRupees,
-  itemsTotal,
   lookupPayment,
-  newReferenceId,
   rupeesToPaise,
   sendOrderStatus,
-  validatePaymentPayload,
-  type InteractivePaymentPayload,
-  type PaymentGateway,
   type PaymentItem,
 } from '@/lib/payments/whatsapp-pay'
-import { SendMessageError, sendMessageToConversation } from '@/lib/whatsapp/send-message'
+import {
+  PAYMENT_COLUMNS,
+  PaymentRequestError,
+  createPaymentRequest,
+  loadPaymentSettings,
+} from '@/lib/payments/create-request'
+import { SendMessageError } from '@/lib/whatsapp/send-message'
+import { ITEM_COLUMNS, isUuid, paymentItemFor, rowToItem, type CatalogItem } from '@/lib/catalog/catalog'
 import { loadAccountWhatsApp } from '@/lib/whatsapp/account-config'
 import { normalizePhone } from '@/lib/whatsapp/phone-utils'
 
@@ -49,8 +51,7 @@ function rowToJson(r: Record<string, unknown>) {
   }
 }
 
-const COLUMNS =
-  'id, reference_id, description, items, amount, status, gateway, method, transaction_id, last_error, paid_at, created_at'
+const COLUMNS = PAYMENT_COLUMNS
 
 export async function GET(request: Request) {
   try {
@@ -78,11 +79,7 @@ export async function POST(request: Request) {
     const conversationId = typeof body.conversationId === 'string' ? body.conversationId : ''
     if (!conversationId) return NextResponse.json({ error: 'Open a chat first.' }, { status: 400 })
 
-    const { data: settings } = await supabase
-      .from('payment_settings')
-      .select('gateway, configuration_name, goods_type')
-      .eq('account_id', accountId)
-      .maybeSingle()
+    const settings = await loadPaymentSettings(supabase, accountId)
     if (!settings) {
       return NextResponse.json(
         { error: 'Payments are not set up yet. An admin can set them up in Settings > Payments.' },
@@ -91,9 +88,34 @@ export async function POST(request: Request) {
     }
 
     const rawItems = Array.isArray(body.items) ? body.items.slice(0, MAX_ITEMS + 1) : []
+
+    // Lines picked from the catalog take their name, GST inclusive price
+    // and tax details from the catalog itself, not from the browser.
+    const catalogIds = rawItems
+      .map((raw) => ((raw ?? {}) as Record<string, unknown>).catalogItemId)
+      .filter(isUuid)
+    const catalogById = new Map<string, CatalogItem>()
+    if (catalogIds.length) {
+      const { data: rows } = await supabase
+        .from('catalog_items')
+        .select(ITEM_COLUMNS)
+        .eq('account_id', accountId)
+        .in('id', catalogIds)
+      for (const r of rows ?? []) {
+        const item = rowToItem(r as Record<string, unknown>)
+        if (item.active) catalogById.set(item.id, item)
+      }
+    }
+
     const items: PaymentItem[] = []
     for (const raw of rawItems) {
       const it = (raw ?? {}) as Record<string, unknown>
+      const fromCatalog = isUuid(it.catalogItemId) ? catalogById.get(it.catalogItemId) : undefined
+      if (fromCatalog) {
+        const quantity = Number(it.quantity ?? 1)
+        items.push(paymentItemFor(fromCatalog, Number.isInteger(quantity) ? quantity : 1))
+        continue
+      }
       const name = typeof it.name === 'string' ? it.name.trim().slice(0, ITEM_NAME_MAX) : ''
       const amount = rupeesToPaise(typeof it.price === 'number' || typeof it.price === 'string' ? it.price : '')
       const quantity = Number(it.quantity ?? 1)
@@ -103,62 +125,21 @@ export async function POST(request: Request) {
       items.push({ name, amount, quantity: Number.isInteger(quantity) ? quantity : 1 })
     }
 
-    const note = typeof body.note === 'string' ? body.note.trim().slice(0, 900) : ''
-    const total = itemsTotal(items)
-    const payload: InteractivePaymentPayload = {
-      kind: 'payment',
-      body: note || `Please pay ${formatRupees(total)} using the button below.`,
-      reference_id: newReferenceId(),
-      gateway: settings.gateway as PaymentGateway,
-      configuration_name: settings.configuration_name,
-      goods_type: settings.goods_type === 'physical-goods' ? 'physical-goods' : 'digital-goods',
-      items,
-      total,
-    }
-    const invalid = validatePaymentPayload(payload)
-    if (invalid) return NextResponse.json({ error: invalid }, { status: 400 })
-
-    let sent
+    let row
     try {
-      sent = await sendMessageToConversation(supabase, accountId, {
+      row = await createPaymentRequest(supabase, accountId, {
         conversationId,
-        messageType: 'interactive',
-        contentText: payload.body,
-        interactivePayload: payload,
+        items,
+        note: typeof body.note === 'string' ? body.note : '',
         senderId: userId,
+        settings,
       })
     } catch (err) {
-      if (err instanceof SendMessageError) {
+      if (err instanceof SendMessageError || err instanceof PaymentRequestError) {
         return NextResponse.json({ error: err.message }, { status: err.status })
       }
       throw err
     }
-
-    const { data: conv } = await supabase
-      .from('conversations')
-      .select('contact_id')
-      .eq('id', conversationId)
-      .eq('account_id', accountId)
-      .maybeSingle()
-
-    const { data: row, error } = await supabaseAdmin()
-      .from('payments')
-      .insert({
-        account_id: accountId,
-        contact_id: conv?.contact_id ?? null,
-        conversation_id: conversationId,
-        message_id: sent.messageId,
-        reference_id: payload.reference_id,
-        gateway: payload.gateway,
-        configuration_name: payload.configuration_name,
-        description: items.map((i) => (i.quantity > 1 ? `${i.name} x ${i.quantity}` : i.name)).join(', ').slice(0, 500),
-        items,
-        amount: total,
-        created_by: userId,
-      })
-      .select(COLUMNS)
-      .single()
-    if (error) console.error('[payments] recording the request failed:', error)
     return NextResponse.json({ payment: row ? rowToJson(row) : null })
   } catch (err) {
     return toErrorResponse(err)

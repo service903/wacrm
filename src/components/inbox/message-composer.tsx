@@ -25,6 +25,7 @@ import {
   ClipboardList,
   IndianRupee,
   PhoneCall,
+  Package,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GatedButton } from "@/components/ui/gated-button";
@@ -60,6 +61,7 @@ import type { InteractiveMessagePayload, QuickReply } from "@/types";
 import { QuickReplyPicker } from "./quick-reply-picker";
 import { FormPicker } from "./form-picker";
 import { PaymentRequestDialog } from "./payment-request-dialog";
+import { CatalogPicker } from "./catalog-picker";
 
 /** Media content types an agent can send from the composer. */
 export type ComposerMediaKind = "image" | "video" | "document" | "audio";
@@ -172,6 +174,7 @@ export function MessageComposer({
   const [interactiveOpen, setInteractiveOpen] = useState(false);
   const [formPickerOpen, setFormPickerOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
+  const [catalogOpen, setCatalogOpen] = useState(false);
 
   const askCallPermission = async () => {
     const res = await fetch("/api/calls/permission", {
@@ -753,6 +756,10 @@ export function MessageComposer({
                     <ClipboardList className="mr-2 h-4 w-4" />
                     {t("sendForm")}
                   </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setCatalogOpen(true)}>
+                    <Package className="mr-2 h-4 w-4" />
+                    {t("sendFromCatalog")}
+                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setPaymentOpen(true)}>
                     <IndianRupee className="mr-2 h-4 w-4" />
                     {t("requestPayment")}
@@ -860,6 +867,13 @@ export function MessageComposer({
         open={quickReplyOpen}
         onOpenChange={setQuickReplyOpen}
         onPick={handlePickQuickReply}
+      />
+
+      {/* Catalog items (photo or video, price, Buy now). */}
+      <CatalogPicker
+        open={catalogOpen}
+        onOpenChange={setCatalogOpen}
+        conversationId={conversationId}
       />
 
       {/* WhatsApp payment request. */}

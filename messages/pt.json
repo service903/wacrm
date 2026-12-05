@@ -44,7 +44,8 @@
     "menuSignOut": "Sair",
     "customers": "Clientes",
     "forms": "Forms",
-    "adLeads": "Ad leads"
+    "adLeads": "Ad leads",
+    "catalog": "Catalog"
   },
   "Header": {
     "dashboard": "Painel",
@@ -66,7 +67,8 @@
     "aiAgents": "Agentes de IA",
     "platform": "Contas de clientes",
     "forms": "Forms",
-    "adLeads": "Ad leads"
+    "adLeads": "Ad leads",
+    "catalog": "Catalog"
   },
   "ModeToggle": {
     "switchMode": "Mudar para o modo {mode}"
@@ -455,7 +457,8 @@
       "requestPayment": "Request payment",
       "askCallPermission": "Ask permission to call",
       "callPermissionSent": "Call permission request sent. You can call once the customer allows it.",
-      "callPermissionError": "Could not send the call permission request."
+      "callPermissionError": "Could not send the call permission request.",
+      "sendFromCatalog": "Send from catalog"
     },
     "bubble": {
       "photo": "Foto",
@@ -2503,7 +2506,8 @@
       "createPipelines": "criar pipelines",
       "createDeals": "criar negócios",
       "sendMessages": "enviar mensagens",
-      "createForms": "create forms"
+      "createForms": "create forms",
+      "editCatalog": "edit the catalog"
     }
   },
   "Metadata": {
@@ -3340,7 +3344,8 @@
     "sendError": "Could not send the payment request.",
     "actionError": "That did not work. Please try again.",
     "isPaid": "Paid - the customer's payment went through.",
-    "stillPending": "Not paid yet."
+    "stillPending": "Not paid yet.",
+    "fromCatalog": "Add from catalog…"
   },
   "Calls": {
     "incomingTitle": "Incoming WhatsApp call",
@@ -3438,5 +3443,130 @@
     "videoTooBig": "Videos must be 16 MB or smaller.",
     "uploadFailed": "Upload failed. Please try again.",
     "carouselBadge": "Carousel · {count} cards"
+  },
+  "Catalog": {
+    "title": "Catalog",
+    "subtitle": "Your products and services with photos, videos and prices. Send them in any chat, and customers can buy with one tap.",
+    "addItem": "Add item",
+    "categories": "Categories",
+    "loadError": "Could not load the catalog.",
+    "paymentsMissing": "Payments are not set up yet, so items go out without a Buy now button.",
+    "paymentsLink": "Set up payments",
+    "search": "Search items",
+    "all": "All",
+    "noCategory": "No category",
+    "emptyTitle": "Your catalog is empty",
+    "emptyBody": "Add your first product or service with a photo or video, a price and GST. Then send it from any chat.",
+    "noMatches": "No items match.",
+    "mediaCount": "{count} photos and videos",
+    "kind": {
+      "product": "Product",
+      "service": "Service"
+    },
+    "hiddenBadge": "Hidden",
+    "outOfStock": "Out of stock",
+    "off": "{pct}% off",
+    "gstIncluded": "Includes {rate} GST",
+    "gstExtra": "Plus {rate} GST",
+    "gstNone": "No GST",
+    "inStock": "{count} in stock",
+    "edit": "Edit",
+    "hide": "Hide from customers",
+    "show": "Show to customers",
+    "hidden": "Item hidden.",
+    "shown": "Item visible again.",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "orderError": "Could not save the order.",
+    "delete": "Delete",
+    "deleteTitle": "Delete this item?",
+    "deleteBody": "\"{name}\" and its photos and videos will be deleted. Messages already sent stay in the chats.",
+    "deleteError": "Could not delete the item.",
+    "deleted": "Item deleted.",
+    "cancel": "Cancel",
+    "cats": {
+      "title": "Categories",
+      "description": "Customers browsing your catalog in WhatsApp pick a category first.",
+      "empty": "No categories yet.",
+      "placeholder": "For example: Registrations",
+      "add": "Add",
+      "save": "Save",
+      "rename": "Rename",
+      "error": "Could not save the category.",
+      "hint": "Up to {max} characters (a WhatsApp limit). Deleting a category keeps its items."
+    },
+    "browse": {
+      "button": "Customer browsing",
+      "title": "Customer browsing",
+      "description": "Let customers see your catalog by sending a word such as \"catalog\". They get a menu of categories and items inside WhatsApp.",
+      "enabled": "Turn on customer browsing",
+      "enabledHint": "Bot menus and automations still take priority.",
+      "keywords": "Keywords",
+      "keywordsHint": "Separate with commas. The whole message must match, in any case.",
+      "intro": "Welcome text",
+      "introPlaceholder": "Here is what we offer. Tap below to browse.",
+      "save": "Save",
+      "saved": "Customer browsing saved.",
+      "error": "Could not save the settings."
+    },
+    "editor": {
+      "newTitle": "Add item",
+      "editTitle": "Edit item",
+      "description": "Customers see the cover photo or video, the name, the price and the description.",
+      "media": "Photos and videos (up to {max})",
+      "addMedia": "Add",
+      "uploading": "Uploading",
+      "cover": "Cover",
+      "makeCover": "Make cover",
+      "remove": "Remove",
+      "mediaHint": "JPEG, PNG or WebP photos up to 5 MB, MP4 videos up to 16 MB (WhatsApp's limits). The first one is the cover.",
+      "mediaLimit": "Up to {max} photos and videos per item.",
+      "mediaType": "{name} is not a photo or MP4 video.",
+      "mediaSize": "{name} is larger than {max} MB.",
+      "uploadError": "Upload failed.",
+      "name": "Name",
+      "namePlaceholderProduct": "For example: Office chair",
+      "namePlaceholderService": "For example: GST registration",
+      "descriptionLabel": "Description",
+      "category": "Category",
+      "unit": "Unit",
+      "unitPlaceholder": "piece, kg, month…",
+      "price": "Price (₹)",
+      "mrp": "MRP (₹)",
+      "optional": "Optional",
+      "gstRate": "GST rate",
+      "gstNone": "No GST",
+      "hsn": "HSN code",
+      "sac": "SAC code",
+      "includesGst": "Price includes GST",
+      "includesGstHint": "Turn off if GST should be added on top of the price.",
+      "gstPreview": "Value {taxable} + GST {gst} = customer pays {total}",
+      "sku": "SKU or item code",
+      "stock": "Stock",
+      "stockPlaceholder": "Leave empty to not track",
+      "active": "Visible to customers",
+      "activeHint": "Hidden items can't be sent or browsed.",
+      "save": "Save item",
+      "saved": "Item saved.",
+      "saveError": "Could not save the item."
+    }
+  },
+  "CatalogPicker": {
+    "title": "Send from catalog",
+    "description": "Each item goes as its own message with its photo or video, price and a Buy now button.",
+    "loadError": "Could not load the catalog.",
+    "empty": "Your catalog is empty.",
+    "openCatalog": "Add items",
+    "search": "Search items",
+    "outOfStock": "Out of stock",
+    "noMatches": "No items match.",
+    "max": "Send up to {max} items at a time.",
+    "withGallery": "Also send all photos and videos",
+    "withGalleryHint": "Sends the other photos and videos before each item.",
+    "noPayments": "Payments are not set up, so customers will see Ask a question but no Buy now.",
+    "cancel": "Cancel",
+    "send": "Send {count, plural, =0 {} =1 {1 item} other {# items}}",
+    "sent": "{count, plural, =1 {Item sent.} other {# items sent.}}",
+    "sendError": "Could not send the items."
   }
 }

@@ -5,6 +5,7 @@ const h = vi.hoisted(() => ({
   runAutomationsForTrigger: vi.fn(),
   resumeAwaitingReply: vi.fn(),
   dispatchInboundToFlows: vi.fn(),
+  dispatchInboundToCatalog: vi.fn(),
   dispatchInboundToAiReply: vi.fn(),
   dispatchWebhookEvent: vi.fn(),
   applyMessageStatus: vi.fn(),
@@ -270,6 +271,9 @@ vi.mock('@/lib/automations/engine', () => ({
 vi.mock('@/lib/flows/engine', () => ({
   dispatchInboundToFlows: h.dispatchInboundToFlows,
 }))
+vi.mock('@/lib/catalog/send', () => ({
+  dispatchInboundToCatalog: h.dispatchInboundToCatalog,
+}))
 vi.mock('@/lib/ai/auto-reply', () => ({
   dispatchInboundToAiReply: h.dispatchInboundToAiReply,
 }))
@@ -399,6 +403,7 @@ beforeEach(() => {
     contentType: 'image/jpeg',
   })
   h.dispatchInboundToFlows.mockResolvedValue({ consumed: false })
+  h.dispatchInboundToCatalog.mockResolvedValue(false)
   h.resumeAwaitingReply.mockResolvedValue(false)
   h.dispatchInboundToAiReply.mockResolvedValue(undefined)
   h.dispatchWebhookEvent.mockResolvedValue(undefined)
@@ -1200,5 +1205,54 @@ describe('GET /api/whatsapp/webhook - platform verify token', () => {
     } finally {
       vi.unstubAllEnvs()
     }
+  })
+})
+
+describe('inbound webhook: catalog', () => {
+  const ITEM = '33333333-3333-3333-3333-333333333333'
+  const buyTap = {
+    id: 'wamid.CAT1',
+    from: '15551230000',
+    timestamp: '1700000000',
+    type: 'interactive',
+    interactive: { type: 'button_reply', button_reply: { id: `cat:buy:${ITEM}`, title: 'Buy now' } },
+  }
+
+  it('a Buy now tap goes to the catalog, not the bot menu or automations', async () => {
+    h.dispatchInboundToCatalog.mockResolvedValue(true)
+    await runWebhook(buyTap)
+
+    expect(h.dispatchInboundToCatalog).toHaveBeenCalledTimes(1)
+    expect(h.dispatchInboundToCatalog).toHaveBeenCalledWith(
+      expect.objectContaining({ replyId: `cat:buy:${ITEM}`, text: '' }),
+    )
+    expect(h.dispatchInboundToFlows).not.toHaveBeenCalled()
+    expect(h.resumeAwaitingReply).not.toHaveBeenCalled()
+    const triggers = h.runAutomationsForTrigger.mock.calls.map((c) => c[0].triggerType)
+    expect(triggers).not.toContain('keyword_match')
+    expect(triggers).not.toContain('interactive_reply')
+  })
+
+  it('other taps skip the catalog and reach the bot menu', async () => {
+    await runWebhook({
+      ...buyTap,
+      interactive: { type: 'button_reply', button_reply: { id: 'menu_1', title: 'Prices' } },
+    })
+    expect(h.dispatchInboundToCatalog).not.toHaveBeenCalled()
+    expect(h.dispatchInboundToFlows).toHaveBeenCalledTimes(1)
+  })
+
+  it('typed text is offered to the catalog keyword after the bot menu', async () => {
+    await runWebhook()
+    expect(h.dispatchInboundToFlows).toHaveBeenCalledTimes(1)
+    expect(h.dispatchInboundToCatalog).toHaveBeenCalledWith(expect.objectContaining({ replyId: null }))
+  })
+
+  it('a matched keyword keeps keyword automations and the AI quiet', async () => {
+    h.dispatchInboundToCatalog.mockResolvedValue(true)
+    await runWebhook()
+    const triggers = h.runAutomationsForTrigger.mock.calls.map((c) => c[0].triggerType)
+    expect(triggers).not.toContain('keyword_match')
+    expect(h.dispatchInboundToAiReply).not.toHaveBeenCalled()
   })
 })

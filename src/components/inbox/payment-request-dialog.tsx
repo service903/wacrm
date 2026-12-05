@@ -19,12 +19,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { customerPrice, type CatalogItem } from "@/lib/catalog/catalog";
 import { ITEM_NAME_MAX, MAX_ITEMS, formatRupees, rupeesToPaise } from "@/lib/payments/whatsapp-pay";
 
 interface ItemDraft {
   name: string;
   price: string;
   quantity: string;
+  /** Set when picked from the catalog; cleared if the name or price is edited. */
+  catalogItemId?: string;
 }
 
 interface PaymentRow {
@@ -76,6 +79,7 @@ function PaymentRequestContent({
   const [history, setHistory] = useState<PaymentRow[] | null>(null);
   const [setupMissing, setSetupMissing] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [catalog, setCatalog] = useState<CatalogItem[]>([]);
 
   const total = useMemo(
     () =>
@@ -102,13 +106,41 @@ function PaymentRequestContent({
       .then((r) => r.json())
       .then((d) => !cancelled && setSetupMissing(!d.settings))
       .catch(() => undefined);
+    fetch("/api/catalog", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then((d) => !cancelled && setCatalog(((d.items ?? []) as CatalogItem[]).filter((i) => i.active)))
+      .catch(() => undefined);
     return () => {
       cancelled = true;
     };
   }, [loadHistory]);
 
   const update = (i: number, patch: Partial<ItemDraft>) =>
-    setItems((prev) => prev.map((it, idx) => (idx === i ? { ...it, ...patch } : it)));
+    setItems((prev) =>
+      prev.map((it, idx) => {
+        if (idx !== i) return it;
+        const next = { ...it, ...patch };
+        // A hand-edited name or price is no longer the catalog item.
+        if (patch.name !== undefined || patch.price !== undefined) delete next.catalogItemId;
+        return next;
+      }),
+    );
+
+  const addFromCatalog = (id: string) => {
+    const c = catalog.find((x) => x.id === id);
+    if (!c) return;
+    const paise = customerPrice(c);
+    const line: ItemDraft = {
+      name: c.name,
+      price: paise % 100 === 0 ? String(paise / 100) : (paise / 100).toFixed(2),
+      quantity: "1",
+      catalogItemId: c.id,
+    };
+    setItems((prev) => {
+      const filled = prev.filter((it) => it.name.trim() || it.price.trim());
+      return [...filled, line].slice(0, MAX_ITEMS);
+    });
+  };
 
   const send = async () => {
     setSending(true);
@@ -119,7 +151,12 @@ function PaymentRequestContent({
         body: JSON.stringify({
           conversationId,
           note,
-          items: items.map((it) => ({ name: it.name, price: it.price, quantity: Number(it.quantity) || 1 })),
+          items: items.map((it) => ({
+            name: it.name,
+            price: it.price,
+            quantity: Number(it.quantity) || 1,
+            catalogItemId: it.catalogItemId,
+          })),
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -217,10 +254,27 @@ function PaymentRequestContent({
               </div>
             ))}
             {items.length < MAX_ITEMS && (
-              <Button variant="outline" size="sm" onClick={() => setItems((prev) => [...prev, blankItem()])}>
-                <Plus className="h-4 w-4" />
-                {t("addItem")}
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" onClick={() => setItems((prev) => [...prev, blankItem()])}>
+                  <Plus className="h-4 w-4" />
+                  {t("addItem")}
+                </Button>
+                {catalog.length > 0 && (
+                  <select
+                    aria-label={t("fromCatalog")}
+                    className="h-8 max-w-[14rem] rounded-lg border border-input bg-transparent px-2 text-sm text-foreground outline-none focus-visible:border-ring dark:bg-input/30"
+                    value=""
+                    onChange={(e) => addFromCatalog(e.target.value)}
+                  >
+                    <option value="">{t("fromCatalog")}</option>
+                    {catalog.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} · {formatRupees(customerPrice(c))}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
             )}
           </div>
 

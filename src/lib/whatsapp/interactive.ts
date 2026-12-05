@@ -44,8 +44,18 @@ export interface InteractiveButtonsPayload {
   header?: string
   /** Optional grey footer line (≤ 60 chars). */
   footer?: string
+  /**
+   * Optional photo or video shown on top instead of a text header
+   * (catalog items). Meta fetches it from this public https link.
+   */
+  header_media?: InteractiveHeaderMedia
   /** 1-3 buttons. */
   buttons: InteractiveButton[]
+}
+
+export interface InteractiveHeaderMedia {
+  type: 'image' | 'video'
+  link: string
 }
 
 export interface InteractiveListRow {
@@ -198,6 +208,18 @@ export function validateInteractivePayload(
   }
 
   if (p.kind === 'buttons') {
+    const media = (p as InteractiveButtonsPayload).header_media
+    if (media !== undefined) {
+      if (!media || (media.type !== 'image' && media.type !== 'video')) {
+        return fail('The header must be a photo or a video.')
+      }
+      if (typeof media.link !== 'string' || !/^https:\/\/\S+$/.test(media.link)) {
+        return fail('The header photo or video needs an https link.')
+      }
+      if ((p as InteractiveButtonsPayload).header) {
+        return fail('Use either a text header or a photo or video, not both.')
+      }
+    }
     const buttons = (p as InteractiveButtonsPayload).buttons
     if (!Array.isArray(buttons) || buttons.length < 1) {
       return fail('Add at least one reply button.')

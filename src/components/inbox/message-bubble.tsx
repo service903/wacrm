@@ -334,6 +334,24 @@ function MessageContent({
       //    migration 035 backfilled the column): show the body text plainly -
       //    it is our own message, NOT a customer tap.
       if (message.interactive_payload) {
+        const headerMedia =
+          message.interactive_payload.kind === "buttons"
+            ? message.interactive_payload.header_media
+            : undefined;
+        if (headerMedia) {
+          // Catalog item: its photo or video sits above the buttons.
+          const media = { ...message, media_url: headerMedia.link };
+          return (
+            <div className="flex flex-col gap-1">
+              {headerMedia.type === "video" ? (
+                <MediaVideoBubble message={media} t={t} />
+              ) : (
+                <MediaImageBubble message={media} t={t} />
+              )}
+              <LocalizedInteractivePreview payload={message.interactive_payload} />
+            </div>
+          );
+        }
         return <LocalizedInteractivePreview payload={message.interactive_payload} />;
       }
       if (message.sender_type === "customer") {
