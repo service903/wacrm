@@ -94,7 +94,6 @@
   "Billing": {
     "title": "Your CRM plan",
     "description": "Your Legalright CRM subscription.",
-    "price": "Legalright CRM: ₹{amount} per month.",
     "operatorNote": "This is the operator account, so billing does not apply here. Customer payments are checked on the Platform page.",
     "paidUntil": "Paid until {date}.",
     "noEndDate": "Your plan has no end date at the moment.",
@@ -121,7 +120,13 @@
     "history": "Payments",
     "approved": "Confirmed, paid until {date}",
     "rejected": "Not confirmed",
-    "pending": "Waiting for confirmation"
+    "pending": "Waiting for confirmation",
+    "planPrice": "Your plan: {plan}, ₹{amount} per month.",
+    "plans": {
+      "starter": "Starter",
+      "growth": "Growth"
+    },
+    "monthsOptionFree": "{count} months (₹{amount}, {free} months free)"
   },
   "Dashboard": {
     "activityFeed": {

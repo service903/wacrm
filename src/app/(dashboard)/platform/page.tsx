@@ -153,6 +153,7 @@ export default function PlatformPage() {
                         accountName={a.name}
                         state={a.access}
                         accessUntil={a.accessUntil}
+                        billingPlan={a.billingPlan}
                         onChanged={load}
                       />
                     )}

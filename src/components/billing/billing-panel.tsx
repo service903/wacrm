@@ -17,6 +17,8 @@ import { cn } from "@/lib/utils";
 interface Choice {
   months: number;
   amount: number;
+  /** Months free, e.g. 2 for a year. */
+  free: number;
   link: string;
 }
 
@@ -36,6 +38,7 @@ interface BillingInfo {
   enabled: boolean;
   operator: boolean;
   canPay: boolean;
+  plan: "starter" | "growth";
   state: "active" | "paused" | "expired";
   accessUntil: string | null;
   grace: { pausesOn: string; daysLeft: number } | null;
@@ -163,7 +166,9 @@ export function BillingPanel({ compact = false }: { compact?: boolean }) {
         <CardHeader>
           <CardTitle>{t("title")}</CardTitle>
           <CardDescription>
-            {info.enabled && info.price ? t("price", { amount: formatAmount(info.price) }) : t("description")}
+            {info.enabled && info.price
+              ? t("planPrice", { plan: t(`plans.${info.plan}`), amount: formatAmount(info.price) })
+              : t("description")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -205,7 +210,9 @@ export function BillingPanel({ compact = false }: { compact?: boolean }) {
                       >
                         {info.choices.map((c) => (
                           <option key={c.months} value={c.months}>
-                            {t("monthsOption", { count: c.months, amount: formatAmount(c.amount) })}
+                            {c.free > 0
+                              ? t("monthsOptionFree", { count: c.months, amount: formatAmount(c.amount), free: c.free })
+                              : t("monthsOption", { count: c.months, amount: formatAmount(c.amount) })}
                           </option>
                         ))}
                       </select>

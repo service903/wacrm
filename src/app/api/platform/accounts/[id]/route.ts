@@ -77,6 +77,7 @@ export async function DELETE(
  *   { action: "pause", reason?: string }
  *   { action: "resume" }
  *   { accessUntil: "YYYY-MM-DD" | null }   // end date; null = no end date
+ *   { plan: "starter" | "growth" }          // billing plan (migration 073)
  * The operator's own account can't be paused or given an end date.
  */
 export async function PATCH(
@@ -101,6 +102,7 @@ export async function PATCH(
       action?: unknown;
       reason?: unknown;
       accessUntil?: unknown;
+      plan?: unknown;
     } | null;
 
     let update: Record<string, unknown>;
@@ -109,6 +111,8 @@ export async function PATCH(
       update = { suspended_at: new Date().toISOString(), suspended_reason: reason || null };
     } else if (body?.action === 'resume') {
       update = { suspended_at: null, suspended_reason: null };
+    } else if (body?.plan === 'starter' || body?.plan === 'growth') {
+      update = { billing_plan: body.plan };
     } else if (body && 'accessUntil' in body) {
       const until = parseAccessUntil(body.accessUntil);
       if (until === undefined) {

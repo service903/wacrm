@@ -11,11 +11,15 @@ import { getCurrentAccount, toErrorResponse } from "@/lib/auth/account";
 import { graceOf } from "@/lib/auth/account-access";
 import { hasMinRole } from "@/lib/auth/roles";
 import {
+  amountFor,
   BILLING_PAYMENT_COLUMNS,
+  isBillingPlan,
   loadBillingSettings,
+  monthlyPrice,
   parseClaim,
   upiPayLink,
   MONTH_CHOICES,
+  type BillingPlan,
 } from "@/lib/billing/billing";
 import { supabaseServiceRole } from "@/lib/supabase/admin";
 
@@ -25,7 +29,7 @@ export async function GET() {
     const db = supabaseServiceRole();
     const [settings, { data: account }, { data: payments }] = await Promise.all([
       loadBillingSettings(db),
-      db.from("accounts").select("name").eq("id", accountId).maybeSingle(),
+      db.from("accounts").select("*").eq("id", accountId).maybeSingle(),
       db
         .from("billing_payments")
         .select(BILLING_PAYMENT_COLUMNS)
@@ -34,23 +38,28 @@ export async function GET() {
         .limit(24),
     ]);
     const name = (account?.name as string | undefined) ?? "";
+    const plan: BillingPlan = isBillingPlan(account?.billing_plan) ? account.billing_plan : "starter";
+    const price = settings ? monthlyPrice(settings, plan) : null;
     return NextResponse.json({
-      enabled: Boolean(settings),
+      enabled: Boolean(settings && price),
+      plan,
       operator: access.isPlatformAdmin,
       canPay: hasMinRole(role, "admin"),
       state: access.state,
       accessUntil: access.accessUntil,
       grace: graceOf(access.accessUntil),
-      price: settings?.price ?? null,
+      price,
       upiId: settings?.upiId ?? null,
       payee: settings?.payee ?? null,
-      choices: settings
-        ? MONTH_CHOICES.map((months) => ({
-            months,
-            amount: settings.price * months,
-            link: upiPayLink(settings, settings.price * months, `CRM ${name}`.trim()),
-          }))
-        : [],
+      choices:
+        settings && price
+          ? MONTH_CHOICES.map((months) => ({
+              months,
+              amount: amountFor(price, months),
+              free: months - (amountFor(price, months) / price),
+              link: upiPayLink(settings, amountFor(price, months), `CRM ${name}`.trim()),
+            }))
+          : [],
       payments: payments ?? [],
     });
   } catch (err) {
@@ -82,14 +91,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "You already have payments waiting to be checked. Legalright will confirm them soon." }, { status: 400 });
     }
 
-    const { data: account } = await db.from("accounts").select("name").eq("id", accountId).maybeSingle();
+    const { data: account } = await db.from("accounts").select("*").eq("id", accountId).maybeSingle();
+    const plan: BillingPlan = isBillingPlan(account?.billing_plan) ? account.billing_plan : "starter";
+    const price = monthlyPrice(settings, plan);
+    if (!price) return NextResponse.json({ error: "Online payment is not set up yet. Please contact Legalright." }, { status: 400 });
     const { data, error } = await db
       .from("billing_payments")
       .insert({
         account_id: accountId,
         account_name: (account?.name as string | undefined) ?? "",
+        plan,
         months: claim.months,
-        amount: settings.price * claim.months,
+        amount: amountFor(price, claim.months),
         utr: claim.utr,
         paid_on: claim.paidOn,
         note: claim.note,

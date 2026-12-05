@@ -15,6 +15,7 @@ interface Payment {
   id: string;
   account_id: string | null;
   account_name: string;
+  plan: 'starter' | 'growth';
   months: number;
   amount: number;
   utr: string;
@@ -41,6 +42,7 @@ function fmt(iso: string | null): string {
 export function BillingControls({ onChanged }: { onChanged?: () => void }) {
   const [loaded, setLoaded] = useState(false);
   const [price, setPrice] = useState('');
+  const [priceGrowth, setPriceGrowth] = useState('');
   const [upiId, setUpiId] = useState('');
   const [payee, setPayee] = useState('');
   const [pending, setPending] = useState<Payment[]>([]);
@@ -57,6 +59,7 @@ export function BillingControls({ onChanged }: { onChanged?: () => void }) {
       return;
     }
     setPrice(data.price ? String(data.price / 100) : '');
+    setPriceGrowth(data.priceGrowth ? String(data.priceGrowth / 100) : '');
     setUpiId(data.upiId ?? '');
     setPayee(data.payee ?? '');
     setPending(data.pending ?? []);
@@ -74,7 +77,12 @@ export function BillingControls({ onChanged }: { onChanged?: () => void }) {
       const res = await fetch('/api/platform/billing', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ price: price.trim() ? Number(price) : null, upiId, payee }),
+        body: JSON.stringify({
+          price: price.trim() ? Number(price) : null,
+          priceGrowth: priceGrowth.trim() ? Number(priceGrowth) : null,
+          upiId,
+          payee,
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) toast.error(data.error ?? 'Could not save.');
@@ -126,8 +134,9 @@ export function BillingControls({ onChanged }: { onChanged?: () => void }) {
         </CardTitle>
         <CardDescription>
           Customers pay the monthly fee by UPI on their Billing page and send the UPI reference. Check it in your bank
-          or UPI app, then approve it here: their plan moves forward by the months paid. 7 days after the plan ends
-          without payment, the account pauses.
+          or UPI app, then approve it here: their plan moves forward by the months paid. Paying for 12 months costs
+          10 (2 months free). Choose Starter or Growth for each customer in the list below. 7 days after the plan
+          ends without payment, the account pauses.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -135,15 +144,25 @@ export function BillingControls({ onChanged }: { onChanged?: () => void }) {
           <Loader2 className="size-4 animate-spin text-muted-foreground" />
         ) : (
           <>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="bill-price" className="text-xs">Monthly price (₹)</Label>
+                <Label htmlFor="bill-price" className="text-xs">Starter, per month (₹, what the customer pays)</Label>
                 <Input
                   id="bill-price"
                   inputMode="decimal"
                   placeholder="Empty = billing off"
                   value={price}
                   onChange={(e) => setPrice(e.target.value.replace(/[^\d.]/g, ''))}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="bill-price-growth" className="text-xs">Growth, per month (₹, what the customer pays)</Label>
+                <Input
+                  id="bill-price-growth"
+                  inputMode="decimal"
+                  placeholder="e.g. 2359"
+                  value={priceGrowth}
+                  onChange={(e) => setPriceGrowth(e.target.value.replace(/[^\d.]/g, ''))}
                 />
               </div>
               <div className="space-y-1.5">
@@ -172,7 +191,8 @@ export function BillingControls({ onChanged }: { onChanged?: () => void }) {
                     <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
                       <div className="min-w-0 flex-1 basis-64">
                         <p className="font-medium text-foreground">
-                          {p.account_name || 'Deleted account'} · ₹{formatAmount(p.amount)} for {p.months} month
+                          {p.account_name || 'Deleted account'} · {p.plan === 'growth' ? 'Growth' : 'Starter'} · ₹
+                          {formatAmount(p.amount)} for {p.months} month
                           {p.months === 1 ? '' : 's'}
                         </p>
                         <p className="text-xs text-muted-foreground">

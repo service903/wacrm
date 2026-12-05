@@ -17,6 +17,8 @@ export interface PlatformAccountRow {
   access: AccessState;
   accessUntil: string | null;
   suspendedReason: string | null;
+  /** Starter or Growth (migration 073). */
+  billingPlan: 'starter' | 'growth';
 }
 
 /**
@@ -59,6 +61,7 @@ export async function GET() {
         access: accessStateOf(a),
         accessUntil: a.access_until ?? null,
         suspendedReason: a.suspended_reason ?? null,
+        billingPlan: a.billing_plan === 'growth' ? 'growth' : 'starter',
       };
     });
 

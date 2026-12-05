@@ -7,9 +7,9 @@ import { supabaseServiceRole } from '@/lib/supabase/admin';
 /**
  * /api/platform/billing - CRM fee by UPI (migration 072, operator only).
  *
- *   GET   - { price, upiId, payee, pending: [...], recent: [...] }
- *   PATCH - { price: rupees | null, upiId, payee } billing details;
- *           price null switches billing off
+ *   GET   - { price, priceGrowth, upiId, payee, pending: [...], recent: [...] }
+ *   PATCH - { price: rupees | null, priceGrowth: rupees | null, upiId, payee };
+ *           price (Starter) null switches billing off
  */
 
 function notFound() {
@@ -37,6 +37,7 @@ export async function GET() {
     ]);
     return NextResponse.json({
       price: settings?.billing_price ?? null,
+      priceGrowth: settings?.billing_price_growth ?? null,
       upiId: settings?.billing_upi_id ?? '',
       payee: settings?.billing_payee ?? '',
       pending: pending ?? [],
@@ -54,6 +55,7 @@ export async function PATCH(request: Request) {
     const me = await requirePlatformAdmin();
     const body = (await request.json().catch(() => null)) as {
       price?: unknown;
+      priceGrowth?: unknown;
       upiId?: unknown;
       payee?: unknown;
     } | null;
@@ -65,6 +67,14 @@ export async function PATCH(request: Request) {
         return NextResponse.json({ error: 'Enter a monthly price from ₹1 to ₹10,00,000, or leave it empty.' }, { status: 400 });
       }
       price = Math.round(rupees * 100);
+    }
+    let priceGrowth: number | null = null;
+    if (body?.priceGrowth !== null && body?.priceGrowth !== undefined && body?.priceGrowth !== '') {
+      const rupees = Number(body.priceGrowth);
+      if (!Number.isFinite(rupees) || rupees < 1 || rupees > 1_000_000) {
+        return NextResponse.json({ error: 'Enter a Growth price from ₹1 to ₹10,00,000, or leave it empty.' }, { status: 400 });
+      }
+      priceGrowth = Math.round(rupees * 100);
     }
     const upiId = typeof body?.upiId === 'string' ? body.upiId.trim() : '';
     if (upiId && !UPI_ID_RE.test(upiId)) {
@@ -79,6 +89,7 @@ export async function PATCH(request: Request) {
       .from('platform_settings')
       .update({
         billing_price: price,
+        billing_price_growth: priceGrowth,
         billing_upi_id: upiId || null,
         billing_payee: payee || null,
         updated_at: new Date().toISOString(),

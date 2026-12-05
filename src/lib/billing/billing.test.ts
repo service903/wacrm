@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { addMonths, extendAccess, parseClaim, upiPayLink } from './billing'
+import { addMonths, amountFor, extendAccess, parseClaim, upiPayLink } from './billing'
 
 const NOW = Date.parse('2026-12-05T06:30:00Z') // 12:00 in India
 
@@ -44,7 +44,15 @@ describe('parseClaim', () => {
 
 describe('upiPayLink', () => {
   it('builds a UPI link with the amount in rupees', () => {
-    const link = upiPayLink({ price: 99900, upiId: 'legal@okhdfc', payee: 'Legalright' }, 299700, 'CRM Anjali Stores')
+    const link = upiPayLink({ price: 99900, priceGrowth: null, upiId: 'legal@okhdfc', payee: 'Legalright' }, 299700, 'CRM Anjali Stores')
     expect(link).toBe('upi://pay?pa=legal@okhdfc&pn=Legalright&am=2997.00&cu=INR&tn=CRM%20Anjali%20Stores')
+  })
+})
+
+describe('amountFor', () => {
+  it('charges 10 months for a year, as in the brochure', () => {
+    expect(amountFor(117900, 1)).toBe(117900)
+    expect(amountFor(117900, 6)).toBe(707400)
+    expect(amountFor(99900, 12)).toBe(999000)
   })
 })

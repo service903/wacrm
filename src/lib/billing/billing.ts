@@ -14,17 +14,42 @@ import { GRACE_DAYS } from "@/lib/auth/account-access";
 export const MONTH_CHOICES = [1, 3, 6, 12] as const;
 const DAY_MS = 86_400_000;
 
+export type BillingPlan = "starter" | "growth";
+export const BILLING_PLANS: readonly BillingPlan[] = ["starter", "growth"];
+export const PLAN_NAMES: Record<BillingPlan, string> = { starter: "Starter", growth: "Growth" };
+
+export function isBillingPlan(v: unknown): v is BillingPlan {
+  return v === "starter" || v === "growth";
+}
+
 export interface BillingSettings {
-  /** Monthly price in paise. */
+  /** Starter monthly price in paise. */
   price: number;
+  /** Growth monthly price in paise; null until the operator sets it. */
+  priceGrowth: number | null;
   upiId: string;
   payee: string;
+}
+
+/** Monthly price of a plan, or null when that plan has no price yet. */
+export function monthlyPrice(s: BillingSettings, plan: BillingPlan): number | null {
+  return plan === "growth" ? s.priceGrowth : s.price;
+}
+
+/** Months charged for a period: a year costs 10 months (2 months free). */
+export function billedMonths(months: number): number {
+  return months === 12 ? 10 : months;
+}
+
+export function amountFor(monthly: number, months: number): number {
+  return monthly * billedMonths(months);
 }
 
 export interface BillingPaymentRow {
   id: string;
   account_id: string | null;
   account_name: string;
+  plan: BillingPlan;
   months: number;
   amount: number;
   utr: string;
@@ -39,7 +64,7 @@ export interface BillingPaymentRow {
 }
 
 export const BILLING_PAYMENT_COLUMNS =
-  "id, account_id, account_name, months, amount, utr, paid_on, status, note, review_note, period_start, period_end, reviewed_at, created_at";
+  "id, account_id, account_name, plan, months, amount, utr, paid_on, status, note, review_note, period_start, period_end, reviewed_at, created_at";
 
 export const UPI_ID_RE = /^[A-Za-z0-9._-]{2,256}@[A-Za-z0-9.-]{2,64}$/;
 
@@ -50,7 +75,8 @@ export async function loadBillingSettings(db: SupabaseClient): Promise<BillingSe
   const upiId = typeof data?.billing_upi_id === "string" ? data.billing_upi_id : "";
   if (!Number.isInteger(price) || price <= 0 || !UPI_ID_RE.test(upiId)) return null;
   const payee = typeof data?.billing_payee === "string" && data.billing_payee.trim() ? data.billing_payee.trim() : "Legalright";
-  return { price, upiId, payee };
+  const growth = Number(data?.billing_price_growth);
+  return { price, priceGrowth: Number.isInteger(growth) && growth > 0 ? growth : null, upiId, payee };
 }
 
 /** The link UPI apps open: pay this ID this amount with this note. */

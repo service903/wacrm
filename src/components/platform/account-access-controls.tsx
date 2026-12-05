@@ -57,12 +57,14 @@ export function AccountAccessControls({
   accountName,
   state,
   accessUntil,
+  billingPlan = 'starter',
   onChanged,
 }: {
   accountId: string;
   accountName: string;
   state: AccessState;
   accessUntil: string | null;
+  billingPlan?: 'starter' | 'growth';
   onChanged: () => Promise<void> | void;
 }) {
   const [date, setDate] = useState(toDateInput(accessUntil));
@@ -92,6 +94,18 @@ export function AccountAccessControls({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
+      <select
+        aria-label={`Plan for ${accountName}`}
+        className="h-8 rounded-lg border border-input bg-transparent px-2 text-sm text-foreground dark:bg-input/30"
+        value={billingPlan}
+        disabled={busy}
+        onChange={(e) =>
+          void send({ plan: e.target.value }, `${accountName} is on ${e.target.value === 'growth' ? 'Growth' : 'Starter'} now.`)
+        }
+      >
+        <option value="starter">Starter plan</option>
+        <option value="growth">Growth plan</option>
+      </select>
       <Button
         variant="outline"
         size="sm"
