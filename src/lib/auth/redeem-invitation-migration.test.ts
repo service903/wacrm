@@ -31,6 +31,11 @@ const tablesWithoutDomainData = new Set([
   // Migration 072. CRM fee payments to the operator are kept (SET NULL)
   // when an account goes, so they never block or vanish with one.
   "billing_payments",
+  // Migration 075. A connected shop is a setting (like facebook_pages),
+  // and its event log only records what was sent; every message sent
+  // comes with a contact, which the contacts check covers.
+  "store_connections",
+  "store_events",
 ]);
 
 function accountScopedTables(): Set<string> {

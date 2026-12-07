@@ -8,6 +8,7 @@ import {
   resumePendingExecution,
 } from '@/lib/automations/engine'
 import type { AutomationContext } from '@/lib/automations/engine'
+import { sendDueCartReminders } from '@/lib/stores/process'
 
 /**
  * Drain due `automation_pending_executions` rows. Meant to be hit
@@ -40,6 +41,12 @@ export async function GET(request: Request) {
   // status and explains the outcome on the log.
   const expired = await expireAwaitingReplies()
   const requeued = await requeueStalledExecutions()
+  // Online store abandoned cart reminders whose wait is over (migration
+  // 075). Rides on this job so no extra schedule has to be set up.
+  const cartReminders = await sendDueCartReminders().catch((err) => {
+    console.error('[stores] cart reminders failed:', err)
+    return 0
+  })
 
   const admin = supabaseAdmin()
   const { data: due, error } = await admin
@@ -51,7 +58,7 @@ export async function GET(request: Request) {
     .limit(50)
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  if (!due || due.length === 0) return NextResponse.json({ processed: 0, expired, requeued })
+  if (!due || due.length === 0) return NextResponse.json({ processed: 0, expired, requeued, cartReminders })
 
   let processed = 0
   for (const row of due) {
@@ -75,5 +82,5 @@ export async function GET(request: Request) {
     processed++
   }
 
-  return NextResponse.json({ processed, expired, requeued })
+  return NextResponse.json({ processed, expired, requeued, cartReminders })
 }
