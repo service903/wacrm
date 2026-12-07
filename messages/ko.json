@@ -3720,7 +3720,35 @@
       "madeAndSent": "Invoice {number} made and sent.",
       "madeNotSent": "Invoice {number} made, but not sent: {error}"
     },
-    "chatWith": "WhatsApp으로 {name}님과 채팅"
+    "chatWith": "WhatsApp으로 {name}님과 채팅",
+    "tally": {
+      "button": "Tally로 내보내기",
+      "title": "Tally로 내보내기",
+      "description": "GST 송장은 TallyPrime의 판매(Sales) 전표로, 결제는 입금(Receipt) 전표로 들어갑니다. 고객은 GSTIN과 주 정보와 함께 Sundry Debtors 아래 원장으로 들어갑니다.",
+      "from": "시작일",
+      "to": "종료일",
+      "badRange": "종료일보다 이른 시작일을 선택하세요.",
+      "ledgersTitle": "Tally의 원장 이름",
+      "ledgersHint": "전표는 이 원장들을 사용합니다. Tally 회사의 이름과 같게 바꾸세요. CRM은 이 컴퓨터에서 이름을 기억합니다.",
+      "ledger": {
+        "sales": "판매 원장",
+        "cgst": "CGST 원장",
+        "sgst": "SGST 원장",
+        "igst": "IGST 원장",
+        "receipt": "결제가 들어가는 원장(은행, UPI 또는 현금)",
+        "customerGroup": "고객 그룹"
+      },
+      "createLedgers": "이 원장이 Tally에 아직 없으면 함께 만듭니다(세금 원장은 GST Central, State, Integrated Tax로).",
+      "step1Title": "1. 고객",
+      "step1Body": "TallyPrime에서 회사를 열고 Alt+O(Import) > Masters를 누른 다음 이 파일을 선택하세요. 이미 있는 원장을 어떻게 할지 물으면 Ignore duplicates를 선택하세요.",
+      "downloadMasters": "고객 파일 다운로드",
+      "step2Title": "2. 송장과 결제",
+      "step2Body": "그다음 Alt+O(Import) > Transactions를 누르고 이 파일을 선택하세요. Tally가 가져온 전표 수를 보여줍니다.",
+      "downloadVouchers": "전표 파일 다운로드",
+      "onceWarning": "각 기간은 한 번만 가져오세요. 같은 전표를 다시 가져오면 Tally에 두 번 들어갑니다. 매달 초에 지난달을 내보내는 습관이 좋습니다. 취소된 송장은 제외됩니다.",
+      "downloaded": "다운로드 준비 완료. 다운로드 폴더를 확인하세요.",
+      "failed": "Tally 파일을 만들 수 없습니다: {reason}"
+    }
   },
   "Quotations": {
     "title": "Quotations",

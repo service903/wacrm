@@ -3720,7 +3720,35 @@
       "madeAndSent": "Invoice {number} made and sent.",
       "madeNotSent": "Invoice {number} made, but not sent: {error}"
     },
-    "chatWith": "Chatear con {name} por WhatsApp"
+    "chatWith": "Chatear con {name} por WhatsApp",
+    "tally": {
+      "button": "Exportar a Tally",
+      "title": "Exportar a Tally",
+      "description": "Tus facturas GST pasan a ser comprobantes de Ventas y sus pagos, comprobantes de Recibo en TallyPrime. Los clientes llegan como cuentas en Sundry Debtors, con GSTIN y estado.",
+      "from": "Desde",
+      "to": "Hasta",
+      "badRange": "Elige una fecha de inicio anterior a la fecha final.",
+      "ledgersTitle": "Nombres de cuentas en tu Tally",
+      "ledgersHint": "Los comprobantes usan estas cuentas. Cámbialas para que coincidan con los nombres de tu empresa en Tally. El CRM las recuerda en este equipo.",
+      "ledger": {
+        "sales": "Cuenta de ventas",
+        "cgst": "Cuenta CGST",
+        "sgst": "Cuenta SGST",
+        "igst": "Cuenta IGST",
+        "receipt": "Cuenta donde entran los pagos (banco, UPI o efectivo)",
+        "customerGroup": "Grupo para clientes"
+      },
+      "createLedgers": "Crear también estas cuentas en Tally si aún no existen (las de impuestos como GST Central, State e Integrated Tax).",
+      "step1Title": "1. Clientes",
+      "step1Body": "En TallyPrime, abre tu empresa, pulsa Alt+O (Import) > Masters y elige este archivo. Si Tally pregunta qué hacer con las cuentas que ya existen, elige Ignore duplicates.",
+      "downloadMasters": "Descargar archivo de clientes",
+      "step2Title": "2. Facturas y pagos",
+      "step2Body": "Luego pulsa Alt+O (Import) > Transactions y elige este archivo. Tally muestra cuántos comprobantes importó.",
+      "downloadVouchers": "Descargar archivo de comprobantes",
+      "onceWarning": "Importa cada periodo solo una vez. Si importas los mismos comprobantes otra vez, quedan duplicados en Tally. Una buena costumbre es exportar el mes anterior al inicio de cada mes. Las facturas canceladas no se incluyen.",
+      "downloaded": "Descarga lista. Revisa tu carpeta de Descargas.",
+      "failed": "No se pudo crear el archivo de Tally: {reason}"
+    }
   },
   "Quotations": {
     "title": "Quotations",

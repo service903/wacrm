@@ -23,6 +23,7 @@ import { formatAmount } from "@/lib/invoices/gst";
 import { cn } from "@/lib/utils";
 
 import { NewInvoiceDialog } from "./new-invoice-dialog";
+import { TallyExportDialog } from "./tally-export-dialog";
 
 interface Invoice {
   id: string;
@@ -58,6 +59,7 @@ export function InvoicesManager() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [newOpen, setNewOpen] = useState(false);
+  const [tallyOpen, setTallyOpen] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const params = useCallback(() => {
@@ -141,6 +143,10 @@ export function InvoicesManager() {
           >
             <Download className="h-4 w-4" />
             {t("export")}
+          </Button>
+          <Button variant="outline" onClick={() => setTallyOpen(true)}>
+            <FileText className="h-4 w-4" />
+            {t("tally.button")}
           </Button>
           <GatedButton canAct={canAct} gateReason={tGate("reasons.sendMessages")} onClick={() => setNewOpen(true)}>
             <Plus className="h-4 w-4" />
@@ -283,6 +289,7 @@ export function InvoicesManager() {
         </div>
       )}
 
+      <TallyExportDialog open={tallyOpen} onOpenChange={setTallyOpen} />
       <NewInvoiceDialog open={newOpen} onOpenChange={setNewOpen} onCreated={load} />
     </div>
   );

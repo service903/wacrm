@@ -3720,7 +3720,35 @@
       "madeAndSent": "Invoice {number} made and sent.",
       "madeNotSent": "Invoice {number} made, but not sent: {error}"
     },
-    "chatWith": "Chat with {name} on WhatsApp"
+    "chatWith": "Chat with {name} on WhatsApp",
+    "tally": {
+      "button": "Export to Tally",
+      "title": "Export to Tally",
+      "description": "Your GST invoices become Sales vouchers and their payments become Receipts in TallyPrime. Customers come in as ledgers under Sundry Debtors, with GSTIN and state.",
+      "from": "From",
+      "to": "To",
+      "badRange": "Choose a start date before the end date.",
+      "ledgersTitle": "Ledger names in your Tally",
+      "ledgersHint": "The vouchers use these ledgers. Change them to match the names in your Tally company. The CRM remembers them on this computer.",
+      "ledger": {
+        "sales": "Sales ledger",
+        "cgst": "CGST ledger",
+        "sgst": "SGST ledger",
+        "igst": "IGST ledger",
+        "receipt": "Ledger payments go to (bank, UPI or cash)",
+        "customerGroup": "Group for customers"
+      },
+      "createLedgers": "Also create these ledgers in Tally if they do not exist yet (tax ledgers as GST Central, State and Integrated Tax).",
+      "step1Title": "1. Customers",
+      "step1Body": "In TallyPrime, open your company, press Alt+O (Import) > Masters and choose this file. If Tally asks what to do with ledgers that already exist, choose Ignore duplicates.",
+      "downloadMasters": "Download customers file",
+      "step2Title": "2. Invoices and payments",
+      "step2Body": "Then press Alt+O (Import) > Transactions and choose this file. Tally shows how many vouchers it imported.",
+      "downloadVouchers": "Download vouchers file",
+      "onceWarning": "Import each period only once. Importing the same vouchers again adds them twice in Tally. A good habit is to export last month at the start of each month. Cancelled invoices are left out.",
+      "downloaded": "Download ready. Check your Downloads folder.",
+      "failed": "Could not make the Tally file: {reason}"
+    }
   },
   "Quotations": {
     "title": "Quotations",

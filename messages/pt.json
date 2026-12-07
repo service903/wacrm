@@ -3720,7 +3720,35 @@
       "madeAndSent": "Invoice {number} made and sent.",
       "madeNotSent": "Invoice {number} made, but not sent: {error}"
     },
-    "chatWith": "Conversar com {name} no WhatsApp"
+    "chatWith": "Conversar com {name} no WhatsApp",
+    "tally": {
+      "button": "Exportar para o Tally",
+      "title": "Exportar para o Tally",
+      "description": "Suas faturas GST viram lançamentos de Vendas e os pagamentos viram Recebimentos no TallyPrime. Os clientes entram como contas em Sundry Debtors, com GSTIN e estado.",
+      "from": "De",
+      "to": "Até",
+      "badRange": "Escolha uma data inicial anterior à data final.",
+      "ledgersTitle": "Nomes das contas no seu Tally",
+      "ledgersHint": "Os lançamentos usam estas contas. Altere para os nomes da sua empresa no Tally. O CRM lembra deles neste computador.",
+      "ledger": {
+        "sales": "Conta de vendas",
+        "cgst": "Conta CGST",
+        "sgst": "Conta SGST",
+        "igst": "Conta IGST",
+        "receipt": "Conta que recebe os pagamentos (banco, UPI ou dinheiro)",
+        "customerGroup": "Grupo dos clientes"
+      },
+      "createLedgers": "Criar também estas contas no Tally se ainda não existirem (as de impostos como GST Central, State e Integrated Tax).",
+      "step1Title": "1. Clientes",
+      "step1Body": "No TallyPrime, abra sua empresa, pressione Alt+O (Import) > Masters e escolha este arquivo. Se o Tally perguntar o que fazer com contas que já existem, escolha Ignore duplicates.",
+      "downloadMasters": "Baixar arquivo de clientes",
+      "step2Title": "2. Faturas e pagamentos",
+      "step2Body": "Depois pressione Alt+O (Import) > Transactions e escolha este arquivo. O Tally mostra quantos lançamentos importou.",
+      "downloadVouchers": "Baixar arquivo de lançamentos",
+      "onceWarning": "Importe cada período apenas uma vez. Importar os mesmos lançamentos de novo os duplica no Tally. Um bom hábito é exportar o mês anterior no início de cada mês. Faturas canceladas ficam de fora.",
+      "downloaded": "Download pronto. Confira sua pasta de Downloads.",
+      "failed": "Não foi possível criar o arquivo do Tally: {reason}"
+    }
   },
   "Quotations": {
     "title": "Quotations",
