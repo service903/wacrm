@@ -26,6 +26,29 @@ export interface AudienceConfig {
   excludeTagIds?: string[];
 }
 
+/**
+ * Tags that mean "do not message me" - the STOP automation's
+ * "opted-out" tag and the usual variants. The broadcast audience step
+ * excludes these by default; the user can still click one to include it.
+ */
+const OPT_OUT_TAG_KEYS = new Set([
+  'optedout',
+  'optout',
+  'unsubscribed',
+  'unsubscribe',
+  'dnd',
+  'donotdisturb',
+  'donotcontact',
+  'donotmessage',
+  'stop',
+  'stopped',
+]);
+
+export function isOptOutTagName(name: string | null | undefined): boolean {
+  if (!name) return false;
+  return OPT_OUT_TAG_KEYS.has(name.toLowerCase().replace(/[^a-z]/g, ''));
+}
+
 async function withContext<T>(label: string, run: () => Promise<T>): Promise<T> {
   try {
     return await run();

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { countAudience } from '@/lib/broadcast-audience';
+import { countAudience, isOptOutTagName } from '@/lib/broadcast-audience';
 import { parseBroadcastCsv } from '@/lib/broadcast-csv';
 import { CustomField, Tag } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -121,6 +121,19 @@ export function Step2SelectAudience({
     }
     fetchTags();
   }, []);
+
+  // People who said STOP carry an opt-out tag. Exclude those tags by
+  // default, once: `excludeTagIds` stays undefined until the exclude
+  // list is first set, so a tag the user clicks back in stays included.
+  useEffect(() => {
+    if (audience.excludeTagIds !== undefined || tags.length === 0) return;
+    const optOutIds = tags.filter((tag) => isOptOutTagName(tag.name)).map((tag) => tag.id);
+    if (optOutIds.length > 0) onUpdate({ ...audience, excludeTagIds: optOutIds });
+  }, [tags, audience, onUpdate]);
+
+  const excludedOptOutNames = tags
+    .filter((tag) => isOptOutTagName(tag.name) && audience.excludeTagIds?.includes(tag.id))
+    .map((tag) => tag.name);
 
   // Lazy-load custom fields only when that audience type is active.
   useEffect(() => {
@@ -470,6 +483,11 @@ export function Step2SelectAudience({
               );
             })}
           </div>
+        )}
+        {excludedOptOutNames.length > 0 && (
+          <p className="mt-3 text-xs text-muted-foreground">
+            {t('selectAudience.optOutExcluded', { tags: excludedOptOutNames.join(', ') })}
+          </p>
         )}
       </div>
 

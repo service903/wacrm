@@ -1094,7 +1094,8 @@
         "audienceSummary": "Resumo do público",
         "calculating": "Calculando…",
         "estimatedRecipients": "destinatários estimados",
-        "selectTypeForEstimate": "Selecione um tipo de público para ver a estimativa."
+        "selectTypeForEstimate": "Selecione um tipo de público para ver a estimativa.",
+        "optOutExcluded": "Os contatos com a etiqueta {tags} ficam de fora automaticamente, porque pediram para não receber mensagens. Enviar para eles pode baixar a classificação de qualidade do seu número."
       },
       "personalize": {
         "title": "Personalizar variáveis",

@@ -1094,7 +1094,8 @@
         "audienceSummary": "대상 요약",
         "calculating": "계산 중…",
         "estimatedRecipients": "예상 수신자",
-        "selectTypeForEstimate": "예상치를 보려면 대상 유형을 선택하세요."
+        "selectTypeForEstimate": "예상치를 보려면 대상 유형을 선택하세요.",
+        "optOutExcluded": "{tags} 태그가 있는 연락처는 메시지를 받지 않겠다고 요청했으므로 자동으로 제외됩니다. 이들에게 보내면 번호의 품질 등급이 낮아질 수 있습니다."
       },
       "personalize": {
         "title": "변수 개인화",

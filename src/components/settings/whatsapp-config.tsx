@@ -141,8 +141,12 @@ export function WhatsAppConfig() {
       ? `${window.location.origin}/api/whatsapp/webhook`
       : '';
 
-  const fetchConfig = useCallback(async (acctId: string) => {
-    setLoading(true);
+  // `afterVerify`: the reload that follows Verify with Meta. It keeps
+  // the checks list just shown and skips the full-page spinner, so the
+  // result stays on screen instead of vanishing in a reload.
+  const fetchConfig = useCallback(async (acctId: string, opts?: { afterVerify?: boolean }) => {
+    const afterVerify = opts?.afterVerify === true;
+    if (!afterVerify) setLoading(true);
     try {
       // Load form values from Supabase (shows what's in DB).
       // Switched from `user_id` (which would only match the row's
@@ -187,7 +191,7 @@ export function WhatsAppConfig() {
         setMirrorMedia(true);
       }
       // Clear any stale probe result when reloading the row.
-      setRegistrationProbe(null);
+      if (!afterVerify) setRegistrationProbe(null);
 
       // Then verify health via the API (decrypts token + pings Meta)
       if (data) {
@@ -223,7 +227,7 @@ export function WhatsAppConfig() {
       console.error('fetchConfig error:', err);
       toast.error(t('loadFailed'));
     } finally {
-      setLoading(false);
+      if (!afterVerify) setLoading(false);
     }
   }, [supabase, t]);
 
@@ -440,7 +444,7 @@ export function WhatsAppConfig() {
           { duration: 8000 },
         );
       }
-      if (accountId) await fetchConfig(accountId);
+      if (accountId) await fetchConfig(accountId, { afterVerify: true });
     } catch (err) {
       console.error('verify-registration failed:', err);
       toast.error(t('verifyEndpointUnreachable'));

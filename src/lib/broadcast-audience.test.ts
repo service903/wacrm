@@ -380,3 +380,15 @@ describe('countAudience', () => {
     expect(await countAudience(db, { type: 'csv' })).toBeNull();
   });
 });
+
+describe('isOptOutTagName', () => {
+  it('recognises the usual opt-out tag names', async () => {
+    const { isOptOutTagName } = await import('./broadcast-audience');
+    for (const name of ['opted-out', 'Opted out', 'opt_out', 'OptOut', 'Unsubscribed', 'DND', 'Do not contact', 'STOP']) {
+      expect(isOptOutTagName(name)).toBe(true);
+    }
+    for (const name of ['VIP', 'Shopify customer', 'stopper', '', null]) {
+      expect(isOptOutTagName(name)).toBe(false);
+    }
+  });
+});
