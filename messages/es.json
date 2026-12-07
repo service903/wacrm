@@ -1156,6 +1156,24 @@
         "language": "Idioma",
         "confirmTitle": "Confirmar difusión",
         "confirmDesc": "Estás a punto de enviar esta difusión a <b>{count, number}</b> {count, plural, =1 {contacto} other {contactos}} con la plantilla <b>{template}</b>. Esta acción no se puede deshacer."
+      },
+      "cost": {
+        "loading": "Calculando el costo...",
+        "title": "Costo estimado de Meta",
+        "subtitle": "{count, plural, =1 {1 mensaje} other {{count, number} mensajes}} al precio de {category}",
+        "category": {
+          "marketing": "marketing",
+          "utility": "utilidad"
+        },
+        "overseasWarning": "{count, plural, =1 {1 número está} other {{count, number} números están}} fuera de India y suman {amount} ({share}%) de este costo. Los mensajes al extranjero cuestan mucho más. Considera enviarlos en una difusión aparte, o déjalos fuera con una etiqueta de exclusión.",
+        "country": "País",
+        "messages": "Mensajes",
+        "perMessage": "Por mensaje",
+        "cost": "Costo",
+        "unknownCountry": "País desconocido",
+        "otherCountries": "{count, plural, =1 {1 país más} other {{count} países más}}",
+        "footnote": "Estimación con los precios de Meta del {date}. Meta solo cobra los mensajes entregados, así que la factura real suele ser algo menor. Los precios fuera de India se convierten desde dólares estadounidenses.",
+        "confirmCost": "Costo estimado de Meta: <b>{amount}</b>."
       }
     },
     "sending": {

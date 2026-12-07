@@ -1156,6 +1156,24 @@
         "language": "Language",
         "confirmTitle": "Confirm Broadcast",
         "confirmDesc": "You are about to send this broadcast to <b>{count, number}</b> {count, plural, =1 {contact} other {contacts}} using the <b>{template}</b> template. This action cannot be undone."
+      },
+      "cost": {
+        "loading": "Working out the cost...",
+        "title": "Estimated Meta cost",
+        "subtitle": "{count, plural, =1 {1 message} other {{count, number} messages}} at the {category} price",
+        "category": {
+          "marketing": "marketing",
+          "utility": "utility"
+        },
+        "overseasWarning": "{count, plural, =1 {1 number is} other {{count, number} numbers are}} outside India and make up {amount} ({share}%) of this cost. Messages abroad cost much more. Think about sending them as a separate broadcast, or leave them out with an exclude tag.",
+        "country": "Country",
+        "messages": "Messages",
+        "perMessage": "Per message",
+        "cost": "Cost",
+        "unknownCountry": "Unknown country",
+        "otherCountries": "{count, plural, =1 {1 other country} other {{count} other countries}}",
+        "footnote": "An estimate from Meta's prices of {date}. Meta charges only for delivered messages, so the real bill is usually a little lower. Prices outside India are converted from US dollars.",
+        "confirmCost": "Estimated Meta cost: <b>{amount}</b>."
       }
     },
     "sending": {

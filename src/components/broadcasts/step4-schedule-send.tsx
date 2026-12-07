@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { countAudience, type AudienceConfig } from '@/lib/broadcast-audience';
+import { countAudience, resolveAudienceContacts, type AudienceConfig } from '@/lib/broadcast-audience';
+import { estimateBroadcastCost, formatRupees, type CostEstimate } from '@/lib/broadcast-cost';
+import { CostEstimateCard } from '@/components/broadcasts/cost-estimate';
 import { createClient } from '@/lib/supabase/client';
 import { MessageTemplate } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -60,6 +62,34 @@ export function Step4ScheduleSend({
 
     calculateReach();
   }, [audience]);
+
+  const [estimate, setEstimate] = useState<CostEstimate | null>(null);
+  const [loadingCost, setLoadingCost] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function calculateCost() {
+      setLoadingCost(true);
+      try {
+        // CSV rows are priced from the file itself; everything else from
+        // the same contact list the send will use.
+        const phones =
+          audience.type === 'csv'
+            ? (audience.csvContacts ?? []).map((row) => row.phone)
+            : (await resolveAudienceContacts(createClient(), audience, async () => [])).map((c) => c.phone);
+        if (!cancelled) setEstimate(estimateBroadcastCost(phones, template.category));
+      } catch {
+        if (!cancelled) setEstimate(null);
+      } finally {
+        if (!cancelled) setLoadingCost(false);
+      }
+    }
+
+    calculateCost();
+    return () => {
+      cancelled = true;
+    };
+  }, [audience, template.category]);
 
   const audienceLabel =
     audience.type === 'all'
@@ -121,6 +151,8 @@ export function Step4ScheduleSend({
           </div>
         </div>
       </div>
+
+      <CostEstimateCard estimate={estimate} loading={loadingCost} />
 
       {/* Processing overlay */}
       {isProcessing && (
@@ -188,6 +220,16 @@ export function Step4ScheduleSend({
                     <span className="font-medium text-popover-foreground">{chunks}</span>
                   ),
                 })}
+                {estimate && estimate.count > 0 && (
+                  <span className="mt-2 block">
+                    {t.rich('cost.confirmCost', {
+                      amount: formatRupees(estimate.total),
+                      b: (chunks) => (
+                        <span className="font-medium text-popover-foreground">{chunks}</span>
+                      ),
+                    })}
+                  </span>
+                )}
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
