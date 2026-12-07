@@ -256,11 +256,22 @@ export function Step3Personalize({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-semibold text-foreground">{t('personalize.title')}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t('personalize.subtitle')}
-        </p>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold text-foreground">{t('personalize.title')}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t('personalize.subtitle')}
+          </p>
+        </div>
+        {/* A second Next at the top, so long lists need no scrolling. */}
+        <Button
+          onClick={onNext}
+          disabled={unmappedKeys.length > 0 || headerMediaError !== null}
+          className="shrink-0 bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+        >
+          {t('next')}
+          <ArrowRight className="h-4 w-4" />
+        </Button>
       </div>
 
       {mediaHeaderType && (

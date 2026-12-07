@@ -83,11 +83,22 @@ export function Step1ChooseTemplate({ selectedTemplate, onSelect, onNext, onBack
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-semibold text-foreground">{t('chooseTemplate.title')}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t('chooseTemplate.subtitle')}
-        </p>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold text-foreground">{t('chooseTemplate.title')}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t('chooseTemplate.subtitle')}
+          </p>
+        </div>
+        {/* A second Next at the top, so long lists need no scrolling. */}
+        <Button
+          onClick={onNext}
+          disabled={!selectedTemplate}
+          className="shrink-0 bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+        >
+          {t('next')}
+          <ArrowRight className="h-4 w-4" />
+        </Button>
       </div>
 
       {templates.length === 0 ? (

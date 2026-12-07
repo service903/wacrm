@@ -242,11 +242,22 @@ export function Step2SelectAudience({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-semibold text-foreground">{t('selectAudience.title')}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t('selectAudience.subtitle')}
-        </p>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold text-foreground">{t('selectAudience.title')}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t('selectAudience.subtitle')}
+          </p>
+        </div>
+        {/* A second Next at the top, so long lists need no scrolling. */}
+        <Button
+          onClick={onNext}
+          disabled={!isValid}
+          className="shrink-0 bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+        >
+          {t('next')}
+          <ArrowRight className="h-4 w-4" />
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
