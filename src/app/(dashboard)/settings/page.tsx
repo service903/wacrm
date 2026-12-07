@@ -24,6 +24,7 @@ import { GoogleSheetsSettings } from '@/components/settings/google-sheets-settin
 import { FacebookLeadsSettings } from '@/components/settings/facebook-leads-settings';
 import { PaymentsSettings } from '@/components/settings/payments-settings';
 import { StoreSettings } from '@/components/settings/store-settings';
+import { DataExportSettings } from '@/components/settings/data-export-settings';
 import { InvoiceSettings } from '@/components/settings/invoice-settings';
 import { CallsSettings } from '@/components/settings/calls-settings';
 import { ChatWidgetSettings } from '@/components/settings/chat-widget-settings';
@@ -98,6 +99,7 @@ function SettingsPageInner() {
     calls: <CallsSettings />,
     'website-qr': <ChatWidgetSettings />,
     api: <ApiKeysSettings />,
+    'data-export': <DataExportSettings />,
     billing: <BillingPanel />,
   };
 

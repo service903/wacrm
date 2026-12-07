@@ -41,6 +41,7 @@ import {
   Search,
   Plus,
   Upload,
+  Download,
   MoreHorizontal,
   Pencil,
   Trash2,
@@ -56,6 +57,7 @@ import {
 import { ContactForm } from '@/components/contacts/contact-form';
 import { ContactDetailView } from '@/components/contacts/contact-detail-view';
 import { ImportModal } from '@/components/contacts/import-modal';
+import { downloadExport } from '@/lib/export/download';
 import { CustomFieldsManager } from '@/components/contacts/custom-fields-manager';
 import { useCan } from '@/hooks/use-can';
 import { GatedButton } from '@/components/ui/gated-button';
@@ -422,6 +424,18 @@ export default function ContactsPage() {
     setPage(0);
   }
 
+  const [exporting, setExporting] = useState(false);
+  async function handleExport() {
+    setExporting(true);
+    try {
+      await downloadExport('/api/contacts/export', 'contacts.csv');
+    } catch (err) {
+      toast.error(t('exportFailed', { reason: err instanceof Error ? err.message : String(err) }));
+    } finally {
+      setExporting(false);
+    }
+  }
+
   function clearTagFilters() {
     setSelectedTagIds([]);
     setPage(0);
@@ -446,6 +460,17 @@ export default function ContactsPage() {
             >
               <SlidersHorizontal className="size-4" />
               {t('customFieldsBtn')}
+            </Button>
+          )}
+          {canEditSettings && (
+            <Button
+              variant="outline"
+              onClick={handleExport}
+              disabled={exporting || totalCount === 0}
+              className="border-border text-muted-foreground hover:bg-muted"
+            >
+              {exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
+              {t('exportBtn')}
             </Button>
           )}
           <GatedButton

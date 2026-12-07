@@ -645,7 +645,9 @@
       "filterByTag": "Filter by {name}",
       "removeTagFilter": "Remove {name} filter",
       "selectContact": "Select {name}",
-      "chatWith": "Chat with {name} on WhatsApp"
+      "chatWith": "Chat with {name} on WhatsApp",
+      "exportBtn": "Export",
+      "exportFailed": "Could not export contacts: {reason}"
     },
     "form": {
       "addTitle": "Add Contact",
@@ -2097,6 +2099,7 @@
       "invoices": "Invoices",
       "calls": "Voice calls",
       "website-qr": "Website & QR",
+      "data-export": "Export data",
       "billing": "Billing"
     },
     "groups": {
@@ -3941,5 +3944,29 @@
     "status_failed": "Failed",
     "dueAt": "Due at {time}",
     "openChat": "Open chat"
+  },
+  "DataExport": {
+    "title": "Export your data",
+    "description": "Download a copy of your CRM data to keep, to open in Excel or Google Sheets, or to move to another system.",
+    "adminOnly": "Only owners and admins can export data. Ask an admin of this account.",
+    "allTitle": "All data",
+    "allBody": "One ZIP file with a spreadsheet for each kind of record, plus a README that explains the files.",
+    "allButton": "Download all data",
+    "contactsTitle": "Contacts only",
+    "contactsBody": "One spreadsheet of contacts with their tags and custom fields. It can be imported again in Contacts > Import.",
+    "contactsButton": "Download contacts",
+    "preparing": "Preparing...",
+    "downloaded": "Download ready. Check your Downloads folder.",
+    "failed": "Could not prepare the download: {reason}",
+    "includedTitle": "What the full download includes",
+    "included": {
+      "contacts": "Contacts, tags, custom fields and notes",
+      "chats": "WhatsApp chats and every message",
+      "deals": "Pipelines, stages and deals",
+      "documents": "Quotations, GST invoices, payments and catalog items",
+      "forms": "Forms and the answers customers sent",
+      "other": "Broadcasts, templates, calls, ad leads and online store order messages"
+    },
+    "privacyNote": "These files hold your customers' personal details. Keep them somewhere safe, and do not share them by email or chat. Files customers sent (photos, documents) are not in the download; they stay in the CRM."
   }
 }

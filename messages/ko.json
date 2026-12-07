@@ -645,7 +645,9 @@
       "filterByTag": "{name}(으)로 필터링",
       "removeTagFilter": "{name} 필터 제거",
       "selectContact": "{name} 선택",
-      "chatWith": "WhatsApp으로 {name}님과 채팅"
+      "chatWith": "WhatsApp으로 {name}님과 채팅",
+      "exportBtn": "내보내기",
+      "exportFailed": "연락처를 내보낼 수 없습니다: {reason}"
     },
     "form": {
       "addTitle": "연락처 추가",
@@ -2097,6 +2099,7 @@
       "invoices": "Invoices",
       "calls": "Voice calls",
       "website-qr": "Website & QR",
+      "data-export": "데이터 내보내기",
       "billing": "Billing"
     },
     "groups": {
@@ -3941,5 +3944,29 @@
     "status_failed": "실패",
     "dueAt": "{time} 예정",
     "openChat": "채팅 열기"
+  },
+  "DataExport": {
+    "title": "데이터 내보내기",
+    "description": "CRM 데이터 사본을 내려받아 보관하거나, Excel 또는 Google Sheets에서 열거나, 다른 시스템으로 옮길 수 있습니다.",
+    "adminOnly": "소유자와 관리자만 데이터를 내보낼 수 있습니다. 이 계정의 관리자에게 요청하세요.",
+    "allTitle": "전체 데이터",
+    "allBody": "기록 종류별 스프레드시트와 파일 설명(README)이 담긴 ZIP 파일 하나입니다.",
+    "allButton": "전체 데이터 다운로드",
+    "contactsTitle": "연락처만",
+    "contactsBody": "태그와 사용자 정의 필드가 포함된 연락처 스프레드시트입니다. 연락처 > 가져오기에서 다시 가져올 수 있습니다.",
+    "contactsButton": "연락처 다운로드",
+    "preparing": "준비 중...",
+    "downloaded": "다운로드 준비 완료. 다운로드 폴더를 확인하세요.",
+    "failed": "다운로드를 준비할 수 없습니다: {reason}",
+    "includedTitle": "전체 다운로드에 포함되는 항목",
+    "included": {
+      "contacts": "연락처, 태그, 사용자 정의 필드, 메모",
+      "chats": "WhatsApp 채팅과 모든 메시지",
+      "deals": "파이프라인, 단계, 거래",
+      "documents": "견적서, GST 송장, 결제, 카탈로그 항목",
+      "forms": "양식과 고객이 보낸 응답",
+      "other": "브로드캐스트, 템플릿, 통화, 광고 리드, 온라인 스토어 주문 메시지"
+    },
+    "privacyNote": "이 파일에는 고객의 개인 정보가 들어 있습니다. 안전한 곳에 보관하고 이메일이나 채팅으로 공유하지 마세요. 고객이 보낸 파일(사진, 문서)은 다운로드에 포함되지 않으며 CRM에 남아 있습니다."
   }
 }

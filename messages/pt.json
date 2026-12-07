@@ -645,7 +645,9 @@
       "filterByTag": "Filtrar por {name}",
       "removeTagFilter": "Remover o filtro {name}",
       "selectContact": "Selecionar {name}",
-      "chatWith": "Conversar com {name} no WhatsApp"
+      "chatWith": "Conversar com {name} no WhatsApp",
+      "exportBtn": "Exportar",
+      "exportFailed": "Não foi possível exportar os contatos: {reason}"
     },
     "form": {
       "addTitle": "Adicionar contato",
@@ -2097,6 +2099,7 @@
       "invoices": "Invoices",
       "calls": "Voice calls",
       "website-qr": "Website & QR",
+      "data-export": "Exportar dados",
       "billing": "Billing"
     },
     "groups": {
@@ -3941,5 +3944,29 @@
     "status_failed": "Falhou",
     "dueAt": "Previsto para {time}",
     "openChat": "Abrir chat"
+  },
+  "DataExport": {
+    "title": "Exporte seus dados",
+    "description": "Baixe uma cópia dos dados do seu CRM para guardar, abrir no Excel ou Google Sheets, ou levar para outro sistema.",
+    "adminOnly": "Somente proprietários e administradores podem exportar dados. Peça a um administrador desta conta.",
+    "allTitle": "Todos os dados",
+    "allBody": "Um arquivo ZIP com uma planilha para cada tipo de registro, mais um README que explica os arquivos.",
+    "allButton": "Baixar todos os dados",
+    "contactsTitle": "Somente contatos",
+    "contactsBody": "Uma planilha de contatos com etiquetas e campos personalizados. Pode ser importada de novo em Contatos > Importar.",
+    "contactsButton": "Baixar contatos",
+    "preparing": "Preparando...",
+    "downloaded": "Download pronto. Confira sua pasta de Downloads.",
+    "failed": "Não foi possível preparar o download: {reason}",
+    "includedTitle": "O que o download completo inclui",
+    "included": {
+      "contacts": "Contatos, etiquetas, campos personalizados e notas",
+      "chats": "Conversas do WhatsApp e todas as mensagens",
+      "deals": "Funis, etapas e negócios",
+      "documents": "Orçamentos, faturas GST, pagamentos e itens do catálogo",
+      "forms": "Formulários e as respostas dos clientes",
+      "other": "Transmissões, modelos, chamadas, leads de anúncios e mensagens de pedidos da loja online"
+    },
+    "privacyNote": "Estes arquivos contêm dados pessoais dos seus clientes. Guarde-os em local seguro e não os compartilhe por e-mail ou chat. Os arquivos que os clientes enviaram (fotos, documentos) não estão no download; ficam no CRM."
   }
 }

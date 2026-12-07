@@ -1,6 +1,7 @@
 import {
   Coins,
   CreditCard,
+  DatabaseBackup,
   IndianRupee,
   FileText,
   Inbox,
@@ -50,6 +51,7 @@ export const SETTINGS_SECTIONS = [
   'calls',
   'website-qr',
   'api',
+  'data-export',
   'billing',
 ] as const;
 
@@ -85,6 +87,7 @@ export const SECTION_META: Record<SettingsSection, SectionMeta> = {
   calls: { id: 'calls', label: 'Voice calls', icon: PhoneCall, group: 'workspace' },
   'website-qr': { id: 'website-qr', label: 'Website & QR', icon: QrCode, group: 'workspace' },
   api: { id: 'api', label: 'API keys', icon: KeyRound, group: 'workspace' },
+  'data-export': { id: 'data-export', label: 'Export data', icon: DatabaseBackup, group: 'workspace' },
   billing: { id: 'billing', label: 'Billing', icon: CreditCard, group: 'workspace' },
 };
 
