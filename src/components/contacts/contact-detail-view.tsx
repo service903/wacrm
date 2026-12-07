@@ -11,6 +11,7 @@ import {
   TemplatePicker,
   type TemplateSendValues,
 } from '@/components/inbox/template-picker';
+import { QuickChatButton } from '@/components/quick-chat/quick-chat';
 import {
   Sheet,
   SheetContent,
@@ -462,6 +463,12 @@ export function ContactDetailView({
                   )}
                   {t('sendTemplateBtn')}
                 </Button>
+                <QuickChatButton
+                  variant="text"
+                  className="ml-2 border border-border"
+                  target={{ contactId: contact.id }}
+                  onBeforeOpen={() => onOpenChange(false)}
+                />
               </div>
             </SheetHeader>
 

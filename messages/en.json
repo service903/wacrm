@@ -644,7 +644,8 @@
       "toastBulkDeleted": "{count} contacts deleted",
       "filterByTag": "Filter by {name}",
       "removeTagFilter": "Remove {name} filter",
-      "selectContact": "Select {name}"
+      "selectContact": "Select {name}",
+      "chatWith": "Chat with {name} on WhatsApp"
     },
     "form": {
       "addTitle": "Add Contact",
@@ -855,7 +856,8 @@
     "card": {
       "noContact": "No contact",
       "won": "Won",
-      "lost": "Lost"
+      "lost": "Lost",
+      "chatWith": "Chat with {name} on WhatsApp"
     },
     "form": {
       "editDeal": "Edit Deal",
@@ -3694,7 +3696,8 @@
       "made": "Invoice {number} made.",
       "madeAndSent": "Invoice {number} made and sent.",
       "madeNotSent": "Invoice {number} made, but not sent: {error}"
-    }
+    },
+    "chatWith": "Chat with {name} on WhatsApp"
   },
   "Quotations": {
     "title": "Quotations",
@@ -3756,7 +3759,8 @@
       "madeNotSent": "Quotation {number} made, but not sent: {error}"
     },
     "deleteQuotation": "Delete",
-    "deleteConfirm": "Delete quotation {number}? It is removed from the CRM with its PDF and cannot be brought back. The number is not used again."
+    "deleteConfirm": "Delete quotation {number}? It is removed from the CRM with its PDF and cannot be brought back. The number is not used again.",
+    "chatWith": "Chat with {name} on WhatsApp"
   },
   "InvoiceSettings": {
     "title": "Invoices",
@@ -3799,5 +3803,21 @@
     "signatureRemoved": "Signature removed.",
     "quotePrefix": "Quotation prefix",
     "quoteValidDays": "Quotations valid for (days)"
+  },
+  "QuickChat": {
+    "title": "WhatsApp chat",
+    "openInInbox": "Open in Inbox",
+    "close": "Close",
+    "chat": "Chat on WhatsApp",
+    "noContactTitle": "Not in your contacts",
+    "noContactBody": "{who} is not saved as a contact yet. Add them in Contacts to chat from here.",
+    "errorTitle": "Could not open the chat",
+    "errorBody": "Please check your connection and try again.",
+    "noChatBody": "There is no chat with this customer yet. WhatsApp lets a business start a chat only with an approved template.",
+    "sendTemplate": "Send a template",
+    "sending": "Sending...",
+    "templateSent": "Template \"{name}\" sent",
+    "templateFailed": "Could not send the template: {reason}",
+    "networkError": "Network error"
   }
 }

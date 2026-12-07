@@ -11,6 +11,7 @@ import { AccountAccessGate } from "@/components/layout/account-access-gate";
 import { PresenceHeartbeat } from "@/components/presence/presence-heartbeat";
 import { BrowserNotificationsListener } from "@/components/notifications/browser-notifications-listener";
 import { CallManager } from "@/components/calls/call-manager";
+import { QuickChatProvider } from "@/components/quick-chat/quick-chat";
 
 // Auth-gated dashboard shell. Extracted from the layout so the layout
 // itself can stay a server component and export metadata (noindex) -
@@ -46,6 +47,9 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
   if (!user) return null;
 
   return (
+    // Quick chat: the WhatsApp side panel any page can open (Contacts,
+    // Pipelines, Invoices, Quotations, Ad leads).
+    <QuickChatProvider>
     <div className="flex h-dvh overflow-hidden bg-background">
       {/* Reports this tab's online/away presence once we know a user is
           signed in. Headless - renders nothing. */}
@@ -69,6 +73,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
         </main>
       </div>
     </div>
+    </QuickChatProvider>
   );
 }
 

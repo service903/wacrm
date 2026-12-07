@@ -644,7 +644,8 @@
       "toastBulkDeleted": "연락처 {count}개가 삭제되었습니다",
       "filterByTag": "{name}(으)로 필터링",
       "removeTagFilter": "{name} 필터 제거",
-      "selectContact": "{name} 선택"
+      "selectContact": "{name} 선택",
+      "chatWith": "WhatsApp으로 {name}님과 채팅"
     },
     "form": {
       "addTitle": "연락처 추가",
@@ -855,7 +856,8 @@
     "card": {
       "noContact": "연락처 없음",
       "won": "성사",
-      "lost": "실패"
+      "lost": "실패",
+      "chatWith": "WhatsApp으로 {name}님과 채팅"
     },
     "form": {
       "editDeal": "딜 수정",
@@ -3694,7 +3696,8 @@
       "made": "Invoice {number} made.",
       "madeAndSent": "Invoice {number} made and sent.",
       "madeNotSent": "Invoice {number} made, but not sent: {error}"
-    }
+    },
+    "chatWith": "WhatsApp으로 {name}님과 채팅"
   },
   "Quotations": {
     "title": "Quotations",
@@ -3756,7 +3759,8 @@
       "madeNotSent": "Quotation {number} made, but not sent: {error}"
     },
     "deleteQuotation": "Delete",
-    "deleteConfirm": "Delete quotation {number}? It is removed from the CRM with its PDF and cannot be brought back. The number is not used again."
+    "deleteConfirm": "Delete quotation {number}? It is removed from the CRM with its PDF and cannot be brought back. The number is not used again.",
+    "chatWith": "WhatsApp으로 {name}님과 채팅"
   },
   "InvoiceSettings": {
     "title": "Invoices",
@@ -3799,5 +3803,21 @@
     "signatureRemoved": "Signature removed.",
     "quotePrefix": "Quotation prefix",
     "quoteValidDays": "Quotations valid for (days)"
+  },
+  "QuickChat": {
+    "title": "WhatsApp 채팅",
+    "openInInbox": "받은편지함에서 열기",
+    "close": "닫기",
+    "chat": "WhatsApp으로 채팅",
+    "noContactTitle": "연락처에 없음",
+    "noContactBody": "{who}님은 아직 연락처로 저장되지 않았습니다. 여기서 채팅하려면 연락처에 추가하세요.",
+    "errorTitle": "채팅을 열 수 없습니다",
+    "errorBody": "연결을 확인하고 다시 시도하세요.",
+    "noChatBody": "이 고객과의 채팅이 아직 없습니다. WhatsApp에서는 승인된 템플릿으로만 비즈니스가 채팅을 시작할 수 있습니다.",
+    "sendTemplate": "템플릿 보내기",
+    "sending": "보내는 중...",
+    "templateSent": "템플릿 \"{name}\" 전송됨",
+    "templateFailed": "템플릿을 보낼 수 없습니다: {reason}",
+    "networkError": "네트워크 오류"
   }
 }

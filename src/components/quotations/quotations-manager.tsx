@@ -1,5 +1,6 @@
 "use client";
 
+import { QuickChatButton } from "@/components/quick-chat/quick-chat";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, FileSignature, Loader2, MoreHorizontal, Plus } from "lucide-react";
@@ -35,6 +36,7 @@ interface Quotation {
   valid_until: string;
   status: "open" | "accepted" | "declined" | "cancelled";
   conversation_id: string | null;
+  contact_id: string | null;
   customer_name: string;
   customer_phone: string | null;
   customer_gstin: string | null;
@@ -283,8 +285,13 @@ export function QuotationsManager() {
                       )}
                     </td>
                     <td className="px-3 py-2 text-right">
+                      <div className="flex items-center justify-end gap-0.5">
+                      <QuickChatButton
+                        target={{ conversationId: q.conversation_id, contactId: q.contact_id, phone: q.customer_phone, name: q.customer_name }}
+                        label={t("chatWith", { name: q.customer_name })}
+                      />
                       {busyId === q.id ? (
-                        <Loader2 className="ml-auto size-4 animate-spin" />
+                        <Loader2 className="size-4 animate-spin" />
                       ) : (
                         <DropdownMenu>
                           <DropdownMenuTrigger
@@ -324,6 +331,7 @@ export function QuotationsManager() {
                           </DropdownMenuContent>
                         </DropdownMenu>
                       )}
+                      </div>
                     </td>
                   </tr>
                 );

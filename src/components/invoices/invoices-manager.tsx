@@ -1,5 +1,6 @@
 "use client";
 
+import { QuickChatButton } from "@/components/quick-chat/quick-chat";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, Download, FileText, Loader2, MoreHorizontal, Plus } from "lucide-react";
@@ -30,6 +31,7 @@ interface Invoice {
   doc_type: "tax_invoice" | "bill_of_supply";
   status: "unpaid" | "paid" | "cancelled";
   conversation_id: string | null;
+  contact_id: string | null;
   customer_name: string;
   customer_phone: string | null;
   total: number;
@@ -237,8 +239,13 @@ export function InvoicesManager() {
                     )}
                   </td>
                   <td className="px-3 py-2 text-right">
+                    <div className="flex items-center justify-end gap-0.5">
+                    <QuickChatButton
+                      target={{ conversationId: inv.conversation_id, contactId: inv.contact_id, phone: inv.customer_phone, name: inv.customer_name }}
+                      label={t("chatWith", { name: inv.customer_name })}
+                    />
                     {busyId === inv.id ? (
-                      <Loader2 className="ml-auto size-4 animate-spin" />
+                      <Loader2 className="size-4 animate-spin" />
                     ) : (
                       <DropdownMenu>
                         <DropdownMenuTrigger
@@ -267,6 +274,7 @@ export function InvoicesManager() {
                         </DropdownMenuContent>
                       </DropdownMenu>
                     )}
+                    </div>
                   </td>
                 </tr>
               ))}

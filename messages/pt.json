@@ -644,7 +644,8 @@
       "toastBulkDeleted": "{count} contatos excluídos",
       "filterByTag": "Filtrar por {name}",
       "removeTagFilter": "Remover o filtro {name}",
-      "selectContact": "Selecionar {name}"
+      "selectContact": "Selecionar {name}",
+      "chatWith": "Conversar com {name} no WhatsApp"
     },
     "form": {
       "addTitle": "Adicionar contato",
@@ -855,7 +856,8 @@
     "card": {
       "noContact": "Sem contato",
       "won": "Ganho",
-      "lost": "Perdido"
+      "lost": "Perdido",
+      "chatWith": "Conversar com {name} no WhatsApp"
     },
     "form": {
       "editDeal": "Editar negócio",
@@ -3694,7 +3696,8 @@
       "made": "Invoice {number} made.",
       "madeAndSent": "Invoice {number} made and sent.",
       "madeNotSent": "Invoice {number} made, but not sent: {error}"
-    }
+    },
+    "chatWith": "Conversar com {name} no WhatsApp"
   },
   "Quotations": {
     "title": "Quotations",
@@ -3756,7 +3759,8 @@
       "madeNotSent": "Quotation {number} made, but not sent: {error}"
     },
     "deleteQuotation": "Delete",
-    "deleteConfirm": "Delete quotation {number}? It is removed from the CRM with its PDF and cannot be brought back. The number is not used again."
+    "deleteConfirm": "Delete quotation {number}? It is removed from the CRM with its PDF and cannot be brought back. The number is not used again.",
+    "chatWith": "Conversar com {name} no WhatsApp"
   },
   "InvoiceSettings": {
     "title": "Invoices",
@@ -3799,5 +3803,21 @@
     "signatureRemoved": "Signature removed.",
     "quotePrefix": "Quotation prefix",
     "quoteValidDays": "Quotations valid for (days)"
+  },
+  "QuickChat": {
+    "title": "Chat do WhatsApp",
+    "openInInbox": "Abrir na Caixa de entrada",
+    "close": "Fechar",
+    "chat": "Conversar no WhatsApp",
+    "noContactTitle": "Não está nos seus contatos",
+    "noContactBody": "{who} ainda não está salvo como contato. Adicione em Contatos para conversar daqui.",
+    "errorTitle": "Não foi possível abrir o chat",
+    "errorBody": "Verifique sua conexão e tente novamente.",
+    "noChatBody": "Ainda não há chat com este cliente. O WhatsApp só permite que uma empresa inicie um chat com um modelo aprovado.",
+    "sendTemplate": "Enviar um modelo",
+    "sending": "Enviando...",
+    "templateSent": "Modelo \"{name}\" enviado",
+    "templateFailed": "Não foi possível enviar o modelo: {reason}",
+    "networkError": "Erro de rede"
   }
 }

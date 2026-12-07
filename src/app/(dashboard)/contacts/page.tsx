@@ -1,5 +1,6 @@
 'use client';
 
+import { QuickChatButton } from '@/components/quick-chat/quick-chat';
 import { Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -831,6 +832,11 @@ export default function ContactsPage() {
                     })}
                   </TableCell>
                   <TableCell>
+                    <div className="flex items-center justify-end gap-0.5">
+                    <QuickChatButton
+                      target={{ contactId: contact.id }}
+                      label={t('chatWith', { name: contact.name || formatPhoneDisplay(contact.phone) })}
+                    />
                     <DropdownMenu>
                       <DropdownMenuTrigger
                         render={
@@ -871,6 +877,7 @@ export default function ContactsPage() {
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))

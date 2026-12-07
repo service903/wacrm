@@ -1,11 +1,11 @@
 "use client";
 
+import { QuickChatButton } from "@/components/quick-chat/quick-chat";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ExternalLink, FileText, Loader2, Megaphone, MessageSquare, UserRound } from "lucide-react";
+import { ExternalLink, FileText, Loader2, Megaphone, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { conversationHref } from "@/lib/notifications/browser-notify";
 import type { AdSummary, RecentAdLead } from "@/lib/ads/summary";
 import { cn } from "@/lib/utils";
 
@@ -197,13 +197,11 @@ export default function AdLeadsPage() {
                     </p>
                   </div>
                   {l.conversationId && (
-                    <Link
-                      href={conversationHref(l.conversationId)}
-                      className="inline-flex shrink-0 items-center gap-1 text-xs text-primary hover:underline"
-                    >
-                      <MessageSquare className="h-3.5 w-3.5" />
-                      {t("openChat")}
-                    </Link>
+                    <QuickChatButton
+                      variant="text"
+                      className="shrink-0"
+                      target={{ conversationId: l.conversationId, phone: l.phone, name: l.name }}
+                    />
                   )}
                 </li>
               ))}
@@ -252,6 +250,13 @@ function FormLeadsSection({
                   {[l.form, l.page].filter(Boolean).join(" · ")} · {new Date(l.at).toLocaleString()}
                 </p>
               </div>
+              {l.contactId && (
+                <QuickChatButton
+                  variant="text"
+                  className="shrink-0"
+                  target={{ contactId: l.contactId, phone: l.phone, name: l.name }}
+                />
+              )}
               {l.contactId && (
                 <Link
                   href={`/contacts?open=${encodeURIComponent(l.contactId)}`}
