@@ -452,7 +452,7 @@ export function ContactDetailView({
                   </div>
                 </div>
               </div>
-              <div className="mt-3">
+              <div className="mt-3 flex flex-wrap items-center gap-2">
                 <Button
                   size="sm"
                   onClick={() => setTemplatePickerOpen(true)}
@@ -468,14 +468,13 @@ export function ContactDetailView({
                 </Button>
                 <QuickChatButton
                   variant="text"
-                  className="ml-2 border border-border"
+                  className="border border-border"
                   target={{ contactId: contact.id }}
                   onBeforeOpen={() => onOpenChange(false)}
                 />
                 <Button
                   size="sm"
                   variant="outline"
-                  className="ml-2"
                   onClick={() => setEmailOpen(true)}
                 >
                   <Mail className="size-4" />
