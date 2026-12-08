@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { format } from "date-fns";
-import { CheckCircle2, Loader2, Paperclip, XCircle } from "lucide-react";
+import Link from "next/link";
+import { Inbox, Loader2, Paperclip, Send } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -25,14 +26,13 @@ export type EmailTarget =
   | { invoiceId: string }
   | { quotationId: string };
 
+/** One of the contact's email conversations. */
 interface HistoryItem {
   id: string;
-  to_email: string;
   subject: string;
-  attachment_name: string | null;
-  status: "sent" | "failed";
-  error: string | null;
-  created_at: string;
+  snippet: string;
+  has_inbound: boolean;
+  last_message_at: string;
 }
 
 interface Prefill {
@@ -40,6 +40,7 @@ interface Prefill {
   to: string | null;
   draft: { subject: string; body: string } | null;
   attachment: string | null;
+  signature: string;
   history: HistoryItem[];
 }
 
@@ -86,7 +87,11 @@ export function EmailDialog({
         setPrefill(data);
         setTo(data.to ?? "");
         setSubject(data.draft?.subject ?? "");
-        setBody(data.draft?.body ?? "");
+        const sig = data.signature?.trim() ? `
+
+--
+${data.signature.trim()}` : "";
+        setBody((data.draft?.body ?? "") + sig);
       })
       .catch(() => {
         if (!cancelled) toast.error(t("loadFailed"));
@@ -193,16 +198,22 @@ export function EmailDialog({
                 <p className="text-xs font-medium text-muted-foreground">{t("history")}</p>
                 <ul className="max-h-32 space-y-1 overflow-y-auto">
                   {prefill.history.map((h) => (
-                    <li key={h.id} className="flex items-start gap-1.5 text-xs" title={h.error ?? undefined}>
-                      {h.status === "sent" ? (
-                        <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-emerald-600" />
-                      ) : (
-                        <XCircle className="mt-0.5 size-3.5 shrink-0 text-red-500" />
-                      )}
-                      <span className="min-w-0 flex-1 truncate text-foreground">{h.subject}</span>
-                      <span className="shrink-0 text-muted-foreground">
-                        {format(new Date(h.created_at), "d MMM, HH:mm")}
-                      </span>
+                    <li key={h.id}>
+                      <Link
+                        href={`/email?thread=${h.id}`}
+                        className="flex items-start gap-1.5 rounded px-1 text-xs hover:bg-muted"
+                        title={h.snippet}
+                      >
+                        {h.has_inbound ? (
+                          <Inbox className="mt-0.5 size-3.5 shrink-0 text-primary" />
+                        ) : (
+                          <Send className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
+                        )}
+                        <span className="min-w-0 flex-1 truncate text-foreground">{h.subject}</span>
+                        <span className="shrink-0 text-muted-foreground">
+                          {format(new Date(h.last_message_at), "d MMM, HH:mm")}
+                        </span>
+                      </Link>
                     </li>
                   ))}
                 </ul>

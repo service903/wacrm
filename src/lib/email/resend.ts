@@ -1,16 +1,18 @@
 // ============================================================
-// Sending email through Resend (migration 077).
+// Resend: sending (migration 077) and receiving (migration 078).
 //
 // Plain fetch to Resend's REST API, so no extra package. Mail goes out
-// from the platform's verified sending address (EMAIL_FROM_ADDRESS)
-// under the business's own name, with Reply-To set to the business so
-// customer replies reach its normal inbox.
+// under the business's own name from its CRM mailbox address at the
+// mail domain verified in Resend.
 //
 // Env:
-//   RESEND_API_KEY      - secret, set in Vercel only
-//   EMAIL_FROM_ADDRESS  - e.g. crm@mail.lglright.com (domain verified
-//                         in Resend)
+//   RESEND_API_KEY         - secret, set in Vercel only
+//   EMAIL_FROM_ADDRESS     - e.g. crm@mail.lglright.com; its domain is
+//                            the CRM mail domain
+//   RESEND_WEBHOOK_SECRET  - whsec_..., signs the email.received webhook
 // ============================================================
+
+import { createHmac, timingSafeEqual } from 'node:crypto'
 
 export class EmailError extends Error {
   readonly status: number
@@ -22,7 +24,10 @@ export class EmailError extends Error {
 }
 
 export const MAX_SUBJECT = 200
-export const MAX_BODY = 20_000
+export const MAX_BODY = 50_000
+export const MAX_RECIPIENTS = 50
+
+const API = 'https://api.resend.com'
 
 // Deliberately simple: one @, no spaces, a dot in the domain. Resend
 // does the real check; this only catches typos before we call it.
@@ -59,9 +64,19 @@ export function textToHtml(text: string): string {
   const paragraphs = text
     .replace(/\r\n/g, '\n')
     .split(/\n{2,}/)
-    .map((p) => p.trim())
-    .filter(Boolean)
-    .map((p) => `<p style="margin:0 0 14px">${escapeHtml(p).replace(/\n/g, '<br>')}</p>`)
+    .map((p) => p.replace(/^\n+|\n+$/g, ''))
+    .filter((p) => p.trim())
+    .map((p) => {
+      // Quoted lines ("> ...") from a reply are shown as a grey block.
+      if (p.split('\n').every((l) => l.startsWith('>'))) {
+        const inner = p
+          .split('\n')
+          .map((l) => escapeHtml(l.replace(/^>\s?/, '')))
+          .join('<br>')
+        return `<blockquote style="margin:0 0 14px;padding-left:10px;border-left:3px solid #d1d5db;color:#6b7280">${inner}</blockquote>`
+      }
+      return `<p style="margin:0 0 14px">${escapeHtml(p).replace(/\n/g, '<br>')}</p>`
+    })
   return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#1f2937">${paragraphs.join('')}</div>`
 }
 
@@ -73,36 +88,50 @@ export interface EmailAttachment {
 
 export interface OutgoingEmail {
   fromName: string
-  to: string
+  /** Defaults to EMAIL_FROM_ADDRESS. */
+  fromAddress?: string
+  to: string | string[]
+  cc?: string[]
+  bcc?: string[]
   replyTo?: string | null
   subject: string
   text: string
   attachments?: EmailAttachment[]
+  /** Threading headers for replies (In-Reply-To, References). */
+  headers?: Record<string, string>
+}
+
+function apiKey(): string {
+  const key = process.env.RESEND_API_KEY
+  if (!key || !process.env.EMAIL_FROM_ADDRESS) {
+    throw new EmailError('Email is not set up yet for this CRM.', 503)
+  }
+  return key
 }
 
 /** Sends one email; returns Resend's id. Throws EmailError on any failure. */
 export async function sendEmail(mail: OutgoingEmail): Promise<string> {
-  const apiKey = process.env.RESEND_API_KEY
-  const fromAddress = process.env.EMAIL_FROM_ADDRESS
-  if (!apiKey || !fromAddress) {
-    throw new EmailError('Email is not set up yet for this CRM.', 503)
-  }
+  const key = apiKey()
+  const fromAddress = mail.fromAddress || process.env.EMAIL_FROM_ADDRESS!
 
   let res: Response
   try {
-    res = await fetch('https://api.resend.com/emails', {
+    res = await fetch(`${API}/emails`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         from: formatFrom(mail.fromName, fromAddress),
-        to: [mail.to],
+        to: Array.isArray(mail.to) ? mail.to : [mail.to],
+        cc: mail.cc?.length ? mail.cc : undefined,
+        bcc: mail.bcc?.length ? mail.bcc : undefined,
         reply_to: mail.replyTo || undefined,
         subject: mail.subject,
         text: mail.text,
         html: textToHtml(mail.text),
         attachments: mail.attachments?.length ? mail.attachments : undefined,
+        headers: mail.headers && Object.keys(mail.headers).length ? mail.headers : undefined,
       }),
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(30_000),
     })
   } catch {
     throw new EmailError('Could not reach the email service. Try again.', 502)
@@ -114,4 +143,117 @@ export async function sendEmail(mail: OutgoingEmail): Promise<string> {
     throw new EmailError(`Email not sent: ${reason}`, 502)
   }
   return data.id
+}
+
+// ------------------------------------------------------------
+// Receiving
+// ------------------------------------------------------------
+
+export interface ReceivedAttachmentMeta {
+  id: string
+  filename: string
+  content_type: string
+  content_disposition?: string | null
+  content_id?: string | null
+  size?: number
+  download_url?: string
+}
+
+export interface ReceivedEmail {
+  id: string
+  from: string
+  to: string[]
+  cc: string[]
+  subject: string
+  html: string | null
+  text: string | null
+  headers: Record<string, string>
+  message_id: string | null
+  created_at: string
+  attachments: ReceivedAttachmentMeta[]
+}
+
+async function getJson<T>(path: string): Promise<T> {
+  const key = apiKey()
+  let res: Response
+  try {
+    res = await fetch(`${API}${path}`, {
+      headers: { Authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(20_000),
+    })
+  } catch {
+    throw new EmailError('Could not reach the email service.', 502)
+  }
+  if (!res.ok) throw new EmailError(`Email service error: HTTP ${res.status}`, 502)
+  return (await res.json()) as T
+}
+
+/** Full content of a received email (the webhook carries only metadata). */
+export async function getReceivedEmail(emailId: string): Promise<ReceivedEmail> {
+  const raw = await getJson<Record<string, unknown>>(`/emails/receiving/${encodeURIComponent(emailId)}?html_format=cid`)
+  const headers: Record<string, string> = {}
+  if (raw.headers && typeof raw.headers === 'object') {
+    for (const [k, v] of Object.entries(raw.headers as Record<string, unknown>)) {
+      headers[k.toLowerCase()] = Array.isArray(v) ? v.join(' ') : String(v ?? '')
+    }
+  }
+  const list = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : v ? [String(v)] : [])
+  return {
+    id: String(raw.id ?? emailId),
+    from: headers.from || String(raw.from ?? ''),
+    to: list(raw.to),
+    cc: list(raw.cc),
+    subject: String(raw.subject ?? ''),
+    html: typeof raw.html === 'string' ? raw.html : null,
+    text: typeof raw.text === 'string' ? raw.text : null,
+    headers,
+    message_id: typeof raw.message_id === 'string' ? raw.message_id : headers['message-id'] || null,
+    created_at: String(raw.created_at ?? new Date().toISOString()),
+    attachments: Array.isArray(raw.attachments) ? (raw.attachments as ReceivedAttachmentMeta[]) : [],
+  }
+}
+
+/** A received email's attachments, each with a download link valid for an hour. */
+export async function listReceivedAttachments(emailId: string): Promise<ReceivedAttachmentMeta[]> {
+  const data = await getJson<{ data?: ReceivedAttachmentMeta[] }>(
+    `/emails/receiving/${encodeURIComponent(emailId)}/attachments?limit=100`,
+  )
+  return data.data ?? []
+}
+
+// ------------------------------------------------------------
+// Webhook signatures (Resend signs with Svix)
+// ------------------------------------------------------------
+
+const WEBHOOK_TOLERANCE_SECONDS = 5 * 60
+
+/**
+ * Checks a Resend webhook: HMAC-SHA256 of "id.timestamp.body" with the
+ * base64 key after "whsec_", compared against every "v1,<sig>" in the
+ * svix-signature header. Rejects timestamps more than 5 minutes off.
+ */
+export function verifyWebhookSignature(opts: {
+  secret: string
+  id: string | null
+  timestamp: string | null
+  signature: string | null
+  body: string
+  now?: number
+}): boolean {
+  const { secret, id, timestamp, signature, body } = opts
+  if (!secret || !id || !timestamp || !signature) return false
+  const ts = Number(timestamp)
+  const now = Math.floor((opts.now ?? Date.now()) / 1000)
+  if (!Number.isFinite(ts) || Math.abs(now - ts) > WEBHOOK_TOLERANCE_SECONDS) return false
+
+  const key = Buffer.from(secret.startsWith('whsec_') ? secret.slice(6) : secret, 'base64')
+  const expected = createHmac('sha256', key).update(`${id}.${timestamp}.${body}`).digest()
+
+  for (const part of signature.split(' ')) {
+    const [version, sig] = part.split(',', 2)
+    if (version !== 'v1' || !sig) continue
+    const given = Buffer.from(sig, 'base64')
+    if (given.length === expected.length && timingSafeEqual(given, expected)) return true
+  }
+  return false
 }
