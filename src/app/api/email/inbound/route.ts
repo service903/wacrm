@@ -53,6 +53,9 @@ export async function POST(request: Request) {
     // A 500 makes Resend retry later, which is what we want for a
     // passing failure (database or Resend API hiccup).
     console.error('[email inbound] failed:', err)
-    return NextResponse.json({ error: 'Could not store the email' }, { status: 500 })
+    // The reason shows in Resend's webhook log, which only the account
+    // owner sees; it never carries secrets.
+    const reason = err instanceof Error ? err.message.slice(0, 300) : 'unknown error'
+    return NextResponse.json({ error: 'Could not store the email', reason }, { status: 500 })
   }
 }

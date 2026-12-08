@@ -184,7 +184,11 @@ async function getJson<T>(path: string): Promise<T> {
   } catch {
     throw new EmailError('Could not reach the email service.', 502)
   }
-  if (!res.ok) throw new EmailError(`Email service error: HTTP ${res.status}`, 502)
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as { message?: string }
+    const why = typeof body.message === 'string' && body.message ? `: ${body.message.slice(0, 200)}` : ''
+    throw new EmailError(`Email service error: HTTP ${res.status}${why}`, 502)
+  }
   return (await res.json()) as T
 }
 

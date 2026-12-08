@@ -73,7 +73,8 @@
     "adLeads": "Ad leads",
     "catalog": "Catalog",
     "invoices": "Invoices",
-    "quotations": "Quotations"
+    "quotations": "Quotations",
+    "email": "이메일"
   },
   "ModeToggle": {
     "switchMode": "{mode} 모드로 전환"

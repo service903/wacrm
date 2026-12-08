@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 const pageTitles: Record<string, string> = {
   "/dashboard": "dashboard",
   "/inbox": "inbox",
+  "/email": "email",
   "/notifications": "notifications",
   "/contacts": "contacts",
   "/pipelines": "pipelines",
