@@ -442,7 +442,7 @@
       "reactionFailed": "Falha na reação: {reason}",
       "assignmentUpdateFailed": "Falha ao atualizar a atribuição",
       "assigneeNoLongerMember": "Esse colega não é mais membro desta conta",
-      "networkError": "erro de rede",
+      "networkError": "Sem conexão com a internet. Verifique sua rede e toque em Tentar novamente.",
       "documentFallback": "Documento",
       "you": "Você"
     },
@@ -523,7 +523,8 @@
       "downloadFailed": "Não foi possível baixar o anexo",
       "viewImage": "Ver imagem",
       "expandVideo": "Expandir vídeo",
-      "imageAlt": "Imagem compartilhada"
+      "imageAlt": "Imagem compartilhada",
+      "retry": "Tentar novamente"
     },
     "mediaViewer": {
       "counter": "{index} de {total}",

@@ -20,6 +20,7 @@ import {
   ExternalLink,
   Phone,
   Copy,
+  RotateCcw,
   type LucideIcon,
 } from "lucide-react";
 import { format } from "date-fns";
@@ -54,6 +55,8 @@ interface MessageBubbleProps {
    * stays inline and non-clickable.
    */
   onOpenMedia?: (messageId: string) => void;
+  /** Resends a failed message; when set, a Retry button shows under it. */
+  onRetry?: () => void;
 }
 
 /**
@@ -399,6 +402,7 @@ export function MessageBubble({
   reactions,
   onToggleReaction,
   onOpenMedia,
+  onRetry,
 }: MessageBubbleProps) {
   const t = useTranslations("Inbox.bubble");
 
@@ -478,6 +482,16 @@ export function MessageBubble({
         >
           {t("notDelivered")}: {failure}
         </p>
+      )}
+      {isAgent && onRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mt-1 inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted"
+        >
+          <RotateCcw className="h-3 w-3" />
+          {t("retry")}
+        </button>
       )}
       {reactions && reactions.length > 0 && onToggleReaction && (
         <MessageReactions

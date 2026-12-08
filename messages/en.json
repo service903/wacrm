@@ -442,7 +442,7 @@
       "reactionFailed": "Reaction failed: {reason}",
       "assignmentUpdateFailed": "Failed to update assignment",
       "assigneeNoLongerMember": "That teammate is no longer a member of this account",
-      "networkError": "network error",
+      "networkError": "No internet connection. Check your network and tap Retry.",
       "documentFallback": "Document",
       "you": "You"
     },
@@ -523,7 +523,8 @@
       "downloadFailed": "Couldn't download the attachment",
       "viewImage": "View image",
       "expandVideo": "Expand video",
-      "imageAlt": "Shared image"
+      "imageAlt": "Shared image",
+      "retry": "Retry"
     },
     "mediaViewer": {
       "counter": "{index} of {total}",

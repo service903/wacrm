@@ -577,6 +577,95 @@ export function MessageThread({
     el.scrollTop = el.scrollHeight;
   }, [messages]);
 
+  // Failed optimistic sends that can be resent as-is, keyed by temp id.
+  // Media is not retryable: its upload is deleted when the send fails.
+  const [retryable, setRetryable] = useState<
+    Record<string, { body: Record<string, unknown>; label: string; failedKey: "sendFailed" | "sendTemplateFailed" }>
+  >({});
+
+  /**
+   * POSTs one optimistic message to the send route and settles its temp
+   * bubble. On failure the reason stays on the bubble (not only in a toast
+   * that disappears) and, when `retry` is set, the bubble gets a Retry
+   * button that resends the same body.
+   */
+  const runOptimisticSend = useCallback(
+    async (
+      tempId: string,
+      body: Record<string, unknown>,
+      opts: {
+        label: string;
+        failedKey: "sendFailed" | "sendTemplateFailed";
+        retry: boolean;
+        onFailure?: () => void;
+      },
+    ) => {
+      const fail = (reason: string) => {
+        console.error(`Failed to send ${opts.label}:`, reason);
+        toast.error(t(opts.failedKey, { reason }));
+        onUpdateMessage(tempId, {
+          status: "failed",
+          error_title: reason,
+          error_details: null,
+        });
+        if (opts.retry) {
+          setRetryable((prev) => ({
+            ...prev,
+            [tempId]: { body, label: opts.label, failedKey: opts.failedKey },
+          }));
+        }
+        opts.onFailure?.();
+      };
+
+      try {
+        const res = await fetch("/api/whatsapp/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          fail(data?.error || `HTTP ${res.status}`);
+          return;
+        }
+        // Success - the realtime INSERT event will replace the temp bubble
+        // with the real DB row. If realtime hasn't arrived yet, at least
+        // flip status to 'sent' so the UI stops showing "sending".
+        onUpdateMessage(tempId, confirmedSendUpdate(data));
+      } catch (err) {
+        // fetch only throws when the request never got an answer (phone
+        // offline, connection dropped). The browser's own text ("Failed
+        // to fetch", "Load failed") means nothing to an agent.
+        console.error(`Failed to send ${opts.label}:`, err);
+        fail(t("networkError"));
+      }
+    },
+    [onUpdateMessage, t],
+  );
+
+  const handleRetry = useCallback(
+    (tempId: string) => {
+      const entry = retryable[tempId];
+      if (!entry) return;
+      setRetryable((prev) => {
+        const next = { ...prev };
+        delete next[tempId];
+        return next;
+      });
+      onUpdateMessage(tempId, {
+        status: "sending",
+        error_title: null,
+        error_details: null,
+      });
+      void runOptimisticSend(tempId, entry.body, {
+        label: entry.label,
+        failedKey: entry.failedKey,
+        retry: true,
+      });
+    },
+    [retryable, onUpdateMessage, runOptimisticSend],
+  );
+
   const handleSend = useCallback(
     async (text: string, replyToId?: string) => {
       if (!conversation) return;
@@ -597,41 +686,18 @@ export function MessageThread({
       onNewMessage(optimisticMsg);
       setReplyTo(null);
 
-      try {
-        const res = await fetch("/api/whatsapp/send", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            conversation_id: conversation.id,
-            message_type: "text",
-            content_text: text,
-            reply_to_message_id: replyToId,
-          }),
-        });
-
-        const payload = await res.json().catch(() => ({}));
-
-        if (!res.ok) {
-          const reason = payload?.error || `HTTP ${res.status}`;
-          console.error("Failed to send message:", reason);
-          toast.error(t("sendFailed", { reason }));
-          // Mark the optimistic bubble as failed so the user sees what happened
-          onUpdateMessage(tempId, { status: "failed" });
-          return;
-        }
-
-        // Success - the realtime INSERT event will replace the temp bubble
-        // with the real DB row. If realtime hasn't arrived yet, at least
-        // flip status to 'sent' so the UI stops showing "sending".
-        onUpdateMessage(tempId, confirmedSendUpdate(payload));
-      } catch (err) {
-        console.error("Failed to send message:", err);
-        const reason = err instanceof Error ? err.message : t("networkError");
-        toast.error(t("sendFailed", { reason }));
-        onUpdateMessage(tempId, { status: "failed" });
-      }
+      await runOptimisticSend(
+        tempId,
+        {
+          conversation_id: conversation.id,
+          message_type: "text",
+          content_text: text,
+          reply_to_message_id: replyToId,
+        },
+        { label: "message", failedKey: "sendFailed", retry: true },
+      );
     },
-    [conversation, onNewMessage, onUpdateMessage, t]
+    [conversation, onNewMessage, runOptimisticSend]
   );
 
   const handleSendMedia = useCallback(
@@ -661,43 +727,29 @@ export function MessageThread({
       onNewMessage(optimisticMsg);
       setReplyTo(null);
 
-      try {
-        const res = await fetch("/api/whatsapp/send", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            conversation_id: conversation.id,
-            message_type: payload.kind,
-            media_url: payload.mediaUrl,
-            content_text: contentText,
-            filename: payload.filename,
-            reply_to_message_id: payload.replyToId,
-          }),
-        });
-
-        const data = await res.json().catch(() => ({}));
-
-        if (!res.ok) {
-          const reason = data?.error || `HTTP ${res.status}`;
-          console.error("Failed to send media:", reason);
-          toast.error(t("sendFailed", { reason }));
-          onUpdateMessage(tempId, { status: "failed" });
+      await runOptimisticSend(
+        tempId,
+        {
+          conversation_id: conversation.id,
+          message_type: payload.kind,
+          media_url: payload.mediaUrl,
+          content_text: contentText,
+          filename: payload.filename,
+          reply_to_message_id: payload.replyToId,
+        },
+        {
+          label: "media",
+          failedKey: "sendFailed",
+          retry: false,
           // The upload never reached the recipient - GC the orphaned
           // object rather than leaving it in the public bucket forever.
-          void deleteAccountMedia(CHAT_MEDIA_BUCKET, payload.path).catch(() => {});
-          return;
-        }
-
-        onUpdateMessage(tempId, confirmedSendUpdate(data));
-      } catch (err) {
-        console.error("Failed to send media:", err);
-        const reason = err instanceof Error ? err.message : t("networkError");
-        toast.error(t("sendFailed", { reason }));
-        onUpdateMessage(tempId, { status: "failed" });
-        void deleteAccountMedia(CHAT_MEDIA_BUCKET, payload.path).catch(() => {});
-      }
+          onFailure: () => {
+            void deleteAccountMedia(CHAT_MEDIA_BUCKET, payload.path).catch(() => {});
+          },
+        },
+      );
     },
-    [conversation, onNewMessage, onUpdateMessage, t],
+    [conversation, onNewMessage, runOptimisticSend, t],
   );
 
   const handleSendInteractive = useCallback(
@@ -720,37 +772,18 @@ export function MessageThread({
       };
       onNewMessage(optimisticMsg);
 
-      try {
-        const res = await fetch("/api/whatsapp/send", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            conversation_id: conversation.id,
-            message_type: "interactive",
-            interactive_payload: payload,
-            reply_to_message_id: replyToId,
-          }),
-        });
-
-        const data = await res.json().catch(() => ({}));
-
-        if (!res.ok) {
-          const reason = data?.error || `HTTP ${res.status}`;
-          console.error("Failed to send interactive message:", reason);
-          toast.error(t("sendFailed", { reason }));
-          onUpdateMessage(tempId, { status: "failed" });
-          return;
-        }
-
-        onUpdateMessage(tempId, confirmedSendUpdate(data));
-      } catch (err) {
-        console.error("Failed to send interactive message:", err);
-        const reason = err instanceof Error ? err.message : t("networkError");
-        toast.error(t("sendFailed", { reason }));
-        onUpdateMessage(tempId, { status: "failed" });
-      }
+      await runOptimisticSend(
+        tempId,
+        {
+          conversation_id: conversation.id,
+          message_type: "interactive",
+          interactive_payload: payload,
+          reply_to_message_id: replyToId,
+        },
+        { label: "interactive message", failedKey: "sendFailed", retry: true },
+      );
     },
-    [conversation, onNewMessage, onUpdateMessage, t],
+    [conversation, onNewMessage, runOptimisticSend],
   );
 
   const handleStatusChange = useCallback(
@@ -799,48 +832,29 @@ export function MessageThread({
       };
       onNewMessage(optimisticMsg);
 
-      try {
-        const res = await fetch("/api/whatsapp/send", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            conversation_id: conversation.id,
-            message_type: "template",
-            template_name: template.name,
-            template_language: template.language,
-            // Structured params drive the new send-builder path
-            // (header media + URL button substitution). Body values
-            // are mirrored under both shapes so the route can fall
-            // back if the template row isn't found locally.
-            template_message_params: {
-              body: values.body,
-              headerText: values.headerText,
-              buttonParams: values.buttonParams,
-            },
-            template_params: values.body,
-            content_text: renderedBody,
-          }),
-        });
-
-        const payload = await res.json().catch(() => ({}));
-
-        if (!res.ok) {
-          const reason = payload?.error || `HTTP ${res.status}`;
-          console.error("Failed to send template:", reason);
-          toast.error(t("sendTemplateFailed", { reason }));
-          onUpdateMessage(tempId, { status: "failed" });
-          return;
-        }
-
-        onUpdateMessage(tempId, confirmedSendUpdate(payload));
-      } catch (err) {
-        console.error("Failed to send template:", err);
-        const reason = err instanceof Error ? err.message : t("networkError");
-        toast.error(t("sendTemplateFailed", { reason }));
-        onUpdateMessage(tempId, { status: "failed" });
-      }
+      await runOptimisticSend(
+        tempId,
+        {
+          conversation_id: conversation.id,
+          message_type: "template",
+          template_name: template.name,
+          template_language: template.language,
+          // Structured params drive the new send-builder path
+          // (header media + URL button substitution). Body values
+          // are mirrored under both shapes so the route can fall
+          // back if the template row isn't found locally.
+          template_message_params: {
+            body: values.body,
+            headerText: values.headerText,
+            buttonParams: values.buttonParams,
+          },
+          template_params: values.body,
+          content_text: renderedBody,
+        },
+        { label: "template", failedKey: "sendTemplateFailed", retry: true },
+      );
     },
-    [conversation, onNewMessage, onUpdateMessage, t],
+    [conversation, onNewMessage, runOptimisticSend],
   );
 
   // Build a quick id > Message map so reply quotes can be rendered without
@@ -1288,6 +1302,11 @@ export function MessageThread({
                           reactions={msgReactions}
                           onToggleReaction={handlePillToggle}
                           onOpenMedia={handleMediaChange}
+                          onRetry={
+                            msg.status === "failed" && retryable[msg.id]
+                              ? () => handleRetry(msg.id)
+                              : undefined
+                          }
                         />
                       </MessageActions>
                     );
