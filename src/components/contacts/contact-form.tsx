@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { addContactTag, deleteContactTag } from '@/lib/contacts/tag-api';
+import { NewTagInput } from './new-tag-input';
 import { toast } from 'sonner';
 import type { Contact, Tag, ContactTag } from '@/types';
 import {
@@ -372,6 +373,19 @@ export function ContactForm({
                   );
                 })}
               </div>
+            )}
+            {!loadingTags && (
+              <NewTagInput
+                existingTags={tags}
+                onCreated={(tag) => {
+                  setTags((prev) =>
+                    prev.some((x) => x.id === tag.id)
+                      ? prev
+                      : [...prev, tag].sort((a, b) => a.name.localeCompare(b.name)),
+                  );
+                  setSelectedTagIds((prev) => (prev.includes(tag.id) ? prev : [...prev, tag.id]));
+                }}
+              />
             )}
           </div>
 

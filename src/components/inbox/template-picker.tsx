@@ -188,6 +188,7 @@ export function TemplatePicker({
     const suggested = suggestVariableMappings(
       slots.bodyVars,
       template.sample_values?.body,
+      template.body_text,
     );
     setParams(
       slots.bodyVars.map((v) => {

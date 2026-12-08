@@ -819,6 +819,12 @@
       "toastRenameFailed": "Could not rename field.",
       "toastDeleteFailed": "Could not delete field.",
       "toastDeleted": "Deleted \"{name}\"."
+    },
+    "newTag": {
+      "placeholder": "New tag name",
+      "add": "Add",
+      "created": "Tag \"{name}\" created",
+      "failed": "Could not create the tag"
     }
   },
   "Pipelines": {

@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { addContactTag, deleteContactTag } from '@/lib/contacts/tag-api';
+import { NewTagInput } from './new-tag-input';
 import { useAuth } from '@/hooks/use-auth';
 import { formatCurrency } from '@/lib/currency';
 import { toast } from 'sonner';
@@ -598,6 +599,17 @@ export function ContactDetailView({
                       })}
                     </div>
                   )}
+                  <NewTagInput
+                    existingTags={allTags}
+                    onCreated={(tag) => {
+                      setAllTags((prev) =>
+                        prev.some((x) => x.id === tag.id)
+                          ? prev
+                          : [...prev, tag].sort((a, b) => a.name.localeCompare(b.name)),
+                      );
+                      if (!contactTagIds.includes(tag.id)) void toggleTag(tag.id);
+                    }}
+                  />
                 </div>
               </TabsContent>
 

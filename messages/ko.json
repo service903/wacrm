@@ -819,6 +819,12 @@
       "toastRenameFailed": "필드 이름을 변경할 수 없습니다.",
       "toastDeleteFailed": "필드를 삭제할 수 없습니다.",
       "toastDeleted": "\"{name}\"을(를) 삭제했습니다."
+    },
+    "newTag": {
+      "placeholder": "새 태그 이름",
+      "add": "추가",
+      "created": "태그 \"{name}\" 생성됨",
+      "failed": "태그를 만들 수 없습니다"
     }
   },
   "Pipelines": {

@@ -141,7 +141,7 @@ export function Step3Personalize({
   // doesn't go out with the placeholder typed as fixed text.
   useEffect(() => {
     const keys = placeholders.map((p) => p.replace(/^\{\{|\}\}$/g, ''));
-    const suggested = suggestVariableMappings(keys, template.sample_values?.body);
+    const suggested = suggestVariableMappings(keys, template.sample_values?.body, template.body_text);
     const missing = Object.entries(suggested).filter(([key]) => !variables[key]);
     if (missing.length > 0) {
       onUpdate({ ...variables, ...Object.fromEntries(missing) });

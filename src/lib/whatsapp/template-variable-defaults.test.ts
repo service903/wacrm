@@ -31,8 +31,21 @@ describe('suggestVariableMappings', () => {
     })
   })
 
-  it('leaves ordinary values alone', () => {
-    expect(suggestVariableMappings(['1'], ['25 November'])).toEqual({})
+  it('maps a variable after a greeting to the contact name', () => {
+    expect(suggestVariableMappings(['1'], ['Rahul'], 'Hey {{1}},\n\nMissing enquiries?')).toEqual({
+      '1': { type: 'field', value: 'name' },
+    })
+    expect(suggestVariableMappings(['1', '2'], undefined, 'Dear {{1}}, your order {{2}} is ready')).toEqual({
+      '1': { type: 'field', value: 'name' },
+    })
+  })
+
+  it('does not guess from a greeting when the sample is a business', () => {
+    expect(suggestVariableMappings(['1'], ['Company Name'], 'Hello {{1}} team')).toEqual({})
+    expect(suggestVariableMappings(['1'], ['25 Nov'], 'Your slot on {{1}} is booked')).toEqual({})
+  })
+
+  it('leaves ordinary values alone', () => {    expect(suggestVariableMappings(['1'], ['25 November'])).toEqual({})
     expect(suggestVariableMappings(['1'], undefined)).toEqual({})
   })
 })

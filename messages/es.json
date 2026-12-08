@@ -819,6 +819,12 @@
       "toastRenameFailed": "No se pudo renombrar el campo.",
       "toastDeleteFailed": "No se pudo eliminar el campo.",
       "toastDeleted": "\"{name}\" eliminado."
+    },
+    "newTag": {
+      "placeholder": "Nombre de la nueva etiqueta",
+      "add": "Añadir",
+      "created": "Etiqueta \"{name}\" creada",
+      "failed": "No se pudo crear la etiqueta"
     }
   },
   "Pipelines": {

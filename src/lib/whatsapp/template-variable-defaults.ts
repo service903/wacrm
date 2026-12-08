@@ -27,13 +27,27 @@ function suggestFor(hint: string): SuggestedMapping | null {
   return null
 }
 
+// "Hi {{1}}", "Hello {{1}}", "Dear {{1}}": a variable right after a
+// greeting is the person being greeted.
+const GREETING_BEFORE = /(?:^|[\s,.!:;(])(hi|hii|hai|hello|hey|dear|namaste|greetings)[\s,]*$/i
+
+function followsGreeting(bodyText: string | undefined, key: string): boolean {
+  if (!bodyText) return false
+  const at = bodyText.indexOf(`{{${key}}}`)
+  if (at < 0) return false
+  return GREETING_BEFORE.test(bodyText.slice(Math.max(0, at - 30), at))
+}
+
 /**
- * @param keys    Variable keys in template order ("1", "2" or named keys).
- * @param samples Meta's body samples, in the same order as `keys`.
+ * @param keys     Variable keys in template order ("1", "2" or named keys).
+ * @param samples  Meta's body samples, in the same order as `keys`.
+ * @param bodyText The template body, used to spot a variable that follows
+ *                 a greeting ("Hey {{1}},") when the sample says nothing.
  */
 export function suggestVariableMappings(
   keys: string[],
   samples: string[] | undefined,
+  bodyText?: string,
 ): Record<string, SuggestedMapping> {
   const out: Record<string, SuggestedMapping> = {}
   keys.forEach((key, i) => {
@@ -42,6 +56,9 @@ export function suggestVariableMappings(
     const hint = numeric ? sample : `${key.replace(/_/g, ' ')} ${sample}`
     const suggestion = suggestFor(hint)
     if (suggestion) out[key] = suggestion
+    else if (!NOT_A_PERSON.test(hint) && followsGreeting(bodyText, key)) {
+      out[key] = { type: 'field', value: 'name' }
+    }
   })
   return out
 }

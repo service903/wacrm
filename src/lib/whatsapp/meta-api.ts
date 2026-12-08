@@ -680,7 +680,25 @@ export async function sendTemplateMessage(
     body: JSON.stringify(body),
   })
   if (!response.ok) {
-    await throwMetaError(response, `Meta API error: ${response.status}`)
+    const err = await readMetaError(response, `Meta API error: ${response.status}`)
+    // #132000 / #132012: what we sent doesn't fit the template Meta has.
+    // Almost always the local copy is out of date (edited or created in
+    // WhatsApp Manager since the last sync), so say how to fix it.
+    if (err.code === 132000 || err.code === 132012) {
+      throw new MetaApiError(
+        `${err.message}. The CRM's copy of template "${templateName}" may be out of date: open Settings > Templates and click "Sync from Meta", then send again.`,
+        {
+          code: err.code,
+          subcode: err.subcode,
+          type: err.type,
+          fbtraceId: err.fbtraceId,
+          httpStatus: err.httpStatus,
+          details: err.details,
+          userMessage: err.userMessage,
+        },
+      )
+    }
+    throw err
   }
   const data = await response.json()
   return { messageId: data.messages[0].id }
