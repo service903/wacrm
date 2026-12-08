@@ -97,18 +97,18 @@ function FunnelChart({ steps }: { steps: FunnelStep[] }) {
               <span className="w-20 shrink-0 text-xs text-muted-foreground">
                 {step.label}
               </span>
-              <div className="relative h-7 flex-1 rounded-full bg-muted">
+              <div className="h-7 flex-1 rounded-full bg-muted">
                 <div
                   className={`h-7 rounded-full ${step.color} transition-[width] duration-500`}
                   style={{ width: `${pctOfMax}%` }}
                 />
-                <span className="absolute inset-0 flex items-center px-3 text-xs font-medium text-foreground">
-                  {step.value.toLocaleString()}
-                  <span className="ml-2 text-muted-foreground/80">
-                    ({pctOfSent}%)
-                  </span>
-                </span>
               </div>
+              {/* Beside the bar, not on it: text on a full dark bar was
+                  unreadable in the navy theme. */}
+              <span className="w-24 shrink-0 text-right text-xs font-medium tabular-nums text-foreground">
+                {step.value.toLocaleString()}
+                <span className="ml-1.5 text-muted-foreground">({pctOfSent}%)</span>
+              </span>
             </div>
           );
         })}
