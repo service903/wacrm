@@ -146,19 +146,23 @@ function StatusIcon({
   /** Tooltip for the failed state - Meta's reason, when we have one. */
   title?: string | null;
 }) {
+  // Only outbound bubbles show a status, and they sit on the dark
+  // bubble-out fill: grey ticks vanished there. Unread ticks use the
+  // bubble's own text colour; read ticks a bright blue that stands out
+  // on the dark fill, like WhatsApp.
   switch (status) {
     case "sending":
-      return <Clock className="h-3 w-3 text-muted-foreground" />;
+      return <Clock className="h-3.5 w-3.5 text-bubble-out-foreground/80" />;
     case "sent":
-      return <Check className="h-3 w-3 text-muted-foreground" />;
+      return <Check className="h-3.5 w-3.5 text-bubble-out-foreground/80" />;
     case "delivered":
-      return <CheckCheck className="h-3 w-3 text-muted-foreground" />;
+      return <CheckCheck className="h-3.5 w-3.5 text-bubble-out-foreground/80" />;
     case "read":
-      return <CheckCheck className="h-3 w-3 text-blue-400" />;
+      return <CheckCheck className="h-3.5 w-3.5 text-[#53BDEB]" />;
     case "failed":
       return (
         <span className="inline-flex" title={title ?? undefined}>
-          <XCircle className="h-3 w-3 text-red-400" />
+          <XCircle className="h-3.5 w-3.5 text-red-400" />
         </span>
       );
     default:
