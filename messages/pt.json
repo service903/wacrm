@@ -4084,6 +4084,7 @@
       "sent": "Você ainda não enviou nenhum e-mail.",
       "archive": "Nada arquivado.",
       "trash": "A lixeira está vazia."
-    }
+    },
+    "sendsAs": "Os clientes veem os e-mails de {address}. As respostas continuam chegando aqui."
   }
 }

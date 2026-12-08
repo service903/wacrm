@@ -4084,6 +4084,7 @@
       "sent": "You have not sent any email yet.",
       "archive": "Nothing archived.",
       "trash": "Trash is empty."
-    }
+    },
+    "sendsAs": "Customers see emails from {address}. Their replies still come here."
   }
 }

@@ -51,9 +51,11 @@ export interface Mailbox {
   local_part: string
   display_name: string
   signature: string
+  /** Custom sender on a domain verified in Resend (migration 079); null = the mailbox address. */
+  from_address: string | null
 }
 
-export const MAILBOX_COLUMNS = 'account_id, local_part, display_name, signature'
+export const MAILBOX_COLUMNS = 'account_id, local_part, display_name, signature, from_address'
 export const THREAD_COLUMNS =
   'id, contact_id, subject, folder, has_inbound, has_outbound, starred, unread, participants, snippet, message_count, last_message_at, created_at'
 export const MESSAGE_COLUMNS =
@@ -258,7 +260,7 @@ export async function sendThreadEmail(db: Db, input: SendInput): Promise<SendRes
     headers['References'] = [...priorIds].reverse().join(' ')
   }
 
-  const fromAddress = mailboxAddress(mailbox.local_part, domain)
+  const fromAddress = mailbox.from_address || mailboxAddress(mailbox.local_part, domain)
   const fromName = mailbox.display_name || (await businessName(db, input.accountId))
 
   let providerId: string | null = null

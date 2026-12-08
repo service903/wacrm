@@ -18,6 +18,8 @@ function present(m: Mailbox) {
     configured: emailConfigured(),
     local_part: m.local_part,
     address: domain ? mailboxAddress(m.local_part, domain) : null,
+    /** What customers see as the sender (custom address, else the mailbox). */
+    sender: m.from_address || (domain ? mailboxAddress(m.local_part, domain) : null),
     domain,
     display_name: m.display_name,
     signature: m.signature,

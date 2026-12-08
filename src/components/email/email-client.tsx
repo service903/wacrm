@@ -87,6 +87,7 @@ interface MailboxInfo {
   configured: boolean;
   local_part: string;
   address: string | null;
+  sender: string | null;
   domain: string | null;
   display_name: string;
   signature: string;
@@ -287,6 +288,9 @@ function MailboxSettings({
               <span className="shrink-0 text-sm text-muted-foreground">@{mailbox?.domain ?? ""}</span>
             </div>
             <p className="text-xs text-muted-foreground">{t("addressHint")}</p>
+            {mailbox?.sender && mailbox.sender !== mailbox.address && (
+              <p className="text-xs text-muted-foreground">{t("sendsAs", { address: mailbox.sender })}</p>
+            )}
           </div>
           <div className="space-y-2">
             <Label htmlFor="mb-name">{t("senderName")}</Label>
@@ -425,7 +429,7 @@ export function EmailClient() {
   function startReply(kind: "reply" | "replyAll" | "forward") {
     if (!thread || messages.length === 0) return;
     const last = [...messages].reverse().find((m) => m.direction === "in") ?? messages[messages.length - 1];
-    const own = mailbox?.address?.toLowerCase();
+    const own = [mailbox?.address, mailbox?.sender].filter(Boolean).map((a) => a!.toLowerCase());
     const sig = mailbox?.signature ?? "";
     const fromLabel = last.from_name ? `${last.from_name} <${last.from_email}>` : last.from_email;
     if (kind === "forward") {
@@ -447,7 +451,7 @@ export function EmailClient() {
     const others =
       kind === "replyAll"
         ? [...last.to_emails, ...last.cc_emails].filter(
-            (e) => e.toLowerCase() !== own && !replyTo.includes(e) && !e.toLowerCase().includes(`@${mailbox?.domain ?? "\u0000"}`),
+            (e) => !own.includes(e.toLowerCase()) && !replyTo.includes(e) && !e.toLowerCase().includes(`@${mailbox?.domain ?? "\u0000"}`),
           )
         : [];
     setReply({
@@ -693,7 +697,7 @@ export function EmailClient() {
         <DialogContent className="bg-popover border-border text-popover-foreground sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{t("newEmail")}</DialogTitle>
-            {mailbox?.address && <DialogDescription>{t("fromAddress", { address: mailbox.address })}</DialogDescription>}
+            {mailbox?.sender && <DialogDescription>{t("fromAddress", { address: mailbox.sender })}</DialogDescription>}
           </DialogHeader>
           {compose && (
             <EmailComposer
