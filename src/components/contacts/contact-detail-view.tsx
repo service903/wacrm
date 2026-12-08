@@ -582,17 +582,30 @@ export function ContactDetailView({
                             key={tag.id}
                             onClick={() => toggleTag(tag.id)}
                             disabled={savingTags}
-                            className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-medium transition-all cursor-pointer ${
+                            aria-pressed={selected}
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors cursor-pointer text-foreground ${
                               selected
-                                ? 'ring-2 ring-primary ring-offset-1 ring-offset-border'
-                                : 'opacity-50 hover:opacity-80'
+                                ? 'font-semibold'
+                                : 'font-medium border-border bg-background hover:bg-muted'
                             }`}
-                            style={{
-                              backgroundColor: tag.color + '20',
-                              color: tag.color,
-                            }}
+                            // Text stays in the foreground colour so every tag reads
+                            // clearly whatever its colour; the colour shows as a dot,
+                            // and as a tinted fill + border once the tag is applied.
+                            style={
+                              selected
+                                ? { backgroundColor: tag.color + '33', borderColor: tag.color }
+                                : undefined
+                            }
                           >
-                            {selected && <Check className="size-3 mr-1" />}
+                            {selected ? (
+                              <Check className="size-3" style={{ color: tag.color }} />
+                            ) : (
+                              <span
+                                aria-hidden
+                                className="size-2 rounded-full"
+                                style={{ backgroundColor: tag.color }}
+                              />
+                            )}
                             {tag.name}
                           </button>
                         );
