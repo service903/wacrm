@@ -145,6 +145,9 @@ export const RATE_LIMITS = {
    *  pacing with headroom while still bounding a script in a loop;
    *  Meta's own per-number limits remain the real throughput ceiling. */
   broadcast: { limit: 60, windowMs: 60_000 },
+  /** One email from the CRM (contact, invoice or quotation). Typed by
+   *  hand, so 20/min per user is plenty and bounds a script in a loop. */
+  email: { limit: 20, windowMs: 60_000 },
   /** Reaction add/swap/remove. More permissive than send - users
    *  fidget with reactions and a single "swap" is actually two calls
    *  (remove + add) under the hood. */

@@ -50,6 +50,7 @@ import { contactHandle } from '@/lib/whatsapp/wa-identity';
 import { parseInternationalPhone } from '@/lib/whatsapp/phone-utils';
 
 import { formatPhoneDisplay } from "@/lib/phone/format";
+import { EmailDialog } from '@/components/email/email-dialog';
 interface ContactDetailViewProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -75,6 +76,7 @@ export function ContactDetailView({
   // with this contact by sending an approved template. The send route
   // find-or-creates the conversation, so no inbound message is required.
   const [templatePickerOpen, setTemplatePickerOpen] = useState(false);
+  const [emailOpen, setEmailOpen] = useState(false);
   const [sendingTemplate, setSendingTemplate] = useState(false);
 
   // Details tab
@@ -469,6 +471,20 @@ export function ContactDetailView({
                   className="ml-2 border border-border"
                   target={{ contactId: contact.id }}
                   onBeforeOpen={() => onOpenChange(false)}
+                />
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="ml-2"
+                  onClick={() => setEmailOpen(true)}
+                >
+                  <Mail className="size-4" />
+                  {t('emailBtn')}
+                </Button>
+                <EmailDialog
+                  open={emailOpen}
+                  onOpenChange={setEmailOpen}
+                  target={{ contactId: contact.id }}
                 />
               </div>
             </SheetHeader>

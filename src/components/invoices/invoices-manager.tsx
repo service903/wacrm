@@ -23,6 +23,7 @@ import { formatAmount } from "@/lib/invoices/gst";
 import { cn } from "@/lib/utils";
 
 import { NewInvoiceDialog } from "./new-invoice-dialog";
+import { EmailDialog } from "@/components/email/email-dialog";
 import { TallyExportDialog } from "./tally-export-dialog";
 
 interface Invoice {
@@ -59,6 +60,7 @@ export function InvoicesManager() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [newOpen, setNewOpen] = useState(false);
+  const [emailInvoiceId, setEmailInvoiceId] = useState<string | null>(null);
   const [tallyOpen, setTallyOpen] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -269,6 +271,9 @@ export function InvoicesManager() {
                               {inv.sent_at ? t("resend") : t("send")}
                             </DropdownMenuItem>
                           )}
+                          {canAct && inv.status !== "cancelled" && (
+                            <DropdownMenuItem onClick={() => setEmailInvoiceId(inv.id)}>{t("email")}</DropdownMenuItem>
+                          )}
                           {canAct && inv.status === "unpaid" && (
                             <DropdownMenuItem onClick={() => act(inv, "mark_paid")}>{t("markPaid")}</DropdownMenuItem>
                           )}
@@ -291,6 +296,11 @@ export function InvoicesManager() {
 
       <TallyExportDialog open={tallyOpen} onOpenChange={setTallyOpen} />
       <NewInvoiceDialog open={newOpen} onOpenChange={setNewOpen} onCreated={load} />
+      <EmailDialog
+        open={emailInvoiceId !== null}
+        onOpenChange={(o) => !o && setEmailInvoiceId(null)}
+        target={emailInvoiceId ? { invoiceId: emailInvoiceId } : null}
+      />
     </div>
   );
 }

@@ -748,7 +748,8 @@
       "toastCustomFieldsFailed": "Failed to save custom fields",
       "toastTemplateSent": "Template \"{name}\" sent",
       "toastTemplateFailed": "Failed to send template: {reason}",
-      "networkError": "network error"
+      "networkError": "network error",
+      "emailBtn": "Email"
     },
     "importModal": {
       "title": "Import Contacts",
@@ -3755,7 +3756,8 @@
       "onceWarning": "Import each period only once. Importing the same vouchers again adds them twice in Tally. A good habit is to export last month at the start of each month. Cancelled invoices are left out.",
       "downloaded": "Download ready. Check your Downloads folder.",
       "failed": "Could not make the Tally file: {reason}"
-    }
+    },
+    "email": "Email"
   },
   "Quotations": {
     "title": "Quotations",
@@ -3818,7 +3820,8 @@
     },
     "deleteQuotation": "Delete",
     "deleteConfirm": "Delete quotation {number}? It is removed from the CRM with its PDF and cannot be brought back. The number is not used again.",
-    "chatWith": "Chat with {name} on WhatsApp"
+    "chatWith": "Chat with {name} on WhatsApp",
+    "email": "Email"
   },
   "InvoiceSettings": {
     "title": "Invoices",
@@ -4003,5 +4006,22 @@
       "other": "Broadcasts, templates, calls, ad leads and online store order messages"
     },
     "privacyNote": "These files hold your customers' personal details. Keep them somewhere safe, and do not share them by email or chat. Files customers sent (photos, documents) are not in the download; they stay in the CRM."
+  },
+  "Email": {
+    "title": "Send email",
+    "description": "The email goes out under your business name. Replies come to your business email.",
+    "to": "To",
+    "subject": "Subject",
+    "message": "Message",
+    "attachment": "Attached: {name}",
+    "history": "Earlier emails",
+    "cancel": "Cancel",
+    "send": "Send email",
+    "sent": "Email sent to {to}",
+    "sendFailed": "Email not sent",
+    "loadFailed": "Could not load email details",
+    "networkError": "No internet connection. Check your network and try again.",
+    "notConfigured": "Email is not set up yet for this CRM. Ask your administrator to finish the email setup.",
+    "noContactEmail": "This contact has no email saved. Type the address here."
   }
 }

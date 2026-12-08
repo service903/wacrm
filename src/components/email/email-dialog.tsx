@@ -1,0 +1,226 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { format } from "date-fns";
+import { CheckCircle2, Loader2, Paperclip, XCircle } from "lucide-react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+
+/** What to email: a contact, or an invoice / quotation (sent as a PDF). */
+export type EmailTarget =
+  | { contactId: string }
+  | { invoiceId: string }
+  | { quotationId: string };
+
+interface HistoryItem {
+  id: string;
+  to_email: string;
+  subject: string;
+  attachment_name: string | null;
+  status: "sent" | "failed";
+  error: string | null;
+  created_at: string;
+}
+
+interface Prefill {
+  configured: boolean;
+  to: string | null;
+  draft: { subject: string; body: string } | null;
+  attachment: string | null;
+  history: HistoryItem[];
+}
+
+function targetQuery(target: EmailTarget): string {
+  if ("invoiceId" in target) return `invoice_id=${encodeURIComponent(target.invoiceId)}`;
+  if ("quotationId" in target) return `quotation_id=${encodeURIComponent(target.quotationId)}`;
+  return `contact_id=${encodeURIComponent(target.contactId)}`;
+}
+
+function targetBody(target: EmailTarget): Record<string, string> {
+  if ("invoiceId" in target) return { invoice_id: target.invoiceId };
+  if ("quotationId" in target) return { quotation_id: target.quotationId };
+  return { contact_id: target.contactId };
+}
+
+export function EmailDialog({
+  open,
+  onOpenChange,
+  target,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  target: EmailTarget | null;
+}) {
+  const t = useTranslations("Email");
+  const [loading, setLoading] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [prefill, setPrefill] = useState<Prefill | null>(null);
+  const [to, setTo] = useState("");
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
+
+  const query = target ? targetQuery(target) : null;
+
+  useEffect(() => {
+    if (!open || !query) return;
+    let cancelled = false;
+    setLoading(true);
+    setPrefill(null);
+    fetch(`/api/email?${query}`)
+      .then((res) => res.json())
+      .then((data: Prefill) => {
+        if (cancelled) return;
+        setPrefill(data);
+        setTo(data.to ?? "");
+        setSubject(data.draft?.subject ?? "");
+        setBody(data.draft?.body ?? "");
+      })
+      .catch(() => {
+        if (!cancelled) toast.error(t("loadFailed"));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, query, t]);
+
+  async function send() {
+    if (!target) return;
+    setSending(true);
+    try {
+      const res = await fetch("/api/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...targetBody(target), to, subject, body }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(data?.error || t("sendFailed"));
+        return;
+      }
+      toast.success(t("sent", { to }));
+      onOpenChange(false);
+    } catch {
+      toast.error(t("networkError"));
+    } finally {
+      setSending(false);
+    }
+  }
+
+  const notConfigured = prefill && !prefill.configured;
+  const canSend = !sending && !loading && !notConfigured && to.trim() && subject.trim() && body.trim();
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="bg-popover border-border text-popover-foreground sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="text-popover-foreground">{t("title")}</DialogTitle>
+          <DialogDescription className="text-muted-foreground">{t("description")}</DialogDescription>
+        </DialogHeader>
+
+        {loading ? (
+          <div className="flex justify-center py-8">
+            <Loader2 className="size-5 animate-spin text-muted-foreground" />
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {notConfigured && (
+              <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+                {t("notConfigured")}
+              </p>
+            )}
+            <div className="space-y-2">
+              <Label htmlFor="email-to" className="text-muted-foreground">
+                {t("to")}
+              </Label>
+              <Input
+                id="email-to"
+                type="email"
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+                placeholder="name@example.com"
+                className="bg-muted border-border text-foreground"
+              />
+              {prefill && !prefill.to && <p className="text-xs text-muted-foreground">{t("noContactEmail")}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="email-subject" className="text-muted-foreground">
+                {t("subject")}
+              </Label>
+              <Input
+                id="email-subject"
+                value={subject}
+                maxLength={200}
+                onChange={(e) => setSubject(e.target.value)}
+                className="bg-muted border-border text-foreground"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="email-body" className="text-muted-foreground">
+                {t("message")}
+              </Label>
+              <Textarea
+                id="email-body"
+                value={body}
+                rows={8}
+                onChange={(e) => setBody(e.target.value)}
+                className="bg-muted border-border text-foreground"
+              />
+            </div>
+            {prefill?.attachment && (
+              <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                <Paperclip className="size-4" />
+                {t("attachment", { name: prefill.attachment })}
+              </p>
+            )}
+            {prefill && prefill.history.length > 0 && (
+              <div className="space-y-1.5 border-t border-border pt-3">
+                <p className="text-xs font-medium text-muted-foreground">{t("history")}</p>
+                <ul className="max-h-32 space-y-1 overflow-y-auto">
+                  {prefill.history.map((h) => (
+                    <li key={h.id} className="flex items-start gap-1.5 text-xs" title={h.error ?? undefined}>
+                      {h.status === "sent" ? (
+                        <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-emerald-600" />
+                      ) : (
+                        <XCircle className="mt-0.5 size-3.5 shrink-0 text-red-500" />
+                      )}
+                      <span className="min-w-0 flex-1 truncate text-foreground">{h.subject}</span>
+                      <span className="shrink-0 text-muted-foreground">
+                        {format(new Date(h.created_at), "d MMM, HH:mm")}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={sending}>
+            {t("cancel")}
+          </Button>
+          <Button onClick={send} disabled={!canSend}>
+            {sending && <Loader2 className="size-4 animate-spin" />}
+            {t("send")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

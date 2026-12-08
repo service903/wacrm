@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { NewInvoiceDialog, type DocumentPrefill } from "@/components/invoices/new-invoice-dialog";
+import { EmailDialog } from "@/components/email/email-dialog";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -75,6 +76,7 @@ export function QuotationsManager() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
   const [newOpen, setNewOpen] = useState(false);
+  const [emailQuoteId, setEmailQuoteId] = useState<string | null>(null);
   const [prefill, setPrefill] = useState<DocumentPrefill | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -304,6 +306,9 @@ export function QuotationsManager() {
                             <DropdownMenuItem onClick={() => window.open(`/api/quotations/${q.id}`, "_blank", "noopener")}>
                               {t("openPdf")}
                             </DropdownMenuItem>
+                            {canAct && live && (
+                              <DropdownMenuItem onClick={() => setEmailQuoteId(q.id)}>{t("email")}</DropdownMenuItem>
+                            )}
                             {canAct && live && q.conversation_id && (
                               <DropdownMenuItem onClick={() => act(q, "send")}>
                                 {q.sent_at ? t("resend") : t("send")}
@@ -342,6 +347,11 @@ export function QuotationsManager() {
       )}
 
       <NewInvoiceDialog mode="quotation" open={newOpen} onOpenChange={setNewOpen} prefill={prefill} onCreated={load} />
+      <EmailDialog
+        open={emailQuoteId !== null}
+        onOpenChange={(o) => !o && setEmailQuoteId(null)}
+        target={emailQuoteId ? { quotationId: emailQuoteId } : null}
+      />
     </div>
   );
 }

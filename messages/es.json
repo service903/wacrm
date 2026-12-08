@@ -748,7 +748,8 @@
       "toastCustomFieldsFailed": "Error al guardar los campos personalizados",
       "toastTemplateSent": "Plantilla \"{name}\" enviada",
       "toastTemplateFailed": "Error al enviar la plantilla: {reason}",
-      "networkError": "error de red"
+      "networkError": "error de red",
+      "emailBtn": "Correo"
     },
     "importModal": {
       "title": "Importar contactos",
@@ -3755,7 +3756,8 @@
       "onceWarning": "Importa cada periodo solo una vez. Si importas los mismos comprobantes otra vez, quedan duplicados en Tally. Una buena costumbre es exportar el mes anterior al inicio de cada mes. Las facturas canceladas no se incluyen.",
       "downloaded": "Descarga lista. Revisa tu carpeta de Descargas.",
       "failed": "No se pudo crear el archivo de Tally: {reason}"
-    }
+    },
+    "email": "Correo"
   },
   "Quotations": {
     "title": "Quotations",
@@ -3818,7 +3820,8 @@
     },
     "deleteQuotation": "Delete",
     "deleteConfirm": "Delete quotation {number}? It is removed from the CRM with its PDF and cannot be brought back. The number is not used again.",
-    "chatWith": "Chatear con {name} por WhatsApp"
+    "chatWith": "Chatear con {name} por WhatsApp",
+    "email": "Correo"
   },
   "InvoiceSettings": {
     "title": "Invoices",
@@ -4003,5 +4006,22 @@
       "other": "Difusiones, plantillas, llamadas, leads de anuncios y mensajes de pedidos de la tienda online"
     },
     "privacyNote": "Estos archivos contienen datos personales de tus clientes. Guárdalos en un lugar seguro y no los compartas por correo ni chat. Los archivos que enviaron los clientes (fotos, documentos) no están en la descarga; se quedan en el CRM."
+  },
+  "Email": {
+    "title": "Enviar correo",
+    "description": "El correo sale con el nombre de tu empresa. Las respuestas llegan al correo de tu empresa.",
+    "to": "Para",
+    "subject": "Asunto",
+    "message": "Mensaje",
+    "attachment": "Adjunto: {name}",
+    "history": "Correos anteriores",
+    "cancel": "Cancelar",
+    "send": "Enviar correo",
+    "sent": "Correo enviado a {to}",
+    "sendFailed": "Correo no enviado",
+    "loadFailed": "No se pudieron cargar los datos del correo",
+    "networkError": "Sin conexión a internet. Revisa tu red e inténtalo de nuevo.",
+    "notConfigured": "El correo aún no está configurado en este CRM. Pide a tu administrador que termine la configuración.",
+    "noContactEmail": "Este contacto no tiene correo guardado. Escribe la dirección aquí."
   }
 }
