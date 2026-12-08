@@ -55,10 +55,10 @@ const SECURITY_HEADERS = [
       // and Supabase public-bucket audio/video the inbox renders.
       "media-src 'self' blob: https://*.supabase.co",
       "font-src 'self' data:",
-      // Supabase REST + realtime (WSS).
+      // Supabase REST + realtime (WSS). Sentry ingest for error reports.
       // Server-side Meta calls aside, the Embedded Signup SDK talks to
       // facebook.com from the browser and opens its popup in a frame.
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.facebook.com",
+      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.facebook.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io",
       "frame-src https://*.facebook.com",
       "frame-ancestors 'none'",
       "base-uri 'self'",
