@@ -48,7 +48,8 @@
     "catalog": "Catalog",
     "invoices": "Invoices",
     "quotations": "Quotations",
-    "email": "E-mail"
+    "email": "E-mail",
+    "tasks": "Tarefas"
   },
   "Header": {
     "dashboard": "Painel",
@@ -74,7 +75,8 @@
     "catalog": "Catalog",
     "invoices": "Invoices",
     "quotations": "Quotations",
-    "email": "E-mail"
+    "email": "E-mail",
+    "tasks": "Tarefas"
   },
   "ModeToggle": {
     "switchMode": "Mudar para o modo {mode}"
@@ -698,7 +700,8 @@
         "tags": "Tags",
         "noTags": "Sem tags",
         "noDeals": "Sem negócios",
-        "addNotePlaceholder": "Adicionar uma nota..."
+        "addNotePlaceholder": "Adicionar uma nota...",
+        "tasks": "Tarefas"
       },
       "actions": {
         "edit": "Editar",
@@ -4086,5 +4089,65 @@
       "trash": "A lixeira está vazia."
     },
     "sendsAs": "Os clientes veem os e-mails de {address}. As respostas continuam chegando aqui."
+  },
+  "Tasks": {
+    "saveFailed": "Não foi possível salvar. Tente de novo.",
+    "updated": "Tarefa atualizada",
+    "created": "Tarefa adicionada",
+    "editTask": "Editar tarefa",
+    "newTask": "Nova tarefa",
+    "title": "O que precisa ser feito",
+    "titlePlaceholder": "ex.: Ligar para o Ravi sobre o orçamento",
+    "due": "Prazo",
+    "quick": {
+      "today": "Mais tarde hoje",
+      "tomorrow": "Amanhã 10:00",
+      "nextWeek": "Próxima segunda",
+      "none": "Sem prazo"
+    },
+    "reminderHint": "Você recebe um lembrete no CRM e no celular no horário do prazo.",
+    "assignee": "Responsável",
+    "unassigned": "Ninguém",
+    "me": "eu",
+    "contact": "Contato",
+    "removeContact": "Remover contato",
+    "contactSearch": "Busque por nome ou telefone (opcional)",
+    "notes": "Notas",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "dueToday": "Hoje {time}",
+    "dueTomorrow": "Amanhã {time}",
+    "markOpen": "Marcar como pendente",
+    "markDone": "Marcar como feita",
+    "overdueSince": "Atrasada: {when}",
+    "dealLabel": "Negócio: {title}",
+    "ownerLabel": "Para {name}",
+    "delete": "Excluir",
+    "loadFailed": "Não foi possível carregar as tarefas.",
+    "doneToast": "Feito!",
+    "deleteConfirm": "Excluir a tarefa \"{title}\"?",
+    "deleted": "Tarefa excluída",
+    "pageTitle": "Tarefas",
+    "pageDesc": "Acompanhamentos para você e sua equipe. Os lembretes chegam no horário do prazo.",
+    "views": {
+      "today": "Hoje",
+      "overdue": "Atrasadas",
+      "upcoming": "Próximas",
+      "open": "Todas abertas",
+      "done": "Feitas",
+      "all": "Todas"
+    },
+    "mineOnly": "Só minhas",
+    "empty": {
+      "today": "Nada vence hoje.",
+      "overdue": "Nada atrasado. Muito bem!",
+      "upcoming": "Nada planejado depois de hoje.",
+      "open": "Nenhuma tarefa aberta. Adicione uma em Nova tarefa.",
+      "done": "Nenhuma tarefa feita ainda.",
+      "all": "Nenhuma tarefa ainda."
+    },
+    "addTask": "Adicionar tarefa",
+    "showDone": "Mostrar feitas",
+    "noContactTasks": "Nenhuma tarefa para este contato ainda."
   }
 }

@@ -23,6 +23,7 @@ const pageTitles: Record<string, string> = {
   "/dashboard": "dashboard",
   "/inbox": "inbox",
   "/email": "email",
+  "/tasks": "tasks",
   "/notifications": "notifications",
   "/contacts": "contacts",
   "/pipelines": "pipelines",
@@ -56,6 +57,7 @@ const PAGES_WITH_OWN_HEADING = new Set([
   "/invoices",
   "/quotations",
   "/notifications",
+  "/tasks",
   "/platform",
   "/settings",
 ]);

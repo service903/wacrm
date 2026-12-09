@@ -48,7 +48,8 @@
     "catalog": "Catalog",
     "invoices": "Invoices",
     "quotations": "Quotations",
-    "email": "Email"
+    "email": "Email",
+    "tasks": "Tasks"
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -74,7 +75,8 @@
     "catalog": "Catalog",
     "invoices": "Invoices",
     "quotations": "Quotations",
-    "email": "Email"
+    "email": "Email",
+    "tasks": "Tasks"
   },
   "ModeToggle": {
     "switchMode": "Switch to {mode} mode"
@@ -698,7 +700,8 @@
         "tags": "Tags",
         "noTags": "No tags",
         "noDeals": "No deals",
-        "addNotePlaceholder": "Add a note..."
+        "addNotePlaceholder": "Add a note...",
+        "tasks": "Tasks"
       },
       "actions": {
         "edit": "Edit",
@@ -4086,5 +4089,65 @@
       "trash": "Trash is empty."
     },
     "sendsAs": "Customers see emails from {address}. Their replies still come here."
+  },
+  "Tasks": {
+    "saveFailed": "Could not save. Try again.",
+    "updated": "Task updated",
+    "created": "Task added",
+    "editTask": "Edit task",
+    "newTask": "New task",
+    "title": "What needs doing",
+    "titlePlaceholder": "e.g. Call Ravi about the quotation",
+    "due": "Due",
+    "quick": {
+      "today": "Later today",
+      "tomorrow": "Tomorrow 10:00",
+      "nextWeek": "Next Monday",
+      "none": "No due date"
+    },
+    "reminderHint": "You get a reminder in the CRM and on your phone at the due time.",
+    "assignee": "Assigned to",
+    "unassigned": "Nobody",
+    "me": "me",
+    "contact": "Contact",
+    "removeContact": "Remove contact",
+    "contactSearch": "Search by name or phone (optional)",
+    "notes": "Notes",
+    "cancel": "Cancel",
+    "save": "Save",
+    "dueToday": "Today {time}",
+    "dueTomorrow": "Tomorrow {time}",
+    "markOpen": "Mark as not done",
+    "markDone": "Mark as done",
+    "overdueSince": "Overdue: {when}",
+    "dealLabel": "Deal: {title}",
+    "ownerLabel": "For {name}",
+    "delete": "Delete",
+    "loadFailed": "Could not load tasks.",
+    "doneToast": "Done!",
+    "deleteConfirm": "Delete the task \"{title}\"?",
+    "deleted": "Task deleted",
+    "pageTitle": "Tasks",
+    "pageDesc": "Follow-ups for you and your team. Reminders arrive at the due time.",
+    "views": {
+      "today": "Today",
+      "overdue": "Overdue",
+      "upcoming": "Upcoming",
+      "open": "All open",
+      "done": "Done",
+      "all": "All"
+    },
+    "mineOnly": "Only mine",
+    "empty": {
+      "today": "Nothing due today.",
+      "overdue": "Nothing overdue. Well done!",
+      "upcoming": "Nothing planned after today.",
+      "open": "No open tasks. Add one with New task.",
+      "done": "No finished tasks yet.",
+      "all": "No tasks yet."
+    },
+    "addTask": "Add task",
+    "showDone": "Show done",
+    "noContactTasks": "No tasks for this contact yet."
   }
 }

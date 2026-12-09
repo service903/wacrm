@@ -48,7 +48,8 @@
     "catalog": "Catalog",
     "invoices": "Invoices",
     "quotations": "Quotations",
-    "email": "Correo"
+    "email": "Correo",
+    "tasks": "Tareas"
   },
   "Header": {
     "dashboard": "Panel",
@@ -74,7 +75,8 @@
     "catalog": "Catalog",
     "invoices": "Invoices",
     "quotations": "Quotations",
-    "email": "Correo"
+    "email": "Correo",
+    "tasks": "Tareas"
   },
   "ModeToggle": {
     "switchMode": "Cambiar al modo {mode}"
@@ -698,7 +700,8 @@
         "tags": "Etiquetas",
         "noTags": "Sin etiquetas",
         "noDeals": "Sin negocios",
-        "addNotePlaceholder": "Agregar una nota..."
+        "addNotePlaceholder": "Agregar una nota...",
+        "tasks": "Tareas"
       },
       "actions": {
         "edit": "Editar",
@@ -4086,5 +4089,65 @@
       "trash": "La papelera está vacía."
     },
     "sendsAs": "Los clientes ven los correos de {address}. Sus respuestas siguen llegando aquí."
+  },
+  "Tasks": {
+    "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+    "updated": "Tarea actualizada",
+    "created": "Tarea añadida",
+    "editTask": "Editar tarea",
+    "newTask": "Nueva tarea",
+    "title": "Qué hay que hacer",
+    "titlePlaceholder": "p. ej. Llamar a Ravi por la cotización",
+    "due": "Vence",
+    "quick": {
+      "today": "Hoy más tarde",
+      "tomorrow": "Mañana 10:00",
+      "nextWeek": "El próximo lunes",
+      "none": "Sin fecha"
+    },
+    "reminderHint": "Recibes un recordatorio en el CRM y en tu teléfono a la hora de vencimiento.",
+    "assignee": "Asignada a",
+    "unassigned": "Nadie",
+    "me": "yo",
+    "contact": "Contacto",
+    "removeContact": "Quitar contacto",
+    "contactSearch": "Busca por nombre o teléfono (opcional)",
+    "notes": "Notas",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "dueToday": "Hoy {time}",
+    "dueTomorrow": "Mañana {time}",
+    "markOpen": "Marcar como pendiente",
+    "markDone": "Marcar como hecha",
+    "overdueSince": "Vencida: {when}",
+    "dealLabel": "Negocio: {title}",
+    "ownerLabel": "Para {name}",
+    "delete": "Eliminar",
+    "loadFailed": "No se pudieron cargar las tareas.",
+    "doneToast": "¡Hecho!",
+    "deleteConfirm": "¿Eliminar la tarea \"{title}\"?",
+    "deleted": "Tarea eliminada",
+    "pageTitle": "Tareas",
+    "pageDesc": "Seguimientos para ti y tu equipo. Los recordatorios llegan a la hora de vencimiento.",
+    "views": {
+      "today": "Hoy",
+      "overdue": "Vencidas",
+      "upcoming": "Próximas",
+      "open": "Todas abiertas",
+      "done": "Hechas",
+      "all": "Todas"
+    },
+    "mineOnly": "Solo mías",
+    "empty": {
+      "today": "Nada vence hoy.",
+      "overdue": "Nada vencido. ¡Bien hecho!",
+      "upcoming": "Nada planificado después de hoy.",
+      "open": "No hay tareas abiertas. Añade una con Nueva tarea.",
+      "done": "Aún no hay tareas hechas.",
+      "all": "Aún no hay tareas."
+    },
+    "addTask": "Añadir tarea",
+    "showDone": "Mostrar hechas",
+    "noContactTasks": "Aún no hay tareas para este contacto."
   }
 }
