@@ -50,7 +50,8 @@
     "quotations": "Quotations",
     "email": "E-mail",
     "tasks": "Tarefas",
-    "calendar": "Calendário"
+    "calendar": "Calendário",
+    "emailMarketing": "Email Marketing"
   },
   "Header": {
     "dashboard": "Painel",
@@ -78,7 +79,8 @@
     "quotations": "Quotations",
     "email": "E-mail",
     "tasks": "Tarefas",
-    "calendar": "Calendário"
+    "calendar": "Calendário",
+    "emailMarketing": "Email Marketing"
   },
   "ModeToggle": {
     "switchMode": "Mudar para o modo {mode}"
@@ -4288,5 +4290,194 @@
     "whatsappSent": "Enviamos os detalhes pelo WhatsApp.",
     "weWillConfirm": "Vamos confirmar em breve.",
     "poweredBy": "Desenvolvido com Legalright CRM"
+  },
+  "EmailMarketing": {
+    "pageTitle": "Email Marketing",
+    "pageDesc": "Envie newsletters e ofertas por e-mail para seus contatos e listas de e-mail.",
+    "tabs": {
+      "campaigns": "Campanhas",
+      "lists": "Listas de e-mail",
+      "unsubscribed": "Descadastrados"
+    },
+    "loadFailed": "Não foi possível carregar. Atualize a página para tentar de novo.",
+    "saveFailed": "Não foi possível salvar. Tente de novo.",
+    "newCampaign": "Nova campanha",
+    "emptyTitle": "Nenhuma campanha ainda",
+    "emptyDesc": "Escreva um e-mail uma vez e envie para todos de uma lista de e-mail ou para contatos com uma etiqueta.",
+    "col": {
+      "campaign": "Campanha",
+      "status": "Status",
+      "sent": "Enviados",
+      "date": "Data"
+    },
+    "untitled": "Campanha sem título",
+    "noSubject": "(sem assunto)",
+    "status": {
+      "draft": "Rascunho",
+      "scheduled": "Agendada",
+      "sending": "Enviando",
+      "sent": "Enviada",
+      "cancelled": "Interrompida",
+      "failed": "Falhou"
+    },
+    "cancel": "Cancelar",
+    "back": "Voltar",
+    "save": "Salvar",
+    "savedState": "Salvo",
+    "saved": "Campanha salva",
+    "sendTest": "Enviar teste",
+    "sendTestButton": "Enviar e-mail de teste",
+    "testTo": "Enviar para",
+    "testHint": "Até 5 endereços, separados por vírgulas. O assunto começa com [Test].",
+    "testSent": "Teste enviado para {to}",
+    "send": "Enviar",
+    "changeSchedule": "Mudar agendamento",
+    "unschedule": "Voltar para rascunho",
+    "unscheduledToast": "Campanha voltou para rascunho",
+    "stop": "Interromper envio",
+    "stoppedToast": "Envio interrompido",
+    "duplicate": "Duplicar",
+    "delete": "Excluir",
+    "deleteConfirm": "Excluir esta campanha? Os resultados também são excluídos.",
+    "notFound": "Esta campanha não existe ou foi excluída.",
+    "backToCampaigns": "Voltar para campanhas",
+    "sendTitle": "Enviar campanha",
+    "sendSummary": "“{subject}” vai para {count, plural, one {# pessoa} other {# pessoas}}.",
+    "sendNow": "Enviar agora",
+    "sendLater": "Agendar para depois",
+    "sendHint": "Quem se descadastrou fica sempre de fora. Depois que o envio começa, o e-mail não pode ser alterado.",
+    "sendButton": "Enviar para {count, plural, one {# pessoa} other {# pessoas}}",
+    "scheduleButton": "Agendar",
+    "scheduledToast": "Agendada para {when}",
+    "sendingToast": "Envio iniciado",
+    "scheduledFor": "Esta campanha será enviada em {when}. Você ainda pode alterá-la até lá.",
+    "stats": {
+      "recipients": "Destinatários",
+      "sent": "Enviados",
+      "failed": "Falharam",
+      "skipped": "Descadastrados (de fora)"
+    },
+    "progress": "{done} de {total} enviados. Você pode sair desta página; o envio continua.",
+    "startedAt": "Iniciada {when}",
+    "finishedAt": "concluída {when}",
+    "field": {
+      "name": "Nome da campanha",
+      "namePlaceholder": "ex.: Oferta de dezembro",
+      "nameHint": "Só a sua equipe vê.",
+      "subject": "Assunto",
+      "subjectPlaceholder": "ex.: Nunca mais perca um cliente do WhatsApp",
+      "preview": "Texto de pré-visualização",
+      "previewPlaceholder": "A linha mostrada depois do assunto na caixa de entrada",
+      "previewHint": "Opcional. A maioria dos apps de e-mail mostra ao lado do assunto.",
+      "color": "Cor",
+      "customColor": "Escolher uma cor",
+      "body": "E-mail",
+      "bodyHint": "Deixe uma linha em branco entre parágrafos. # cria um título, **texto** deixa em negrito, [texto](https://...) cria um link. {first_name|there} coloca o primeiro nome da pessoa, ou “there” quando não se sabe."
+    },
+    "tool": {
+      "heading": "Título",
+      "subheading": "Título menor",
+      "headingText": "Seu título",
+      "bold": "Negrito",
+      "boldText": "texto em negrito",
+      "link": "Link",
+      "linkText": "texto do link",
+      "list": "Lista com marcadores",
+      "listText": "Item",
+      "button": "Botão",
+      "buttonText": "Agendar uma demo",
+      "image": "Imagem (link para uma imagem)",
+      "imageText": "descrição",
+      "divider": "Linha divisória",
+      "field": "Inserir campo pessoal"
+    },
+    "personal": {
+      "first_name": "Primeiro nome",
+      "name": "Nome completo",
+      "email": "E-mail",
+      "company": "Empresa"
+    },
+    "previewTitle": "Pré-visualização do e-mail",
+    "previewHint": "Pré-visualização com uma pessoa de exemplo ({name}).",
+    "audience": {
+      "title": "Enviar para",
+      "lists": "Listas de e-mail",
+      "tags": "Contatos com etiquetas",
+      "all": "Todos os contatos",
+      "allHint": "Todos os contatos que têm e-mail.",
+      "noLists": "Você ainda não tem uma lista de e-mail.",
+      "makeList": "Criar uma",
+      "noTags": "Nenhuma etiqueta ainda. Adicione etiquetas aos contatos primeiro.",
+      "count": "{count, plural, =0 {Ainda não há para quem enviar} one {Vai para # pessoa} other {Vai para # pessoas}}",
+      "unsubscribed": "{count} descadastrados, de fora"
+    },
+    "recipients": {
+      "all": "Todos",
+      "sent": "Enviados",
+      "failed": "Falharam",
+      "skipped": "Descadastrados",
+      "pending": "Aguardando",
+      "none": "Ninguém aqui."
+    },
+    "lists": {
+      "new": "Nova lista de e-mail",
+      "name": "Nome",
+      "namePlaceholder": "ex.: Newsletter",
+      "create": "Criar lista",
+      "emptyTitle": "Nenhuma lista de e-mail ainda",
+      "emptyDesc": "Uma lista de e-mail é um grupo de endereços, como “Newsletter” ou “Contatos da feira”. Adicione pessoas digitando, por um arquivo CSV ou dos seus contatos.",
+      "count": "{count, plural, one {# endereço} other {# endereços}}",
+      "addPeople": "Adicionar pessoas",
+      "add": "Adicionar à lista",
+      "mode": {
+        "type": "Digitar ou CSV",
+        "tags": "Contatos com etiquetas",
+        "all": "Todos os contatos"
+      },
+      "typeHint": "Um por linha: um e-mail, ou um nome e um e-mail.",
+      "uploadCsv": "Enviar CSV",
+      "fileTooBig": "O arquivo é grande demais (no máximo 5 MB).",
+      "found": "{count, plural, one {# endereço encontrado} other {# endereços encontrados}}",
+      "noneFound": "Nenhum endereço de e-mail encontrado.",
+      "tagsHint": "Adiciona todos os contatos com qualquer uma destas etiquetas que tenham e-mail.",
+      "allHint": "Adiciona todos os contatos que têm e-mail.",
+      "added": "{added} adicionados, {already} já estavam na lista, {invalid} inválidos",
+      "search": "Buscar por e-mail ou nome",
+      "noMatch": "Ninguém corresponde.",
+      "noMembers": "Ninguém nesta lista ainda.",
+      "unsubscribed": "Descadastrado",
+      "showing": "Mostrando {shown} de {total}",
+      "removeSelected": "Remover {count}",
+      "rename": "Novo nome da lista",
+      "renameButton": "Renomear",
+      "delete": "Excluir lista",
+      "deleteConfirm": "Excluir a lista “{name}” e todos os endereços nela? Campanhas já enviadas não são afetadas."
+    },
+    "unsub": {
+      "desc": "Estas pessoas pediram para não receber e-mails de marketing seus. As campanhas sempre as deixam de fora.",
+      "addPlaceholder": "email@exemplo.com",
+      "add": "Adicionar",
+      "empty": "Ninguém se descadastrou.",
+      "source": {
+        "link": "Link de descadastro",
+        "one_click": "Botão de descadastro no app de e-mail",
+        "manual": "Adicionado pela sua equipe"
+      },
+      "resubscribe": "Remover",
+      "resubscribeConfirm": "Faça isso só se {email} pediu para voltar a receber seus e-mails. Remover da lista de descadastrados?"
+    }
+  },
+  "Unsubscribe": {
+    "thisBusiness": "esta empresa",
+    "askTitle": "Descadastrar-se de {business}?",
+    "askDesc": "Você não vai mais receber e-mails de marketing em {email}.",
+    "confirm": "Descadastrar",
+    "failed": "Algo deu errado. Tente de novo.",
+    "doneTitle": "Você foi descadastrado",
+    "doneDesc": "Você não vai mais receber e-mails de marketing de {business}.",
+    "invalidTitle": "Este link não funciona",
+    "invalidDesc": "Ele pode estar incompleto. Tente de novo o link de descadastro no e-mail.",
+    "testTitle": "Este é um e-mail de teste",
+    "testDesc": "Numa campanha real, este link permite que a pessoa se descadastre."
   }
 }

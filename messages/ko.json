@@ -50,7 +50,8 @@
     "quotations": "Quotations",
     "email": "이메일",
     "tasks": "할 일",
-    "calendar": "캘린더"
+    "calendar": "캘린더",
+    "emailMarketing": "이메일 마케팅"
   },
   "Header": {
     "dashboard": "대시보드",
@@ -78,7 +79,8 @@
     "quotations": "Quotations",
     "email": "이메일",
     "tasks": "할 일",
-    "calendar": "캘린더"
+    "calendar": "캘린더",
+    "emailMarketing": "이메일 마케팅"
   },
   "ModeToggle": {
     "switchMode": "{mode} 모드로 전환"
@@ -4288,5 +4290,194 @@
     "whatsappSent": "WhatsApp으로 자세한 내용을 보냈습니다.",
     "weWillConfirm": "곧 확인 연락을 드리겠습니다.",
     "poweredBy": "Legalright CRM 제공"
+  },
+  "EmailMarketing": {
+    "pageTitle": "이메일 마케팅",
+    "pageDesc": "연락처와 메일링 리스트에 뉴스레터와 특가 소식을 이메일로 보내세요.",
+    "tabs": {
+      "campaigns": "캠페인",
+      "lists": "메일링 리스트",
+      "unsubscribed": "수신 거부"
+    },
+    "loadFailed": "불러오지 못했습니다. 페이지를 새로고침해 다시 시도하세요.",
+    "saveFailed": "저장하지 못했습니다. 다시 시도하세요.",
+    "newCampaign": "새 캠페인",
+    "emptyTitle": "아직 캠페인이 없습니다",
+    "emptyDesc": "이메일을 한 번 작성해 메일링 리스트의 모든 사람이나 태그가 있는 연락처에 보내세요.",
+    "col": {
+      "campaign": "캠페인",
+      "status": "상태",
+      "sent": "발송",
+      "date": "날짜"
+    },
+    "untitled": "제목 없는 캠페인",
+    "noSubject": "(제목 없음)",
+    "status": {
+      "draft": "초안",
+      "scheduled": "예약됨",
+      "sending": "발송 중",
+      "sent": "발송됨",
+      "cancelled": "중지됨",
+      "failed": "실패"
+    },
+    "cancel": "취소",
+    "back": "뒤로",
+    "save": "저장",
+    "savedState": "저장됨",
+    "saved": "캠페인을 저장했습니다",
+    "sendTest": "테스트 발송",
+    "sendTestButton": "테스트 이메일 보내기",
+    "testTo": "받는 사람",
+    "testHint": "쉼표로 구분해 최대 5개 주소까지. 제목 앞에 [Test]가 붙습니다.",
+    "testSent": "{to}(으)로 테스트를 보냈습니다",
+    "send": "보내기",
+    "changeSchedule": "예약 변경",
+    "unschedule": "초안으로 되돌리기",
+    "unscheduledToast": "캠페인을 초안으로 되돌렸습니다",
+    "stop": "발송 중지",
+    "stoppedToast": "발송을 중지했습니다",
+    "duplicate": "복제",
+    "delete": "삭제",
+    "deleteConfirm": "이 캠페인을 삭제할까요? 결과도 함께 삭제됩니다.",
+    "notFound": "이 캠페인이 없거나 삭제되었습니다.",
+    "backToCampaigns": "캠페인으로 돌아가기",
+    "sendTitle": "캠페인 보내기",
+    "sendSummary": "“{subject}”을(를) {count}명에게 보냅니다.",
+    "sendNow": "지금 보내기",
+    "sendLater": "나중에 보내도록 예약",
+    "sendHint": "수신을 거부한 사람은 항상 제외됩니다. 발송이 시작되면 이메일을 바꿀 수 없습니다.",
+    "sendButton": "{count}명에게 보내기",
+    "scheduleButton": "예약",
+    "scheduledToast": "{when}에 예약했습니다",
+    "sendingToast": "발송을 시작했습니다",
+    "scheduledFor": "이 캠페인은 {when}에 발송됩니다. 그 전까지 수정할 수 있습니다.",
+    "stats": {
+      "recipients": "받는 사람",
+      "sent": "발송",
+      "failed": "실패",
+      "skipped": "수신 거부(제외)"
+    },
+    "progress": "{total}건 중 {done}건 발송. 이 페이지를 떠나도 발송은 계속됩니다.",
+    "startedAt": "{when} 시작",
+    "finishedAt": "{when} 완료",
+    "field": {
+      "name": "캠페인 이름",
+      "namePlaceholder": "예: 12월 특가",
+      "nameHint": "팀만 볼 수 있습니다.",
+      "subject": "제목",
+      "subjectPlaceholder": "예: WhatsApp 고객을 다시는 놓치지 마세요",
+      "preview": "미리보기 문구",
+      "previewPlaceholder": "받은편지함에서 제목 뒤에 보이는 한 줄",
+      "previewHint": "선택 사항. 대부분의 메일 앱이 제목 옆에 보여 줍니다.",
+      "color": "색상",
+      "customColor": "색상 선택",
+      "body": "이메일",
+      "bodyHint": "문단 사이에는 빈 줄을 두세요. #은 제목, **텍스트**는 굵게, [텍스트](https://...)는 링크가 됩니다. {first_name|there}은 받는 사람의 이름을 넣고, 모를 때는 “there”를 넣습니다."
+    },
+    "tool": {
+      "heading": "제목",
+      "subheading": "작은 제목",
+      "headingText": "제목 입력",
+      "bold": "굵게",
+      "boldText": "굵은 텍스트",
+      "link": "링크",
+      "linkText": "링크 텍스트",
+      "list": "글머리 기호 목록",
+      "listText": "항목",
+      "button": "버튼",
+      "buttonText": "데모 예약하기",
+      "image": "그림(이미지 링크)",
+      "imageText": "설명",
+      "divider": "구분선",
+      "field": "개인 필드 넣기"
+    },
+    "personal": {
+      "first_name": "이름",
+      "name": "전체 이름",
+      "email": "이메일 주소",
+      "company": "회사"
+    },
+    "previewTitle": "이메일 미리보기",
+    "previewHint": "예시 인물({name})로 본 미리보기입니다.",
+    "audience": {
+      "title": "받는 사람",
+      "lists": "메일링 리스트",
+      "tags": "태그가 있는 연락처",
+      "all": "모든 연락처",
+      "allHint": "이메일 주소가 있는 모든 연락처.",
+      "noLists": "아직 메일링 리스트가 없습니다.",
+      "makeList": "만들기",
+      "noTags": "아직 태그가 없습니다. 먼저 연락처에 태그를 추가하세요.",
+      "count": "{count, plural, =0 {아직 보낼 사람이 없습니다} other {#명에게 발송}}",
+      "unsubscribed": "수신 거부 {count}명 제외"
+    },
+    "recipients": {
+      "all": "전체",
+      "sent": "발송",
+      "failed": "실패",
+      "skipped": "수신 거부",
+      "pending": "대기 중",
+      "none": "아무도 없습니다."
+    },
+    "lists": {
+      "new": "새 메일링 리스트",
+      "name": "이름",
+      "namePlaceholder": "예: 뉴스레터",
+      "create": "리스트 만들기",
+      "emptyTitle": "아직 메일링 리스트가 없습니다",
+      "emptyDesc": "메일링 리스트는 “뉴스레터”나 “박람회 리드”처럼 이메일 주소를 모은 그룹입니다. 직접 입력하거나 CSV 파일, 연락처에서 사람을 추가하세요.",
+      "count": "주소 {count}개",
+      "addPeople": "사람 추가",
+      "add": "리스트에 추가",
+      "mode": {
+        "type": "입력 또는 CSV",
+        "tags": "태그가 있는 연락처",
+        "all": "모든 연락처"
+      },
+      "typeHint": "한 줄에 하나씩: 이메일, 또는 이름과 이메일.",
+      "uploadCsv": "CSV 업로드",
+      "fileTooBig": "파일이 너무 큽니다(최대 5MB).",
+      "found": "주소 {count}개 찾음",
+      "noneFound": "이메일 주소를 찾지 못했습니다.",
+      "tagsHint": "이 태그 중 하나라도 있고 이메일 주소가 있는 모든 연락처를 추가합니다.",
+      "allHint": "이메일 주소가 있는 모든 연락처를 추가합니다.",
+      "added": "{added}개 추가, {already}개는 이미 있음, {invalid}개는 올바르지 않음",
+      "search": "이메일이나 이름으로 검색",
+      "noMatch": "일치하는 사람이 없습니다.",
+      "noMembers": "아직 이 리스트에 아무도 없습니다.",
+      "unsubscribed": "수신 거부",
+      "showing": "{total}개 중 {shown}개 표시",
+      "removeSelected": "{count}개 제거",
+      "rename": "리스트의 새 이름",
+      "renameButton": "이름 변경",
+      "delete": "리스트 삭제",
+      "deleteConfirm": "“{name}” 리스트와 그 안의 모든 주소를 삭제할까요? 이미 발송한 캠페인에는 영향이 없습니다."
+    },
+    "unsub": {
+      "desc": "이 사람들은 마케팅 이메일을 받지 않겠다고 요청했습니다. 캠페인에서 항상 제외됩니다.",
+      "addPlaceholder": "email@example.com",
+      "add": "추가",
+      "empty": "수신을 거부한 사람이 없습니다.",
+      "source": {
+        "link": "수신 거부 링크",
+        "one_click": "메일 앱의 수신 거부 버튼",
+        "manual": "팀이 추가함"
+      },
+      "resubscribe": "제거",
+      "resubscribeConfirm": "{email}이(가) 다시 이메일을 받겠다고 요청한 경우에만 하세요. 수신 거부 목록에서 제거할까요?"
+    }
+  },
+  "Unsubscribe": {
+    "thisBusiness": "이 업체",
+    "askTitle": "{business}의 이메일 수신을 거부할까요?",
+    "askDesc": "{email}(으)로 더 이상 마케팅 이메일을 받지 않습니다.",
+    "confirm": "수신 거부",
+    "failed": "문제가 생겼습니다. 다시 시도하세요.",
+    "doneTitle": "수신 거부되었습니다",
+    "doneDesc": "{business}의 마케팅 이메일을 더 이상 받지 않습니다.",
+    "invalidTitle": "이 링크는 작동하지 않습니다",
+    "invalidDesc": "링크가 잘렸을 수 있습니다. 이메일의 수신 거부 링크를 다시 눌러 보세요.",
+    "testTitle": "테스트 이메일입니다",
+    "testDesc": "실제 캠페인에서는 이 링크로 수신을 거부할 수 있습니다."
   }
 }

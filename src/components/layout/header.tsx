@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 const pageTitles: Record<string, string> = {
   "/dashboard": "dashboard",
   "/inbox": "inbox",
+  "/email-marketing": "emailMarketing",
   "/email": "email",
   "/tasks": "tasks",
   "/calendar": "calendar",
@@ -59,6 +60,7 @@ const PAGES_WITH_OWN_HEADING = new Set([
   "/quotations",
   "/notifications",
   "/tasks",
+  "/email-marketing",
   "/calendar",
   "/platform",
   "/settings",

@@ -50,7 +50,8 @@
     "quotations": "Quotations",
     "email": "Email",
     "tasks": "Tasks",
-    "calendar": "Calendar"
+    "calendar": "Calendar",
+    "emailMarketing": "Email Marketing"
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -78,7 +79,8 @@
     "quotations": "Quotations",
     "email": "Email",
     "tasks": "Tasks",
-    "calendar": "Calendar"
+    "calendar": "Calendar",
+    "emailMarketing": "Email Marketing"
   },
   "ModeToggle": {
     "switchMode": "Switch to {mode} mode"
@@ -4288,5 +4290,194 @@
     "whatsappSent": "We've sent the details to you on WhatsApp.",
     "weWillConfirm": "We'll confirm with you shortly.",
     "poweredBy": "Powered by Legalright CRM"
+  },
+  "EmailMarketing": {
+    "pageTitle": "Email Marketing",
+    "pageDesc": "Send newsletters and offers by email to your contacts and mailing lists.",
+    "tabs": {
+      "campaigns": "Campaigns",
+      "lists": "Mailing lists",
+      "unsubscribed": "Unsubscribed"
+    },
+    "loadFailed": "Couldn't load. Refresh the page to try again.",
+    "saveFailed": "Couldn't save. Try again.",
+    "newCampaign": "New campaign",
+    "emptyTitle": "No campaigns yet",
+    "emptyDesc": "Write an email once and send it to everyone on a mailing list, or to contacts with a tag.",
+    "col": {
+      "campaign": "Campaign",
+      "status": "Status",
+      "sent": "Sent",
+      "date": "Date"
+    },
+    "untitled": "Untitled campaign",
+    "noSubject": "(no subject)",
+    "status": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "sending": "Sending",
+      "sent": "Sent",
+      "cancelled": "Stopped",
+      "failed": "Failed"
+    },
+    "cancel": "Cancel",
+    "back": "Back",
+    "save": "Save",
+    "savedState": "Saved",
+    "saved": "Campaign saved",
+    "sendTest": "Send test",
+    "sendTestButton": "Send test email",
+    "testTo": "Send to",
+    "testHint": "Up to 5 addresses, separated by commas. The subject starts with [Test].",
+    "testSent": "Test sent to {to}",
+    "send": "Send",
+    "changeSchedule": "Change schedule",
+    "unschedule": "Back to draft",
+    "unscheduledToast": "Campaign moved back to draft",
+    "stop": "Stop sending",
+    "stoppedToast": "Sending stopped",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this campaign? Its results are deleted too.",
+    "notFound": "This campaign doesn't exist or was deleted.",
+    "backToCampaigns": "Back to campaigns",
+    "sendTitle": "Send campaign",
+    "sendSummary": "“{subject}” goes to {count, plural, one {# person} other {# people}}.",
+    "sendNow": "Send now",
+    "sendLater": "Schedule for later",
+    "sendHint": "People who unsubscribed are always left out. Once sending starts, the email can't be changed.",
+    "sendButton": "Send to {count, plural, one {# person} other {# people}}",
+    "scheduleButton": "Schedule",
+    "scheduledToast": "Scheduled for {when}",
+    "sendingToast": "Sending started",
+    "scheduledFor": "This campaign will be sent on {when}. You can still change it until then.",
+    "stats": {
+      "recipients": "Recipients",
+      "sent": "Sent",
+      "failed": "Failed",
+      "skipped": "Unsubscribed (left out)"
+    },
+    "progress": "{done} of {total} sent. You can leave this page; sending continues.",
+    "startedAt": "Started {when}",
+    "finishedAt": "finished {when}",
+    "field": {
+      "name": "Campaign name",
+      "namePlaceholder": "e.g. December offer",
+      "nameHint": "Only your team sees this.",
+      "subject": "Subject",
+      "subjectPlaceholder": "e.g. Never miss a WhatsApp customer again",
+      "preview": "Preview text",
+      "previewPlaceholder": "The line shown after the subject in the inbox",
+      "previewHint": "Optional. Most mail apps show it next to the subject.",
+      "color": "Colour",
+      "customColor": "Pick a colour",
+      "body": "Email",
+      "bodyHint": "Leave an empty line between paragraphs. # makes a heading, **text** makes it bold, [text](https://...) makes a link. {first_name|there} puts in the person's first name, or “there” when it's unknown."
+    },
+    "tool": {
+      "heading": "Heading",
+      "subheading": "Smaller heading",
+      "headingText": "Your heading",
+      "bold": "Bold",
+      "boldText": "bold text",
+      "link": "Link",
+      "linkText": "link text",
+      "list": "Bullet list",
+      "listText": "List item",
+      "button": "Button",
+      "buttonText": "Book a demo",
+      "image": "Picture (link to an image)",
+      "imageText": "description",
+      "divider": "Divider line",
+      "field": "Insert personal field"
+    },
+    "personal": {
+      "first_name": "First name",
+      "name": "Full name",
+      "email": "Email address",
+      "company": "Company"
+    },
+    "previewTitle": "Email preview",
+    "previewHint": "Preview with a sample person ({name}).",
+    "audience": {
+      "title": "Send to",
+      "lists": "Mailing lists",
+      "tags": "Contacts with tags",
+      "all": "All contacts",
+      "allHint": "Every contact that has an email address.",
+      "noLists": "You don't have a mailing list yet.",
+      "makeList": "Make one",
+      "noTags": "No tags yet. Add tags to contacts first.",
+      "count": "{count, plural, =0 {No one to send to yet} one {Goes to # person} other {Goes to # people}}",
+      "unsubscribed": "{count} unsubscribed, left out"
+    },
+    "recipients": {
+      "all": "All",
+      "sent": "Sent",
+      "failed": "Failed",
+      "skipped": "Unsubscribed",
+      "pending": "Waiting",
+      "none": "No one here."
+    },
+    "lists": {
+      "new": "New mailing list",
+      "name": "Name",
+      "namePlaceholder": "e.g. Newsletter",
+      "create": "Create list",
+      "emptyTitle": "No mailing lists yet",
+      "emptyDesc": "A mailing list is a group of email addresses, like “Newsletter” or “Expo leads”. Add people by typing, from a CSV file, or from your contacts.",
+      "count": "{count, plural, one {# address} other {# addresses}}",
+      "addPeople": "Add people",
+      "add": "Add to list",
+      "mode": {
+        "type": "Type or CSV",
+        "tags": "Contacts with tags",
+        "all": "All contacts"
+      },
+      "typeHint": "One per line: an email, or a name and an email.",
+      "uploadCsv": "Upload CSV",
+      "fileTooBig": "The file is too big (5 MB at most).",
+      "found": "{count, plural, one {# address found} other {# addresses found}}",
+      "noneFound": "No email addresses found.",
+      "tagsHint": "Adds every contact with any of these tags that has an email address.",
+      "allHint": "Adds every contact that has an email address.",
+      "added": "{added} added, {already} already on the list, {invalid} not valid",
+      "search": "Search by email or name",
+      "noMatch": "No one matches.",
+      "noMembers": "No one on this list yet.",
+      "unsubscribed": "Unsubscribed",
+      "showing": "Showing {shown} of {total}",
+      "removeSelected": "Remove {count}",
+      "rename": "New name for the list",
+      "renameButton": "Rename",
+      "delete": "Delete list",
+      "deleteConfirm": "Delete the list “{name}” and all addresses on it? Campaigns already sent are not affected."
+    },
+    "unsub": {
+      "desc": "These people asked not to get marketing email from you. Campaigns always leave them out.",
+      "addPlaceholder": "email@example.com",
+      "add": "Add",
+      "empty": "No one has unsubscribed.",
+      "source": {
+        "link": "Unsubscribe link",
+        "one_click": "Unsubscribe button in their mail app",
+        "manual": "Added by your team"
+      },
+      "resubscribe": "Remove",
+      "resubscribeConfirm": "Only do this if {email} asked to get your emails again. Remove from the unsubscribed list?"
+    }
+  },
+  "Unsubscribe": {
+    "thisBusiness": "this business",
+    "askTitle": "Unsubscribe from {business}?",
+    "askDesc": "You won't get marketing emails at {email} any more.",
+    "confirm": "Unsubscribe",
+    "failed": "Something went wrong. Try again.",
+    "doneTitle": "You're unsubscribed",
+    "doneDesc": "You won't get marketing emails from {business} any more.",
+    "invalidTitle": "This link doesn't work",
+    "invalidDesc": "It may be incomplete. Try the unsubscribe link in the email again.",
+    "testTitle": "This is a test email",
+    "testDesc": "In a real campaign, this link lets the person unsubscribe."
   }
 }

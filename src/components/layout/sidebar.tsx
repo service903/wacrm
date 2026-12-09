@@ -30,6 +30,7 @@ import {
   X,
   Zap,
   ClipboardList,
+  MailPlus,
   Megaphone,
   Package,
   ReceiptText,
@@ -108,6 +109,7 @@ const navItems: NavItem[] = [
   { href: "/contacts", labelKey: "contacts", icon: Users },
   { href: "/pipelines", labelKey: "pipelines", icon: GitBranch },
   { href: "/broadcasts", labelKey: "broadcasts", icon: Radio },
+  { href: "/email-marketing", labelKey: "emailMarketing", icon: MailPlus },
   { href: "/automations", labelKey: "automations", icon: Zap },
   { href: "/flows", labelKey: "flows", icon: Workflow },
   { href: "/forms", labelKey: "forms", icon: ClipboardList },
@@ -250,7 +252,8 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
             {navItems.map((item) => {
               const isActive =
                 pathname === item.href ||
-                (item.href !== "/dashboard" && pathname.startsWith(item.href));
+                (item.href !== "/dashboard" &&
+                  (pathname === item.href || pathname.startsWith(`${item.href}/`)));
 
               const showUnreadDot =
                 item.href === "/inbox" && totalUnread > 0 && !isActive;

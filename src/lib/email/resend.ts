@@ -16,10 +16,13 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 
 export class EmailError extends Error {
   readonly status: number
-  constructor(message: string, status = 400) {
+  /** Resend's own HTTP status, when the error came from Resend's answer. */
+  readonly providerStatus: number | null
+  constructor(message: string, status = 400, providerStatus: number | null = null) {
     super(message)
     this.name = 'EmailError'
     this.status = status
+    this.providerStatus = providerStatus
   }
 }
 
@@ -96,6 +99,8 @@ export interface OutgoingEmail {
   replyTo?: string | null
   subject: string
   text: string
+  /** Ready-made HTML (campaigns). Without it the text is turned into simple HTML. */
+  html?: string
   attachments?: EmailAttachment[]
   /** Threading headers for replies (In-Reply-To, References). */
   headers?: Record<string, string>
@@ -109,40 +114,76 @@ function apiKey(): string {
   return key
 }
 
-/** Sends one email; returns Resend's id. Throws EmailError on any failure. */
-export async function sendEmail(mail: OutgoingEmail): Promise<string> {
-  const key = apiKey()
+function toPayload(mail: OutgoingEmail) {
   const fromAddress = mail.fromAddress || process.env.EMAIL_FROM_ADDRESS!
+  return {
+    from: formatFrom(mail.fromName, fromAddress),
+    to: Array.isArray(mail.to) ? mail.to : [mail.to],
+    cc: mail.cc?.length ? mail.cc : undefined,
+    bcc: mail.bcc?.length ? mail.bcc : undefined,
+    reply_to: mail.replyTo || undefined,
+    subject: mail.subject,
+    text: mail.text,
+    html: mail.html ?? textToHtml(mail.text),
+    attachments: mail.attachments?.length ? mail.attachments : undefined,
+    headers: mail.headers && Object.keys(mail.headers).length ? mail.headers : undefined,
+  }
+}
 
+async function post(path: string, body: unknown, idempotencyKey?: string): Promise<unknown> {
+  const key = apiKey()
   let res: Response
   try {
-    res = await fetch(`${API}/emails`, {
+    res = await fetch(`${API}${path}`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: formatFrom(mail.fromName, fromAddress),
-        to: Array.isArray(mail.to) ? mail.to : [mail.to],
-        cc: mail.cc?.length ? mail.cc : undefined,
-        bcc: mail.bcc?.length ? mail.bcc : undefined,
-        reply_to: mail.replyTo || undefined,
-        subject: mail.subject,
-        text: mail.text,
-        html: textToHtml(mail.text),
-        attachments: mail.attachments?.length ? mail.attachments : undefined,
-        headers: mail.headers && Object.keys(mail.headers).length ? mail.headers : undefined,
-      }),
+      headers: {
+        Authorization: `Bearer ${key}`,
+        'Content-Type': 'application/json',
+        ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
+      },
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout(30_000),
     })
   } catch {
     throw new EmailError('Could not reach the email service. Try again.', 502)
   }
-
-  const data = (await res.json().catch(() => ({}))) as { id?: string; message?: string }
-  if (!res.ok || !data.id) {
+  const data = (await res.json().catch(() => ({}))) as { message?: string }
+  if (!res.ok) {
     const reason = typeof data.message === 'string' && data.message ? data.message : `HTTP ${res.status}`
-    throw new EmailError(`Email not sent: ${reason}`, 502)
+    throw new EmailError(`Email not sent: ${reason}`, 502, res.status)
   }
+  return data
+}
+
+/** Sends one email; returns Resend's id. Throws EmailError on any failure. */
+export async function sendEmail(mail: OutgoingEmail): Promise<string> {
+  const data = (await post('/emails', toPayload(mail))) as { id?: string }
+  if (!data.id) throw new EmailError('Email not sent: no id returned', 502)
   return data.id
+}
+
+/** Most emails Resend takes in one batch call. */
+export const MAX_BATCH = 100
+
+/**
+ * Sends up to 100 emails in one call (no attachments); returns Resend's
+ * ids in the same order. All or nothing: one bad email fails the call.
+ * The same idempotency key within 24 hours never sends twice.
+ */
+export async function sendEmailBatch(mails: OutgoingEmail[], idempotencyKey?: string): Promise<string[]> {
+  if (mails.length === 0) return []
+  if (mails.length > MAX_BATCH) throw new EmailError(`At most ${MAX_BATCH} emails per batch.`, 400)
+  const payload = mails.map((m) => {
+    const p = toPayload(m)
+    delete p.attachments
+    return p
+  })
+  const data = (await post('/emails/batch', payload, idempotencyKey)) as { data?: { id?: string }[] }
+  const ids = (data.data ?? []).map((d) => d.id ?? '')
+  if (ids.length !== mails.length || ids.some((id) => !id)) {
+    throw new EmailError('Email not sent: unexpected answer from the email service', 502)
+  }
+  return ids
 }
 
 // ------------------------------------------------------------
