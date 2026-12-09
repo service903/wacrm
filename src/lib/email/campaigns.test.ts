@@ -80,3 +80,15 @@ describe('dedupeMembers', () => {
     ).toEqual([{ email: 'ravi@x.com', name: 'Ravi', contact_id: 'c1' }])
   })
 })
+
+describe('parseCampaignInput body format', () => {
+  it('accepts markup and html only', () => {
+    expect(parseCampaignInput({ body_format: 'html' })).toEqual({ body_format: 'html' })
+    expect(() => parseCampaignInput({ body_format: 'mjml' })).toThrow(CampaignError)
+  })
+
+  it('allows large HTML bodies up to 200,000 characters', () => {
+    expect(parseCampaignInput({ body: 'x'.repeat(200_000) }).body).toHaveLength(200_000)
+    expect(() => parseCampaignInput({ body: 'x'.repeat(200_001) })).toThrow(CampaignError)
+  })
+})

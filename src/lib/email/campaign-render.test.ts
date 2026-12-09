@@ -109,3 +109,56 @@ describe('renderCampaignEmail', () => {
     expect(renderCampaignEmail({ ...base, subject: 'a\r\nb' }).subject).toBe('a b')
   })
 })
+
+describe('renderCampaignEmail with pasted HTML', () => {
+  const base = {
+    subject: 'Hi {first_name|there}',
+    previewText: 'Inside: our offer',
+    bodyFormat: 'html' as const,
+    accentColor: '#0b3954',
+    sender: { name: 'Legalright', address: 'Kochi\nIndia' },
+    recipient: { name: 'Priya <Nair>', email: 'p@x.co' },
+    unsubscribeUrl: 'https://crm.example.com/unsubscribe/a.b?x=1&y=2',
+  }
+  const design =
+    '<!DOCTYPE html><html><head><style>.btn{color:red}</style></head><body class="x"><table><tr><td>Hello {first_name|friend}</td></tr></table>' +
+    '<a href="{unsubscribe_url}">Stop emails</a><script>alert(1)</script></body></html>'
+
+  it('sends the design as it is, with fields filled and the link placed', () => {
+    const r = renderCampaignEmail({ ...base, body: design })
+    expect(r.subject).toBe('Hi Priya')
+    expect(r.html).toContain('<style>.btn{color:red}</style>')
+    expect(r.html).toContain('Hello Priya')
+    expect(r.html).toContain('<a href="https://crm.example.com/unsubscribe/a.b?x=1&amp;y=2">Stop emails</a>')
+    expect(r.html).not.toContain('{unsubscribe_url}')
+    expect(r.html).not.toContain('<script')
+    // Only one unsubscribe link: no footer added when the design has its own.
+    expect(r.html.match(/unsubscribe\/a\.b/g)).toHaveLength(1)
+  })
+
+  it('puts the hidden preview line right after <body>', () => {
+    const r = renderCampaignEmail({ ...base, body: design })
+    expect(r.html).toMatch(/<body class="x"><div style="display:none[^>]*>Inside: our offer/)
+    expect(r.text).not.toContain('Inside: our offer')
+  })
+
+  it('adds an unsubscribe footer before </body> when the design has no link', () => {
+    const r = renderCampaignEmail({ ...base, body: '<html><body><p>Offer</p></body></html>' })
+    expect(r.html).toMatch(/Unsubscribe<\/a><\/div><\/body>/)
+    expect(r.html).toContain('Kochi, India')
+    expect(r.text).toContain('Unsubscribe: https://crm.example.com/unsubscribe/a.b?x=1&y=2')
+  })
+
+  it('wraps a bare fragment in a full document', () => {
+    const r = renderCampaignEmail({ ...base, body: '<p>Just a fragment</p>' })
+    expect(r.html.startsWith('<!DOCTYPE html>')).toBe(true)
+    expect(r.html).toContain('<p>Just a fragment</p>')
+    expect(r.html).toContain('<title>Hi Priya</title>')
+    expect(r.html).toContain('Unsubscribe</a>')
+  })
+
+  it('escapes names filled into the design', () => {
+    const r = renderCampaignEmail({ ...base, body: '<p>{name}</p>' })
+    expect(r.html).toContain('<p>Priya &lt;Nair&gt;</p>')
+  })
+})

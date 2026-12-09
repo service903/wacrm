@@ -10,7 +10,14 @@
 //   ![picture](https://.../image.png)      on its own line
 //   {first_name|there}       personal fields, with an optional fallback
 // Blank lines separate paragraphs; a single line break is kept.
+//
+// Or the body is a finished HTML email pasted in (bodyFormat 'html'),
+// sent as it is: personal fields are filled, {unsubscribe_url} becomes
+// the real link, and when the design has no such link a small
+// unsubscribe footer is added, so no campaign goes out without one.
 // ============================================================
+
+import { htmlToText } from './mailbox'
 
 export const PERSONAL_FIELDS = ['first_name', 'name', 'email', 'company'] as const
 export type PersonalField = (typeof PERSONAL_FIELDS)[number]
@@ -28,10 +35,14 @@ export interface SenderInfo {
   address?: string | null
 }
 
+export type BodyFormat = 'markup' | 'html'
+
 export interface RenderInput {
   subject: string
   previewText?: string
   body: string
+  /** 'markup' (default): the editor's simple formatting. 'html': a pasted design. */
+  bodyFormat?: BodyFormat
   accentColor?: string
   sender: SenderInfo
   recipient: RecipientVars
@@ -46,6 +57,12 @@ export interface RenderedEmail {
 }
 
 export const DEFAULT_ACCENT = '#0b3954'
+
+/** Where a pasted HTML design wants the unsubscribe link. */
+export const UNSUBSCRIBE_PLACEHOLDER = '{unsubscribe_url}'
+
+/** Gmail cuts off emails bigger than about 102 KB with "[Message clipped]". */
+export const GMAIL_CLIP_BYTES = 102 * 1024
 
 export function escapeHtml(s: string): string {
   return s
@@ -188,8 +205,68 @@ export function bodyToText(body: string): string {
     .trim()
 }
 
+/** Does this pasted HTML place the unsubscribe link itself? */
+export function hasUnsubscribePlaceholder(html: string): boolean {
+  return /\{\s*unsubscribe_url\s*\}/.test(html)
+}
+
+/** Inserts `snippet` right after <body ...>, or at the start when there is none. */
+function afterBodyOpen(html: string, snippet: string): string {
+  const m = html.match(/<body\b[^>]*>/i)
+  if (!m || m.index === undefined) return snippet + html
+  const at = m.index + m[0].length
+  return html.slice(0, at) + snippet + html.slice(at)
+}
+
+/** Inserts `snippet` right before </body>, or at the end when there is none. */
+function beforeBodyClose(html: string, snippet: string): string {
+  const at = html.search(/<\/body\s*>/i)
+  return at < 0 ? html + snippet : html.slice(0, at) + snippet + html.slice(at)
+}
+
+function preheader(preview: string): string {
+  if (!preview) return ''
+  return `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${escapeHtml(preview)}${'&#8204;&nbsp;'.repeat(40)}</div>`
+}
+
+function renderPastedHtml(input: RenderInput, subject: string, preview: string): RenderedEmail {
+  const r = input.recipient
+  const unsub = escapeHtml(input.unsubscribeUrl)
+  // Scripts never run in mail apps and some spam filters punish them.
+  let html = input.body.replace(/<script\b[\s\S]*?<\/script\s*>/gi, '')
+  html = personalize(html, r, escapeHtml)
+
+  const placed = hasUnsubscribePlaceholder(html)
+  html = html.replace(/\{\s*unsubscribe_url\s*\}/g, unsub)
+  if (!placed) {
+    const senderName = escapeHtml(input.sender.name || '')
+    const address = (input.sender.address ?? '').trim()
+    html = beforeBodyClose(
+      html,
+      `<div style="max-width:600px;margin:0 auto;padding:16px 12px 24px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6b7280">` +
+        (senderName ? `${senderName}<br>` : '') +
+        (address ? `${escapeHtml(address).replace(/\n/g, ', ')}<br>` : '') +
+        `<a href="${unsub}" style="color:#6b7280;text-decoration:underline">Unsubscribe</a></div>`,
+    )
+  }
+  // Text version before the hidden preview line goes in, so it isn't repeated there.
+  let text = htmlToText(html)
+  if (!text.includes(input.unsubscribeUrl)) text += `\n\nUnsubscribe: ${input.unsubscribeUrl}`
+
+  if (preview) html = afterBodyOpen(html, preheader(preview))
+  if (!/<html\b/i.test(html)) {
+    html = `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${escapeHtml(subject)}</title>\n</head>\n<body style="margin:0;padding:0">\n${html}\n</body>\n</html>`
+  }
+
+  return { subject, html, text }
+}
+
 /** The whole email: branded header, body, footer with the unsubscribe link. */
 export function renderCampaignEmail(input: RenderInput): RenderedEmail {
+  if (input.bodyFormat === 'html') {
+    const subject = personalize(input.subject, input.recipient).replace(/[\r\n]+/g, ' ').trim()
+    return renderPastedHtml(input, subject, personalize(input.previewText ?? '', input.recipient).trim())
+  }
   const accent = safeColor(input.accentColor)
   const r = input.recipient
   const subject = personalize(input.subject, r).replace(/[\r\n]+/g, ' ').trim()

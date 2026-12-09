@@ -18,7 +18,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { loadInvoiceSettings } from '@/lib/invoices/issue'
 import { fetchAllInChunks, fetchAllPages } from '@/lib/supabase/paged-query'
 
-import { renderCampaignEmail, safeColor, type SenderInfo } from './campaign-render'
+import { renderCampaignEmail, safeColor, type BodyFormat, type SenderInfo } from './campaign-render'
 import { mailboxAddress, mailDomain } from './mailbox'
 import {
   EmailError,
@@ -46,7 +46,7 @@ export const CAMPAIGN_STATUSES = ['draft', 'scheduled', 'sending', 'sent', 'canc
 export type CampaignStatus = (typeof CAMPAIGN_STATUSES)[number]
 
 export const CAMPAIGN_COLUMNS =
-  'id, name, subject, preview_text, body, accent_color, audience, status, scheduled_at, started_at, finished_at, total_count, sent_count, failed_count, skipped_count, error, created_by, sent_by, created_at, updated_at'
+  'id, name, subject, preview_text, body, body_format, accent_color, audience, status, scheduled_at, started_at, finished_at, total_count, sent_count, failed_count, skipped_count, error, created_by, sent_by, created_at, updated_at'
 
 export interface Audience {
   type: 'all' | 'tags' | 'lists'
@@ -60,6 +60,7 @@ export interface CampaignRow {
   subject: string
   preview_text: string
   body: string
+  body_format: BodyFormat
   accent_color: string
   audience: Audience
   status: CampaignStatus
@@ -108,9 +109,13 @@ export interface CampaignInput {
   subject?: string
   preview_text?: string
   body?: string
+  body_format?: BodyFormat
   accent_color?: string
   audience?: Audience
 }
+
+/** Longest body: pasted HTML designs can be large. */
+export const MAX_BODY = 200_000
 
 function text(v: unknown, max: number, label: string): string {
   if (typeof v !== 'string') throw new CampaignError(`${label} must be text.`)
@@ -124,7 +129,11 @@ export function parseCampaignInput(body: Record<string, unknown>): CampaignInput
   if ('name' in body) out.name = text(body.name, 150, 'Name').trim()
   if ('subject' in body) out.subject = text(body.subject, 200, 'Subject').replace(/[\r\n]+/g, ' ')
   if ('preview_text' in body) out.preview_text = text(body.preview_text, 200, 'Preview text').replace(/[\r\n]+/g, ' ')
-  if ('body' in body) out.body = text(body.body, 50_000, 'Body')
+  if ('body' in body) out.body = text(body.body, MAX_BODY, 'Body')
+  if ('body_format' in body) {
+    if (body.body_format !== 'markup' && body.body_format !== 'html') throw new CampaignError('Unknown email format.')
+    out.body_format = body.body_format
+  }
   if ('accent_color' in body) {
     const c = text(body.accent_color, 7, 'Colour')
     if (!/^#[0-9a-fA-F]{6}$/.test(c)) throw new CampaignError('Colour must look like #0b3954.')
@@ -587,6 +596,7 @@ export async function processCampaign(db: Db, campaignId: string, budgetMs = 40_
           subject: c.subject,
           previewText: c.preview_text,
           body: c.body,
+          bodyFormat: c.body_format,
           accentColor: safeColor(c.accent_color),
           sender,
           recipient: { name: r.name, email: r.email, company: r.contact_id ? companies.get(r.contact_id) : null },
@@ -781,6 +791,7 @@ export async function sendTestEmail(
     subject: opts.campaign.subject || '(no subject)',
     previewText: opts.campaign.preview_text,
     body: opts.campaign.body,
+    bodyFormat: opts.campaign.body_format,
     accentColor: opts.campaign.accent_color,
     sender,
     recipient: { name: opts.sample.name, email: opts.sample.email },

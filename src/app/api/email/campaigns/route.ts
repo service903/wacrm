@@ -63,7 +63,7 @@ export async function POST(request: Request) {
       if (!sourceId) throw new CampaignError('Campaign not found.', 404)
       const { data: src } = await db
         .from('email_campaigns')
-        .select('name, subject, preview_text, body, accent_color, audience')
+        .select('name, subject, preview_text, body, body_format, accent_color, audience')
         .eq('id', sourceId)
         .eq('account_id', accountId)
         .maybeSingle()

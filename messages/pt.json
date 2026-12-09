@@ -4465,6 +4465,17 @@
       },
       "resubscribe": "Remover",
       "resubscribeConfirm": "Faça isso só se {email} pediu para voltar a receber seus e-mails. Remover da lista de descadastrados?"
+    },
+    "html": {
+      "format": "Design do e-mail",
+      "markup": "Escrever com a barra",
+      "html": "Colar HTML",
+      "label": "Código HTML",
+      "openFile": "Abrir arquivo .html",
+      "fileTooBig": "O arquivo é grande demais (no máximo 200 KB).",
+      "hint": "Cole um design de e-mail pronto, ex.: exportado do Canva, Mailchimp ou Stripo. Ele é enviado exatamente como está. Campos pessoais como {first_name|there} também funcionam aqui. Coloque {unsubscribe_url} onde deve ficar o link de descadastro, ex.: <a href=\"{unsubscribe_url}\">Descadastrar</a>. Imagens precisam ser links para imagens online (https://...).",
+      "footerAdded": "Seu design não tem {unsubscribe_url}, então uma pequena linha de descadastro é adicionada no final.",
+      "tooBig": "Este e-mail tem {kb} KB. O Gmail corta e-mails acima de uns 100 KB e esconde o resto em “Ver mensagem inteira”. Tente deixar o design menor."
     }
   },
   "Unsubscribe": {

@@ -4465,6 +4465,17 @@
       },
       "resubscribe": "Remove",
       "resubscribeConfirm": "Only do this if {email} asked to get your emails again. Remove from the unsubscribed list?"
+    },
+    "html": {
+      "format": "Email design",
+      "markup": "Write with toolbar",
+      "html": "Paste HTML",
+      "label": "HTML code",
+      "openFile": "Open .html file",
+      "fileTooBig": "The file is too big (200 KB at most).",
+      "hint": "Paste a finished email design, e.g. exported from Canva, Mailchimp or Stripo. It is sent exactly as it is. Personal fields like {first_name|there} work here too. Put {unsubscribe_url} where your unsubscribe link should go, e.g. <a href=\"{unsubscribe_url}\">Unsubscribe</a>. Pictures must be links to images online (https://...).",
+      "footerAdded": "Your design has no {unsubscribe_url}, so a small unsubscribe line is added at the bottom.",
+      "tooBig": "This email is {kb} KB. Gmail cuts off emails over about 100 KB and hides the rest behind “View entire message”. Try making the design smaller."
     }
   },
   "Unsubscribe": {

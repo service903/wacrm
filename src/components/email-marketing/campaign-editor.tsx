@@ -20,6 +20,7 @@ import {
   Send,
   Square,
   Trash2,
+  Upload,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -30,7 +31,14 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/use-auth";
 import { useCan } from "@/hooks/use-can";
-import { DEFAULT_ACCENT, PERSONAL_FIELDS, renderCampaignEmail } from "@/lib/email/campaign-render";
+import {
+  DEFAULT_ACCENT,
+  GMAIL_CLIP_BYTES,
+  PERSONAL_FIELDS,
+  hasUnsubscribePlaceholder,
+  renderCampaignEmail,
+  type BodyFormat,
+} from "@/lib/email/campaign-render";
 import { cn } from "@/lib/utils";
 
 import { CampaignStatusBadge, CampaignStatusBar, type CampaignStatus } from "./campaign-status";
@@ -47,6 +55,7 @@ interface Campaign {
   subject: string;
   preview_text: string;
   body: string;
+  body_format: BodyFormat;
   accent_color: string;
   audience: Audience;
   status: CampaignStatus;
@@ -132,6 +141,8 @@ export function CampaignEditor({ id }: { id: string }) {
   const [scheduleAt, setScheduleAt] = useState("");
   const [later, setLater] = useState(false);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
+  // What was typed in the other format, so switching back and forth loses nothing.
+  const otherBody = useRef<Partial<Record<BodyFormat, string>>>({});
 
   const load = useCallback(async () => {
     try {
@@ -161,7 +172,7 @@ export function CampaignEditor({ id }: { id: string }) {
   const editable = Boolean(campaign && EDITABLE.includes(campaign.status) && canEdit);
   const dirty = useMemo(() => {
     if (!campaign || !draft) return false;
-    const keys: (keyof Campaign)[] = ["name", "subject", "preview_text", "body", "accent_color"];
+    const keys: (keyof Campaign)[] = ["name", "subject", "preview_text", "body", "body_format", "accent_color"];
     return keys.some((k) => campaign[k] !== draft[k]) || JSON.stringify(campaign.audience) !== JSON.stringify(draft.audience);
   }, [campaign, draft]);
 
@@ -201,12 +212,29 @@ export function CampaignEditor({ id }: { id: string }) {
       subject: c.subject,
       previewText: c.preview_text,
       body: c.body,
+      bodyFormat: c.body_format,
       accentColor: c.accent_color,
       sender: { name: sender?.name || "Your business", address: sender?.address },
       recipient: SAMPLE,
       unsubscribeUrl: "#",
     }).html;
   }, [draft, campaign, sender]);
+
+  const previewBytes = useMemo(() => new Blob([preview]).size, [preview]);
+
+  function switchFormat(next: BodyFormat) {
+    if (!draft || draft.body_format === next) return;
+    otherBody.current[draft.body_format] = draft.body;
+    setDraft({ ...draft, body_format: next, body: otherBody.current[next] ?? "" });
+  }
+
+  async function openHtmlFile(file: File) {
+    if (file.size > 200_000) {
+      toast.error(t("html.fileTooBig"));
+      return;
+    }
+    set("body", await file.text());
+  }
 
   const set = <K extends keyof Campaign>(key: K, value: Campaign[K]) => setDraft((d) => (d ? { ...d, [key]: value } : d));
 
@@ -221,6 +249,7 @@ export function CampaignEditor({ id }: { id: string }) {
           subject: draft.subject,
           preview_text: draft.preview_text,
           body: draft.body,
+          body_format: draft.body_format,
           accent_color: draft.accent_color,
           audience: draft.audience,
         }),
@@ -589,79 +618,144 @@ export function CampaignEditor({ id }: { id: string }) {
               )}
             </div>
 
-            {/* Colour */}
+            {/* Format */}
             <div className="space-y-2">
-              <Label>{t("field.color")}</Label>
-              <div className="flex flex-wrap items-center gap-2">
-                {COLORS.map((col) => (
+              <Label>{t("html.format")}</Label>
+              <div className="flex w-fit flex-wrap gap-1 rounded-lg bg-muted p-1">
+                {(["markup", "html"] as BodyFormat[]).map((f) => (
                   <button
-                    key={col}
+                    key={f}
                     type="button"
-                    onClick={() => set("accent_color", col)}
+                    onClick={() => switchFormat(f)}
                     className={cn(
-                      "size-7 rounded-full border-2",
-                      draft.accent_color.toLowerCase() === col ? "border-foreground" : "border-transparent",
+                      "rounded-md px-3 py-1.5 text-sm",
+                      draft.body_format === f ? "bg-background font-semibold text-foreground shadow-sm" : "text-muted-foreground",
                     )}
-                    style={{ background: col }}
-                    aria-label={col}
-                  />
+                  >
+                    {t(`html.${f}`)}
+                  </button>
                 ))}
-                <input
-                  type="color"
-                  value={/^#[0-9a-f]{6}$/i.test(draft.accent_color) ? draft.accent_color : DEFAULT_ACCENT}
-                  onChange={(e) => set("accent_color", e.target.value)}
-                  className="h-7 w-10 cursor-pointer rounded border border-border bg-transparent"
-                  aria-label={t("field.customColor")}
-                />
               </div>
             </div>
 
-            {/* Body */}
-            <div className="space-y-2">
-              <Label htmlFor="c-body">{t("field.body")}</Label>
-              <div className="flex flex-wrap items-center gap-1 rounded-t-lg border border-b-0 border-border bg-muted/40 p-1">
-                {[
-                  { icon: Heading1, label: t("tool.heading"), run: () => insert("# ", "", t("tool.headingText"), true) },
-                  { icon: Heading2, label: t("tool.subheading"), run: () => insert("## ", "", t("tool.headingText"), true) },
-                  { icon: Bold, label: t("tool.bold"), run: () => insert("**", "**", t("tool.boldText")) },
-                  { icon: Link2, label: t("tool.link"), run: () => insert("[", "](https://)", t("tool.linkText")) },
-                  { icon: List, label: t("tool.list"), run: () => insert("- ", "", t("tool.listText"), true) },
-                  { icon: MousePointerClick, label: t("tool.button"), run: () => insert("[button: ", "](https://)", t("tool.buttonText"), true) },
-                  { icon: ImageIcon, label: t("tool.image"), run: () => insert("![", "](https://)", t("tool.imageText"), true) },
-                  { icon: Minus, label: t("tool.divider"), run: () => insert("---", "", "", true) },
-                ].map((b) => (
-                  <Button key={b.label} type="button" variant="ghost" size="icon" className="size-8" onClick={b.run} title={b.label} aria-label={b.label}>
-                    <b.icon className="size-4" />
-                  </Button>
-                ))}
-                <select
-                  className="ml-auto h-8 rounded-md border border-border bg-background px-2 text-xs"
-                  value=""
-                  onChange={(e) => {
-                    if (e.target.value) insert(`{${e.target.value}}`);
-                    e.target.value = "";
-                  }}
-                  aria-label={t("tool.field")}
-                >
-                  <option value="">{t("tool.field")}</option>
-                  {PERSONAL_FIELDS.map((f) => (
-                    <option key={f} value={f === "first_name" ? "first_name|there" : f}>
-                      {t(`personal.${f}`)}
-                    </option>
-                  ))}
-                </select>
+            {draft.body_format === "markup" && (
+              <>
+                {/* Colour */}
+                <div className="space-y-2">
+                  <Label>{t("field.color")}</Label>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {COLORS.map((col) => (
+                      <button
+                        key={col}
+                        type="button"
+                        onClick={() => set("accent_color", col)}
+                        className={cn(
+                          "size-7 rounded-full border-2",
+                          draft.accent_color.toLowerCase() === col ? "border-foreground" : "border-transparent",
+                        )}
+                        style={{ background: col }}
+                        aria-label={col}
+                      />
+                    ))}
+                    <input
+                      type="color"
+                      value={/^#[0-9a-f]{6}$/i.test(draft.accent_color) ? draft.accent_color : DEFAULT_ACCENT}
+                      onChange={(e) => set("accent_color", e.target.value)}
+                      className="h-7 w-10 cursor-pointer rounded border border-border bg-transparent"
+                      aria-label={t("field.customColor")}
+                    />
+                  </div>
+                </div>
+
+                {/* Body */}
+                <div className="space-y-2">
+                  <Label htmlFor="c-body">{t("field.body")}</Label>
+                  <div className="flex flex-wrap items-center gap-1 rounded-t-lg border border-b-0 border-border bg-muted/40 p-1">
+                    {[
+                      { icon: Heading1, label: t("tool.heading"), run: () => insert("# ", "", t("tool.headingText"), true) },
+                      { icon: Heading2, label: t("tool.subheading"), run: () => insert("## ", "", t("tool.headingText"), true) },
+                      { icon: Bold, label: t("tool.bold"), run: () => insert("**", "**", t("tool.boldText")) },
+                      { icon: Link2, label: t("tool.link"), run: () => insert("[", "](https://)", t("tool.linkText")) },
+                      { icon: List, label: t("tool.list"), run: () => insert("- ", "", t("tool.listText"), true) },
+                      { icon: MousePointerClick, label: t("tool.button"), run: () => insert("[button: ", "](https://)", t("tool.buttonText"), true) },
+                      { icon: ImageIcon, label: t("tool.image"), run: () => insert("![", "](https://)", t("tool.imageText"), true) },
+                      { icon: Minus, label: t("tool.divider"), run: () => insert("---", "", "", true) },
+                    ].map((b) => (
+                      <Button key={b.label} type="button" variant="ghost" size="icon" className="size-8" onClick={b.run} title={b.label} aria-label={b.label}>
+                        <b.icon className="size-4" />
+                      </Button>
+                    ))}
+                    <select
+                      className="ml-auto h-8 rounded-md border border-border bg-background px-2 text-xs"
+                      value=""
+                      onChange={(e) => {
+                        if (e.target.value) insert(`{${e.target.value}}`);
+                        e.target.value = "";
+                      }}
+                      aria-label={t("tool.field")}
+                    >
+                      <option value="">{t("tool.field")}</option>
+                      {PERSONAL_FIELDS.map((f) => (
+                        <option key={f} value={f === "first_name" ? "first_name|there" : f}>
+                          {t(`personal.${f}`)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <Textarea
+                    id="c-body"
+                    ref={bodyRef}
+                    value={draft.body}
+                    onChange={(e) => set("body", e.target.value)}
+                    rows={18}
+                    maxLength={50000}
+                    className="-mt-2 rounded-t-none font-mono text-sm"
+                  />
+                  <p className="text-xs text-muted-foreground">{t.raw("field.bodyHint") as string}</p>
+                </div>
+              </>
+            )}
+
+            {draft.body_format === "html" && (
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Label htmlFor="c-html">{t("html.label")}</Label>
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+                    <Upload className="size-4" />
+                    {t("html.openFile")}
+                    <input
+                      type="file"
+                      accept=".html,.htm,text/html"
+                      className="sr-only"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) void openHtmlFile(f);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                </div>
+                <Textarea
+                  id="c-html"
+                  value={draft.body}
+                  onChange={(e) => set("body", e.target.value)}
+                  rows={22}
+                  maxLength={200000}
+                  spellCheck={false}
+                  placeholder={"<!DOCTYPE html>\n<html>\n<body>\n  ...\n</body>\n</html>"}
+                  className="font-mono text-xs"
+                />
+                <p className="text-xs text-muted-foreground">{t.raw("html.hint") as string}</p>
+                {draft.body.trim() && !hasUnsubscribePlaceholder(draft.body) && (
+                  <p className="text-xs text-muted-foreground">{t.raw("html.footerAdded") as string}</p>
+                )}
+                {previewBytes > GMAIL_CLIP_BYTES && (
+                  <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
+                    {t("html.tooBig", { kb: Math.round(previewBytes / 1024) })}
+                  </p>
+                )}
               </div>
-              <Textarea
-                id="c-body"
-                ref={bodyRef}
-                value={draft.body}
-                onChange={(e) => set("body", e.target.value)}
-                rows={18}
-                maxLength={50000}
-                className="-mt-2 rounded-t-none font-mono text-sm"
-              />
-              <p className="text-xs text-muted-foreground">{t.raw("field.bodyHint") as string}</p>
-            </div>
+            )}
           </div>
         ) : (
           <div className="rounded-xl border border-border bg-card">

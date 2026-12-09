@@ -4465,6 +4465,17 @@
       },
       "resubscribe": "Quitar",
       "resubscribeConfirm": "Hazlo solo si {email} pidió volver a recibir tus correos. ¿Quitar de la lista de bajas?"
+    },
+    "html": {
+      "format": "Diseño del correo",
+      "markup": "Escribir con la barra",
+      "html": "Pegar HTML",
+      "label": "Código HTML",
+      "openFile": "Abrir archivo .html",
+      "fileTooBig": "El archivo es demasiado grande (200 KB como máximo).",
+      "hint": "Pega un diseño de correo terminado, p. ej. exportado de Canva, Mailchimp o Stripo. Se envía tal cual. Los campos personales como {first_name|there} también funcionan aquí. Pon {unsubscribe_url} donde debe ir tu enlace para darse de baja, p. ej. <a href=\"{unsubscribe_url}\">Darse de baja</a>. Las imágenes deben ser enlaces a imágenes en línea (https://...).",
+      "footerAdded": "Tu diseño no tiene {unsubscribe_url}, así que se añade una pequeña línea para darse de baja al final.",
+      "tooBig": "Este correo pesa {kb} KB. Gmail corta los correos de más de unos 100 KB y oculta el resto tras “Ver mensaje completo”. Intenta hacer el diseño más pequeño."
     }
   },
   "Unsubscribe": {
