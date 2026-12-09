@@ -4308,7 +4308,9 @@
       "campaign": "캠페인",
       "status": "상태",
       "sent": "발송",
-      "date": "날짜"
+      "date": "날짜",
+      "opened": "열람",
+      "clicked": "클릭"
     },
     "untitled": "제목 없는 캠페인",
     "noSubject": "(제목 없음)",
@@ -4417,7 +4419,13 @@
       "failed": "실패",
       "skipped": "수신 거부",
       "pending": "대기 중",
-      "none": "아무도 없습니다."
+      "none": "아무도 없습니다.",
+      "opened": "열람",
+      "clicked": "클릭",
+      "not_opened": "미열람",
+      "bounced": "반송",
+      "delivered": "전달됨",
+      "spam": "스팸 신고"
     },
     "lists": {
       "new": "새 메일링 리스트",
@@ -4461,7 +4469,9 @@
       "source": {
         "link": "수신 거부 링크",
         "one_click": "메일 앱의 수신 거부 버튼",
-        "manual": "팀이 추가함"
+        "manual": "팀이 추가함",
+        "bounce": "이메일 반송(주소가 작동하지 않음)",
+        "complaint": "캠페인을 스팸으로 신고함"
       },
       "resubscribe": "제거",
       "resubscribeConfirm": "{email}이(가) 다시 이메일을 받겠다고 요청한 경우에만 하세요. 수신 거부 목록에서 제거할까요?"
@@ -4476,6 +4486,24 @@
       "hint": "Canva, Mailchimp, Stripo 등에서 내보낸 완성된 이메일 디자인을 붙여넣으세요. 그대로 발송됩니다. {first_name|there} 같은 개인 필드도 쓸 수 있습니다. 수신 거부 링크가 들어갈 곳에 {unsubscribe_url}을 넣으세요. 예: <a href=\"{unsubscribe_url}\">수신 거부</a>. 그림은 온라인 이미지 링크(https://...)여야 합니다.",
       "footerAdded": "디자인에 {unsubscribe_url}이 없어 맨 아래에 작은 수신 거부 줄이 추가됩니다.",
       "tooBig": "이 이메일은 {kb}KB입니다. Gmail은 약 100KB가 넘는 이메일을 잘라 나머지를 “전체 메시지 보기” 뒤에 숨깁니다. 디자인을 더 작게 만들어 보세요."
+    },
+    "track": {
+      "delivered": "전달됨",
+      "opened": "열람",
+      "clicked": "클릭",
+      "bounced": "반송",
+      "unsubscribed": "수신 거부",
+      "people": "{count}명",
+      "summary": "받는 사람 {total}명 · 발송 {sent} · 실패 {failed} · 제외 {skipped}(수신 거부)",
+      "spam": "{count}명이 스팸으로 신고",
+      "refresh": "새로고침",
+      "noData": "아직 전달이나 열람 기록이 없습니다. Resend에서 발송 도메인의 열람·클릭 추적을 켜고, 웹훅에서 email.delivered, email.opened, email.clicked, email.bounced, email.complained 이벤트를 선택하세요.",
+      "links": "링크별 클릭",
+      "link": "링크",
+      "clicks": "클릭",
+      "peopleCol": "사람",
+      "opens": "{count}번 열람",
+      "clicksCount": "클릭 {count}번"
     }
   },
   "Unsubscribe": {

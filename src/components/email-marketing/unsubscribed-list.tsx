@@ -12,7 +12,7 @@ import { useCan } from "@/hooks/use-can";
 
 interface Row {
   email: string;
-  source: "link" | "one_click" | "manual";
+  source: "link" | "one_click" | "manual" | "bounce" | "complaint";
   created_at: string;
   campaign: { id: string; name: string; subject: string } | null;
 }

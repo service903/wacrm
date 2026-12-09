@@ -66,6 +66,11 @@ interface Campaign {
   sent_count: number;
   failed_count: number;
   skipped_count: number;
+  delivered_count: number;
+  opened_count: number;
+  clicked_count: number;
+  bounced_count: number;
+  complained_count: number;
   error: string | null;
 }
 
@@ -83,6 +88,14 @@ interface Recipient {
   status: "pending" | "sent" | "failed" | "skipped";
   error: string | null;
   sent_at: string | null;
+  delivered_at: string | null;
+  opened_at: string | null;
+  open_count: number;
+  clicked_at: string | null;
+  click_count: number;
+  bounced_at: string | null;
+  bounce_reason: string | null;
+  complained_at: string | null;
 }
 
 interface AudienceInfo {
@@ -93,6 +106,32 @@ interface AudienceInfo {
 }
 
 const EDITABLE: CampaignStatus[] = ["draft", "scheduled"];
+const RECIPIENT_FILTERS = ["", "opened", "clicked", "not_opened", "bounced", "failed", "skipped", "pending"] as const;
+type RecipientFilter = (typeof RECIPIENT_FILTERS)[number];
+
+interface LinkStat {
+  url: string;
+  clicks: number;
+  people: number;
+}
+
+/** "42%" of sent, or "–" before anything was sent. */
+function pct(part: number, whole: number): string {
+  if (!whole) return "–";
+  const v = (part / whole) * 100;
+  return `${v >= 10 || v === 0 ? Math.round(v) : v.toFixed(1)}%`;
+}
+
+/** What happened to one recipient, most telling first. */
+function outcome(r: Recipient): { key: string; tone: "good" | "bad" | "plain" } {
+  if (r.complained_at) return { key: "spam", tone: "bad" };
+  if (r.bounced_at) return { key: "bounced", tone: "bad" };
+  if (r.status === "failed") return { key: "failed", tone: "bad" };
+  if (r.clicked_at) return { key: "clicked", tone: "good" };
+  if (r.opened_at) return { key: "opened", tone: "good" };
+  if (r.delivered_at) return { key: "delivered", tone: "plain" };
+  return { key: r.status, tone: "plain" };
+}
 const COLORS = ["#0b3954", "#1d4ed8", "#047857", "#7c3aed", "#b91c1c", "#c2410c", "#111827"];
 const SAMPLE = { name: "Ravi Kumar", email: "ravi@example.com", company: "Kumar Traders" };
 
@@ -130,7 +169,10 @@ export function CampaignEditor({ id }: { id: string }) {
   const [setupProblem, setSetupProblem] = useState<string | null>(null);
   const [recipients, setRecipients] = useState<Recipient[]>([]);
   const [recipientsTotal, setRecipientsTotal] = useState(0);
-  const [recipientFilter, setRecipientFilter] = useState<"" | Recipient["status"]>("");
+  const [recipientFilter, setRecipientFilter] = useState<RecipientFilter>("");
+  const [links, setLinks] = useState<LinkStat[]>([]);
+  const [unsubscribedCount, setUnsubscribedCount] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
   const [missing, setMissing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -153,6 +195,8 @@ export function CampaignEditor({ id }: { id: string }) {
         setup_problem: string | null;
         recipients: Recipient[];
         recipients_total: number;
+        links: LinkStat[];
+        unsubscribed_count: number;
       }>(`/api/email/campaigns/${id}${q}`);
       setCampaign(data.campaign);
       setDraft((cur) => (cur && cur.id === data.campaign.id && EDITABLE.includes(data.campaign.status) ? cur : data.campaign));
@@ -160,6 +204,8 @@ export function CampaignEditor({ id }: { id: string }) {
       setSetupProblem(data.setup_problem);
       setRecipients(data.recipients);
       setRecipientsTotal(data.recipients_total);
+      setLinks(data.links ?? []);
+      setUnsubscribedCount(data.unsubscribed_count ?? 0);
     } catch {
       setMissing(true);
     }
@@ -468,18 +514,51 @@ export function CampaignEditor({ id }: { id: string }) {
       {/* Results */}
       {!EDITABLE.includes(campaign.status) && (
         <div className="space-y-3">
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
             {[
-              { key: "recipients", value: campaign.total_count },
-              { key: "sent", value: campaign.sent_count },
-              { key: "failed", value: campaign.failed_count },
-              { key: "skipped", value: campaign.skipped_count },
+              { key: "delivered", value: campaign.delivered_count },
+              { key: "opened", value: campaign.opened_count },
+              { key: "clicked", value: campaign.clicked_count },
+              { key: "bounced", value: campaign.bounced_count },
+              { key: "unsubscribed", value: unsubscribedCount },
             ].map((s) => (
-              <div key={s.key} className="rounded-xl border border-border bg-card p-4">
-                <p className="text-xs text-muted-foreground">{t(`stats.${s.key}`)}</p>
-                <p className="mt-1 text-2xl font-semibold tabular-nums text-foreground">{s.value.toLocaleString()}</p>
-              </div>
+              <button
+                key={s.key}
+                type="button"
+                onClick={() =>
+                  setRecipientFilter(s.key === "opened" || s.key === "clicked" || s.key === "bounced" ? s.key : "")
+                }
+                className="rounded-xl border border-border bg-card p-4 text-left transition-colors hover:bg-muted/40"
+              >
+                <p className="text-xs text-muted-foreground">{t(`track.${s.key}`)}</p>
+                <p className="mt-1 text-2xl font-semibold tabular-nums text-foreground">{pct(s.value, campaign.sent_count)}</p>
+                <p className="text-xs tabular-nums text-muted-foreground">{t("track.people", { count: s.value })}</p>
+              </button>
             ))}
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+            <p>
+              {t("track.summary", {
+                total: campaign.total_count,
+                sent: campaign.sent_count,
+                failed: campaign.failed_count,
+                skipped: campaign.skipped_count,
+              })}
+              {campaign.complained_count > 0 && ` · ${t("track.spam", { count: campaign.complained_count })}`}
+            </p>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={refreshing}
+              onClick={async () => {
+                setRefreshing(true);
+                await load();
+                setRefreshing(false);
+              }}
+            >
+              {refreshing && <Loader2 className="size-4 animate-spin" />}
+              {t("track.refresh")}
+            </Button>
           </div>
           {campaign.status === "sending" && (
             <div>
@@ -493,6 +572,40 @@ export function CampaignEditor({ id }: { id: string }) {
             {campaign.started_at && t("startedAt", { when: when(campaign.started_at) })}
             {campaign.finished_at && ` · ${t("finishedAt", { when: when(campaign.finished_at) })}`}
           </p>
+          {campaign.sent_count > 0 &&
+            campaign.delivered_count === 0 &&
+            campaign.opened_count === 0 &&
+            campaign.started_at &&
+            Date.now() - new Date(campaign.started_at).getTime() > 30 * 60_000 && (
+              <p className="rounded-lg bg-muted px-4 py-2.5 text-sm text-muted-foreground">{t("track.noData")}</p>
+            )}
+          {links.length > 0 && (
+            <div className="overflow-hidden rounded-xl border border-border bg-card">
+              <p className="border-b border-border px-4 py-2.5 text-sm font-medium text-foreground">{t("track.links")}</p>
+              <table className="w-full text-sm">
+                <thead className="text-left text-xs text-muted-foreground">
+                  <tr>
+                    <th className="px-4 py-2 font-medium">{t("track.link")}</th>
+                    <th className="px-4 py-2 text-right font-medium">{t("track.clicks")}</th>
+                    <th className="px-4 py-2 text-right font-medium">{t("track.peopleCol")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {links.map((l) => (
+                    <tr key={l.url} className="border-t border-border">
+                      <td className="max-w-0 px-4 py-2">
+                        <a href={l.url} target="_blank" rel="noreferrer noopener" className="block truncate text-primary hover:underline">
+                          {l.url}
+                        </a>
+                      </td>
+                      <td className="px-4 py-2 text-right tabular-nums">{Number(l.clicks).toLocaleString()}</td>
+                      <td className="px-4 py-2 text-right tabular-nums">{Number(l.people).toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
@@ -760,7 +873,7 @@ export function CampaignEditor({ id }: { id: string }) {
         ) : (
           <div className="rounded-xl border border-border bg-card">
             <div className="flex flex-wrap items-center gap-1 border-b border-border p-2">
-              {(["", "sent", "failed", "skipped", "pending"] as const).map((f) => (
+              {RECIPIENT_FILTERS.map((f) => (
                 <button
                   key={f || "all"}
                   type="button"
@@ -778,26 +891,38 @@ export function CampaignEditor({ id }: { id: string }) {
               <p className="py-12 text-center text-sm text-muted-foreground">{t("recipients.none")}</p>
             ) : (
               <ul className="max-h-[640px] divide-y divide-border overflow-y-auto">
-                {recipients.map((r) => (
-                  <li key={r.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-foreground">{r.email}</p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {r.error || r.name || (r.sent_at ? when(r.sent_at) : "")}
-                      </p>
-                    </div>
-                    <span
-                      className={cn(
-                        "rounded-full px-2 py-0.5 text-xs",
-                        r.status === "sent" && "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300",
-                        r.status === "failed" && "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300",
-                        (r.status === "pending" || r.status === "skipped") && "bg-muted text-muted-foreground",
-                      )}
-                    >
-                      {t(`recipients.${r.status}`)}
-                    </span>
-                  </li>
-                ))}
+                {recipients.map((r) => {
+                  const o = outcome(r);
+                  const detail =
+                    r.error ||
+                    r.bounce_reason ||
+                    [
+                      r.name,
+                      r.opened_at ? t("track.opens", { count: r.open_count || 1 }) : "",
+                      r.clicked_at ? t("track.clicksCount", { count: r.click_count || 1 }) : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ") ||
+                    (r.sent_at ? when(r.sent_at) : "");
+                  return (
+                    <li key={r.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-foreground">{r.email}</p>
+                        <p className="truncate text-xs text-muted-foreground">{detail}</p>
+                      </div>
+                      <span
+                        className={cn(
+                          "shrink-0 rounded-full px-2 py-0.5 text-xs",
+                          o.tone === "good" && "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300",
+                          o.tone === "bad" && "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300",
+                          o.tone === "plain" && "bg-muted text-muted-foreground",
+                        )}
+                      >
+                        {t(`recipients.${o.key}`)}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             )}
             {recipientsTotal > recipients.length && (

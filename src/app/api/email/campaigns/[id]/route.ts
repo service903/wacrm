@@ -1,8 +1,9 @@
 // ============================================================
 // /api/email/campaigns/[id] (migration 082)
-//   GET     the campaign, the sender shown in the preview, and its
-//           recipients (?status=sent|failed|skipped|pending, 200 at a
-//           time from ?offset=)                          (any member)
+//   GET     the campaign, the sender shown in the preview, its
+//           recipients (?status=sent|failed|skipped|pending|opened|
+//           clicked|not_opened|bounced, 200 at a time from ?offset=),
+//           clicks per link and unsubscribes it caused  (any member)
 //   PATCH   edit a draft or scheduled campaign            (agent+)
 //   DELETE  any campaign that isn't sending right now     (agent+)
 // ============================================================
@@ -24,6 +25,7 @@ import { supabaseAdmin } from '@/lib/flows/admin-client'
 type Ctx = { params: Promise<{ id: string }> }
 const PAGE = 200
 const RECIPIENT_STATUSES = ['pending', 'sent', 'failed', 'skipped']
+const TRACKING_FILTERS = ['opened', 'clicked', 'not_opened', 'bounced']
 
 export async function GET(request: Request, { params }: Ctx) {
   return campaignRoute(async () => {
@@ -44,11 +46,26 @@ export async function GET(request: Request, { params }: Ctx) {
     const offset = Math.max(0, Math.min(1_000_000, Number(url.searchParams.get('offset') ?? 0) || 0))
     let q = db
       .from('email_campaign_recipients')
-      .select('id, email, name, contact_id, status, error, sent_at', { count: 'exact' })
+      .select('id, email, name, contact_id, status, error, sent_at, delivered_at, opened_at, open_count, clicked_at, click_count, bounced_at, bounce_reason, complained_at', { count: 'exact' })
       .eq('campaign_id', id)
       .eq('account_id', accountId)
     if (RECIPIENT_STATUSES.includes(status)) q = q.eq('status', status)
-    const { data: recipients, count } = await q.order('created_at').order('id').range(offset, offset + PAGE - 1)
+    if (TRACKING_FILTERS.includes(status)) {
+      if (status === 'opened') q = q.not('opened_at', 'is', null)
+      if (status === 'clicked') q = q.not('clicked_at', 'is', null)
+      if (status === 'bounced') q = q.not('bounced_at', 'is', null)
+      if (status === 'not_opened') q = q.eq('status', 'sent').is('opened_at', null).is('bounced_at', null)
+    }
+    const [{ data: recipients, count }, links, unsubscribed] = await Promise.all([
+      q.order('created_at').order('id').range(offset, offset + PAGE - 1),
+      db.rpc('email_campaign_link_stats', { p_campaign_id: id }),
+      db
+        .from('email_unsubscribes')
+        .select('email', { count: 'exact', head: true })
+        .eq('account_id', accountId)
+        .eq('campaign_id', id)
+        .in('source', ['link', 'one_click']),
+    ])
 
     let sender: { name: string; address: string | null; fromName: string; fromAddress: string } | null = null
     let setupProblem: string | null = null
@@ -66,6 +83,8 @@ export async function GET(request: Request, { params }: Ctx) {
       setup_problem: setupProblem,
       recipients: recipients ?? [],
       recipients_total: count ?? 0,
+      links: links.data ?? [],
+      unsubscribed_count: unsubscribed.count ?? 0,
     })
   })
 }

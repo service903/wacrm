@@ -1,9 +1,12 @@
 // ============================================================
 // /api/email/inbound (migration 078)
-//   POST  Resend webhook, event "email.received". Public, but every
-//         request must carry a valid Svix signature made with
-//         RESEND_WEBHOOK_SECRET. Answers 200 for anything it decides
-//         not to store, so Resend stops retrying it.
+//   POST  Resend webhook. Public, but every request must carry a
+//         valid Svix signature made with RESEND_WEBHOOK_SECRET.
+//         - email.received: a reply or new email for a CRM mailbox
+//         - email.delivered / opened / clicked / bounced / complained:
+//           campaign tracking (migration 084)
+//         Answers 200 for anything it decides not to store, so Resend
+//         stops retrying it.
 // ============================================================
 
 import { NextResponse } from 'next/server'
@@ -11,6 +14,7 @@ import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { verifyWebhookSignature } from '@/lib/email/resend'
 import { storeInboundEmail } from '@/lib/email/store'
+import { isTrackingEventType, parseTrackingEvent, recordTrackingEvent } from '@/lib/email/tracking'
 
 export const maxDuration = 60
 
@@ -28,12 +32,32 @@ export async function POST(request: Request) {
   })
   if (!ok) return NextResponse.json({ error: 'Invalid signature' }, { status: 401 })
 
-  let event: { type?: string; data?: Record<string, unknown> }
+  let event: { type?: string; created_at?: string; data?: Record<string, unknown> }
   try {
     event = JSON.parse(body)
   } catch {
     return NextResponse.json({ error: 'Bad JSON' }, { status: 400 })
   }
+  if (isTrackingEventType(event.type)) {
+    const tracked = parseTrackingEvent(event)
+    if (!tracked) return NextResponse.json({ ignored: true })
+    try {
+      const campaignId = await recordTrackingEvent(supabaseAdmin(), tracked)
+      // A fresh event for an email we don't know yet may have overtaken
+      // the save of that email's Resend id after a batch send: ask
+      // Resend to send it again shortly. Older unknown ones are other
+      // mail (invoices, replies) and are simply let go.
+      const age = tracked.at ? Date.now() - new Date(tracked.at).getTime() : Infinity
+      if (!campaignId && age < 2 * 60_000) {
+        return NextResponse.json({ retry: true }, { status: 503 })
+      }
+      return NextResponse.json({ tracked: Boolean(campaignId) })
+    } catch (err) {
+      console.error('[email tracking] failed:', err)
+      return NextResponse.json({ error: 'Could not record the event' }, { status: 500 })
+    }
+  }
+
   if (event.type !== 'email.received' || !event.data) return NextResponse.json({ ignored: true })
 
   const d = event.data

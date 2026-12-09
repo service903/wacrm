@@ -23,6 +23,8 @@ interface CampaignListRow {
   total_count: number;
   sent_count: number;
   failed_count: number;
+  opened_count: number;
+  clicked_count: number;
   created_at: string;
   updated_at: string;
 }
@@ -30,6 +32,10 @@ interface CampaignListRow {
 function when(iso: string | null): string {
   if (!iso) return "";
   return new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+function rate(part: number, whole: number): string {
+  return whole ? `${Math.round((part / whole) * 100)}%` : "–";
 }
 
 export function CampaignList() {
@@ -108,6 +114,8 @@ export function CampaignList() {
                 <th className="px-4 py-2.5 font-medium">{t("col.campaign")}</th>
                 <th className="hidden px-4 py-2.5 font-medium sm:table-cell">{t("col.status")}</th>
                 <th className="hidden px-4 py-2.5 text-right font-medium md:table-cell">{t("col.sent")}</th>
+                <th className="hidden px-4 py-2.5 text-right font-medium lg:table-cell">{t("col.opened")}</th>
+                <th className="hidden px-4 py-2.5 text-right font-medium lg:table-cell">{t("col.clicked")}</th>
                 <th className="hidden px-4 py-2.5 font-medium md:table-cell">{t("col.date")}</th>
               </tr>
             </thead>
@@ -129,6 +137,8 @@ export function CampaignList() {
                   <td className="hidden px-4 py-3 text-right tabular-nums md:table-cell">
                     {r.total_count ? `${r.sent_count.toLocaleString()} / ${r.total_count.toLocaleString()}` : "–"}
                   </td>
+                  <td className="hidden px-4 py-3 text-right tabular-nums lg:table-cell">{rate(r.opened_count, r.sent_count)}</td>
+                  <td className="hidden px-4 py-3 text-right tabular-nums lg:table-cell">{rate(r.clicked_count, r.sent_count)}</td>
                   <td className="hidden px-4 py-3 text-muted-foreground md:table-cell">{dateFor(r)}</td>
                 </tr>
               ))}

@@ -4308,7 +4308,9 @@
       "campaign": "Campanha",
       "status": "Status",
       "sent": "Enviados",
-      "date": "Data"
+      "date": "Data",
+      "opened": "Abertos",
+      "clicked": "Cliques"
     },
     "untitled": "Campanha sem título",
     "noSubject": "(sem assunto)",
@@ -4417,7 +4419,13 @@
       "failed": "Falharam",
       "skipped": "Descadastrados",
       "pending": "Aguardando",
-      "none": "Ninguém aqui."
+      "none": "Ninguém aqui.",
+      "opened": "Abertos",
+      "clicked": "Clicaram",
+      "not_opened": "Não abertos",
+      "bounced": "Devolvidos",
+      "delivered": "Entregue",
+      "spam": "Marcado como spam"
     },
     "lists": {
       "new": "Nova lista de e-mail",
@@ -4461,7 +4469,9 @@
       "source": {
         "link": "Link de descadastro",
         "one_click": "Botão de descadastro no app de e-mail",
-        "manual": "Adicionado pela sua equipe"
+        "manual": "Adicionado pela sua equipe",
+        "bounce": "E-mail devolvido (endereço não funciona)",
+        "complaint": "Marcou uma campanha como spam"
       },
       "resubscribe": "Remover",
       "resubscribeConfirm": "Faça isso só se {email} pediu para voltar a receber seus e-mails. Remover da lista de descadastrados?"
@@ -4476,6 +4486,24 @@
       "hint": "Cole um design de e-mail pronto, ex.: exportado do Canva, Mailchimp ou Stripo. Ele é enviado exatamente como está. Campos pessoais como {first_name|there} também funcionam aqui. Coloque {unsubscribe_url} onde deve ficar o link de descadastro, ex.: <a href=\"{unsubscribe_url}\">Descadastrar</a>. Imagens precisam ser links para imagens online (https://...).",
       "footerAdded": "Seu design não tem {unsubscribe_url}, então uma pequena linha de descadastro é adicionada no final.",
       "tooBig": "Este e-mail tem {kb} KB. O Gmail corta e-mails acima de uns 100 KB e esconde o resto em “Ver mensagem inteira”. Tente deixar o design menor."
+    },
+    "track": {
+      "delivered": "Entregues",
+      "opened": "Abertos",
+      "clicked": "Clicaram",
+      "bounced": "Devolvidos",
+      "unsubscribed": "Descadastros",
+      "people": "{count, plural, one {# pessoa} other {# pessoas}}",
+      "summary": "{total} destinatários · {sent} enviados · {failed} falharam · {skipped} de fora (descadastrados)",
+      "spam": "{count} marcaram como spam",
+      "refresh": "Atualizar",
+      "noData": "Ainda não há entregas nem aberturas registradas. No Resend, ative o rastreamento de aberturas e cliques do seu domínio de envio e marque os eventos email.delivered, email.opened, email.clicked, email.bounced e email.complained no seu webhook.",
+      "links": "Cliques por link",
+      "link": "Link",
+      "clicks": "Cliques",
+      "peopleCol": "Pessoas",
+      "opens": "{count, plural, one {aberto uma vez} other {aberto # vezes}}",
+      "clicksCount": "{count, plural, one {# clique} other {# cliques}}"
     }
   },
   "Unsubscribe": {

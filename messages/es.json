@@ -4308,7 +4308,9 @@
       "campaign": "Campaña",
       "status": "Estado",
       "sent": "Enviados",
-      "date": "Fecha"
+      "date": "Fecha",
+      "opened": "Abiertos",
+      "clicked": "Clics"
     },
     "untitled": "Campaña sin título",
     "noSubject": "(sin asunto)",
@@ -4417,7 +4419,13 @@
       "failed": "Fallidos",
       "skipped": "De baja",
       "pending": "En espera",
-      "none": "No hay nadie aquí."
+      "none": "No hay nadie aquí.",
+      "opened": "Abiertos",
+      "clicked": "Con clic",
+      "not_opened": "Sin abrir",
+      "bounced": "Rebotados",
+      "delivered": "Entregado",
+      "spam": "Marcado como spam"
     },
     "lists": {
       "new": "Nueva lista de correo",
@@ -4461,7 +4469,9 @@
       "source": {
         "link": "Enlace para darse de baja",
         "one_click": "Botón de baja en su app de correo",
-        "manual": "Añadido por tu equipo"
+        "manual": "Añadido por tu equipo",
+        "bounce": "El correo rebotó (la dirección no funciona)",
+        "complaint": "Marcó una campaña como spam"
       },
       "resubscribe": "Quitar",
       "resubscribeConfirm": "Hazlo solo si {email} pidió volver a recibir tus correos. ¿Quitar de la lista de bajas?"
@@ -4476,6 +4486,24 @@
       "hint": "Pega un diseño de correo terminado, p. ej. exportado de Canva, Mailchimp o Stripo. Se envía tal cual. Los campos personales como {first_name|there} también funcionan aquí. Pon {unsubscribe_url} donde debe ir tu enlace para darse de baja, p. ej. <a href=\"{unsubscribe_url}\">Darse de baja</a>. Las imágenes deben ser enlaces a imágenes en línea (https://...).",
       "footerAdded": "Tu diseño no tiene {unsubscribe_url}, así que se añade una pequeña línea para darse de baja al final.",
       "tooBig": "Este correo pesa {kb} KB. Gmail corta los correos de más de unos 100 KB y oculta el resto tras “Ver mensaje completo”. Intenta hacer el diseño más pequeño."
+    },
+    "track": {
+      "delivered": "Entregados",
+      "opened": "Abiertos",
+      "clicked": "Con clic",
+      "bounced": "Rebotados",
+      "unsubscribed": "Bajas",
+      "people": "{count, plural, one {# persona} other {# personas}}",
+      "summary": "{total} destinatarios · {sent} enviados · {failed} fallidos · {skipped} excluidos (de baja)",
+      "spam": "{count} lo marcaron como spam",
+      "refresh": "Actualizar",
+      "noData": "Aún no hay entregas ni aperturas registradas. En Resend, activa el seguimiento de aperturas y clics para tu dominio de envío y marca los eventos email.delivered, email.opened, email.clicked, email.bounced y email.complained en tu webhook.",
+      "links": "Clics por enlace",
+      "link": "Enlace",
+      "clicks": "Clics",
+      "peopleCol": "Personas",
+      "opens": "{count, plural, one {abierto una vez} other {abierto # veces}}",
+      "clicksCount": "{count, plural, one {# clic} other {# clics}}"
     }
   },
   "Unsubscribe": {

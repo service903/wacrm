@@ -46,7 +46,7 @@ export const CAMPAIGN_STATUSES = ['draft', 'scheduled', 'sending', 'sent', 'canc
 export type CampaignStatus = (typeof CAMPAIGN_STATUSES)[number]
 
 export const CAMPAIGN_COLUMNS =
-  'id, name, subject, preview_text, body, body_format, accent_color, audience, status, scheduled_at, started_at, finished_at, total_count, sent_count, failed_count, skipped_count, error, created_by, sent_by, created_at, updated_at'
+  'id, name, subject, preview_text, body, body_format, accent_color, audience, status, scheduled_at, started_at, finished_at, total_count, sent_count, failed_count, skipped_count, delivered_count, opened_count, clicked_count, bounced_count, complained_count, error, created_by, sent_by, created_at, updated_at'
 
 export interface Audience {
   type: 'all' | 'tags' | 'lists'
@@ -71,6 +71,11 @@ export interface CampaignRow {
   sent_count: number
   failed_count: number
   skipped_count: number
+  delivered_count: number
+  opened_count: number
+  clicked_count: number
+  bounced_count: number
+  complained_count: number
   error: string | null
   created_by: string | null
   sent_by: string | null

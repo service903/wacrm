@@ -21,7 +21,7 @@ import {
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 
 const LIST_COLUMNS =
-  'id, name, subject, status, scheduled_at, started_at, finished_at, total_count, sent_count, failed_count, skipped_count, created_at, updated_at'
+  'id, name, subject, status, scheduled_at, started_at, finished_at, total_count, sent_count, failed_count, skipped_count, opened_count, clicked_count, created_at, updated_at'
 
 export async function GET(request: Request) {
   return campaignRoute(async () => {

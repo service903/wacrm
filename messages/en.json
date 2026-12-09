@@ -4308,7 +4308,9 @@
       "campaign": "Campaign",
       "status": "Status",
       "sent": "Sent",
-      "date": "Date"
+      "date": "Date",
+      "opened": "Opened",
+      "clicked": "Clicked"
     },
     "untitled": "Untitled campaign",
     "noSubject": "(no subject)",
@@ -4417,7 +4419,13 @@
       "failed": "Failed",
       "skipped": "Unsubscribed",
       "pending": "Waiting",
-      "none": "No one here."
+      "none": "No one here.",
+      "opened": "Opened",
+      "clicked": "Clicked",
+      "not_opened": "Not opened",
+      "bounced": "Bounced",
+      "delivered": "Delivered",
+      "spam": "Marked as spam"
     },
     "lists": {
       "new": "New mailing list",
@@ -4461,7 +4469,9 @@
       "source": {
         "link": "Unsubscribe link",
         "one_click": "Unsubscribe button in their mail app",
-        "manual": "Added by your team"
+        "manual": "Added by your team",
+        "bounce": "Email bounced (address doesn't work)",
+        "complaint": "Marked a campaign as spam"
       },
       "resubscribe": "Remove",
       "resubscribeConfirm": "Only do this if {email} asked to get your emails again. Remove from the unsubscribed list?"
@@ -4476,6 +4486,24 @@
       "hint": "Paste a finished email design, e.g. exported from Canva, Mailchimp or Stripo. It is sent exactly as it is. Personal fields like {first_name|there} work here too. Put {unsubscribe_url} where your unsubscribe link should go, e.g. <a href=\"{unsubscribe_url}\">Unsubscribe</a>. Pictures must be links to images online (https://...).",
       "footerAdded": "Your design has no {unsubscribe_url}, so a small unsubscribe line is added at the bottom.",
       "tooBig": "This email is {kb} KB. Gmail cuts off emails over about 100 KB and hides the rest behind “View entire message”. Try making the design smaller."
+    },
+    "track": {
+      "delivered": "Delivered",
+      "opened": "Opened",
+      "clicked": "Clicked",
+      "bounced": "Bounced",
+      "unsubscribed": "Unsubscribed",
+      "people": "{count, plural, one {# person} other {# people}}",
+      "summary": "{total} recipients · {sent} sent · {failed} failed · {skipped} left out (unsubscribed)",
+      "spam": "{count} marked it as spam",
+      "refresh": "Refresh",
+      "noData": "No deliveries or opens recorded yet. In Resend, turn on open and click tracking for your sending domain, and tick the email.delivered, email.opened, email.clicked, email.bounced and email.complained events on your webhook.",
+      "links": "Clicks per link",
+      "link": "Link",
+      "clicks": "Clicks",
+      "peopleCol": "People",
+      "opens": "{count, plural, one {opened once} other {opened # times}}",
+      "clicksCount": "{count, plural, one {# click} other {# clicks}}"
     }
   },
   "Unsubscribe": {
