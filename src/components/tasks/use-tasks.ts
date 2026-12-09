@@ -10,6 +10,7 @@ export interface TaskQuery {
   view: "open" | "today" | "overdue" | "upcoming" | "done" | "all";
   mine?: boolean;
   contactId?: string | null;
+  dealId?: string | null;
 }
 
 /** Loads tasks for a view, plus team members, with tick/delete helpers. */
@@ -28,6 +29,7 @@ export function useTasks(q: TaskQuery, enabled = true) {
         const params = new URLSearchParams({ view: q.view, tz: String(new Date().getTimezoneOffset()) });
         if (q.mine) params.set("mine", "1");
         if (q.contactId) params.set("contact_id", q.contactId);
+        if (q.dealId) params.set("deal_id", q.dealId);
         const res = await fetch(`/api/tasks?${params}`, { cache: "no-store" });
         const data = await res.json();
         if (!res.ok) throw new Error(data?.error);
@@ -39,7 +41,7 @@ export function useTasks(q: TaskQuery, enabled = true) {
         if (!quiet) setLoading(false);
       }
     },
-    [q.view, q.mine, q.contactId, enabled, t],
+    [q.view, q.mine, q.contactId, q.dealId, enabled, t],
   );
 
   useEffect(() => {

@@ -48,6 +48,12 @@ interface ContactOption {
   phone: string | null;
 }
 
+export interface DealOption {
+  id: string;
+  title: string;
+  contact_id: string | null;
+}
+
 /** "YYYY-MM-DDTHH:mm" in the browser's time, for a datetime-local input. */
 function toLocalInput(iso: string | null): string {
   return iso ? format(new Date(iso), "yyyy-MM-dd'T'HH:mm") : "";
@@ -78,6 +84,7 @@ export function TaskDialog({
   onOpenChange,
   task,
   fixedContact,
+  fixedDeal,
   members,
   onSaved,
 }: {
@@ -85,6 +92,8 @@ export function TaskDialog({
   onOpenChange: (open: boolean) => void;
   task: TaskRow | null;
   fixedContact?: ContactOption | null;
+  /** Opened from a deal: the task belongs to it (and its contact). */
+  fixedDeal?: DealOption | null;
   members: Member[];
   onSaved: (task: TaskRow) => void;
 }) {
@@ -97,6 +106,8 @@ export function TaskDialog({
   const [contact, setContact] = useState<ContactOption | null>(null);
   const [search, setSearch] = useState("");
   const [results, setResults] = useState<ContactOption[]>([]);
+  const [dealId, setDealId] = useState("");
+  const [deals, setDeals] = useState<DealOption[]>([]);
   const [saving, setSaving] = useState(false);
   const searchSeq = useRef(0);
 
@@ -107,9 +118,43 @@ export function TaskDialog({
     setDue(task ? toLocalInput(task.due_at) : quickDue("tomorrow"));
     setAssignee(task ? task.assigned_to ?? "" : user?.id ?? "");
     setContact(fixedContact ?? task?.contact ?? null);
+    setDealId(fixedDeal?.id ?? task?.deal_id ?? "");
     setSearch("");
     setResults([]);
-  }, [open, task, fixedContact, user?.id]);
+  }, [open, task, fixedContact, fixedDeal, user?.id]);
+
+  // Deals to pick from: the chosen contact's, else the latest ones.
+  const contactKey = contact?.id ?? null;
+  useEffect(() => {
+    if (!open || fixedDeal) return;
+    let cancelled = false;
+    let q = createClient()
+      .from("deals")
+      .select("id, title, contact_id")
+      .order("updated_at", { ascending: false })
+      .limit(50);
+    if (contactKey) q = q.eq("contact_id", contactKey);
+    q.then(({ data }) => {
+      if (!cancelled) setDeals((data ?? []) as DealOption[]);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, fixedDeal, contactKey]);
+
+  // Picking a deal with no contact chosen yet fills in the deal's contact.
+  async function pickDeal(id: string) {
+    setDealId(id);
+    const deal = deals.find((d) => d.id === id);
+    if (!contact && deal?.contact_id) {
+      const { data } = await createClient()
+        .from("contacts")
+        .select("id, name, phone")
+        .eq("id", deal.contact_id)
+        .maybeSingle();
+      if (data) setContact(data as ContactOption);
+    }
+  }
 
   // Contact search (members can read their account's contacts).
   useEffect(() => {
@@ -140,6 +185,7 @@ export function TaskDialog({
         due_at: due ? new Date(due).toISOString() : null,
         assigned_to: assignee || null,
         contact_id: contact?.id ?? null,
+        deal_id: dealId || null,
       };
       const res = await fetch(task ? `/api/tasks/${task.id}` : "/api/tasks", {
         method: task ? "PATCH" : "POST",
@@ -152,7 +198,8 @@ export function TaskDialog({
         return;
       }
       toast.success(task ? t("updated") : t("created"));
-      onSaved({ ...data.task, contact: contact ? { ...contact } : null });
+      const deal = fixedDeal ?? deals.find((d) => d.id === dealId) ?? null;
+      onSaved({ ...data.task, contact: contact ? { ...contact } : null, deal: deal ? { id: deal.id, title: deal.title } : null });
       onOpenChange(false);
     } catch {
       toast.error(t("saveFailed"));
@@ -237,8 +284,15 @@ export function TaskDialog({
             {contact ? (
               <div className="flex items-center justify-between rounded-md border border-border bg-muted px-3 py-2 text-sm">
                 <span className="truncate">{contact.name || contact.phone}</span>
-                {!fixedContact && (
-                  <button type="button" onClick={() => setContact(null)} aria-label={t("removeContact")}>
+                {!fixedContact && !fixedDeal && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setContact(null);
+                      setDealId("");
+                    }}
+                    aria-label={t("removeContact")}
+                  >
                     <X className="size-4 text-muted-foreground" />
                   </button>
                 )}
@@ -273,6 +327,30 @@ export function TaskDialog({
                   </ul>
                 )}
               </div>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="task-deal">{t("deal")}</Label>
+            {fixedDeal ? (
+              <div className="rounded-md border border-border bg-muted px-3 py-2 text-sm">{fixedDeal.title}</div>
+            ) : (
+              <select
+                id="task-deal"
+                value={dealId}
+                onChange={(e) => void pickDeal(e.target.value)}
+                className="h-9 w-full rounded-md border border-border bg-muted px-2 text-sm"
+              >
+                <option value="">{t("noDeal")}</option>
+                {task?.deal && !deals.some((d) => d.id === task.deal!.id) && (
+                  <option value={task.deal.id}>{task.deal.title}</option>
+                )}
+                {deals.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.title}
+                  </option>
+                ))}
+              </select>
             )}
           </div>
 

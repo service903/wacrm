@@ -915,7 +915,8 @@
       "toastMarkedLost": "Marcado como perdido",
       "toastReopened": "Negocio reabierto",
       "toastFailedDelete": "Error al eliminar el negocio",
-      "toastDeleted": "Negocio eliminado"
+      "toastDeleted": "Negocio eliminado",
+      "tasks": "Tareas"
     },
     "settings": {
       "managePipeline": "Administrar pipeline",
@@ -4148,6 +4149,9 @@
     },
     "addTask": "Añadir tarea",
     "showDone": "Mostrar hechas",
-    "noContactTasks": "Aún no hay tareas para este contacto."
+    "noContactTasks": "Aún no hay tareas para este contacto.",
+    "deal": "Negocio",
+    "noDeal": "Sin negocio",
+    "noDealTasks": "Aún no hay tareas para este negocio."
   }
 }

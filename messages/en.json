@@ -915,7 +915,8 @@
       "toastMarkedLost": "Marked as lost",
       "toastReopened": "Deal reopened",
       "toastFailedDelete": "Failed to delete deal",
-      "toastDeleted": "Deal deleted"
+      "toastDeleted": "Deal deleted",
+      "tasks": "Tasks"
     },
     "settings": {
       "managePipeline": "Manage Pipeline",
@@ -4148,6 +4149,9 @@
     },
     "addTask": "Add task",
     "showDone": "Show done",
-    "noContactTasks": "No tasks for this contact yet."
+    "noContactTasks": "No tasks for this contact yet.",
+    "deal": "Deal",
+    "noDeal": "No deal",
+    "noDealTasks": "No tasks for this deal yet."
   }
 }

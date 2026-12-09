@@ -11,8 +11,19 @@ import { TaskDialog, type TaskRow } from "./task-dialog";
 import { TaskList } from "./task-list";
 import { useTasks } from "./use-tasks";
 
-/** Tasks tab in the contact panel: this contact's follow-ups. */
-export function ContactTasks({ contact }: { contact: { id: string; name: string | null; phone: string | null } }) {
+type ContactLite = { id: string; name: string | null; phone: string | null };
+
+/**
+ * Follow-ups for one contact (contact panel) or one deal (deal panel).
+ * For a deal, new tasks are linked to the deal and its contact.
+ */
+export function ContactTasks({
+  contact,
+  deal,
+}: {
+  contact: ContactLite | null;
+  deal?: { id: string; title: string; contact_id: string | null } | null;
+}) {
   const t = useTranslations("Tasks");
   const canEdit = useCan("send-messages");
   const [showDone, setShowDone] = useState(false);
@@ -20,7 +31,8 @@ export function ContactTasks({ contact }: { contact: { id: string; name: string 
   const [dialogOpen, setDialogOpen] = useState(false);
   const { tasks, members, loading, reload, toggle, remove } = useTasks({
     view: showDone ? "all" : "open",
-    contactId: contact.id,
+    contactId: deal ? null : contact?.id,
+    dealId: deal?.id ?? null,
   });
 
   return (
@@ -47,14 +59,14 @@ export function ContactTasks({ contact }: { contact: { id: string; name: string 
           <Loader2 className="size-5 animate-spin text-primary" />
         </div>
       ) : tasks.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">{t("noContactTasks")}</p>
+        <p className="py-6 text-center text-sm text-muted-foreground">{deal ? t("noDealTasks") : t("noContactTasks")}</p>
       ) : (
         <div className="rounded-md border border-border">
           <TaskList
             tasks={tasks}
             members={members}
             canEdit={canEdit}
-            showContact={false}
+            showContact={Boolean(deal)}
             onToggle={toggle}
             onEdit={(task) => {
               setEditing(task);
@@ -69,6 +81,7 @@ export function ContactTasks({ contact }: { contact: { id: string; name: string 
         onOpenChange={setDialogOpen}
         task={editing}
         fixedContact={contact}
+        fixedDeal={deal ?? null}
         members={members}
         onSaved={() => void reload(true)}
       />
