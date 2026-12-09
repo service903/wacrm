@@ -201,7 +201,12 @@ export interface Conversation {
 // Notifications (migration 027)
 // ============================================================
 
-export type NotificationType = 'conversation_assigned' | 'task_due' | 'task_assigned';
+export type NotificationType =
+  | 'conversation_assigned'
+  | 'task_due'
+  | 'task_assigned'
+  | 'appointment_soon'
+  | 'appointment_booked';
 
 export interface Notification {
   id: string;
@@ -212,6 +217,8 @@ export interface Notification {
   conversation_id?: string;
   /** Task reminders and assignments (migration 080). */
   task_id?: string;
+  /** Appointment alerts (migration 081). */
+  appointment_id?: string;
   contact_id?: string;
   /** Who triggered it. Null when an automation/system assigned it. */
   actor_user_id?: string;

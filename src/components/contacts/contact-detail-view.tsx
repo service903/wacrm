@@ -52,6 +52,7 @@ import { parseInternationalPhone } from '@/lib/whatsapp/phone-utils';
 import { formatPhoneDisplay } from "@/lib/phone/format";
 import { EmailDialog } from '@/components/email/email-dialog';
 import { ContactTasks } from '@/components/tasks/contact-tasks';
+import { RecordAppointments } from '@/components/appointments/record-appointments';
 interface ContactDetailViewProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -528,6 +529,12 @@ export function ContactDetailView({
                 >
                   {t('tabs.tasks')}
                 </TabsTrigger>
+                <TabsTrigger
+                  value="appointments"
+                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
+                >
+                  {t('tabs.appointments')}
+                </TabsTrigger>
               </TabsList>
 
               {/* Details Tab */}
@@ -820,6 +827,11 @@ export function ContactDetailView({
               {/* Tasks Tab */}
               <TabsContent value="tasks" className="flex-1 overflow-y-auto px-4 py-3">
                 <ContactTasks contact={{ id: contact.id, name: contact.name ?? null, phone: contact.phone ?? null }} />
+              </TabsContent>
+
+              {/* Appointments Tab */}
+              <TabsContent value="appointments" className="flex-1 overflow-y-auto px-4 py-3">
+                <RecordAppointments contact={{ id: contact.id, name: contact.name ?? null, phone: contact.phone ?? null }} />
               </TabsContent>
             </Tabs>
           </div>

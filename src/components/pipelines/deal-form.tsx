@@ -40,6 +40,7 @@ import {
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { ContactTasks } from "@/components/tasks/contact-tasks";
+import { RecordAppointments } from "@/components/appointments/record-appointments";
 
 interface DealFormProps {
   open: boolean;
@@ -426,6 +427,22 @@ export function DealForm({
                   {t("tasks")}
                 </p>
                 <ContactTasks
+                  contact={
+                    deal.contact
+                      ? { id: deal.contact.id, name: deal.contact.name ?? null, phone: deal.contact.phone ?? null }
+                      : null
+                  }
+                  deal={{ id: deal.id, title: deal.title, contact_id: deal.contact_id }}
+                />
+              </div>
+            )}
+
+            {deal && (
+              <div className="space-y-2 rounded-lg border border-border bg-muted/50 p-3">
+                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  {t("appointments")}
+                </p>
+                <RecordAppointments
                   contact={
                     deal.contact
                       ? { id: deal.contact.id, name: deal.contact.name ?? null, phone: deal.contact.phone ?? null }

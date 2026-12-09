@@ -10,6 +10,7 @@ import {
 import type { AutomationContext } from '@/lib/automations/engine'
 import { sendDueCartReminders } from '@/lib/stores/process'
 import { sendDueTaskReminders } from '@/lib/tasks/tasks'
+import { runAppointmentReminders } from '@/lib/appointments/appointments'
 
 /**
  * Drain due `automation_pending_executions` rows. Meant to be hit
@@ -55,6 +56,11 @@ export async function GET(request: Request) {
     console.error('[tasks] reminders failed:', err)
     return 0
   })
+  // Appointment alerts and WhatsApp reminders (migration 081).
+  const appointmentReminders = await runAppointmentReminders(admin).catch((err) => {
+    console.error('[appointments] reminders failed:', err)
+    return 0
+  })
 
   const { data: due, error } = await admin
     .from('automation_pending_executions')
@@ -65,7 +71,7 @@ export async function GET(request: Request) {
     .limit(50)
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  if (!due || due.length === 0) return NextResponse.json({ processed: 0, expired, requeued, cartReminders, taskReminders })
+  if (!due || due.length === 0) return NextResponse.json({ processed: 0, expired, requeued, cartReminders, taskReminders, appointmentReminders })
 
   let processed = 0
   for (const row of due) {
@@ -89,5 +95,5 @@ export async function GET(request: Request) {
     processed++
   }
 
-  return NextResponse.json({ processed, expired, requeued, cartReminders, taskReminders })
+  return NextResponse.json({ processed, expired, requeued, cartReminders, taskReminders, appointmentReminders })
 }
