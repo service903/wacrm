@@ -11,15 +11,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useCan } from "@/hooks/use-can";
+import { REMINDER_TEMPLATE_BODY as SUGGESTED_BODY, REMINDER_TEMPLATE_NAME as SUGGESTED_NAME, reminderTemplatePayload } from "@/lib/invoices/reminder-template";
 import { createClient } from "@/lib/supabase/client";
 
 const SELECT_CLASS =
   "h-9 w-full rounded-lg border border-input bg-transparent px-2 text-sm text-foreground outline-none focus-visible:border-ring dark:bg-input/30";
-
-/** The name of the template "Create it for me" submits. */
-const SUGGESTED_NAME = "payment_reminder";
-const SUGGESTED_BODY =
-  "Hi {{1}}, this is a friendly reminder that invoice {{2}} for ₹{{3}} was due on {{4}}. You can see the invoice and pay by UPI with the button below. If you have already paid, please ignore this message. Thank you for choosing {{5}}.";
 
 interface Settings {
   enabled: boolean;
@@ -133,21 +129,7 @@ export function PaymentReminderSettings() {
       const res = await fetch("/api/whatsapp/templates/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: SUGGESTED_NAME,
-          category: "UTILITY",
-          language: "en",
-          body_text: SUGGESTED_BODY,
-          sample_values: { body: ["Anu", "INV/26-27/0012", "17,699.00", "12 Dec 2026", "Legalright"] },
-          buttons: [
-            {
-              type: "URL",
-              text: t("buttonText"),
-              url: `${payBase}{{1}}`,
-              example: `${payBase}x7Kq2mVb9TzR4LwPa1NcYe`,
-            },
-          ],
-        }),
+        body: JSON.stringify(reminderTemplatePayload(payBase, t("buttonText"))),
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) {
