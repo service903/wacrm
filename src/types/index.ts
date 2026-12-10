@@ -206,7 +206,8 @@ export type NotificationType =
   | 'task_due'
   | 'task_assigned'
   | 'appointment_soon'
-  | 'appointment_booked';
+  | 'appointment_booked'
+  | 'payment_claimed';
 
 export interface Notification {
   id: string;
@@ -219,6 +220,8 @@ export interface Notification {
   task_id?: string;
   /** Appointment alerts (migration 081). */
   appointment_id?: string;
+  /** Payment claimed on a pay page (migration 085). */
+  invoice_id?: string;
   contact_id?: string;
   /** Who triggered it. Null when an automation/system assigned it. */
   actor_user_id?: string;

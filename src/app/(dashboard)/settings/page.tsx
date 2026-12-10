@@ -26,6 +26,7 @@ import { PaymentsSettings } from '@/components/settings/payments-settings';
 import { StoreSettings } from '@/components/settings/store-settings';
 import { DataExportSettings } from '@/components/settings/data-export-settings';
 import { InvoiceSettings } from '@/components/settings/invoice-settings';
+import { PaymentReminderSettings } from '@/components/settings/payment-reminder-settings';
 import { CallsSettings } from '@/components/settings/calls-settings';
 import { ChatWidgetSettings } from '@/components/settings/chat-widget-settings';
 import {
@@ -95,7 +96,12 @@ function SettingsPageInner() {
     'facebook-leads': <FacebookLeadsSettings />,
     'online-store': <StoreSettings />,
     payments: <PaymentsSettings />,
-    invoices: <InvoiceSettings />,
+    invoices: (
+      <div className="space-y-6">
+        <InvoiceSettings />
+        <PaymentReminderSettings />
+      </div>
+    ),
     calls: <CallsSettings />,
     'website-qr': <ChatWidgetSettings />,
     api: <ApiKeysSettings />,

@@ -3,7 +3,7 @@
 import { QuickChatButton } from "@/components/quick-chat/quick-chat";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, Download, FileText, Loader2, MoreHorizontal, Plus } from "lucide-react";
+import { AlertTriangle, BellOff, BellRing, CheckCircle2, Download, FileText, Loader2, MoreHorizontal, Plus, ReceiptText } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -39,9 +39,44 @@ interface Invoice {
   total: number;
   sent_at: string | null;
   send_error: string | null;
+  // Payment collection (migration 085); missing before it is run.
+  due_date?: string | null;
+  reminders_paused?: boolean;
+  reminders_sent?: number;
+  last_reminder_at?: string | null;
+  reminder_error?: string | null;
+  paid_claim?: { utr: string; paid_on: string; note?: string } | null;
 }
 
-const STATUSES = ["all", "paid", "unpaid", "cancelled"] as const;
+type Bucket = "notDue" | "d1_30" | "d31_60" | "d60plus";
+interface Outstanding {
+  total: number;
+  count: number;
+  overdue: number;
+  overdueCount: number;
+  buckets: Record<Bucket, { amount: number; count: number }>;
+  topCustomers: { name: string; phone: string | null; amount: number; count: number; oldestDue: string | null }[];
+  claims: number;
+}
+
+const STATUSES = ["all", "unpaid", "overdue", "paid", "cancelled"] as const;
+const BUCKETS: Bucket[] = ["notDue", "d1_30", "d31_60", "d60plus"];
+const BUCKET_COLOR: Record<Bucket, string> = {
+  notDue: "bg-sky-500",
+  d1_30: "bg-amber-400",
+  d31_60: "bg-orange-500",
+  d60plus: "bg-red-600",
+};
+
+type CollectAction = "remind" | "pause_reminders" | "resume_reminders" | "pay_link" | "set_due" | "clear_claim";
+
+function todayIndia(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+}
+
+function lateDays(due: string, today: string): number {
+  return Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${due}T00:00:00Z`)) / 86_400_000);
+}
 
 function fmtDate(iso: string): string {
   const [y, m, d] = iso.split("-");
@@ -63,6 +98,19 @@ export function InvoicesManager() {
   const [emailInvoiceId, setEmailInvoiceId] = useState<string | null>(null);
   const [tallyOpen, setTallyOpen] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [outstanding, setOutstanding] = useState<Outstanding | null>(null);
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const today = todayIndia();
+
+  // From a "payment claimed" alert: /invoices?invoice=<id>
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("invoice");
+    if (id) setFocusId(id);
+  }, []);
+  useEffect(() => {
+    if (!focusId || !invoices) return;
+    document.getElementById(`inv-${focusId}`)?.scrollIntoView({ block: "center" });
+  }, [focusId, invoices]);
 
   const params = useCallback(() => {
     const p = new URLSearchParams();
@@ -82,6 +130,7 @@ export function InvoicesManager() {
       return;
     }
     setInvoices(data.invoices ?? []);
+    setOutstanding(data.outstanding ?? null);
   }, [params, t]);
 
   useEffect(() => {
@@ -112,6 +161,80 @@ export function InvoicesManager() {
     } finally {
       setBusyId(null);
     }
+  };
+
+  const collect = async (inv: Invoice, action: CollectAction, extra: Record<string, unknown> = {}) => {
+    setBusyId(inv.id);
+    try {
+      const res = await fetch(`/api/invoices/${inv.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, ...extra }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (data.invoice) setInvoices((list) => (list ?? []).map((i) => (i.id === inv.id ? { ...i, ...data.invoice } : i)));
+      if (!res.ok) {
+        toast.error(data.error ?? t("actionError"));
+        return;
+      }
+      if (action === "pay_link") {
+        await navigator.clipboard?.writeText(data.url).catch(() => undefined);
+        toast.success(t("collect.linkCopied"), { description: data.url });
+      } else {
+        toast.success(t(`collect.done.${action}`, { number: inv.number }));
+      }
+      if (action === "set_due" || action === "clear_claim") void load();
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const changeDue = (inv: Invoice) => {
+    const v = window.prompt(t("collect.duePrompt"), inv.due_date ?? today);
+    if (v === null) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v.trim())) {
+      toast.error(t("collect.dueInvalid"));
+      return;
+    }
+    void collect(inv, "set_due", { due_date: v.trim() });
+  };
+
+  const dueInfo = (inv: Invoice) => {
+    if (inv.status !== "unpaid" || !inv.due_date) return null;
+    const late = lateDays(inv.due_date, today);
+    return (
+      <div className="mt-1 space-y-0.5 text-xs">
+        {late > 0 ? (
+          <div className="font-medium text-red-600 dark:text-red-400">{t("collect.overdueDays", { days: late })}</div>
+        ) : (
+          <div className="text-muted-foreground">
+            {late === 0 ? t("collect.dueToday") : t("collect.dueOn", { date: fmtDate(inv.due_date) })}
+          </div>
+        )}
+        {inv.paid_claim ? (
+          <div className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400" title={inv.paid_claim.note || undefined}>
+            <ReceiptText className="size-3" />
+            {t("collect.claimed", { utr: inv.paid_claim.utr })}
+          </div>
+        ) : inv.reminders_paused ? (
+          <div className="inline-flex items-center gap-1 text-muted-foreground">
+            <BellOff className="size-3" />
+            {t("collect.paused")}
+          </div>
+        ) : (inv.reminders_sent ?? 0) > 0 ? (
+          <div className="inline-flex items-center gap-1 text-muted-foreground">
+            <BellRing className="size-3" />
+            {t("collect.remindersSent", { count: inv.reminders_sent ?? 0 })}
+          </div>
+        ) : null}
+        {inv.reminder_error && (
+          <div className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400" title={inv.reminder_error}>
+            <AlertTriangle className="size-3" />
+            {t("collect.reminderFailed")}
+          </div>
+        )}
+      </div>
+    );
   };
 
   const statusBadge = (s: Invoice["status"]) => (
@@ -166,6 +289,67 @@ export function InvoicesManager() {
         </div>
       )}
 
+      {outstanding && outstanding.count > 0 && (
+        <section className="rounded-xl border border-border bg-card p-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex flex-wrap gap-8">
+              <div>
+                <p className="text-xs text-muted-foreground">{t("collect.outstanding")}</p>
+                <p className="text-2xl font-semibold text-foreground">₹{formatAmount(outstanding.total)}</p>
+                <p className="text-xs text-muted-foreground">{t("collect.invoiceCount", { count: outstanding.count })}</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">{t("collect.overdue")}</p>
+                <p className={cn("text-2xl font-semibold", outstanding.overdue > 0 ? "text-red-600 dark:text-red-400" : "text-foreground")}>
+                  ₹{formatAmount(outstanding.overdue)}
+                </p>
+                <p className="text-xs text-muted-foreground">{t("collect.invoiceCount", { count: outstanding.overdueCount })}</p>
+              </div>
+            </div>
+            {outstanding.topCustomers.length > 0 && (
+              <div className="min-w-56 text-xs">
+                <p className="mb-1 text-muted-foreground">{t("collect.topCustomers")}</p>
+                <ul className="space-y-0.5">
+                  {outstanding.topCustomers.slice(0, 3).map((c, i) => (
+                    <li key={i} className="flex justify-between gap-4">
+                      <button type="button" className="truncate text-left text-foreground hover:underline" onClick={() => { setStatus("unpaid"); setQuery(c.name); }}>
+                        {c.name || c.phone || "-"}
+                      </button>
+                      <span className="whitespace-nowrap font-medium text-foreground">₹{formatAmount(c.amount)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+          <div className="mt-4 flex h-2 overflow-hidden rounded-full bg-muted">
+            {BUCKETS.map((b) =>
+              outstanding.buckets[b].amount > 0 ? (
+                <div
+                  key={b}
+                  className={BUCKET_COLOR[b]}
+                  style={{ width: `${(outstanding.buckets[b].amount / outstanding.total) * 100}%` }}
+                  title={`${t(`collect.bucket.${b}`)}: ₹${formatAmount(outstanding.buckets[b].amount)}`}
+                />
+              ) : null,
+            )}
+          </div>
+          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
+            {BUCKETS.map((b) => (
+              <span key={b} className="inline-flex items-center gap-1.5">
+                <span className={cn("size-2 rounded-full", BUCKET_COLOR[b])} />
+                {t(`collect.bucket.${b}`)}: <span className="font-medium text-foreground">₹{formatAmount(outstanding.buckets[b].amount)}</span>
+              </span>
+            ))}
+          </div>
+          {outstanding.claims > 0 && (
+            <p className="mt-3 rounded-lg bg-emerald-500/10 px-3 py-2 text-xs text-emerald-800 dark:text-emerald-300">
+              {t("collect.claimsBanner", { count: outstanding.claims })}
+            </p>
+          )}
+        </section>
+      )}
+
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <SearchInput value={query} onChange={setQuery} placeholder={t("search")} className="lg:max-w-xs" />
         <div className="flex flex-wrap gap-1.5">
@@ -215,7 +399,7 @@ export function InvoicesManager() {
             </thead>
             <tbody>
               {invoices.map((inv) => (
-                <tr key={inv.id} className="border-t border-border">
+                <tr key={inv.id} id={`inv-${inv.id}`} className={cn("border-t border-border", focusId === inv.id && "bg-primary/5")}>
                   <td className="whitespace-nowrap px-3 py-2 font-medium text-foreground">
                     <a href={`/api/invoices/${inv.id}`} target="_blank" rel="noopener noreferrer" className="hover:underline">
                       {inv.number}
@@ -230,7 +414,10 @@ export function InvoicesManager() {
                     {inv.customer_phone && <div className="text-xs text-muted-foreground">{inv.customer_phone}</div>}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2 text-right">₹{formatAmount(inv.total)}</td>
-                  <td className="px-3 py-2">{statusBadge(inv.status)}</td>
+                  <td className="px-3 py-2">
+                    {statusBadge(inv.status)}
+                    {dueInfo(inv)}
+                  </td>
                   <td className="px-3 py-2 text-xs">
                     {inv.sent_at ? (
                       <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
@@ -276,6 +463,20 @@ export function InvoicesManager() {
                           )}
                           {canAct && inv.status === "unpaid" && (
                             <DropdownMenuItem onClick={() => act(inv, "mark_paid")}>{t("markPaid")}</DropdownMenuItem>
+                          )}
+                          {canAct && inv.status === "unpaid" && inv.due_date !== undefined && (
+                            <>
+                              <DropdownMenuItem onClick={() => collect(inv, "remind")}>{t("collect.remindNow")}</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => collect(inv, "pay_link")}>{t("collect.copyLink")}</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => changeDue(inv)}>{t("collect.changeDue")}</DropdownMenuItem>
+                              {inv.paid_claim ? (
+                                <DropdownMenuItem onClick={() => collect(inv, "clear_claim")}>{t("collect.clearClaim")}</DropdownMenuItem>
+                              ) : inv.reminders_paused ? (
+                                <DropdownMenuItem onClick={() => collect(inv, "resume_reminders")}>{t("collect.resume")}</DropdownMenuItem>
+                              ) : (
+                                <DropdownMenuItem onClick={() => collect(inv, "pause_reminders")}>{t("collect.pause")}</DropdownMenuItem>
+                              )}
+                            </>
                           )}
                           {canAct && inv.status !== "cancelled" && (
                             <DropdownMenuItem className="text-destructive" onClick={() => act(inv, "cancel")}>

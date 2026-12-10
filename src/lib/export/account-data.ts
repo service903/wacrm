@@ -146,7 +146,7 @@ export const EXPORT_TABLES: { file: string; table: string; scoped: boolean; omit
   { file: 'pipeline_stages.csv', table: 'pipeline_stages', scoped: false, about: 'Pipeline stages' },
   { file: 'deals.csv', table: 'deals', scoped: true, about: 'Deals' },
   { file: 'quotations.csv', table: 'quotations', scoped: true, about: 'Quotations' },
-  { file: 'invoices.csv', table: 'invoices', scoped: true, about: 'GST invoices' },
+  { file: 'invoices.csv', table: 'invoices', scoped: true, omit: ['pay_token'], about: 'GST invoices' },
   { file: 'payments.csv', table: 'payments', scoped: true, about: 'WhatsApp payment requests and their status' },
   { file: 'catalog_items.csv', table: 'catalog_items', scoped: true, about: 'Catalog products and services' },
   { file: 'forms.csv', table: 'crm_forms', scoped: true, about: 'Forms built in the CRM' },

@@ -28,6 +28,7 @@ import {
   type InvoiceLineInput,
 } from '@/lib/invoices/gst'
 import { renderInvoicePdf, type InvoicePdfInput, type SellerSnapshot } from '@/lib/invoices/pdf'
+import { dueDateFor } from '@/lib/invoices/reminders'
 import type { PaymentItem } from '@/lib/payments/whatsapp-pay'
 import { PRIVATE_FILES_BUCKET, privateFileUrl } from '@/lib/storage/private-files'
 import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
@@ -162,6 +163,8 @@ export interface IssueInput {
   createdBy?: string | null
   /** Defaults to today in India (or the payment date). */
   date?: string
+  /** Unpaid invoices only. Defaults to the date plus the account's due days. */
+  dueDate?: string
 }
 
 /** Where the place of supply comes from when none is given. */
@@ -286,6 +289,13 @@ export async function issueInvoice(
   }
 
   const invoice = row as InvoiceRow
+  if (!input.paid) {
+    // Payment reminders (migration 085). A separate update, so invoices
+    // still work before that migration is run.
+    const due = input.dueDate ?? (await dueDateFor(db, accountId, date))
+    const { error: dueError } = await db.from('invoices').update({ due_date: due }).eq('id', invoice.id)
+    if (dueError && !/due_date/.test(dueError.message)) console.warn('[invoices] due date not saved:', dueError.message)
+  }
   try {
     return await ensurePdf(db, accountId, invoice)
   } catch (err) {

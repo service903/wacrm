@@ -36,6 +36,9 @@ const tablesWithoutDomainData = new Set([
   // comes with a contact, which the contacts check covers.
   "store_connections",
   "store_events",
+  // Migration 085. Payment reminder settings are only settings; the
+  // invoices they chase are checked already.
+  "payment_reminder_settings",
 ]);
 
 function accountScopedTables(): Set<string> {

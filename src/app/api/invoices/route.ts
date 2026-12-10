@@ -1,6 +1,8 @@
 // ============================================================
 // /api/invoices (migration 070)
 //   GET  ?status=&q=&from=&to=&format=csv   list (any member)
+//        status may also be "overdue"; the list carries an "outstanding"
+//        summary of every unpaid invoice (migration 085)
 //   POST                                     make one by hand (agent+)
 // ============================================================
 
@@ -12,6 +14,7 @@ import { indiaDate } from '@/lib/invoices/gst'
 import { INVOICE_COLUMNS, InvoiceError, issueInvoice, loadInvoiceSettings, sendInvoice } from '@/lib/invoices/issue'
 import { syncLater } from '@/lib/integrations/document-sync'
 import { invoicesCsv, parseManualInvoice, type CsvInvoice } from '@/lib/invoices/manual'
+import { ageing, REMINDER_COLUMNS } from '@/lib/invoices/reminders'
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
@@ -25,22 +28,32 @@ export async function GET(request: Request) {
     const to = url.searchParams.get('to') ?? ''
     const csv = url.searchParams.get('format') === 'csv'
 
-    let query = supabase
-      .from('invoices')
-      .select(INVOICE_COLUMNS)
-      .eq('account_id', accountId)
-      .order('invoice_date', { ascending: false })
-      .order('seq', { ascending: false })
-      .limit(csv ? 5000 : 300)
-    if (status === 'paid' || status === 'unpaid' || status === 'cancelled') query = query.eq('status', status)
-    if (DATE_RE.test(from)) query = query.gte('invoice_date', from)
-    if (DATE_RE.test(to)) query = query.lte('invoice_date', to)
-    if (q) {
-      // Commas and brackets would break the filter syntax.
-      const safe = q.replace(/[,()*%\\]/g, ' ')
-      query = query.or(`number.ilike.%${safe}%,customer_name.ilike.%${safe}%,customer_phone.ilike.%${safe}%`)
+    const today = indiaDate()
+    const build = (columns: string, withDue: boolean) => {
+      let query = supabase
+        .from('invoices')
+        .select(columns)
+        .eq('account_id', accountId)
+        .order('invoice_date', { ascending: false })
+        .order('seq', { ascending: false })
+        .limit(csv ? 5000 : 300)
+      if (status === 'paid' || status === 'unpaid' || status === 'cancelled') query = query.eq('status', status)
+      if (status === 'overdue') {
+        query = query.eq('status', 'unpaid')
+        if (withDue) query = query.lt('due_date', today)
+      }
+      if (DATE_RE.test(from)) query = query.gte('invoice_date', from)
+      if (DATE_RE.test(to)) query = query.lte('invoice_date', to)
+      if (q) {
+        // Commas and brackets would break the filter syntax.
+        const safe = q.replace(/[,()*%\\]/g, ' ')
+        query = query.or(`number.ilike.%${safe}%,customer_name.ilike.%${safe}%,customer_phone.ilike.%${safe}%`)
+      }
+      return query
     }
-    const { data, error } = await query
+    // The reminder columns exist once migration 085 is run.
+    let { data, error } = await build(csv ? INVOICE_COLUMNS : `${INVOICE_COLUMNS}, ${REMINDER_COLUMNS}`, !csv)
+    if (error && !csv) ({ data, error } = await build(INVOICE_COLUMNS, false))
     if (error) {
       return NextResponse.json(
         { error: 'Could not load invoices. Has migration 070 been run in Supabase?' },
@@ -57,7 +70,16 @@ export async function GET(request: Request) {
         },
       })
     }
-    return NextResponse.json({ invoices: data ?? [] })
+    // Who owes money: every unpaid invoice, whatever the filters.
+    let outstanding = null
+    const { data: unpaid, error: unpaidError } = await supabase
+      .from('invoices')
+      .select('status, total, due_date, customer_name, customer_phone, paid_claim')
+      .eq('account_id', accountId)
+      .eq('status', 'unpaid')
+      .limit(5000)
+    if (!unpaidError) outstanding = ageing(unpaid ?? [], today)
+    return NextResponse.json({ invoices: data ?? [], outstanding })
   } catch (err) {
     return toErrorResponse(err)
   }
