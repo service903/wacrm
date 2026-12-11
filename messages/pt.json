@@ -2126,7 +2126,8 @@
       "calls": "Voice calls",
       "website-qr": "Website & QR",
       "data-export": "Exportar dados",
-      "billing": "Billing"
+      "billing": "Billing",
+      "daily-summary": "Resumo diário"
     },
     "groups": {
       "account": "Conta",
@@ -4910,5 +4911,36 @@
     "waitingApproval": "O modelo {name} aguarda aprovação da Meta. Escolha-o aqui quando for aprovado.",
     "noSiteUrl": "O endereço web do CRM não está configurado.",
     "legal": "Assinaturas eletrônicas feitas assim valem para contratos e orçamentos comuns. Documentos que por lei exigem papel selado, registro ou Aadhaar eSign continuam exigindo."
+  },
+  "DailySummary": {
+    "title": "Resumo diário no WhatsApp",
+    "description": "Toda manhã você recebe uma mensagem no WhatsApp com os contatos, negócios e pagamentos de ontem, e o que precisa da sua atenção hoje.",
+    "enabled": "Enviar o resumo diário",
+    "enabledHint": "Adicione pelo menos um número abaixo primeiro.",
+    "phones": "Enviar para estes números",
+    "phonesHint": "Um por linha, até 5, com o código do país. Não pode ser o próprio número de WhatsApp da empresa. Cada número aparece como uma conversa na sua caixa de entrada.",
+    "time": "Horário (Índia)",
+    "timeHint": "É enviado até 5 minutos depois deste horário.",
+    "template": "Modelo do WhatsApp",
+    "templateHint": "Necessário para que o resumo chegue todo dia, mesmo sem você ter escrito ao número da empresa nas últimas 24 horas.",
+    "noTemplate": "Sem modelo (só funciona dentro de 24 horas)",
+    "createTemplate": "Criar o modelo do resumo para mim",
+    "waitingApproval": "O modelo {name} aguarda aprovação da Meta. Escolha-o aqui quando for aprovado.",
+    "lastError": "O último resumo teve um problema: {error}",
+    "lastSent": "Último envio em {date}.",
+    "save": "Salvar",
+    "test": "Salvar e enviar um teste agora",
+    "previewTitle": "Prévia com os números de hoje",
+    "previewHint": "Os números são de ontem, horário da Índia. Valores a receber, conversas, assinaturas e documentos são os atuais.",
+    "buttonText": "Abrir o CRM",
+    "loadError": "Não foi possível carregar. A migração 090 foi executada no Supabase?",
+    "saveError": "Não foi possível salvar.",
+    "saved": "Salvo.",
+    "testError": "Não foi possível enviar o teste.",
+    "testSent": "Enviado. Confira o WhatsApp nesses números.",
+    "noSiteUrl": "O endereço web do CRM não está configurado.",
+    "createError": "Não foi possível criar o modelo.",
+    "created": "Enviado à Meta para aprovação.",
+    "adminOnly": "Somente administradores podem alterar o resumo diário."
   }
 }

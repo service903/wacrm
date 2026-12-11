@@ -29,6 +29,7 @@ import { FacebookLeadsSettings } from '@/components/settings/facebook-leads-sett
 import { PaymentsSettings } from '@/components/settings/payments-settings';
 import { StoreSettings } from '@/components/settings/store-settings';
 import { DataExportSettings } from '@/components/settings/data-export-settings';
+import { DailySummarySettings } from '@/components/settings/daily-summary-settings';
 import { InvoiceSettings } from '@/components/settings/invoice-settings';
 import { PaymentReminderSettings } from '@/components/settings/payment-reminder-settings';
 import { CallsSettings } from '@/components/settings/calls-settings';
@@ -117,6 +118,7 @@ function SettingsPageInner() {
     calls: <CallsSettings />,
     'website-qr': <ChatWidgetSettings />,
     api: <ApiKeysSettings />,
+    'daily-summary': <DailySummarySettings />,
     'data-export': <DataExportSettings />,
     billing: <BillingPanel />,
   };

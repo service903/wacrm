@@ -2126,7 +2126,8 @@
       "calls": "Voice calls",
       "website-qr": "Website & QR",
       "data-export": "Exportar datos",
-      "billing": "Billing"
+      "billing": "Billing",
+      "daily-summary": "Resumen diario"
     },
     "groups": {
       "account": "Cuenta",
@@ -4910,5 +4911,36 @@
     "waitingApproval": "La plantilla {name} espera la aprobación de Meta. Elígela aquí cuando esté aprobada.",
     "noSiteUrl": "La dirección web del CRM no está configurada.",
     "legal": "Las firmas electrónicas hechas así son válidas para acuerdos y cotizaciones normales. Los documentos que por ley necesitan papel sellado, registro o Aadhaar eSign siguen necesitándolos."
+  },
+  "DailySummary": {
+    "title": "Resumen diario por WhatsApp",
+    "description": "Cada mañana recibes un mensaje de WhatsApp con los contactos, negocios y pagos de ayer, y lo que necesita tu atención hoy.",
+    "enabled": "Enviar el resumen diario",
+    "enabledHint": "Primero añade al menos un número abajo.",
+    "phones": "Enviar a estos números",
+    "phonesHint": "Uno por línea, hasta 5, con el código de país. No puede ser el número de WhatsApp de la empresa. Cada número aparece como un chat en tu bandeja.",
+    "time": "Hora (India)",
+    "timeHint": "Se envía dentro de los 5 minutos siguientes a esta hora.",
+    "template": "Plantilla de WhatsApp",
+    "templateHint": "Necesaria para que el resumen llegue cada día, aunque no hayas escrito al número de la empresa en las últimas 24 horas.",
+    "noTemplate": "Sin plantilla (solo funciona dentro de 24 horas)",
+    "createTemplate": "Crear la plantilla del resumen por mí",
+    "waitingApproval": "La plantilla {name} espera la aprobación de Meta. Elígela aquí cuando esté aprobada.",
+    "lastError": "El último resumen tuvo un problema: {error}",
+    "lastSent": "Último envío el {date}.",
+    "save": "Guardar",
+    "test": "Guardar y enviar una prueba",
+    "previewTitle": "Vista previa con las cifras de hoy",
+    "previewHint": "Las cifras son de ayer, hora de India. Lo pendiente de cobro, chats, firmas y documentos son los actuales.",
+    "buttonText": "Abrir el CRM",
+    "loadError": "No se pudo cargar. ¿Se ejecutó la migración 090 en Supabase?",
+    "saveError": "No se pudo guardar.",
+    "saved": "Guardado.",
+    "testError": "No se pudo enviar la prueba.",
+    "testSent": "Enviado. Revisa WhatsApp en esos números.",
+    "noSiteUrl": "La dirección web del CRM no está configurada.",
+    "createError": "No se pudo crear la plantilla.",
+    "created": "Enviada a Meta para aprobación.",
+    "adminOnly": "Solo los administradores pueden cambiar el resumen diario."
   }
 }

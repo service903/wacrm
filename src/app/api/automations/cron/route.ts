@@ -16,6 +16,7 @@ import { runPaymentReminders } from '@/lib/invoices/reminders'
 import { runDealStatusUpdates } from '@/lib/deals/status'
 import { runDocumentReminders } from '@/lib/documents/checklists'
 import { runReviewRequests } from '@/lib/reviews/reviews'
+import { runDailySummaries } from '@/lib/summary/daily-summary'
 
 export const maxDuration = 60
 
@@ -75,7 +76,11 @@ export async function GET(request: Request) {
     return 0
   })
 
-  // Payment reminders for unpaid invoices (migration 085).
+  // Daily owner summary (090), Google review requests (088).
+  const dailySummaries = await runDailySummaries(admin).catch((err) => {
+    console.error('[cron] daily summaries failed:', err)
+    return 0
+  })
   const reviewRequests = await runReviewRequests(admin).catch((err) => {
     console.error('[cron] review requests failed:', err)
     return 0
@@ -88,6 +93,7 @@ export async function GET(request: Request) {
     console.error('[cron] deal status updates failed:', err)
     return 0
   })
+  // Payment reminders for unpaid invoices (migration 085).
   const paymentReminders = await runPaymentReminders(admin).catch((err) => {
     console.error('[reminders] cron failed:', err)
     return 0
@@ -102,7 +108,7 @@ export async function GET(request: Request) {
     .limit(50)
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  if (!due || due.length === 0) return NextResponse.json({ processed: 0, expired, requeued, cartReminders, taskReminders, appointmentReminders, campaignEmails, paymentReminders, dealUpdates, documentReminders, reviewRequests })
+  if (!due || due.length === 0) return NextResponse.json({ processed: 0, expired, requeued, cartReminders, taskReminders, appointmentReminders, campaignEmails, paymentReminders, dealUpdates, documentReminders, reviewRequests, dailySummaries })
 
   let processed = 0
   for (const row of due) {
@@ -126,5 +132,5 @@ export async function GET(request: Request) {
     processed++
   }
 
-  return NextResponse.json({ processed, expired, requeued, cartReminders, taskReminders, appointmentReminders, campaignEmails, paymentReminders, dealUpdates, documentReminders, reviewRequests })
+  return NextResponse.json({ processed, expired, requeued, cartReminders, taskReminders, appointmentReminders, campaignEmails, paymentReminders, dealUpdates, documentReminders, reviewRequests, dailySummaries })
 }

@@ -51,6 +51,8 @@ const tablesWithoutDomainData = new Set([
   "agreement_templates",
   "signature_requests",
   "esign_settings",
+  // Daily owner summary (090): admin writes through the API.
+  "daily_summary_settings",
 ]);
 
 function accountScopedTables(): Set<string> {

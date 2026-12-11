@@ -2126,7 +2126,8 @@
       "calls": "Voice calls",
       "website-qr": "Website & QR",
       "data-export": "Export data",
-      "billing": "Billing"
+      "billing": "Billing",
+      "daily-summary": "Daily summary"
     },
     "groups": {
       "account": "Account",
@@ -4910,5 +4911,36 @@
     "waitingApproval": "The template {name} is waiting for Meta's approval. Choose it here once it is approved.",
     "noSiteUrl": "The CRM web address is not set, so the signing button cannot be made.",
     "legal": "E-signatures made this way are valid under the IT Act, 2000 for normal agreements and quotations. Documents that by law need stamp paper, registration or Aadhaar eSign (for example property sales or wills) still need those."
+  },
+  "DailySummary": {
+    "title": "Daily summary on WhatsApp",
+    "description": "Every morning you get one WhatsApp message with yesterday's leads, deals and payments, and what needs your attention today.",
+    "enabled": "Send the daily summary",
+    "enabledHint": "Add at least one number below first.",
+    "phones": "Send to these numbers",
+    "phonesHint": "One per line, up to 5, with the country code. It cannot be the business WhatsApp number itself. Each number shows up as a chat in your inbox.",
+    "time": "Time (India time)",
+    "timeHint": "It goes out within 5 minutes of this time.",
+    "template": "WhatsApp template",
+    "templateHint": "Needed so the summary arrives every day, even when you have not messaged the business number in the last 24 hours.",
+    "noTemplate": "No template (only works inside 24 hours)",
+    "createTemplate": "Create the summary template for me",
+    "waitingApproval": "The template {name} is waiting for Meta's approval. Choose it here once it is approved.",
+    "lastError": "Last summary had a problem: {error}",
+    "lastSent": "Last sent on {date}.",
+    "save": "Save",
+    "test": "Save and send a test now",
+    "previewTitle": "Preview with today's figures",
+    "previewHint": "Figures are for yesterday, India time. Money still to collect, chats, signatures and documents are as they stand now.",
+    "buttonText": "Open the CRM",
+    "loadError": "Could not load. Has migration 090 been run in Supabase?",
+    "saveError": "Could not save.",
+    "saved": "Saved.",
+    "testError": "The test could not be sent.",
+    "testSent": "Sent. Check WhatsApp on those numbers.",
+    "noSiteUrl": "The CRM web address is not set, so the button cannot be made.",
+    "createError": "Could not create the template.",
+    "created": "Sent to Meta for approval.",
+    "adminOnly": "Only admins can change the daily summary."
   }
 }
