@@ -45,6 +45,12 @@ const tablesWithoutDomainData = new Set([
   "deal_checklists",
   "deal_checklist_items",
   "checklist_settings",
+  // Reviews and e-sign (088, 089): server-written, members read only.
+  "review_settings",
+  "review_requests",
+  "agreement_templates",
+  "signature_requests",
+  "esign_settings",
 ]);
 
 function accountScopedTables(): Set<string> {

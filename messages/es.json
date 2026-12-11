@@ -927,7 +927,8 @@
       "customerNote": "Próximo paso para el cliente",
       "customerNotePlaceholder": "p. ej. Presentación el viernes",
       "customerNoteHint": "Se muestra al cliente cuando envía \"status\" por WhatsApp y en las actualizaciones de etapa.",
-      "documents": "Documentos"
+      "documents": "Documentos",
+      "agreements": "Acuerdos"
     },
     "settings": {
       "managePipeline": "Administrar pipeline",
@@ -3701,7 +3702,8 @@
     "done": {
       "resend": "Invoice {number} sent.",
       "cancel": "Invoice {number} cancelled.",
-      "mark_paid": "Invoice {number} marked paid."
+      "mark_paid": "Invoice {number} marked paid.",
+      "review": "Solicitud de reseña para {number} en cola. Sale en unos minutos."
     },
     "status": {
       "paid": "Paid",
@@ -3811,7 +3813,8 @@
         "clear_claim": "Los recordatorios empezarán de nuevo para {number}",
         "pay_link": "Enlace de pago copiado"
       }
-    }
+    },
+    "askReview": "Pedir una reseña de Google"
   },
   "Quotations": {
     "title": "Quotations",
@@ -3859,7 +3862,8 @@
       "cancel": "Quotation {number} cancelled.",
       "decline": "Quotation {number} marked declined.",
       "invoice": "Invoice {number} made.",
-      "delete": "Quotation {number} deleted."
+      "delete": "Quotation {number} deleted.",
+      "sign": "Cotización {number} enviada para firmar."
     },
     "new": {
       "title": "New quotation",
@@ -3875,7 +3879,9 @@
     "deleteQuotation": "Delete",
     "deleteConfirm": "Delete quotation {number}? It is removed from the CRM with its PDF and cannot be brought back. The number is not used again.",
     "chatWith": "Chatear con {name} por WhatsApp",
-    "email": "Correo"
+    "email": "Correo",
+    "sendForSignature": "Enviar para firma electrónica",
+    "openSigned": "Abrir PDF firmado"
   },
   "InvoiceSettings": {
     "title": "Invoices",
@@ -4776,5 +4782,133 @@
     "replace": "Reemplazar",
     "upload": "Subir",
     "privacy": "Tus archivos se guardan de forma privada y solo nuestro equipo puede verlos."
+  },
+  "Reviews": {
+    "title": "Reseñas de Google",
+    "description": "Cuando se paga una factura, cada cliente recibe el mismo mensaje: un botón para dejar una reseña en Google y un botón privado \"Algo no fue bien\" que llega a tu equipo. A cada cliente se le pregunta como máximo una vez cada 90 días.",
+    "statAsked": "Solicitadas",
+    "statClicked": "Abrieron la página de reseña",
+    "statIssues": "Nos contaron un problema",
+    "statsHint": "Últimos 30 días.",
+    "enabled": "Pedir reseña a los clientes que pagan",
+    "enabledHint": "Actívalo después de añadir tu enlace de reseñas.",
+    "url": "Tu enlace de reseñas de Google",
+    "urlHint": "En Google, abre tu Perfil de Empresa y elige Pedir reseñas. Copia el enlace y pégalo aquí.",
+    "delay": "Horas de espera tras el pago",
+    "delayHint": "Los mensajes salen entre las 10 y las 20 h.",
+    "template": "Plantilla de WhatsApp",
+    "templateHint": "Necesaria para clientes que no te escribieron en las últimas 24 horas. Sin ella, se envía como mensaje normal, que solo funciona dentro de las 24 horas.",
+    "noTemplate": "Sin plantilla (mensaje normal)",
+    "suggestIntro": "Podemos enviar esta plantilla a Meta para su aprobación. Suele tardar de minutos a un día.",
+    "buttonText": "Escribir una reseña",
+    "createTemplate": "Crear esta plantilla por mí",
+    "created": "Enviada a Meta para aprobación.",
+    "createError": "No se pudo crear la plantilla.",
+    "waitingApproval": "La plantilla {name} espera la aprobación de Meta. Elígela aquí cuando esté aprobada.",
+    "noSiteUrl": "La dirección web del CRM no está configurada.",
+    "policy": "Todos los clientes reciben el mismo mensaje, contentos o no. Google no permite pedir reseñas solo a clientes contentos, así que el CRM nunca filtra quién ve el botón.",
+    "save": "Guardar",
+    "saved": "Guardado.",
+    "saveError": "No se pudo guardar.",
+    "loadError": "No se pudo cargar. ¿Se ejecutó la migración 088 en Supabase?",
+    "recentTitle": "Solicitudes recientes",
+    "state": {
+      "queued": "En espera",
+      "sent": "Enviada",
+      "failed": "No enviada",
+      "skipped": "Omitida",
+      "clicked": "Abrió la página",
+      "issue": "Problema reportado"
+    }
+  },
+  "SignPage": {
+    "notFound": "Este enlace ya no es válido. Pide uno nuevo.",
+    "intro": "Lee el documento y firma al final.",
+    "introNamed": "Hola {name}, lee el documento y firma al final.",
+    "quoteDate": "Fecha {date}",
+    "validUntil": "Válida hasta {date}",
+    "item": "Concepto",
+    "qty": "Cant.",
+    "amount": "Importe",
+    "taxable": "Antes de impuestos",
+    "gst": "GST",
+    "total": "Total",
+    "openPdf": "Abrir el PDF",
+    "signedCopy": "Descargar copia firmada",
+    "signedBy": "Firmado por {name} el {date}. Te enviamos una copia firmada por WhatsApp.",
+    "signedNow": "Gracias, está firmado. Te enviamos una copia firmada por WhatsApp.",
+    "declined": "Rechazaste este documento. Hemos avisado al equipo.",
+    "expired": "Esta cotización ha caducado. Pídenos una nueva.",
+    "signTitle": "Firma aquí",
+    "fullName": "Tu nombre completo",
+    "signature": "Tu firma",
+    "drawHere": "Dibuja tu firma aquí",
+    "signAbove": "Firma arriba con el dedo o el ratón",
+    "clear": "Borrar y volver a dibujar",
+    "agree": "He leído {title} y estoy de acuerdo. Entiendo que mi firma electrónica es tan válida como firmar en papel.",
+    "signButton": "Firmar el documento",
+    "needSignature": "Dibuja tu firma en el recuadro.",
+    "needAgree": "Marca la casilla para confirmar que estás de acuerdo.",
+    "failed": "Algo salió mal. Inténtalo de nuevo.",
+    "decline": "No quiero firmar esto",
+    "declineReason": "Dinos por qué (opcional)",
+    "declineConfirm": "Rechazar",
+    "back": "Volver",
+    "legal": "Tu nombre, firma, la hora, tu dirección IP y dispositivo quedan registrados en una página de certificado como prueba de la firma."
+  },
+  "Esign": {
+    "signedBy": "Firmado por {name} el {date}",
+    "declined": "Rechazado",
+    "declinedWith": "Rechazado: {reason}",
+    "viewed": "Abierto el {date}, sin firmar",
+    "waiting": "Enviado, sin abrir",
+    "failed": "Algo salió mal.",
+    "sent": "Enviado para firmar por WhatsApp.",
+    "cancelled": "Cancelado.",
+    "cancelConfirm": "¿Cancelar esta solicitud de firma? El enlace dejará de funcionar.",
+    "more": "Más",
+    "openPdf": "Abrir PDF",
+    "openSigned": "Abrir PDF firmado",
+    "resend": "Enviar el enlace de nuevo",
+    "cancel": "Cancelar solicitud",
+    "titlePlaceholder": "Título, por ejemplo Contrato de servicio",
+    "bodyPlaceholder": "Texto del acuerdo",
+    "unfilled": "Completa estos campos antes de enviar: {blanks}",
+    "sendForSigning": "Enviar para firma electrónica",
+    "cancelDraft": "Cancelar",
+    "chooseTemplate": "Elige un acuerdo",
+    "blankAgreement": "Acuerdo en blanco",
+    "noTemplates": "Acuerdo en blanco (añade plantillas en Ajustes > Negocios)",
+    "newAgreement": "Nuevo acuerdo",
+    "unavailable": "La firma electrónica no está configurada. Ejecuta la migración 089 en Supabase."
+  },
+  "AgreementSettings": {
+    "title": "Acuerdos y firma electrónica",
+    "description": "Escribe tus acuerdos una vez, con campos que se rellenan desde el negocio. Envíalos, o cotizaciones, para firmar por WhatsApp. El cliente firma con el dedo y recibes un PDF firmado.",
+    "templatesTitle": "Plantillas de acuerdo",
+    "none": "Aún no hay acuerdos.",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "deleteConfirm": "¿Eliminar el acuerdo {name}?",
+    "namePlaceholder": "Nombre, por ejemplo Contrato de servicio",
+    "bodyPlaceholder": "Escribe el acuerdo. Toca un campo abajo para añadirlo.",
+    "blanks": "Campos:",
+    "add": "Añadir acuerdo",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "saved": "Guardado.",
+    "saveError": "No se pudo guardar.",
+    "loadError": "No se pudo cargar. ¿Se ejecutó la migración 089 en Supabase?",
+    "waTemplate": "Plantilla de WhatsApp para solicitudes de firma",
+    "waTemplateHint": "Necesaria para clientes que no te escribieron en las últimas 24 horas.",
+    "noTemplate": "Sin plantilla (mensaje normal)",
+    "suggestIntro": "Podemos enviar esta plantilla a Meta para su aprobación.",
+    "buttonText": "Revisar y firmar",
+    "createTemplate": "Crear esta plantilla por mí",
+    "created": "Enviada a Meta para aprobación.",
+    "createError": "No se pudo crear la plantilla.",
+    "waitingApproval": "La plantilla {name} espera la aprobación de Meta. Elígela aquí cuando esté aprobada.",
+    "noSiteUrl": "La dirección web del CRM no está configurada.",
+    "legal": "Las firmas electrónicas hechas así son válidas para acuerdos y cotizaciones normales. Los documentos que por ley necesitan papel sellado, registro o Aadhaar eSign siguen necesitándolos."
   }
 }

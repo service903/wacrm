@@ -208,7 +208,9 @@ export type NotificationType =
   | 'appointment_soon'
   | 'appointment_booked'
   | 'payment_claimed'
-  | 'documents_complete';
+  | 'documents_complete'
+  | 'review_feedback'
+  | 'document_signed';
 
 export interface Notification {
   id: string;
@@ -224,6 +226,8 @@ export interface Notification {
   /** Payment claimed on a pay page (migration 085). */
   invoice_id?: string;
   deal_id?: string;
+  /** E-sign (migration 089). */
+  quotation_id?: string;
   contact_id?: string;
   /** Who triggered it. Null when an automation/system assigned it. */
   actor_user_id?: string;

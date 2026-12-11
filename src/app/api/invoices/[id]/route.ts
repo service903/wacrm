@@ -7,6 +7,7 @@
 //           payment collection (085)
 // ============================================================
 
+import { queueReviewRequest } from '@/lib/reviews/reviews'
 import { NextResponse } from 'next/server'
 
 import { getCurrentAccount, requireRole, toErrorResponse } from '@/lib/auth/account'
@@ -107,6 +108,12 @@ export async function PATCH(request: Request, { params }: Ctx) {
       body.action === 'clear_claim'
     ) {
       return await collection(db, accountId, userId, invoice, body)
+    } else if (body.action === 'review') {
+      // Ask this customer for a Google review now (migration 088).
+      if (!invoice.contact_id) return NextResponse.json({ error: 'This invoice has no contact to ask.' }, { status: 400 })
+      const reason = await queueReviewRequest(db, accountId, invoice.contact_id, invoice.id)
+      if (reason) return NextResponse.json({ error: reason }, { status: 400 })
+      return NextResponse.json({ invoice, queued: true })
     } else {
       return NextResponse.json({ error: 'Unknown action.' }, { status: 400 })
     }

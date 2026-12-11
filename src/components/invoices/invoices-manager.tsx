@@ -145,7 +145,7 @@ export function InvoicesManager() {
       .catch(() => undefined);
   }, []);
 
-  const act = async (inv: Invoice, action: "resend" | "cancel" | "mark_paid") => {
+  const act = async (inv: Invoice, action: "resend" | "cancel" | "mark_paid" | "review") => {
     if (action === "cancel" && !window.confirm(t("cancelConfirm", { number: inv.number }))) return;
     setBusyId(inv.id);
     try {
@@ -477,6 +477,9 @@ export function InvoicesManager() {
                                 <DropdownMenuItem onClick={() => collect(inv, "pause_reminders")}>{t("collect.pause")}</DropdownMenuItem>
                               )}
                             </>
+                          )}
+                          {canAct && inv.status === "paid" && inv.contact_id && (
+                            <DropdownMenuItem onClick={() => act(inv, "review")}>{t("askReview")}</DropdownMenuItem>
                           )}
                           {canAct && inv.status !== "cancelled" && (
                             <DropdownMenuItem className="text-destructive" onClick={() => act(inv, "cancel")}>

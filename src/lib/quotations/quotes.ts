@@ -417,26 +417,7 @@ export async function dispatchQuotationTap(args: {
       .select('id')
     if (!claimed || claimed.length === 0) return true // a double tap: the first one answers
 
-    const paySettings = await loadPaymentSettings(db, accountId)
-    if (!paySettings || q.total > MAX_AMOUNT_PAISE) {
-      await sendText(
-        accountId,
-        conversationId,
-        `Thank you for accepting quotation *${q.number}*! Our team will share the payment details shortly.`,
-      )
-      return true
-    }
-    const payment = await createPaymentRequest(db, accountId, {
-      conversationId,
-      items: paymentItemsForQuote(q),
-      note: `Thank you for accepting quotation *${q.number}*!\nTotal ₹${formatAmount(q.total)}. Tap the button below to pay by UPI.`,
-      settings: paySettings,
-    })
-    if (payment?.id) {
-      await db.from('quotations').update({ payment_id: payment.id as string }).eq('id', q.id)
-    }
-    const { syncLater } = await import('@/lib/integrations/document-sync')
-    syncLater(db, accountId, { quoteId: q.id })
+    await afterQuoteAccepted(db, accountId, q, conversationId)
     return true
   } catch (err) {
     console.error('[quotations] tap handling failed:', err instanceof Error ? err.message : err)
@@ -447,6 +428,38 @@ export async function dispatchQuotationTap(args: {
     }
     return true
   }
+}
+
+/**
+ * After a quotation was accepted (button tap or e-signature): send the
+ * UPI payment request when payments are set up, else a thank you.
+ */
+export async function afterQuoteAccepted(
+  db: SupabaseClient,
+  accountId: string,
+  q: QuotationRow,
+  conversationId: string,
+): Promise<void> {
+  const paySettings = await loadPaymentSettings(db, accountId)
+  if (!paySettings || q.total > MAX_AMOUNT_PAISE) {
+    await sendText(
+      accountId,
+      conversationId,
+      `Thank you for accepting quotation *${q.number}*! Our team will share the payment details shortly.`,
+    )
+  } else {
+    const payment = await createPaymentRequest(db, accountId, {
+      conversationId,
+      items: paymentItemsForQuote(q),
+      note: `Thank you for accepting quotation *${q.number}*!\nTotal ₹${formatAmount(q.total)}. Tap the button below to pay by UPI.`,
+      settings: paySettings,
+    })
+    if (payment?.id) {
+      await db.from('quotations').update({ payment_id: payment.id as string }).eq('id', q.id)
+    }
+  }
+  const { syncLater } = await import('@/lib/integrations/document-sync')
+  syncLater(db, accountId, { quoteId: q.id })
 }
 
 /** For onPaymentPaid: the quotation a payment came from, if any. */

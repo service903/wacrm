@@ -21,6 +21,7 @@ import { SearchInput } from "@/components/ui/search-input";
 import { useCan } from "@/hooks/use-can";
 import { formatAmount } from "@/lib/invoices/gst";
 import { cn } from "@/lib/utils";
+import { SignatureStatus, type SignatureListItem } from "@/components/pipelines/deal-agreements";
 
 interface QuoteLine {
   name: string;
@@ -79,6 +80,7 @@ export function QuotationsManager() {
   const [emailQuoteId, setEmailQuoteId] = useState<string | null>(null);
   const [prefill, setPrefill] = useState<DocumentPrefill | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [signs, setSigns] = useState<Record<string, SignatureListItem & { quotation_id: string }>>({});
 
   const load = useCallback(async () => {
     const p = new URLSearchParams();
@@ -92,7 +94,16 @@ export function QuotationsManager() {
       return;
     }
     if (data.today) setToday(data.today);
-    setQuotes(data.quotations ?? []);
+    const list: Quotation[] = data.quotations ?? [];
+    setQuotes(list);
+    if (list.length) {
+      const r = await fetch(`/api/signatures?quotation_ids=${list.map((q) => q.id).join(",")}`, { cache: "no-store" });
+      const d = await r.json().catch(() => ({}));
+      const map: Record<string, SignatureListItem & { quotation_id: string }> = {};
+      // Newest first: keep the latest request per quotation.
+      for (const sg of (d.signatures ?? []) as (SignatureListItem & { quotation_id: string })[]) map[sg.quotation_id] ??= sg;
+      setSigns(map);
+    }
   }, [filter, query, t]);
 
   useEffect(() => {
@@ -128,6 +139,23 @@ export function QuotationsManager() {
       else if (action === "invoice") toast.success(t("done.invoice", { number: data.invoice?.number ?? "" }));
       else toast.success(t(`done.${action}`, { number: q.number }));
       if (data.quotation) setQuotes((list) => (list ?? []).map((x) => (x.id === q.id ? { ...x, ...data.quotation } : x)));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const sendForSignature = async (q: Quotation) => {
+    setBusyId(q.id);
+    try {
+      const res = await fetch("/api/signatures", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "quotation", quotation_id: q.id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) toast.error(data.error ?? t("actionError"));
+      else toast.success(t("done.sign", { number: q.number }));
+      await load();
     } finally {
       setBusyId(null);
     }
@@ -270,7 +298,14 @@ export function QuotationsManager() {
                       {q.customer_phone && <div className="text-xs text-muted-foreground">{q.customer_phone}</div>}
                     </td>
                     <td className="whitespace-nowrap px-3 py-2 text-right">₹{formatAmount(q.total)}</td>
-                    <td className="px-3 py-2">{badge(s)}</td>
+                    <td className="px-3 py-2">
+                      {badge(s)}
+                      {signs[q.id] && (
+                        <div className="mt-1">
+                          <SignatureStatus s={signs[q.id]} />
+                        </div>
+                      )}
+                    </td>
                     <td className="px-3 py-2 text-xs">
                       {q.sent_at ? (
                         <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
@@ -312,6 +347,14 @@ export function QuotationsManager() {
                             {canAct && live && q.conversation_id && (
                               <DropdownMenuItem onClick={() => act(q, "send")}>
                                 {q.sent_at ? t("resend") : t("send")}
+                              </DropdownMenuItem>
+                            )}
+                            {canAct && live && (q.conversation_id || q.customer_phone) && signs[q.id]?.status !== "pending" && (
+                              <DropdownMenuItem onClick={() => void sendForSignature(q)}>{t("sendForSignature")}</DropdownMenuItem>
+                            )}
+                            {signs[q.id]?.status === "signed" && (
+                              <DropdownMenuItem onClick={() => window.open(`/api/signatures/${signs[q.id].id}`, "_blank", "noopener")}>
+                                {t("openSigned")}
                               </DropdownMenuItem>
                             )}
                             {canAct && (

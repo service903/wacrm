@@ -50,7 +50,7 @@ export interface InvoicePdfInput {
 const FONT_DIR = path.join(process.cwd(), 'src', 'lib', 'invoices', 'fonts')
 let fontCache: Promise<[Uint8Array, Uint8Array]> | null = null
 
-function loadFonts() {
+export function loadFonts() {
   fontCache ??= Promise.all([
     readFile(path.join(FONT_DIR, 'NotoSans-Regular.ttf')),
     readFile(path.join(FONT_DIR, 'NotoSans-Bold.ttf')),
@@ -155,7 +155,7 @@ export function cleanText(s: string, font: PDFFont): string {
 }
 
 /** Splits text into lines that fit `width`, keeping the author's line breaks. */
-function wrap(raw: string, font: PDFFont, size: number, width: number): string[] {
+export function wrap(raw: string, font: PDFFont, size: number, width: number): string[] {
   const text = cleanText(raw, font)
   const out: string[] = []
   for (const para of text.split(/\r?\n/)) {

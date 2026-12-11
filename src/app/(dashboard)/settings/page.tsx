@@ -16,9 +16,11 @@ import { WhatsAppConfig } from '@/components/settings/whatsapp-config';
 import { TemplateManager } from '@/components/settings/template-manager';
 import { QuickRepliesManager } from '@/components/settings/quick-replies-manager';
 import { FieldsAndTagsPanel } from '@/components/settings/fields-and-tags-panel';
+import { ReviewSettings } from '@/components/settings/review-settings';
 import { DealsSettings } from '@/components/settings/deals-settings';
 import { CustomerStatusSettings } from '@/components/settings/customer-status-settings';
 import { DocumentChecklistSettings } from '@/components/settings/document-checklist-settings';
+import { AgreementSettings } from '@/components/settings/agreement-settings';
 import { InboxSettings } from '@/components/settings/inbox-settings';
 import { MembersTab } from '@/components/settings/members-tab';
 import { ApiKeysSettings } from '@/components/settings/api-keys-settings';
@@ -97,6 +99,7 @@ function SettingsPageInner() {
         <DealsSettings />
         <CustomerStatusSettings />
         <DocumentChecklistSettings />
+        <AgreementSettings />
       </div>
     ),
     members: <MembersTab />,
@@ -108,6 +111,7 @@ function SettingsPageInner() {
       <div className="space-y-6">
         <InvoiceSettings />
         <PaymentReminderSettings />
+        <ReviewSettings />
       </div>
     ),
     calls: <CallsSettings />,

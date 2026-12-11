@@ -1,0 +1,341 @@
+// ============================================================
+// Google review requests (migration 088). Server only.
+//
+//   parseReviewSettings / loadReviewSettings
+//   runReviewRequests        the 5 minute job: send the queued requests
+//   queueReviewRequest       "Ask for a review" by hand
+//   dispatchReviewIssueTap   the customer tapped "Something wasn't right"
+// ============================================================
+
+import { randomBytes } from 'node:crypto'
+import type { SupabaseClient } from '@supabase/supabase-js'
+
+import { getAccountAccessState, isBlocked } from '@/lib/auth/account-access'
+import { isOptOutTagName } from '@/lib/broadcast-audience'
+import { supabaseAdmin } from '@/lib/flows/admin-client'
+import { sendPushToAccount } from '@/lib/notifications/web-push'
+import { cleanTemplateValue, normalizeStorePhone } from '@/lib/stores/orders'
+import { resolveConversationByPhone } from '@/lib/whatsapp/resolve-conversation'
+import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
+
+import { ISSUE_BUTTON_TEXT } from './review-template'
+
+export const REVIEW_TOKEN_RE = /^[A-Za-z0-9_-]{22,40}$/
+const COOLDOWN_DAYS = 90
+/** A queued request older than this is dropped instead of sent. */
+const STALE_MS = 7 * 86_400_000
+
+export interface ReviewSettings {
+  enabled: boolean
+  review_url: string | null
+  delay_hours: number
+  template_name: string | null
+  template_language: string | null
+}
+
+/** A Google review link: https, and a Google address or g.page short link. */
+export function cleanReviewUrl(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null
+  const v = raw.trim()
+  if (!v) return null
+  let u: URL
+  try {
+    u = new URL(v)
+  } catch {
+    return null
+  }
+  if (u.protocol !== 'https:' || v.length > 500) return null
+  const host = u.hostname.toLowerCase()
+  const google = host === 'g.page' || host === 'maps.app.goo.gl' || host === 'goo.gl' || host === 'g.co' || /(^|\.)google\.(com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})$/.test(host)
+  return google ? u.toString() : null
+}
+
+export function normalizeReviewSettings(row: Record<string, unknown> | null): ReviewSettings {
+  const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null)
+  const delay = Number(row?.delay_hours)
+  return {
+    enabled: row?.enabled === true,
+    review_url: str(row?.review_url),
+    delay_hours: Number.isInteger(delay) && delay >= 0 && delay <= 168 ? delay : 3,
+    template_name: str(row?.template_name),
+    template_language: str(row?.template_language),
+  }
+}
+
+export function parseReviewSettings(body: Record<string, unknown>): ReviewSettings | { error: string } {
+  const url = typeof body.review_url === 'string' && body.review_url.trim() ? cleanReviewUrl(body.review_url) : null
+  if (typeof body.review_url === 'string' && body.review_url.trim() && !url) {
+    return { error: 'Paste your Google review link. It starts with https://g.page/ or https://www.google.com/' }
+  }
+  if (body.enabled === true && !url) return { error: 'Add your Google review link before switching review requests on.' }
+  const delay = Number(body.delay_hours)
+  if (!Number.isInteger(delay) || delay < 0 || delay > 168) return { error: 'The wait must be 0 to 168 hours.' }
+  const tpl = typeof body.template_name === 'string' ? body.template_name.trim().slice(0, 512) : ''
+  const lang = typeof body.template_language === 'string' ? body.template_language.trim().slice(0, 20) : ''
+  return {
+    enabled: body.enabled === true,
+    review_url: url,
+    delay_hours: delay,
+    template_name: tpl || null,
+    template_language: tpl ? lang || null : null,
+  }
+}
+
+export async function loadReviewSettings(db: SupabaseClient, accountId: string): Promise<ReviewSettings> {
+  const { data } = await db.from('review_settings').select('*').eq('account_id', accountId).maybeSingle()
+  return normalizeReviewSettings((data as Record<string, unknown> | null) ?? null)
+}
+
+function siteBaseUrl(): string | null {
+  const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
+  const base = process.env.NEXT_PUBLIC_SITE_URL?.trim() || (vercelHost ? `https://${vercelHost}` : '')
+  return base ? base.replace(/\/+$/, '') : null
+}
+
+export function reviewLinkUrl(token: string): string | null {
+  const base = siteBaseUrl()
+  return base ? `${base}/r/${token}` : null
+}
+
+export function newReviewToken(): string {
+  return randomBytes(16).toString('hex')
+}
+
+/** Review requests go out between 10 am and 8 pm India time. */
+export function isReviewHour(now = new Date()): boolean {
+  const h = new Date(now.getTime() + 5.5 * 3_600_000).getUTCHours()
+  return h >= 10 && h < 20
+}
+
+function firstName(name: string | null | undefined): string {
+  return (name ?? '').trim().split(/\s+/)[0] || 'there'
+}
+
+/** The plain message, used inside the 24 hour window when no template is chosen. */
+export function reviewText(name: string | null, business: string, link: string): string {
+  return [
+    `Hi ${firstName(name)}, thank you for choosing ${business || 'us'}! 🙏`,
+    '',
+    'We would love to hear about your experience. Could you leave us a short Google review? It takes less than a minute:',
+    link,
+    '',
+    'If anything was not right, just reply here and tell us. We read every message.',
+  ].join('\n')
+}
+
+async function businessName(db: SupabaseClient, accountId: string): Promise<string> {
+  const { data: s } = await db.from('invoice_settings').select('trade_name, legal_name').eq('account_id', accountId).maybeSingle()
+  const inv = s as { trade_name?: string | null; legal_name?: string | null } | null
+  if (inv?.trade_name || inv?.legal_name) return (inv.trade_name || inv.legal_name)!
+  const { data } = await db.from('accounts').select('name').eq('id', accountId).maybeSingle()
+  return (data as { name?: string } | null)?.name ?? ''
+}
+
+interface RequestRow {
+  id: string
+  account_id: string
+  contact_id: string
+  token: string
+  created_at: string
+}
+
+/** Sends one request. Null when sent, else why not ("skip:" = not an error). Never throws. */
+export async function sendReviewRequest(db: SupabaseClient, row: RequestRow, settings: ReviewSettings): Promise<string | null> {
+  try {
+    if (!settings.enabled || !settings.review_url) return 'skip:Review requests are switched off.'
+    if (isBlocked(await getAccountAccessState(db, row.account_id))) return 'The CRM account is paused.'
+    const { data: c } = await db.from('contacts').select('name, phone').eq('id', row.contact_id).maybeSingle()
+    const contact = c as { name: string | null; phone: string | null } | null
+    if (!contact) return 'skip:The contact was deleted.'
+    // Someone who opted out of messages (an "opted-out" tag) is not asked.
+    const { data: tags } = await db.from('contact_tags').select('tag:tags(name)').eq('contact_id', row.contact_id)
+    const tagNames = ((tags ?? []) as unknown as { tag: { name: string } | { name: string }[] | null }[]).flatMap((t) =>
+      Array.isArray(t.tag) ? t.tag.map((x) => x.name) : t.tag ? [t.tag.name] : [],
+    )
+    if (tagNames.some(isOptOutTagName)) return 'skip:The customer opted out of messages.'
+    const e164 = normalizeStorePhone(contact.phone ?? '', '91')
+    if (!e164) return 'skip:The customer has no WhatsApp number.'
+    const { conversationId } = await resolveConversationByPhone(db, row.account_id, e164, contact.name)
+    const business = await businessName(db, row.account_id)
+    const link = reviewLinkUrl(row.token) ?? settings.review_url
+
+    if (settings.template_name) {
+      let tq = db
+        .from('message_templates')
+        .select('body_text, language, buttons')
+        .eq('account_id', row.account_id)
+        .eq('name', settings.template_name)
+        .eq('status', 'APPROVED')
+      if (settings.template_language) tq = tq.eq('language', settings.template_language)
+      const { data: tpl } = await tq.limit(1).maybeSingle()
+      if (!tpl) return `The template "${settings.template_name}" is not approved yet.`
+      const template = tpl as { body_text: string; language: string | null; buttons: unknown }
+      let count = 0
+      for (const m of template.body_text.matchAll(/\{\{(\d+)\}\}/g)) count = Math.max(count, Number(m[1]))
+      const order = [firstName(contact.name), business]
+      const body = Array.from({ length: count }, (_, i) => cleanTemplateValue(order[i] ?? business))
+      const buttons = Array.isArray(template.buttons) ? (template.buttons as { type?: string; url?: string }[]) : []
+      const buttonParams: Record<number, string> = {}
+      buttons.forEach((b, i) => {
+        if (String(b.type).toUpperCase() === 'URL' && /\{\{1\}\}/.test(b.url ?? '')) buttonParams[i] = row.token
+      })
+      await sendMessageToConversation(db, row.account_id, {
+        conversationId,
+        messageType: 'template',
+        templateName: settings.template_name,
+        templateLanguage: settings.template_language || template.language || 'en',
+        templateParams: body,
+        templateMessageParams: { body, ...(Object.keys(buttonParams).length ? { buttonParams } : {}) },
+      })
+      return null
+    }
+
+    await sendMessageToConversation(db, row.account_id, {
+      conversationId,
+      messageType: 'text',
+      contentText: reviewText(contact.name, business, link),
+    })
+    return null
+  } catch (err) {
+    const message = (err instanceof Error ? err.message : String(err)).slice(0, 300)
+    if (!settings.template_name && /24|window|re-engage|131047/i.test(message)) {
+      return 'The chat has been quiet for more than 24 hours, so WhatsApp needs a template. Choose one in Settings > Invoices > Google reviews.'
+    }
+    return message
+  }
+}
+
+/** The 5 minute job. Returns how many requests were sent. */
+export async function runReviewRequests(db: SupabaseClient, now = new Date()): Promise<number> {
+  if (!isReviewHour(now)) return 0
+  const { data, error } = await db
+    .from('review_requests')
+    .select('id, account_id, contact_id, token, created_at')
+    .eq('status', 'queued')
+    .lte('due_at', now.toISOString())
+    .order('due_at')
+    .limit(100)
+  if (error || !data?.length) return 0 // nothing due, or migration 088 not run
+  const cache = new Map<string, ReviewSettings>()
+  let sent = 0
+  for (const row of data as RequestRow[]) {
+    // Claim first, so two runs never send the same request.
+    const { data: claimed } = await db
+      .from('review_requests')
+      .update({ status: 'sent', sent_at: now.toISOString() })
+      .eq('id', row.id)
+      .eq('status', 'queued')
+      .select('id')
+      .maybeSingle()
+    if (!claimed) continue
+    if (now.getTime() - Date.parse(row.created_at) > STALE_MS) {
+      await db.from('review_requests').update({ status: 'skipped', sent_at: null, error: 'Too old to send.' }).eq('id', row.id)
+      continue
+    }
+    if (!cache.has(row.account_id)) cache.set(row.account_id, await loadReviewSettings(db, row.account_id))
+    const reason = await sendReviewRequest(db, row, cache.get(row.account_id)!)
+    if (reason === null) sent++
+    else {
+      const skip = reason.startsWith('skip:')
+      await db
+        .from('review_requests')
+        .update({ status: skip ? 'skipped' : 'failed', sent_at: null, error: (skip ? reason.slice(5) : reason).slice(0, 300) })
+        .eq('id', row.id)
+    }
+  }
+  return sent
+}
+
+/**
+ * "Ask for a review" by hand (from an invoice). Queued to go out now.
+ * Refused when the customer was asked in the last 90 days.
+ */
+export async function queueReviewRequest(
+  db: SupabaseClient,
+  accountId: string,
+  contactId: string,
+  invoiceId: string | null,
+): Promise<string | null> {
+  const settings = await loadReviewSettings(db, accountId)
+  if (!settings.review_url) return 'Add your Google review link in Settings > Invoices > Google reviews first.'
+  const since = new Date(Date.now() - COOLDOWN_DAYS * 86_400_000).toISOString()
+  const { data: recent } = await db
+    .from('review_requests')
+    .select('id')
+    .eq('contact_id', contactId)
+    .in('status', ['queued', 'sent'])
+    .gt('created_at', since)
+    .limit(1)
+  if (recent?.length) return 'This customer was already asked for a review in the last 90 days.'
+  const { error } = await db
+    .from('review_requests')
+    .insert({ account_id: accountId, contact_id: contactId, invoice_id: invoiceId, token: newReviewToken(), due_at: new Date().toISOString() })
+  return error ? 'Could not queue the request. Has migration 088 been run?' : null
+}
+
+/**
+ * The customer tapped "Something wasn't right" on a review request.
+ * Thanks them, asks what went wrong and tells the team. Returns true
+ * when it handled the tap. Never throws.
+ */
+export async function dispatchReviewIssueTap(args: {
+  accountId: string
+  conversationId: string
+  contactId: string
+  text: string
+  replyId: string | null
+}): Promise<boolean> {
+  const said = (args.replyId || args.text || '').trim().toLowerCase().replace(/[’']/g, "'")
+  if (said !== ISSUE_BUTTON_TEXT.toLowerCase()) return false
+  const db = supabaseAdmin()
+  try {
+    const since = new Date(Date.now() - 30 * 86_400_000).toISOString()
+    const { data } = await db
+      .from('review_requests')
+      .select('id, issue_at')
+      .eq('account_id', args.accountId)
+      .eq('contact_id', args.contactId)
+      .eq('status', 'sent')
+      .gt('sent_at', since)
+      .order('sent_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+    const req = data as { id: string; issue_at: string | null } | null
+    if (!req) return false
+    if (!req.issue_at) await db.from('review_requests').update({ issue_at: new Date().toISOString() }).eq('id', req.id)
+    await sendMessageToConversation(db, args.accountId, {
+      conversationId: args.conversationId,
+      messageType: 'text',
+      contentText: "We're sorry to hear that. Please tell us what went wrong here, and we will personally look into it and get back to you.",
+    })
+    if (!req.issue_at) {
+      const { data: c } = await db.from('contacts').select('name, phone').eq('id', args.contactId).maybeSingle()
+      const who = (c as { name?: string | null; phone?: string | null } | null)?.name || (c as { phone?: string | null } | null)?.phone || 'A customer'
+      const title = `${who} said something wasn't right`
+      const body = 'They chose this on a Google review request. Please reply in the chat.'
+      const { data: profiles } = await db.from('profiles').select('user_id').eq('account_id', args.accountId)
+      const userIds = ((profiles ?? []) as { user_id: string }[]).map((p) => p.user_id)
+      if (userIds.length) {
+        await db.from('notifications').insert(
+          userIds.map((u) => ({
+            account_id: args.accountId,
+            user_id: u,
+            type: 'review_feedback',
+            contact_id: args.contactId,
+            conversation_id: args.conversationId,
+            title: title.slice(0, 250),
+            body,
+          })),
+        )
+      }
+      await sendPushToAccount(db, {
+        accountId: args.accountId,
+        payload: { title, body, url: `/inbox?c=${args.conversationId}`, conversationId: args.conversationId },
+      })
+    }
+    return true
+  } catch (err) {
+    console.error('[reviews] issue tap failed:', err)
+    return false
+  }
+}

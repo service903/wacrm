@@ -927,7 +927,8 @@
       "customerNote": "Next step for the customer",
       "customerNotePlaceholder": "e.g. Filing on Friday",
       "customerNoteHint": "Shown to the customer when they send \"status\" on WhatsApp, and in stage updates.",
-      "documents": "Documents"
+      "documents": "Documents",
+      "agreements": "Agreements"
     },
     "settings": {
       "managePipeline": "Manage Pipeline",
@@ -3701,7 +3702,8 @@
     "done": {
       "resend": "Invoice {number} sent.",
       "cancel": "Invoice {number} cancelled.",
-      "mark_paid": "Invoice {number} marked paid."
+      "mark_paid": "Invoice {number} marked paid.",
+      "review": "Review request for {number} queued. It goes out within a few minutes."
     },
     "status": {
       "paid": "Paid",
@@ -3811,7 +3813,8 @@
         "clear_claim": "Reminders will start again for {number}",
         "pay_link": "Pay link copied"
       }
-    }
+    },
+    "askReview": "Ask for a Google review"
   },
   "Quotations": {
     "title": "Quotations",
@@ -3859,7 +3862,8 @@
       "cancel": "Quotation {number} cancelled.",
       "decline": "Quotation {number} marked declined.",
       "invoice": "Invoice {number} made.",
-      "delete": "Quotation {number} deleted."
+      "delete": "Quotation {number} deleted.",
+      "sign": "Quotation {number} sent for signature."
     },
     "new": {
       "title": "New quotation",
@@ -3875,7 +3879,9 @@
     "deleteQuotation": "Delete",
     "deleteConfirm": "Delete quotation {number}? It is removed from the CRM with its PDF and cannot be brought back. The number is not used again.",
     "chatWith": "Chat with {name} on WhatsApp",
-    "email": "Email"
+    "email": "Email",
+    "sendForSignature": "Send for e-signature",
+    "openSigned": "Open signed PDF"
   },
   "InvoiceSettings": {
     "title": "Invoices",
@@ -4776,5 +4782,133 @@
     "replace": "Replace",
     "upload": "Upload",
     "privacy": "Your files are stored privately and only our team can see them."
+  },
+  "Reviews": {
+    "title": "Google reviews",
+    "description": "After an invoice is paid, every customer gets the same friendly message: a button to leave a Google review, and a private \"Something wasn't right\" button that comes straight to your team. Each customer is asked at most once every 90 days.",
+    "statAsked": "Asked",
+    "statClicked": "Opened the review page",
+    "statIssues": "Told us a problem",
+    "statsHint": "Last 30 days.",
+    "enabled": "Ask paid customers for a review",
+    "enabledHint": "Turn on after adding your review link below.",
+    "url": "Your Google review link",
+    "urlHint": "In Google, open your Business Profile and choose Ask for reviews (or Get more reviews). Copy the link it shows and paste it here.",
+    "delay": "Hours to wait after payment",
+    "delayHint": "Messages go out between 10 am and 8 pm.",
+    "template": "WhatsApp template",
+    "templateHint": "Needed for customers who have not messaged you in the last 24 hours. Without one, the request goes as a normal message, which only works inside the 24 hours.",
+    "noTemplate": "No template (normal message)",
+    "suggestIntro": "We can send this template to Meta for approval for you. Approval usually takes a few minutes to a day.",
+    "buttonText": "Write a review",
+    "createTemplate": "Create this template for me",
+    "created": "Sent to Meta for approval.",
+    "createError": "Could not create the template.",
+    "waitingApproval": "The template {name} is waiting for Meta's approval. Choose it here once it is approved.",
+    "noSiteUrl": "The CRM web address is not set, so the review button cannot be made.",
+    "policy": "Every customer gets the same message, happy or not. Google does not allow asking only happy customers for reviews, so the CRM never filters who sees the review button.",
+    "save": "Save",
+    "saved": "Saved.",
+    "saveError": "Could not save.",
+    "loadError": "Could not load. Has migration 088 been run in Supabase?",
+    "recentTitle": "Recent requests",
+    "state": {
+      "queued": "Waiting",
+      "sent": "Sent",
+      "failed": "Not sent",
+      "skipped": "Skipped",
+      "clicked": "Opened review page",
+      "issue": "Problem reported"
+    }
+  },
+  "SignPage": {
+    "notFound": "This link is not valid any more. Please ask for a new one.",
+    "intro": "Please read the document below, then sign at the bottom.",
+    "introNamed": "Hi {name}, please read the document below, then sign at the bottom.",
+    "quoteDate": "Date {date}",
+    "validUntil": "Valid until {date}",
+    "item": "Item",
+    "qty": "Qty",
+    "amount": "Amount",
+    "taxable": "Before GST",
+    "gst": "GST",
+    "total": "Total",
+    "openPdf": "Open the PDF",
+    "signedCopy": "Download signed copy",
+    "signedBy": "Signed by {name} on {date}. A signed copy has been sent to you on WhatsApp.",
+    "signedNow": "Thank you, it is signed. A signed copy has been sent to you on WhatsApp.",
+    "declined": "You declined this document. We have let the team know.",
+    "expired": "This quotation has expired. Please ask us for a new one.",
+    "signTitle": "Sign here",
+    "fullName": "Your full name",
+    "signature": "Your signature",
+    "drawHere": "Draw your signature here",
+    "signAbove": "Sign above with your finger or mouse",
+    "clear": "Clear and draw again",
+    "agree": "I have read {title} and I agree to it. I understand that my electronic signature is as valid as signing on paper.",
+    "signButton": "Sign the document",
+    "needSignature": "Please draw your signature in the box.",
+    "needAgree": "Please tick the box to confirm you agree.",
+    "failed": "Something went wrong. Please try again.",
+    "decline": "I do not want to sign this",
+    "declineReason": "Tell us why (optional)",
+    "declineConfirm": "Decline",
+    "back": "Back",
+    "legal": "Your name, signature, the time, your IP address and device are recorded on a certificate page, as proof of signing under the IT Act, 2000."
+  },
+  "Esign": {
+    "signedBy": "Signed by {name} on {date}",
+    "declined": "Declined",
+    "declinedWith": "Declined: {reason}",
+    "viewed": "Opened {date}, not signed yet",
+    "waiting": "Sent, not opened yet",
+    "failed": "Something went wrong.",
+    "sent": "Sent for signature on WhatsApp.",
+    "cancelled": "Cancelled.",
+    "cancelConfirm": "Cancel this signing request? The link will stop working.",
+    "more": "More",
+    "openPdf": "Open PDF",
+    "openSigned": "Open signed PDF",
+    "resend": "Send the link again",
+    "cancel": "Cancel request",
+    "titlePlaceholder": "Title, for example Service agreement",
+    "bodyPlaceholder": "Agreement text",
+    "unfilled": "Fill in these blanks before sending: {blanks}",
+    "sendForSigning": "Send for e-signature",
+    "cancelDraft": "Cancel",
+    "chooseTemplate": "Choose an agreement",
+    "blankAgreement": "Blank agreement",
+    "noTemplates": "Blank agreement (add templates in Settings > Deals)",
+    "newAgreement": "New agreement",
+    "unavailable": "E-sign is not set up yet. Run migration 089 in Supabase."
+  },
+  "AgreementSettings": {
+    "title": "Agreements and e-sign",
+    "description": "Write your agreements once, with blanks that fill in from the deal. Send them, or quotations, for signing on WhatsApp. The customer signs with their finger and you get a signed PDF.",
+    "templatesTitle": "Agreement templates",
+    "none": "No agreements yet.",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": "Delete the agreement {name}?",
+    "namePlaceholder": "Name, for example Service agreement",
+    "bodyPlaceholder": "Write the agreement. Tap a blank below to add it.",
+    "blanks": "Blanks:",
+    "add": "Add agreement",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "Saved.",
+    "saveError": "Could not save.",
+    "loadError": "Could not load. Has migration 089 been run in Supabase?",
+    "waTemplate": "WhatsApp template for signing requests",
+    "waTemplateHint": "Needed for customers who have not messaged you in the last 24 hours.",
+    "noTemplate": "No template (normal message)",
+    "suggestIntro": "We can send this template to Meta for approval for you.",
+    "buttonText": "Review and sign",
+    "createTemplate": "Create this template for me",
+    "created": "Sent to Meta for approval.",
+    "createError": "Could not create the template.",
+    "waitingApproval": "The template {name} is waiting for Meta's approval. Choose it here once it is approved.",
+    "noSiteUrl": "The CRM web address is not set, so the signing button cannot be made.",
+    "legal": "E-signatures made this way are valid under the IT Act, 2000 for normal agreements and quotations. Documents that by law need stamp paper, registration or Aadhaar eSign (for example property sales or wills) still need those."
   }
 }

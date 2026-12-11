@@ -31,6 +31,7 @@ import { readCappedBody } from '@/lib/whatsapp/webhook-body'
 import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations/engine'
 import { CATALOG_REPLY_PREFIX } from '@/lib/catalog/reply-prefix'
 import { dispatchInboundToStatus } from '@/lib/deals/status'
+import { dispatchReviewIssueTap } from '@/lib/reviews/reviews'
 import { dispatchInboundToCatalog } from '@/lib/catalog/send'
 import { QUOTE_REPLY_PREFIX } from '@/lib/quotations/reply-prefix'
 import { dispatchQuotationTap } from '@/lib/quotations/quotes'
@@ -1040,9 +1041,20 @@ async function processMessage(
           replyId: null,
           text: inboundText,
         })
+  // "Something wasn't right" tapped on a Google review request.
+  const reviewConsumed =
+    flowConsumed || automationConsumed || catalogKeywordConsumed || isFormSubmission
+      ? false
+      : await dispatchReviewIssueTap({
+          accountId,
+          conversationId: conversation.id,
+          contactId: contactRecord.id,
+          text: inboundText,
+          replyId: interactiveReplyId ?? null,
+        })
   // The "status" keyword, when the business switched the status reply on.
   const statusConsumed =
-    flowConsumed || automationConsumed || catalogKeywordConsumed || isFormSubmission || interactiveReplyId
+    flowConsumed || automationConsumed || catalogKeywordConsumed || reviewConsumed || isFormSubmission || interactiveReplyId
       ? false
       : await dispatchInboundToStatus({
           accountId,
@@ -1050,7 +1062,7 @@ async function processMessage(
           contactId: contactRecord.id,
           text: inboundText,
         })
-  const contentConsumed = flowConsumed || automationConsumed || catalogKeywordConsumed || statusConsumed
+  const contentConsumed = flowConsumed || automationConsumed || catalogKeywordConsumed || reviewConsumed || statusConsumed
 
   const automationTriggers: (
     | 'new_contact_created'

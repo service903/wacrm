@@ -927,7 +927,8 @@
       "customerNote": "고객에게 알릴 다음 단계",
       "customerNotePlaceholder": "예: 금요일에 제출",
       "customerNoteHint": "고객이 WhatsApp에서 \"status\"를 보내면 표시되며, 단계 알림에도 포함됩니다.",
-      "documents": "서류"
+      "documents": "서류",
+      "agreements": "계약서"
     },
     "settings": {
       "managePipeline": "파이프라인 관리",
@@ -3701,7 +3702,8 @@
     "done": {
       "resend": "Invoice {number} sent.",
       "cancel": "Invoice {number} cancelled.",
-      "mark_paid": "Invoice {number} marked paid."
+      "mark_paid": "Invoice {number} marked paid.",
+      "review": "{number}의 리뷰 요청이 대기열에 추가되었습니다. 몇 분 안에 발송됩니다."
     },
     "status": {
       "paid": "Paid",
@@ -3811,7 +3813,8 @@
         "clear_claim": "{number} 알림이 다시 시작됩니다",
         "pay_link": "결제 링크를 복사했습니다"
       }
-    }
+    },
+    "askReview": "Google 리뷰 요청"
   },
   "Quotations": {
     "title": "Quotations",
@@ -3859,7 +3862,8 @@
       "cancel": "Quotation {number} cancelled.",
       "decline": "Quotation {number} marked declined.",
       "invoice": "Invoice {number} made.",
-      "delete": "Quotation {number} deleted."
+      "delete": "Quotation {number} deleted.",
+      "sign": "견적서 {number}의 서명 요청을 보냈습니다."
     },
     "new": {
       "title": "New quotation",
@@ -3875,7 +3879,9 @@
     "deleteQuotation": "Delete",
     "deleteConfirm": "Delete quotation {number}? It is removed from the CRM with its PDF and cannot be brought back. The number is not used again.",
     "chatWith": "WhatsApp으로 {name}님과 채팅",
-    "email": "이메일"
+    "email": "이메일",
+    "sendForSignature": "전자 서명 요청 보내기",
+    "openSigned": "서명된 PDF 열기"
   },
   "InvoiceSettings": {
     "title": "Invoices",
@@ -4776,5 +4782,133 @@
     "replace": "바꾸기",
     "upload": "업로드",
     "privacy": "파일은 비공개로 보관되며 저희 팀만 볼 수 있습니다."
+  },
+  "Reviews": {
+    "title": "Google 리뷰",
+    "description": "청구서가 결제되면 모든 고객에게 같은 메시지가 갑니다. Google 리뷰 버튼과, 팀에 바로 전달되는 비공개 \"문제가 있었어요\" 버튼입니다. 고객당 90일에 최대 한 번만 요청합니다.",
+    "statAsked": "요청함",
+    "statClicked": "리뷰 페이지 열람",
+    "statIssues": "문제 알림",
+    "statsHint": "최근 30일.",
+    "enabled": "결제한 고객에게 리뷰 요청",
+    "enabledHint": "아래에 리뷰 링크를 추가한 후 켜세요.",
+    "url": "Google 리뷰 링크",
+    "urlHint": "Google에서 비즈니스 프로필을 열고 리뷰 요청을 선택하세요. 표시된 링크를 복사해 여기에 붙여넣으세요.",
+    "delay": "결제 후 대기 시간(시간)",
+    "delayHint": "메시지는 오전 10시부터 오후 8시 사이에 발송됩니다.",
+    "template": "WhatsApp 템플릿",
+    "templateHint": "최근 24시간 동안 메시지를 보내지 않은 고객에게 필요합니다. 없으면 일반 메시지로 보내며, 24시간 안에서만 작동합니다.",
+    "noTemplate": "템플릿 없음(일반 메시지)",
+    "suggestIntro": "이 템플릿을 Meta 승인용으로 대신 제출할 수 있습니다. 보통 몇 분에서 하루가 걸립니다.",
+    "buttonText": "리뷰 작성",
+    "createTemplate": "이 템플릿 만들기",
+    "created": "Meta에 승인 요청을 보냈습니다.",
+    "createError": "템플릿을 만들 수 없습니다.",
+    "waitingApproval": "템플릿 {name}이(가) Meta 승인을 기다리고 있습니다. 승인되면 여기에서 선택하세요.",
+    "noSiteUrl": "CRM 웹 주소가 설정되지 않았습니다.",
+    "policy": "만족 여부와 관계없이 모든 고객에게 같은 메시지가 갑니다. Google은 만족한 고객에게만 리뷰를 요청하는 것을 허용하지 않으므로, CRM은 리뷰 버튼을 볼 사람을 거르지 않습니다.",
+    "save": "저장",
+    "saved": "저장했습니다.",
+    "saveError": "저장할 수 없습니다.",
+    "loadError": "불러올 수 없습니다. Supabase에서 마이그레이션 088을 실행했나요?",
+    "recentTitle": "최근 요청",
+    "state": {
+      "queued": "대기 중",
+      "sent": "보냄",
+      "failed": "보내지 못함",
+      "skipped": "건너뜀",
+      "clicked": "리뷰 페이지 열람",
+      "issue": "문제 알림"
+    }
+  },
+  "SignPage": {
+    "notFound": "이 링크는 더 이상 유효하지 않습니다. 새 링크를 요청하세요.",
+    "intro": "아래 문서를 읽고 맨 아래에서 서명하세요.",
+    "introNamed": "{name}님, 아래 문서를 읽고 맨 아래에서 서명하세요.",
+    "quoteDate": "날짜 {date}",
+    "validUntil": "{date}까지 유효",
+    "item": "항목",
+    "qty": "수량",
+    "amount": "금액",
+    "taxable": "세전",
+    "gst": "GST",
+    "total": "합계",
+    "openPdf": "PDF 열기",
+    "signedCopy": "서명본 다운로드",
+    "signedBy": "{name}님이 {date}에 서명했습니다. 서명본을 WhatsApp으로 보냈습니다.",
+    "signedNow": "감사합니다. 서명이 완료되었습니다. 서명본을 WhatsApp으로 보냈습니다.",
+    "declined": "이 문서를 거절했습니다. 팀에 알렸습니다.",
+    "expired": "이 견적서는 만료되었습니다. 새 견적서를 요청하세요.",
+    "signTitle": "여기에 서명",
+    "fullName": "성명",
+    "signature": "서명",
+    "drawHere": "여기에 서명을 그리세요",
+    "signAbove": "손가락이나 마우스로 위에 서명하세요",
+    "clear": "지우고 다시 그리기",
+    "agree": "{title}을(를) 읽었으며 동의합니다. 전자 서명이 종이 서명과 같은 효력이 있음을 이해합니다.",
+    "signButton": "문서에 서명",
+    "needSignature": "상자에 서명을 그리세요.",
+    "needAgree": "동의를 확인하려면 상자를 체크하세요.",
+    "failed": "문제가 발생했습니다. 다시 시도하세요.",
+    "decline": "서명하지 않겠습니다",
+    "declineReason": "이유(선택)",
+    "declineConfirm": "거절",
+    "back": "뒤로",
+    "legal": "이름, 서명, 시간, IP 주소와 기기가 서명 증명으로 인증서 페이지에 기록됩니다."
+  },
+  "Esign": {
+    "signedBy": "{name}님이 {date}에 서명",
+    "declined": "거절됨",
+    "declinedWith": "거절됨: {reason}",
+    "viewed": "{date}에 열람, 아직 서명 안 함",
+    "waiting": "보냄, 아직 열람 안 함",
+    "failed": "문제가 발생했습니다.",
+    "sent": "WhatsApp으로 서명 요청을 보냈습니다.",
+    "cancelled": "취소했습니다.",
+    "cancelConfirm": "이 서명 요청을 취소할까요? 링크가 더 이상 작동하지 않습니다.",
+    "more": "더보기",
+    "openPdf": "PDF 열기",
+    "openSigned": "서명된 PDF 열기",
+    "resend": "링크 다시 보내기",
+    "cancel": "요청 취소",
+    "titlePlaceholder": "제목, 예: 서비스 계약서",
+    "bodyPlaceholder": "계약서 내용",
+    "unfilled": "보내기 전에 다음 빈칸을 채우세요: {blanks}",
+    "sendForSigning": "전자 서명 요청 보내기",
+    "cancelDraft": "취소",
+    "chooseTemplate": "계약서 선택",
+    "blankAgreement": "빈 계약서",
+    "noTemplates": "빈 계약서(설정 > 거래에서 템플릿 추가)",
+    "newAgreement": "새 계약서",
+    "unavailable": "전자 서명이 아직 설정되지 않았습니다. Supabase에서 마이그레이션 089를 실행하세요."
+  },
+  "AgreementSettings": {
+    "title": "계약서와 전자 서명",
+    "description": "거래 정보로 채워지는 빈칸이 있는 계약서를 한 번만 작성하세요. 계약서나 견적서를 WhatsApp으로 서명 요청할 수 있습니다. 고객은 손가락으로 서명하고 서명된 PDF를 받게 됩니다.",
+    "templatesTitle": "계약서 템플릿",
+    "none": "아직 계약서가 없습니다.",
+    "edit": "편집",
+    "delete": "삭제",
+    "deleteConfirm": "계약서 {name}을(를) 삭제할까요?",
+    "namePlaceholder": "이름, 예: 서비스 계약서",
+    "bodyPlaceholder": "계약서를 작성하세요. 아래 빈칸을 눌러 추가하세요.",
+    "blanks": "빈칸:",
+    "add": "계약서 추가",
+    "save": "저장",
+    "cancel": "취소",
+    "saved": "저장했습니다.",
+    "saveError": "저장할 수 없습니다.",
+    "loadError": "불러올 수 없습니다. Supabase에서 마이그레이션 089를 실행했나요?",
+    "waTemplate": "서명 요청용 WhatsApp 템플릿",
+    "waTemplateHint": "최근 24시간 동안 메시지를 보내지 않은 고객에게 필요합니다.",
+    "noTemplate": "템플릿 없음(일반 메시지)",
+    "suggestIntro": "이 템플릿을 Meta 승인용으로 대신 제출할 수 있습니다.",
+    "buttonText": "검토 및 서명",
+    "createTemplate": "이 템플릿 만들기",
+    "created": "Meta에 승인 요청을 보냈습니다.",
+    "createError": "템플릿을 만들 수 없습니다.",
+    "waitingApproval": "템플릿 {name}이(가) Meta 승인을 기다리고 있습니다. 승인되면 여기에서 선택하세요.",
+    "noSiteUrl": "CRM 웹 주소가 설정되지 않았습니다.",
+    "legal": "이렇게 만든 전자 서명은 일반 계약서와 견적서에 유효합니다. 법적으로 인지, 등기 또는 Aadhaar eSign이 필요한 문서는 여전히 그 절차가 필요합니다."
   }
 }

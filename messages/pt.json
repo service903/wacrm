@@ -927,7 +927,8 @@
       "customerNote": "Próximo passo para o cliente",
       "customerNotePlaceholder": "ex. Envio na sexta-feira",
       "customerNoteHint": "Mostrado ao cliente quando ele envia \"status\" no WhatsApp e nas atualizações de etapa.",
-      "documents": "Documentos"
+      "documents": "Documentos",
+      "agreements": "Contratos"
     },
     "settings": {
       "managePipeline": "Gerenciar pipeline",
@@ -3701,7 +3702,8 @@
     "done": {
       "resend": "Invoice {number} sent.",
       "cancel": "Invoice {number} cancelled.",
-      "mark_paid": "Invoice {number} marked paid."
+      "mark_paid": "Invoice {number} marked paid.",
+      "review": "Pedido de avaliação para {number} na fila. Sai em poucos minutos."
     },
     "status": {
       "paid": "Paid",
@@ -3811,7 +3813,8 @@
         "clear_claim": "Os lembretes recomeçarão para {number}",
         "pay_link": "Link de pagamento copiado"
       }
-    }
+    },
+    "askReview": "Pedir uma avaliação no Google"
   },
   "Quotations": {
     "title": "Quotations",
@@ -3859,7 +3862,8 @@
       "cancel": "Quotation {number} cancelled.",
       "decline": "Quotation {number} marked declined.",
       "invoice": "Invoice {number} made.",
-      "delete": "Quotation {number} deleted."
+      "delete": "Quotation {number} deleted.",
+      "sign": "Orçamento {number} enviado para assinatura."
     },
     "new": {
       "title": "New quotation",
@@ -3875,7 +3879,9 @@
     "deleteQuotation": "Delete",
     "deleteConfirm": "Delete quotation {number}? It is removed from the CRM with its PDF and cannot be brought back. The number is not used again.",
     "chatWith": "Conversar com {name} no WhatsApp",
-    "email": "E-mail"
+    "email": "E-mail",
+    "sendForSignature": "Enviar para assinatura eletrônica",
+    "openSigned": "Abrir PDF assinado"
   },
   "InvoiceSettings": {
     "title": "Invoices",
@@ -4776,5 +4782,133 @@
     "replace": "Substituir",
     "upload": "Enviar",
     "privacy": "Seus arquivos são guardados de forma privada e só nossa equipe pode vê-los."
+  },
+  "Reviews": {
+    "title": "Avaliações do Google",
+    "description": "Depois que uma fatura é paga, cada cliente recebe a mesma mensagem: um botão para avaliar no Google e um botão privado \"Algo não deu certo\" que chega à sua equipe. Cada cliente é convidado no máximo uma vez a cada 90 dias.",
+    "statAsked": "Pedidos",
+    "statClicked": "Abriram a página de avaliação",
+    "statIssues": "Relataram um problema",
+    "statsHint": "Últimos 30 dias.",
+    "enabled": "Pedir avaliação a clientes que pagaram",
+    "enabledHint": "Ative depois de adicionar seu link de avaliação.",
+    "url": "Seu link de avaliação do Google",
+    "urlHint": "No Google, abra seu Perfil da Empresa e escolha Pedir avaliações. Copie o link e cole aqui.",
+    "delay": "Horas de espera após o pagamento",
+    "delayHint": "As mensagens saem entre 10h e 20h.",
+    "template": "Modelo do WhatsApp",
+    "templateHint": "Necessário para clientes que não falaram com você nas últimas 24 horas. Sem ele, vai como mensagem normal, que só funciona dentro das 24 horas.",
+    "noTemplate": "Sem modelo (mensagem normal)",
+    "suggestIntro": "Podemos enviar este modelo à Meta para aprovação. Costuma levar de minutos a um dia.",
+    "buttonText": "Escrever avaliação",
+    "createTemplate": "Criar este modelo para mim",
+    "created": "Enviado à Meta para aprovação.",
+    "createError": "Não foi possível criar o modelo.",
+    "waitingApproval": "O modelo {name} aguarda aprovação da Meta. Escolha-o aqui quando for aprovado.",
+    "noSiteUrl": "O endereço web do CRM não está configurado.",
+    "policy": "Todos os clientes recebem a mesma mensagem, satisfeitos ou não. O Google não permite pedir avaliações só a clientes satisfeitos, então o CRM nunca filtra quem vê o botão.",
+    "save": "Salvar",
+    "saved": "Salvo.",
+    "saveError": "Não foi possível salvar.",
+    "loadError": "Não foi possível carregar. A migração 088 foi executada no Supabase?",
+    "recentTitle": "Pedidos recentes",
+    "state": {
+      "queued": "Aguardando",
+      "sent": "Enviado",
+      "failed": "Não enviado",
+      "skipped": "Ignorado",
+      "clicked": "Abriu a página",
+      "issue": "Problema relatado"
+    }
+  },
+  "SignPage": {
+    "notFound": "Este link não é mais válido. Peça um novo.",
+    "intro": "Leia o documento abaixo e assine no final.",
+    "introNamed": "Olá {name}, leia o documento abaixo e assine no final.",
+    "quoteDate": "Data {date}",
+    "validUntil": "Válido até {date}",
+    "item": "Item",
+    "qty": "Qtd",
+    "amount": "Valor",
+    "taxable": "Antes dos impostos",
+    "gst": "GST",
+    "total": "Total",
+    "openPdf": "Abrir o PDF",
+    "signedCopy": "Baixar cópia assinada",
+    "signedBy": "Assinado por {name} em {date}. Enviamos uma cópia assinada pelo WhatsApp.",
+    "signedNow": "Obrigado, está assinado. Enviamos uma cópia assinada pelo WhatsApp.",
+    "declined": "Você recusou este documento. Avisamos a equipe.",
+    "expired": "Este orçamento expirou. Peça um novo.",
+    "signTitle": "Assine aqui",
+    "fullName": "Seu nome completo",
+    "signature": "Sua assinatura",
+    "drawHere": "Desenhe sua assinatura aqui",
+    "signAbove": "Assine acima com o dedo ou o mouse",
+    "clear": "Limpar e desenhar de novo",
+    "agree": "Li {title} e concordo. Entendo que minha assinatura eletrônica vale tanto quanto assinar no papel.",
+    "signButton": "Assinar o documento",
+    "needSignature": "Desenhe sua assinatura no quadro.",
+    "needAgree": "Marque a caixa para confirmar que concorda.",
+    "failed": "Algo deu errado. Tente novamente.",
+    "decline": "Não quero assinar",
+    "declineReason": "Diga o motivo (opcional)",
+    "declineConfirm": "Recusar",
+    "back": "Voltar",
+    "legal": "Seu nome, assinatura, horário, endereço IP e dispositivo ficam registrados em uma página de certificado como prova da assinatura."
+  },
+  "Esign": {
+    "signedBy": "Assinado por {name} em {date}",
+    "declined": "Recusado",
+    "declinedWith": "Recusado: {reason}",
+    "viewed": "Aberto em {date}, não assinado",
+    "waiting": "Enviado, não aberto",
+    "failed": "Algo deu errado.",
+    "sent": "Enviado para assinatura pelo WhatsApp.",
+    "cancelled": "Cancelado.",
+    "cancelConfirm": "Cancelar este pedido de assinatura? O link deixará de funcionar.",
+    "more": "Mais",
+    "openPdf": "Abrir PDF",
+    "openSigned": "Abrir PDF assinado",
+    "resend": "Enviar o link de novo",
+    "cancel": "Cancelar pedido",
+    "titlePlaceholder": "Título, por exemplo Contrato de serviço",
+    "bodyPlaceholder": "Texto do contrato",
+    "unfilled": "Preencha estes campos antes de enviar: {blanks}",
+    "sendForSigning": "Enviar para assinatura eletrônica",
+    "cancelDraft": "Cancelar",
+    "chooseTemplate": "Escolha um contrato",
+    "blankAgreement": "Contrato em branco",
+    "noTemplates": "Contrato em branco (adicione modelos em Configurações > Negócios)",
+    "newAgreement": "Novo contrato",
+    "unavailable": "A assinatura eletrônica não está configurada. Execute a migração 089 no Supabase."
+  },
+  "AgreementSettings": {
+    "title": "Contratos e assinatura eletrônica",
+    "description": "Escreva seus contratos uma vez, com campos preenchidos a partir do negócio. Envie-os, ou orçamentos, para assinatura pelo WhatsApp. O cliente assina com o dedo e você recebe um PDF assinado.",
+    "templatesTitle": "Modelos de contrato",
+    "none": "Nenhum contrato ainda.",
+    "edit": "Editar",
+    "delete": "Excluir",
+    "deleteConfirm": "Excluir o contrato {name}?",
+    "namePlaceholder": "Nome, por exemplo Contrato de serviço",
+    "bodyPlaceholder": "Escreva o contrato. Toque em um campo abaixo para adicioná-lo.",
+    "blanks": "Campos:",
+    "add": "Adicionar contrato",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "saved": "Salvo.",
+    "saveError": "Não foi possível salvar.",
+    "loadError": "Não foi possível carregar. A migração 089 foi executada no Supabase?",
+    "waTemplate": "Modelo do WhatsApp para pedidos de assinatura",
+    "waTemplateHint": "Necessário para clientes que não falaram com você nas últimas 24 horas.",
+    "noTemplate": "Sem modelo (mensagem normal)",
+    "suggestIntro": "Podemos enviar este modelo à Meta para aprovação.",
+    "buttonText": "Revisar e assinar",
+    "createTemplate": "Criar este modelo para mim",
+    "created": "Enviado à Meta para aprovação.",
+    "createError": "Não foi possível criar o modelo.",
+    "waitingApproval": "O modelo {name} aguarda aprovação da Meta. Escolha-o aqui quando for aprovado.",
+    "noSiteUrl": "O endereço web do CRM não está configurado.",
+    "legal": "Assinaturas eletrônicas feitas assim valem para contratos e orçamentos comuns. Documentos que por lei exigem papel selado, registro ou Aadhaar eSign continuam exigindo."
   }
 }

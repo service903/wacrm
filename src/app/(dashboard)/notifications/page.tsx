@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { notificationsAccountFilter } from "@/lib/notifications/unread-count";
 import type { Notification } from "@/types";
-import { Bell, CalendarClock, CalendarPlus, CheckCheck, FileCheck2, IndianRupee, ListTodo, Loader2, UserPlus } from "lucide-react";
+import { Bell, CalendarClock, CalendarPlus, CheckCheck, FileCheck2, FileSignature, IndianRupee, MessageSquareWarning, ListTodo, Loader2, UserPlus } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -23,6 +23,8 @@ const TYPE_ICON: Record<Notification["type"], typeof Bell> = {
   appointment_booked: CalendarPlus,
   payment_claimed: IndianRupee,
   documents_complete: FileCheck2,
+  review_feedback: MessageSquareWarning,
+  document_signed: FileSignature,
 };
 
 export default function NotificationsPage() {
@@ -131,6 +133,8 @@ export default function NotificationsPage() {
       if (!n.read_at) markRead(n.id);
       if (n.deal_id) {
         router.push(`/pipelines?deal=${n.deal_id}`);
+      } else if (n.quotation_id) {
+        router.push("/quotations");
       } else if (n.invoice_id) {
         router.push(`/invoices?invoice=${n.invoice_id}`);
       } else if (n.appointment_id) {
