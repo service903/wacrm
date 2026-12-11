@@ -1,6 +1,6 @@
 // ============================================================
 // /api/email/send (migration 078)
-//   POST { to, cc?, bcc?, subject, body, thread_id?, contact_id?,
+//   POST { to, cc?, bcc?, subject, body, body_html?, thread_id?, contact_id?,
 //          invoice_id?, quotation_id?, uploads?: [{ path, filename, content_type }] }
 //   Sends from the business's CRM mailbox (agent+). With thread_id it
 //   is a reply in that conversation; otherwise a new one starts.
@@ -46,6 +46,7 @@ export async function POST(request: Request) {
         bcc: (body.bcc as string | string[]) ?? '',
         subject: typeof body.subject === 'string' ? body.subject : '',
         body: typeof body.body === 'string' ? body.body : '',
+        html: typeof body.body_html === 'string' ? body.body_html : null,
         contactId: uuid(body.contact_id),
         invoiceId: uuid(body.invoice_id),
         quotationId: uuid(body.quotation_id),

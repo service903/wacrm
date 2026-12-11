@@ -11,6 +11,8 @@ import { ensurePdf, INVOICE_COLUMNS, loadInvoiceSettings, type InvoiceRow } from
 import { ensureQuotePdf, QUOTE_COLUMNS, type QuotationRow } from '@/lib/quotations/quotes'
 import { PRIVATE_FILES_BUCKET } from '@/lib/storage/private-files'
 
+import { emailHtmlDocument, emailHtmlToText, sanitizeEmailHtml } from './rich-html'
+
 import {
   extractEmail,
   extractName,
@@ -118,6 +120,8 @@ export interface SendInput {
   bcc?: string[] | string
   subject: string
   body: string
+  /** Formatted message from the editor; cleaned here. The text copy is made from it. */
+  html?: string | null
   contactId?: string | null
   invoiceId?: string | null
   quotationId?: string | null
@@ -155,7 +159,10 @@ export async function sendThreadEmail(db: Db, input: SendInput): Promise<SendRes
   const cc = splitAddresses(input.cc)
   const bcc = splitAddresses(input.bcc)
   const subject = input.subject.replace(/[\r\n]+/g, ' ').trim()
-  const body = input.body.replace(/\s+$/, '')
+  // A formatted message (editor) carries its own HTML; the plain text
+  // copy is made from the cleaned HTML so both parts say the same.
+  const cleanHtml = input.html ? sanitizeEmailHtml(input.html) : ''
+  const body = (cleanHtml ? emailHtmlToText(cleanHtml) : input.body).replace(/\s+$/, '')
 
   if (to.length === 0) throw new EmailError('Add at least one recipient.')
   if ([...to, ...cc, ...bcc].some((e) => !isValidEmail(e))) throw new EmailError('One of the addresses is not valid.')
@@ -275,6 +282,7 @@ export async function sendThreadEmail(db: Db, input: SendInput): Promise<SendRes
       replyTo: replyAddress(mailbox.local_part, threadRow.id, domain),
       subject,
       text: body,
+      ...(cleanHtml ? { html: emailHtmlDocument(cleanHtml) } : {}),
       attachments,
       headers,
     })
@@ -297,6 +305,7 @@ export async function sendThreadEmail(db: Db, input: SendInput): Promise<SendRes
       bcc_emails: bcc,
       subject,
       body_text: body,
+      body_html: cleanHtml || null,
       message_id: null,
       in_reply_to: headers['In-Reply-To'] ?? null,
       provider_id: providerId,

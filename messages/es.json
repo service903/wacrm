@@ -4132,7 +4132,36 @@
       "archive": "Nada archivado.",
       "trash": "La papelera está vacía."
     },
-    "sendsAs": "Los clientes ven los correos de {address}. Sus respuestas siguen llegando aquí."
+    "sendsAs": "Los clientes ven los correos de {address}. Sus respuestas siguen llegando aquí.",
+    "editor": {
+      "bold": "Negrita",
+      "italic": "Cursiva",
+      "underline": "Subrayado",
+      "strike": "Tachado",
+      "color": "Color del texto",
+      "noColor": "Color predeterminado",
+      "heading": "Título",
+      "bulletList": "Lista con viñetas",
+      "numberedList": "Lista numerada",
+      "quote": "Cita",
+      "link": "Enlace",
+      "linkPrompt": "Dirección del enlace (déjala vacía para quitar el enlace)",
+      "alignLeft": "Alinear a la izquierda",
+      "alignCenter": "Centrar",
+      "alignRight": "Alinear a la derecha",
+      "table": "Tabla",
+      "insertTable": "Insertar tabla (3 × 3)",
+      "addRow": "Añadir fila debajo",
+      "addColumn": "Añadir columna a la derecha",
+      "deleteRow": "Eliminar fila",
+      "deleteColumn": "Eliminar columna",
+      "headerRow": "Fila de encabezado sí o no",
+      "deleteTable": "Eliminar tabla",
+      "divider": "Línea divisoria",
+      "clear": "Quitar formato",
+      "undo": "Deshacer",
+      "redo": "Rehacer"
+    }
   },
   "Tasks": {
     "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",

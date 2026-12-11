@@ -192,12 +192,12 @@ function MessageCard({ m, defaultOpen }: { m: MessageRow; defaultOpen: boolean }
               {t("notDelivered")}: {m.error}
             </p>
           )}
-          {m.direction === "in" && m.body_html ? (
+          {m.body_html ? (
             <HtmlBody html={m.body_html} />
           ) : (
             <div className="whitespace-pre-wrap break-words text-sm text-foreground">{text}</div>
           )}
-          {!(m.direction === "in" && m.body_html) && hasQuoted && (
+          {!m.body_html && hasQuoted && (
             <button type="button" onClick={() => setShowQuoted(true)} className="text-xs text-primary hover:underline">
               {t("showQuoted")}
             </button>

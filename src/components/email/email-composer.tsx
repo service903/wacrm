@@ -7,8 +7,9 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { createClient } from "@/lib/supabase/client";
+
+import { RichEmailEditor, textToEditorHtml } from "./rich-email-editor";
 
 export interface ComposerInitial {
   threadId?: string | null;
@@ -63,6 +64,7 @@ export function EmailComposer({
   const [showCc, setShowCc] = useState(Boolean(initial.cc));
   const [subject, setSubject] = useState(initial.subject ?? "");
   const [body, setBody] = useState(initial.body ?? "");
+  const [bodyHtml, setBodyHtml] = useState(() => textToEditorHtml(initial.body ?? ""));
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [sending, setSending] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -115,6 +117,7 @@ export function EmailComposer({
           bcc,
           subject,
           body,
+          body_html: bodyHtml || undefined,
           uploads: uploads
             .filter((u) => u.path)
             .map((u) => ({ path: u.path, filename: u.filename, content_type: u.contentType })),
@@ -166,12 +169,15 @@ export function EmailComposer({
           <Input value={subject} maxLength={200} onChange={(e) => setSubject(e.target.value)} className="h-8 bg-background" />
         </div>
       )}
-      <Textarea
-        value={body}
-        onChange={(e) => setBody(e.target.value)}
-        rows={compact ? 6 : 12}
+      <RichEmailEditor
+        value={bodyHtml}
+        onChange={(html, text) => {
+          setBodyHtml(html);
+          setBody(text);
+        }}
+        minHeight={compact ? 140 : 260}
         placeholder={t("messagePlaceholder")}
-        className="bg-background text-sm"
+        disabled={disabled}
       />
       {uploads.length > 0 && (
         <ul className="flex flex-wrap gap-2">

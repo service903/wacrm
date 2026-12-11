@@ -4132,7 +4132,36 @@
       "archive": "Nothing archived.",
       "trash": "Trash is empty."
     },
-    "sendsAs": "Customers see emails from {address}. Their replies still come here."
+    "sendsAs": "Customers see emails from {address}. Their replies still come here.",
+    "editor": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "strike": "Strikethrough",
+      "color": "Text colour",
+      "noColor": "Default colour",
+      "heading": "Heading",
+      "bulletList": "Bulleted list",
+      "numberedList": "Numbered list",
+      "quote": "Quote",
+      "link": "Link",
+      "linkPrompt": "Link address (leave empty to remove the link)",
+      "alignLeft": "Align left",
+      "alignCenter": "Centre",
+      "alignRight": "Align right",
+      "table": "Table",
+      "insertTable": "Insert table (3 × 3)",
+      "addRow": "Add row below",
+      "addColumn": "Add column right",
+      "deleteRow": "Delete row",
+      "deleteColumn": "Delete column",
+      "headerRow": "Header row on or off",
+      "deleteTable": "Delete table",
+      "divider": "Divider line",
+      "clear": "Clear formatting",
+      "undo": "Undo",
+      "redo": "Redo"
+    }
   },
   "Tasks": {
     "saveFailed": "Could not save. Try again.",

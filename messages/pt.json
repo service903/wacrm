@@ -4132,7 +4132,36 @@
       "archive": "Nada arquivado.",
       "trash": "A lixeira está vazia."
     },
-    "sendsAs": "Os clientes veem os e-mails de {address}. As respostas continuam chegando aqui."
+    "sendsAs": "Os clientes veem os e-mails de {address}. As respostas continuam chegando aqui.",
+    "editor": {
+      "bold": "Negrito",
+      "italic": "Itálico",
+      "underline": "Sublinhado",
+      "strike": "Tachado",
+      "color": "Cor do texto",
+      "noColor": "Cor padrão",
+      "heading": "Título",
+      "bulletList": "Lista com marcadores",
+      "numberedList": "Lista numerada",
+      "quote": "Citação",
+      "link": "Link",
+      "linkPrompt": "Endereço do link (deixe vazio para remover o link)",
+      "alignLeft": "Alinhar à esquerda",
+      "alignCenter": "Centralizar",
+      "alignRight": "Alinhar à direita",
+      "table": "Tabela",
+      "insertTable": "Inserir tabela (3 × 3)",
+      "addRow": "Adicionar linha abaixo",
+      "addColumn": "Adicionar coluna à direita",
+      "deleteRow": "Excluir linha",
+      "deleteColumn": "Excluir coluna",
+      "headerRow": "Linha de cabeçalho sim ou não",
+      "deleteTable": "Excluir tabela",
+      "divider": "Linha divisória",
+      "clear": "Limpar formatação",
+      "undo": "Desfazer",
+      "redo": "Refazer"
+    }
   },
   "Tasks": {
     "saveFailed": "Não foi possível salvar. Tente de novo.",

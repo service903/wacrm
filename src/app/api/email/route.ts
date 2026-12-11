@@ -4,7 +4,7 @@
 //        what the quick email dialog needs: whether email is set up,
 //        the contact's address, a draft subject/body for a document,
 //        the mailbox signature and the contact's recent conversations.
-//   POST { to, subject, body, contact_id?, invoice_id?, quotation_id? }
+//   POST { to, subject, body, body_html?, contact_id?, invoice_id?, quotation_id? }
 //        sends one email from the CRM mailbox (agent+); same as
 //        /api/email/send, kept for the quick dialog.
 // ============================================================
@@ -118,6 +118,7 @@ export async function POST(request: Request) {
         bcc: typeof body.bcc === 'string' ? body.bcc : '',
         subject: typeof body.subject === 'string' ? body.subject : '',
         body: typeof body.body === 'string' ? body.body : '',
+        html: typeof body.body_html === 'string' ? body.body_html : null,
         contactId: uuidOrNull(body.contact_id),
         invoiceId: uuidOrNull(body.invoice_id),
         quotationId: uuidOrNull(body.quotation_id),

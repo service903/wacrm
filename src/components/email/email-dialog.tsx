@@ -18,7 +18,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+
+import { RichEmailEditor, textToEditorHtml } from "./rich-email-editor";
 
 /** What to email: a contact, or an invoice / quotation (sent as a PDF). */
 export type EmailTarget =
@@ -72,6 +73,7 @@ export function EmailDialog({
   const [to, setTo] = useState("");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
+  const [bodyHtml, setBodyHtml] = useState("");
 
   const query = target ? targetQuery(target) : null;
 
@@ -91,7 +93,9 @@ export function EmailDialog({
 
 --
 ${data.signature.trim()}` : "";
-        setBody((data.draft?.body ?? "") + sig);
+        const text = (data.draft?.body ?? "") + sig;
+        setBody(text);
+        setBodyHtml(textToEditorHtml(text));
       })
       .catch(() => {
         if (!cancelled) toast.error(t("loadFailed"));
@@ -111,7 +115,7 @@ ${data.signature.trim()}` : "";
       const res = await fetch("/api/email", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...targetBody(target), to, subject, body }),
+        body: JSON.stringify({ ...targetBody(target), to, subject, body, body_html: bodyHtml || undefined }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -179,12 +183,14 @@ ${data.signature.trim()}` : "";
               <Label htmlFor="email-body" className="text-muted-foreground">
                 {t("message")}
               </Label>
-              <Textarea
+              <RichEmailEditor
                 id="email-body"
-                value={body}
-                rows={8}
-                onChange={(e) => setBody(e.target.value)}
-                className="bg-muted border-border text-foreground"
+                value={bodyHtml}
+                onChange={(html, text) => {
+                  setBodyHtml(html);
+                  setBody(text);
+                }}
+                minHeight={200}
               />
             </div>
             {prefill?.attachment && (
