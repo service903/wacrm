@@ -30,6 +30,7 @@ import {
 import { readCappedBody } from '@/lib/whatsapp/webhook-body'
 import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations/engine'
 import { CATALOG_REPLY_PREFIX } from '@/lib/catalog/reply-prefix'
+import { dispatchInboundToStatus } from '@/lib/deals/status'
 import { dispatchInboundToCatalog } from '@/lib/catalog/send'
 import { QUOTE_REPLY_PREFIX } from '@/lib/quotations/reply-prefix'
 import { dispatchQuotationTap } from '@/lib/quotations/quotes'
@@ -1039,7 +1040,17 @@ async function processMessage(
           replyId: null,
           text: inboundText,
         })
-  const contentConsumed = flowConsumed || automationConsumed || catalogKeywordConsumed
+  // The "status" keyword, when the business switched the status reply on.
+  const statusConsumed =
+    flowConsumed || automationConsumed || catalogKeywordConsumed || isFormSubmission || interactiveReplyId
+      ? false
+      : await dispatchInboundToStatus({
+          accountId,
+          conversationId: conversation.id,
+          contactId: contactRecord.id,
+          text: inboundText,
+        })
+  const contentConsumed = flowConsumed || automationConsumed || catalogKeywordConsumed || statusConsumed
 
   const automationTriggers: (
     | 'new_contact_created'

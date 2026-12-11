@@ -922,7 +922,10 @@
       "toastFailedDelete": "Error al eliminar el negocio",
       "toastDeleted": "Negocio eliminado",
       "tasks": "Tareas",
-      "appointments": "Citas"
+      "appointments": "Citas",
+      "customerNote": "Próximo paso para el cliente",
+      "customerNotePlaceholder": "p. ej. Presentación el viernes",
+      "customerNoteHint": "Se muestra al cliente cuando envía \"status\" por WhatsApp y en las actualizaciones de etapa."
     },
     "settings": {
       "managePipeline": "Administrar pipeline",
@@ -4642,5 +4645,43 @@
     "claimThanks": "¡Gracias! Les hemos avisado.",
     "claimNext": "{business} comprobará el pago y te enviará el recibo.",
     "footer": "Página de pago segura de Legalright CRM"
+  },
+  "CustomerStatus": {
+    "title": "Actualizaciones para clientes",
+    "description": "Los clientes pueden consultar su progreso por WhatsApp y recibir avisos automáticos cuando su trabajo avanza.",
+    "loadError": "No se pudieron cargar las actualizaciones para clientes.",
+    "saveError": "No se pudieron guardar las actualizaciones para clientes.",
+    "stagesError": "Ajustes guardados, pero no se pudieron guardar las etapas. Inténtalo de nuevo.",
+    "saved": "Actualizaciones para clientes guardadas",
+    "botEnabled": "Responder cuando un cliente pregunta por su estado",
+    "botHint": "El cliente envía una palabra clave y recibe al instante cada solicitud abierta, su etapa, tu próximo paso y la fecha prevista.",
+    "keywords": "Palabras clave",
+    "keywordsHint": "Sepáralas con comas. Mayúsculas y signos no importan.",
+    "exampleTitle": "Lo que recibe el cliente",
+    "example": "Hola Anu, esto es lo último sobre tu solicitud:\n\n*Registro GST*\nEstado: Documentos recibidos\nSiguiente: Presentación el viernes\nPrevisto para: 19 dic 2026\n\nResponde aquí si tienes preguntas. Legalright",
+    "updatesEnabled": "Avisar al cliente cuando un trato llega a una etapa marcada",
+    "updatesHint": "Se envía un par de minutos después del cambio (un solo mensaje aunque lo muevas varias etapas), entre las 8 y las 21 h.",
+    "template": "Plantilla de WhatsApp",
+    "templateHint": "Necesaria para llegar a clientes que no han escrito en las últimas 24 horas. Sin ella, solo se avisa a chats recientes.",
+    "noTemplate": "Sin plantilla (solo chats recientes)",
+    "suggestIntro": "¿Aún sin plantilla? Envía esta a Meta para su aprobación (de minutos a unas horas):",
+    "createTemplate": "Crear esta plantilla",
+    "created": "Plantilla enviada a Meta para su aprobación",
+    "createError": "No se pudo crear la plantilla",
+    "waitingApproval": "La plantilla \"{name}\" espera la aprobación de Meta. Elígela aquí cuando esté aprobada.",
+    "stagesTitle": "Etapas",
+    "stagesHint": "Da a cada etapa un nombre que el cliente entienda y activa las etapas que deben enviar un aviso.",
+    "noPipelines": "Aún no hay embudos.",
+    "colStage": "Etapa",
+    "colLabel": "Nombre que ve el cliente",
+    "colNotify": "Avisar al cliente",
+    "save": "Guardar",
+    "recentTitle": "Avisos recientes",
+    "outcome": {
+      "sent": "Enviado",
+      "failed": "Error",
+      "skipped": "Omitido",
+      "waiting": "En espera"
+    }
   }
 }

@@ -73,6 +73,7 @@ export function DealForm({
   const [assignedTo, setAssignedTo] = useState("");
   const [expectedCloseDate, setExpectedCloseDate] = useState("");
   const [notes, setNotes] = useState("");
+  const [customerNote, setCustomerNote] = useState("");
 
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [contactSearch, setContactSearch] = useState("");
@@ -107,6 +108,7 @@ export function DealForm({
       setAssignedTo(deal.assigned_to ?? "");
       setExpectedCloseDate(deal.expected_close_date ?? "");
       setNotes(deal.notes ?? "");
+      setCustomerNote(deal.customer_note ?? "");
     } else {
       setTitle("");
       setValue("");
@@ -116,6 +118,7 @@ export function DealForm({
       setAssignedTo("");
       setExpectedCloseDate("");
       setNotes("");
+      setCustomerNote("");
     }
   }, [open, deal, defaultStageId, stages, defaultCurrency]);
   /* eslint-enable react-hooks/set-state-in-effect */
@@ -202,6 +205,9 @@ export function DealForm({
       assigned_to: assignedTo || null,
       notes: notes.trim() || null,
       expected_close_date: expectedCloseDate || null,
+      // Sent only when it changed, so saving still works before
+      // migration 086 has been run.
+      ...(customerNote.trim() !== (deal?.customer_note ?? "").trim() ? { customer_note: customerNote.trim() || null } : {}),
     };
 
     if (deal) {
@@ -419,6 +425,19 @@ export function DealForm({
                 placeholder={t("notesPlaceholder")}
                 className="min-h-[100px] border-border bg-muted text-foreground"
               />
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="deal-customer-note" className="text-muted-foreground">{t("customerNote")}</Label>
+              <Input
+                id="deal-customer-note"
+                value={customerNote}
+                maxLength={300}
+                onChange={(e) => setCustomerNote(e.target.value)}
+                placeholder={t("customerNotePlaceholder")}
+                className="border-border bg-muted text-foreground"
+              />
+              <p className="text-xs text-muted-foreground">{t("customerNoteHint")}</p>
             </div>
 
             {deal && (

@@ -922,7 +922,10 @@
       "toastFailedDelete": "Falha ao excluir o negócio",
       "toastDeleted": "Negócio excluído",
       "tasks": "Tarefas",
-      "appointments": "Compromissos"
+      "appointments": "Compromissos",
+      "customerNote": "Próximo passo para o cliente",
+      "customerNotePlaceholder": "ex. Envio na sexta-feira",
+      "customerNoteHint": "Mostrado ao cliente quando ele envia \"status\" no WhatsApp e nas atualizações de etapa."
     },
     "settings": {
       "managePipeline": "Gerenciar pipeline",
@@ -4642,5 +4645,43 @@
     "claimThanks": "Obrigado! Já avisamos a empresa.",
     "claimNext": "{business} vai conferir o pagamento e enviar seu recibo.",
     "footer": "Página de pagamento segura do Legalright CRM"
+  },
+  "CustomerStatus": {
+    "title": "Atualizações para clientes",
+    "description": "Os clientes podem ver o próprio andamento pelo WhatsApp e recebem avisos automáticos quando o trabalho avança.",
+    "loadError": "Não foi possível carregar as atualizações para clientes.",
+    "saveError": "Não foi possível salvar as atualizações para clientes.",
+    "stagesError": "Configurações salvas, mas as etapas não foram salvas. Tente novamente.",
+    "saved": "Atualizações para clientes salvas",
+    "botEnabled": "Responder quando um cliente pergunta o status",
+    "botHint": "O cliente envia uma palavra-chave e recebe na hora cada pedido aberto, a etapa, sua nota de próximo passo e a data prevista.",
+    "keywords": "Palavras-chave",
+    "keywordsHint": "Separe com vírgulas. Maiúsculas e pontuação não importam.",
+    "exampleTitle": "O que o cliente recebe",
+    "example": "Olá Anu, aqui está a novidade sobre seu pedido:\n\n*Registro GST*\nStatus: Documentos recebidos\nPróximo: Envio na sexta-feira\nPrevisto para: 19 dez 2026\n\nResponda aqui se tiver dúvidas. Legalright",
+    "updatesEnabled": "Avisar o cliente quando um negócio chega a uma etapa marcada",
+    "updatesHint": "Enviado alguns minutos após a mudança (uma só mensagem mesmo que mova várias etapas), entre 8h e 21h.",
+    "template": "Modelo do WhatsApp",
+    "templateHint": "Necessário para alcançar clientes que não escreveram nas últimas 24 horas. Sem ele, só chats recentes recebem.",
+    "noTemplate": "Sem modelo (só chats recentes)",
+    "suggestIntro": "Ainda sem modelo? Envie este para aprovação da Meta (de minutos a algumas horas):",
+    "createTemplate": "Criar este modelo",
+    "created": "Modelo enviado para aprovação da Meta",
+    "createError": "Não foi possível criar o modelo",
+    "waitingApproval": "O modelo \"{name}\" aguarda aprovação da Meta. Escolha-o aqui quando for aprovado.",
+    "stagesTitle": "Etapas",
+    "stagesHint": "Dê a cada etapa um nome que o cliente entenda e ative as etapas que devem enviar um aviso.",
+    "noPipelines": "Ainda não há funis.",
+    "colStage": "Etapa",
+    "colLabel": "Nome que o cliente vê",
+    "colNotify": "Avisar o cliente",
+    "save": "Salvar",
+    "recentTitle": "Avisos recentes",
+    "outcome": {
+      "sent": "Enviado",
+      "failed": "Falhou",
+      "skipped": "Ignorado",
+      "waiting": "Aguardando"
+    }
   }
 }

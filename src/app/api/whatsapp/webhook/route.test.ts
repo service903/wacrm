@@ -274,6 +274,9 @@ vi.mock('@/lib/flows/engine', () => ({
 vi.mock('@/lib/quotations/quotes', () => ({
   dispatchQuotationTap: vi.fn(async () => false),
 }))
+vi.mock('@/lib/deals/status', () => ({
+  dispatchInboundToStatus: vi.fn(async () => false),
+}))
 vi.mock('@/lib/catalog/send', () => ({
   dispatchInboundToCatalog: h.dispatchInboundToCatalog,
 }))

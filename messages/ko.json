@@ -922,7 +922,10 @@
       "toastFailedDelete": "딜을 삭제하지 못했습니다",
       "toastDeleted": "딜이 삭제되었습니다",
       "tasks": "할 일",
-      "appointments": "약속"
+      "appointments": "약속",
+      "customerNote": "고객에게 알릴 다음 단계",
+      "customerNotePlaceholder": "예: 금요일에 제출",
+      "customerNoteHint": "고객이 WhatsApp에서 \"status\"를 보내면 표시되며, 단계 알림에도 포함됩니다."
     },
     "settings": {
       "managePipeline": "파이프라인 관리",
@@ -4642,5 +4645,43 @@
     "claimThanks": "감사합니다! 업체에 알렸습니다.",
     "claimNext": "{business}에서 결제를 확인한 뒤 영수증을 보내드립니다.",
     "footer": "Legalright CRM 보안 결제 페이지"
+  },
+  "CustomerStatus": {
+    "title": "고객 진행 알림",
+    "description": "고객이 WhatsApp에서 진행 상황을 직접 확인하고, 작업이 진행되면 자동으로 알림을 받습니다.",
+    "loadError": "고객 진행 알림을 불러오지 못했습니다.",
+    "saveError": "고객 진행 알림을 저장하지 못했습니다.",
+    "stagesError": "설정은 저장되었지만 단계를 저장하지 못했습니다. 다시 시도하세요.",
+    "saved": "고객 진행 알림이 저장되었습니다",
+    "botEnabled": "고객이 진행 상황을 물으면 답장",
+    "botHint": "고객이 키워드를 보내면 진행 중인 요청, 단계, 다음 단계 메모, 예정일을 바로 받습니다.",
+    "keywords": "키워드",
+    "keywordsHint": "쉼표로 구분합니다. 대소문자와 문장부호는 상관없습니다.",
+    "exampleTitle": "고객이 받는 메시지",
+    "example": "Hi Anu, here is the latest on your request:\n\n*GST registration*\nStatus: Documents received\nNext: Filing on Friday\nExpected by: 19 Dec 2026\n\nReply here if you have any questions. Legalright",
+    "updatesEnabled": "딜이 표시된 단계에 도달하면 고객에게 메시지",
+    "updatesHint": "이동 후 몇 분 뒤에 보냅니다(여러 단계를 옮겨도 메시지는 하나). 오전 8시부터 오후 9시 사이.",
+    "template": "WhatsApp 템플릿",
+    "templateHint": "지난 24시간 동안 메시지가 없던 고객에게 보내려면 필요합니다. 없으면 최근 채팅에만 보냅니다.",
+    "noTemplate": "템플릿 없음(최근 채팅만)",
+    "suggestIntro": "아직 템플릿이 없나요? 이 템플릿을 Meta에 승인 요청하세요(몇 분에서 몇 시간):",
+    "createTemplate": "이 템플릿 만들기",
+    "created": "템플릿을 Meta에 승인 요청했습니다",
+    "createError": "템플릿을 만들지 못했습니다",
+    "waitingApproval": "템플릿 \"{name}\"이(가) Meta 승인을 기다리는 중입니다. 승인되면 여기서 선택하세요.",
+    "stagesTitle": "단계",
+    "stagesHint": "각 단계에 고객이 이해할 수 있는 이름을 붙이고, 알림을 보낼 단계를 켜세요.",
+    "noPipelines": "아직 파이프라인이 없습니다.",
+    "colStage": "단계",
+    "colLabel": "고객에게 보이는 이름",
+    "colNotify": "고객에게 알림",
+    "save": "저장",
+    "recentTitle": "최근 알림",
+    "outcome": {
+      "sent": "보냄",
+      "failed": "실패",
+      "skipped": "건너뜀",
+      "waiting": "대기 중"
+    }
   }
 }

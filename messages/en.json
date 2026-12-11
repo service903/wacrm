@@ -922,7 +922,10 @@
       "toastFailedDelete": "Failed to delete deal",
       "toastDeleted": "Deal deleted",
       "tasks": "Tasks",
-      "appointments": "Appointments"
+      "appointments": "Appointments",
+      "customerNote": "Next step for the customer",
+      "customerNotePlaceholder": "e.g. Filing on Friday",
+      "customerNoteHint": "Shown to the customer when they send \"status\" on WhatsApp, and in stage updates."
     },
     "settings": {
       "managePipeline": "Manage Pipeline",
@@ -4642,5 +4645,43 @@
     "claimThanks": "Thank you! We have let them know.",
     "claimNext": "{business} will check the payment and send your receipt.",
     "footer": "Secure payment page by Legalright CRM"
+  },
+  "CustomerStatus": {
+    "title": "Customer updates",
+    "description": "Customers can check their own progress on WhatsApp, and hear from you automatically when their work moves forward.",
+    "loadError": "Could not load customer updates.",
+    "saveError": "Could not save customer updates.",
+    "stagesError": "Settings saved, but the stages could not be saved. Please try again.",
+    "saved": "Customer updates saved",
+    "botEnabled": "Reply when a customer asks for their status",
+    "botHint": "A customer sends a keyword and instantly gets each open request, its stage, your next step note and the expected date.",
+    "keywords": "Keywords",
+    "keywordsHint": "Separate with commas. Capitals and punctuation do not matter.",
+    "exampleTitle": "What the customer gets",
+    "example": "Hi Anu, here is the latest on your request:\n\n*GST registration*\nStatus: Documents received\nNext: Filing on Friday\nExpected by: 19 Dec 2026\n\nReply here if you have any questions. Legalright",
+    "updatesEnabled": "Message the customer when a deal reaches a marked stage",
+    "updatesHint": "Sent a couple of minutes after the move (one message even if you move it several steps), between 8 am and 9 pm.",
+    "template": "WhatsApp template",
+    "templateHint": "Needed to reach customers who have not messaged in the last 24 hours. Without one, updates go only to recent chats.",
+    "noTemplate": "No template (recent chats only)",
+    "suggestIntro": "No template yet? Send this one to Meta for approval (usually a few minutes to a few hours):",
+    "createTemplate": "Create this template for me",
+    "created": "Template sent to Meta for approval",
+    "createError": "Could not create the template",
+    "waitingApproval": "Template \"{name}\" is waiting for Meta's approval. Choose it here once it is approved.",
+    "stagesTitle": "Stages",
+    "stagesHint": "Give each stage a name customers understand, and switch on the stages that should send an update.",
+    "noPipelines": "No pipelines yet.",
+    "colStage": "Stage",
+    "colLabel": "Name the customer sees",
+    "colNotify": "Tell the customer",
+    "save": "Save",
+    "recentTitle": "Recent updates",
+    "outcome": {
+      "sent": "Sent",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "waiting": "Waiting"
+    }
   }
 }

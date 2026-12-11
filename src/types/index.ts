@@ -410,6 +410,10 @@ export interface PipelineStage {
   name: string;
   position: number;
   color: string;
+  /** The stage name customers see (migration 086). */
+  customer_label?: string | null;
+  /** Message the customer when a deal reaches this stage. */
+  notify_customer?: boolean;
   created_at: string;
 }
 
@@ -432,6 +436,8 @@ export interface Deal {
   currency?: string;
   notes?: string;
   expected_close_date?: string;
+  /** What the customer is told, e.g. "Filing on Friday" (migration 086). */
+  customer_note?: string | null;
   status?: DealStatus;
   created_at: string;
   updated_at?: string;

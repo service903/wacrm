@@ -17,6 +17,7 @@ import { TemplateManager } from '@/components/settings/template-manager';
 import { QuickRepliesManager } from '@/components/settings/quick-replies-manager';
 import { FieldsAndTagsPanel } from '@/components/settings/fields-and-tags-panel';
 import { DealsSettings } from '@/components/settings/deals-settings';
+import { CustomerStatusSettings } from '@/components/settings/customer-status-settings';
 import { InboxSettings } from '@/components/settings/inbox-settings';
 import { MembersTab } from '@/components/settings/members-tab';
 import { ApiKeysSettings } from '@/components/settings/api-keys-settings';
@@ -90,7 +91,12 @@ function SettingsPageInner() {
     'quick-replies': <QuickRepliesManager />,
     fields: <FieldsAndTagsPanel />,
     inbox: <InboxSettings />,
-    deals: <DealsSettings />,
+    deals: (
+      <div className="space-y-6">
+        <DealsSettings />
+        <CustomerStatusSettings />
+      </div>
+    ),
     members: <MembersTab />,
     'google-sheets': <GoogleSheetsSettings />,
     'facebook-leads': <FacebookLeadsSettings />,
