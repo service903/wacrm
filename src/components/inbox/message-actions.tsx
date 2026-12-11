@@ -3,6 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { CornerUpLeft, Copy, SmilePlus } from "lucide-react";
 import { toast } from "sonner";
+import { SaveToChecklist } from "./save-to-checklist";
 import { cn } from "@/lib/utils";
 import { shouldOpenTouchToolbar } from "@/lib/inbox/context-menu";
 import {
@@ -148,6 +149,9 @@ export function MessageActions({
         >
           <CornerUpLeft className="h-3.5 w-3.5" />
         </button>
+        {!isAgent && message.media_url && (message.content_type === "image" || message.content_type === "document") && (
+          <SaveToChecklist messageId={message.id} conversationId={message.conversation_id} onOpenChange={setPickerOpen} />
+        )}
         <button
           type="button"
           onClick={handleCopy}

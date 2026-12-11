@@ -107,7 +107,30 @@ export default function PipelinesPage() {
         .select("*, contact:contacts(*), assignee:profiles!deals_assigned_to_fkey(*)")
         .eq("pipeline_id", pipelineId)
         .order("created_at", { ascending: false });
-      return (data ?? []) as Deal[];
+      const deals = (data ?? []) as Deal[];
+      // Document progress for the cards ("3/5 docs"). Skipped quietly
+      // when migration 087 has not been run.
+      if (deals.length) {
+        const { data: lists } = await supabase
+          .from("deal_checklists")
+          .select("deal_id, items:deal_checklist_items(status, required)")
+          .in("deal_id", deals.map((d) => d.id));
+        const docs = new Map<string, { done: number; total: number }>();
+        for (const l of (lists ?? []) as { deal_id: string; items: { status: string; required: boolean }[] }[]) {
+          const cur = docs.get(l.deal_id) ?? { done: 0, total: 0 };
+          for (const it of l.items ?? []) {
+            if (!it.required) continue;
+            cur.total++;
+            if (it.status === "received") cur.done++;
+          }
+          docs.set(l.deal_id, cur);
+        }
+        for (const d of deals) {
+          const p = docs.get(d.id);
+          if (p && p.total > 0) d.docs = p;
+        }
+      }
+      return deals;
     },
     [supabase],
   );
@@ -158,6 +181,23 @@ export default function PipelinesPage() {
 
       if (cancelled) return;
       setPipelines(list);
+      // ?deal=<id> (from a notification) opens that deal.
+      const wanted = new URLSearchParams(window.location.search).get("deal");
+      if (wanted) {
+        const { data: d } = await createClient()
+          .from("deals")
+          .select("*, contact:contacts(*), stage:pipeline_stages(*)")
+          .eq("id", wanted)
+          .maybeSingle();
+        if (cancelled) return;
+        if (d && list.some((p) => p.id === (d as Deal).pipeline_id)) {
+          setSelectedPipelineId((d as Deal).pipeline_id);
+          setEditingDeal(d as Deal);
+          setDealFormOpen(true);
+          setLoading(false);
+          return;
+        }
+      }
       if (list.length > 0) {
         setSelectedPipelineId((prev) =>
           prev && list.some((p) => p.id === prev) ? prev : list[0].id,

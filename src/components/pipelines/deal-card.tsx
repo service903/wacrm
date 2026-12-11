@@ -1,7 +1,8 @@
 "use client";
 
 import type { Deal, PipelineStage } from "@/types";
-import { Calendar, Check, X } from "lucide-react";
+import { Calendar, Check, FileCheck2, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/currency";
 import { useTranslations } from "next-intl";
 import { QuickChatButton } from "@/components/quick-chat/quick-chat";
@@ -100,6 +101,20 @@ export function DealCard({ deal, stage, onEdit, isOverlay }: DealCardProps) {
           </span>
         )}
       </div>
+
+      {deal.docs && (
+        <div
+          className={cn(
+            "mt-2 flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium",
+            deal.docs.done === deal.docs.total
+              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+              : "bg-amber-500/10 text-amber-700 dark:text-amber-400",
+          )}
+        >
+          <FileCheck2 className="h-3 w-3" />
+          {t("docs", { done: deal.docs.done, total: deal.docs.total })}
+        </div>
+      )}
 
       {assigneeLabel && (
         <div className="mt-2 flex items-center justify-end">

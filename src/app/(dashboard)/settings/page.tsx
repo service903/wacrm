@@ -18,6 +18,7 @@ import { QuickRepliesManager } from '@/components/settings/quick-replies-manager
 import { FieldsAndTagsPanel } from '@/components/settings/fields-and-tags-panel';
 import { DealsSettings } from '@/components/settings/deals-settings';
 import { CustomerStatusSettings } from '@/components/settings/customer-status-settings';
+import { DocumentChecklistSettings } from '@/components/settings/document-checklist-settings';
 import { InboxSettings } from '@/components/settings/inbox-settings';
 import { MembersTab } from '@/components/settings/members-tab';
 import { ApiKeysSettings } from '@/components/settings/api-keys-settings';
@@ -95,6 +96,7 @@ function SettingsPageInner() {
       <div className="space-y-6">
         <DealsSettings />
         <CustomerStatusSettings />
+        <DocumentChecklistSettings />
       </div>
     ),
     members: <MembersTab />,

@@ -41,6 +41,10 @@ const tablesWithoutDomainData = new Set([
   "payment_reminder_settings",
   "status_settings",
   "deal_status_updates",
+  "document_checklists",
+  "deal_checklists",
+  "deal_checklist_items",
+  "checklist_settings",
 ]);
 
 function accountScopedTables(): Set<string> {

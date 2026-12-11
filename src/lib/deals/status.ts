@@ -11,6 +11,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { getAccountAccessState, isBlocked } from '@/lib/auth/account-access'
 import { matchesKeyword, normalizeKeyword } from '@/lib/catalog/catalog'
+import { pendingDocumentsByDeal } from '@/lib/documents/checklists'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { cleanTemplateValue, normalizeStorePhone } from '@/lib/stores/orders'
 import { resolveConversationByPhone } from '@/lib/whatsapp/resolve-conversation'
@@ -83,6 +84,8 @@ export async function loadStatusSettings(db: SupabaseClient, accountId: string):
 // ------------------------------------------------------------
 
 export interface CustomerDeal {
+  /** Required documents still missing (migration 087). */
+  pendingDocs?: string[]
   title: string
   status: string | null
   stage: string
@@ -118,6 +121,7 @@ export function statusReply(name: string | null, deals: CustomerDeal[], business
     if (d.status === 'won') lines.push('Status: Completed ✅')
     else lines.push(`Status: ${d.stage}`)
     if (d.note?.trim() && d.status !== 'won') lines.push(`Next: ${d.note.trim()}`)
+    if (d.pendingDocs?.length && d.status !== 'won') lines.push(`Documents still needed: ${d.pendingDocs.slice(0, 8).join(', ')}${d.pendingDocs.length > 8 ? '…' : ''}`)
     if (d.expected && d.status !== 'won') lines.push(`Expected by: ${formatDay(d.expected)}`)
     return lines.join('\n')
   })
@@ -156,10 +160,12 @@ export async function customerDeals(db: SupabaseClient, accountId: string, conta
     .order('updated_at', { ascending: false })
     .limit(20)
   const wonSince = now.getTime() - WON_SHOWN_DAYS * 86_400_000
-  return ((data ?? []) as unknown as DealRow[])
+  const shown = ((data ?? []) as unknown as DealRow[])
     .filter((d) => d.status !== 'won' || Date.parse(d.updated_at ?? '') >= wonSince)
     .slice(0, 5)
-    .map((d) => ({
+  const docs = await pendingDocumentsByDeal(db, shown.filter((d) => d.status !== 'won').map((d) => d.id)).catch(() => new Map<string, string[]>())
+  return shown.map((d) => ({
+      pendingDocs: docs.get(d.id),
       title: d.title,
       status: d.status,
       stage: stageLabel(d.stage),

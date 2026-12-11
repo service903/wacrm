@@ -207,7 +207,8 @@ export type NotificationType =
   | 'task_assigned'
   | 'appointment_soon'
   | 'appointment_booked'
-  | 'payment_claimed';
+  | 'payment_claimed'
+  | 'documents_complete';
 
 export interface Notification {
   id: string;
@@ -222,6 +223,7 @@ export interface Notification {
   appointment_id?: string;
   /** Payment claimed on a pay page (migration 085). */
   invoice_id?: string;
+  deal_id?: string;
   contact_id?: string;
   /** Who triggered it. Null when an automation/system assigned it. */
   actor_user_id?: string;
@@ -438,6 +440,8 @@ export interface Deal {
   expected_close_date?: string;
   /** What the customer is told, e.g. "Filing on Friday" (migration 086). */
   customer_note?: string | null;
+  /** Required documents received / total (migration 087), for the card. */
+  docs?: { done: number; total: number };
   status?: DealStatus;
   created_at: string;
   updated_at?: string;

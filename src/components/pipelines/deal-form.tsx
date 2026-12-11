@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DealDocuments } from "./deal-documents";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -439,6 +440,15 @@ export function DealForm({
               />
               <p className="text-xs text-muted-foreground">{t("customerNoteHint")}</p>
             </div>
+
+            {deal && (
+              <div className="space-y-2 rounded-lg border border-border bg-muted/50 p-3">
+                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  {t("documents")}
+                </p>
+                <DealDocuments dealId={deal.id} />
+              </div>
+            )}
 
             {deal && (
               <div className="space-y-2 rounded-lg border border-border bg-muted/50 p-3">
