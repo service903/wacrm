@@ -38,6 +38,8 @@ import { createPaymentRequest, loadPaymentSettings } from '@/lib/payments/create
 import { ITEM_NAME_MAX, MAX_AMOUNT_PAISE, MAX_ITEMS, type PaymentItem } from '@/lib/payments/whatsapp-pay'
 import { PRIVATE_FILES_BUCKET, privateFileUrl } from '@/lib/storage/private-files'
 import type { InteractiveButtonsPayload } from '@/lib/whatsapp/interactive'
+import { normalizeStorePhone } from '@/lib/stores/orders'
+import { resolveConversationByPhone } from '@/lib/whatsapp/resolve-conversation'
 import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
 
 import { QUOTE_REPLY_PREFIX } from './reply-prefix'
@@ -286,9 +288,28 @@ export async function sendQuotation(
     await db.from('quotations').update({ send_error: message, updated_at: now }).eq('id', quote.id)
     return { ...quote, send_error: message }
   }
-  if (!quote.conversation_id) return fail('This quotation has no chat to send it to.')
   if (quote.status !== 'open') return fail('Only an open quotation can be sent.')
   if (isExpired(quote)) return fail('This quotation has expired. Make a new one.')
+  if (!quote.conversation_id) {
+    // Typed-in customer: find or start their WhatsApp chat from the number.
+    let phone = quote.customer_phone ?? ''
+    if (!phone && quote.contact_id) {
+      const { data } = await db.from('contacts').select('phone').eq('id', quote.contact_id).maybeSingle()
+      phone = (data as { phone?: string | null } | null)?.phone ?? ''
+    }
+    const e164 = normalizeStorePhone(phone, '91')
+    if (!e164) return fail('This quotation has no WhatsApp number to send it to.')
+    try {
+      const resolved = await resolveConversationByPhone(db, accountId, e164, quote.customer_name || null)
+      await db
+        .from('quotations')
+        .update({ conversation_id: resolved.conversationId, contact_id: quote.contact_id ?? resolved.contactId })
+        .eq('id', quote.id)
+      quote = { ...quote, conversation_id: resolved.conversationId, contact_id: quote.contact_id ?? resolved.contactId }
+    } catch (err) {
+      return fail((err instanceof Error ? err.message : 'Could not find the WhatsApp chat.').slice(0, 300))
+    }
+  }
 
   try {
     const q = await ensureQuotePdf(db, accountId, quote)

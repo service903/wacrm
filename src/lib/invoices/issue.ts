@@ -31,6 +31,8 @@ import { renderInvoicePdf, type InvoicePdfInput, type SellerSnapshot } from '@/l
 import { dueDateFor } from '@/lib/invoices/reminders'
 import type { PaymentItem } from '@/lib/payments/whatsapp-pay'
 import { PRIVATE_FILES_BUCKET, privateFileUrl } from '@/lib/storage/private-files'
+import { normalizeStorePhone } from '@/lib/stores/orders'
+import { resolveConversationByPhone } from '@/lib/whatsapp/resolve-conversation'
 import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
 
 export class InvoiceError extends Error {
@@ -396,8 +398,27 @@ export async function sendInvoice(
     await db.from('invoices').update({ send_error: message, updated_at: now }).eq('id', invoice.id)
     return { ...invoice, send_error: message }
   }
-  if (!invoice.conversation_id) return fail('This invoice has no chat to send it to.')
   if (invoice.status === 'cancelled') return fail('A cancelled invoice is not sent.')
+  if (!invoice.conversation_id) {
+    // Typed-in customer: find or start their WhatsApp chat from the number.
+    let phone = invoice.customer_phone ?? ''
+    if (!phone && invoice.contact_id) {
+      const { data } = await db.from('contacts').select('phone').eq('id', invoice.contact_id).maybeSingle()
+      phone = (data as { phone?: string | null } | null)?.phone ?? ''
+    }
+    const e164 = normalizeStorePhone(phone, '91')
+    if (!e164) return fail('This invoice has no WhatsApp number to send it to.')
+    try {
+      const resolved = await resolveConversationByPhone(db, accountId, e164, invoice.customer_name || null)
+      await db
+        .from('invoices')
+        .update({ conversation_id: resolved.conversationId, contact_id: invoice.contact_id ?? resolved.contactId })
+        .eq('id', invoice.id)
+      invoice = { ...invoice, conversation_id: resolved.conversationId, contact_id: invoice.contact_id ?? resolved.contactId }
+    } catch (err) {
+      return fail((err instanceof Error ? err.message : 'Could not find the WhatsApp chat.').slice(0, 300))
+    }
+  }
 
   try {
     const inv = await ensurePdf(db, accountId, invoice)

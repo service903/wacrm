@@ -430,7 +430,7 @@ export function InvoicesManager() {
                         {t("notSent")}
                       </span>
                     ) : (
-                      <span className="text-muted-foreground">{inv.conversation_id ? "" : t("noChat")}</span>
+                      <span className="text-muted-foreground">{inv.conversation_id || inv.customer_phone ? "" : t("noChat")}</span>
                     )}
                   </td>
                   <td className="px-3 py-2 text-right">
@@ -453,7 +453,7 @@ export function InvoicesManager() {
                           <DropdownMenuItem onClick={() => window.open(`/api/invoices/${inv.id}`, "_blank", "noopener")}>
                             {t("openPdf")}
                           </DropdownMenuItem>
-                          {canAct && inv.conversation_id && inv.status !== "cancelled" && (
+                          {canAct && (inv.conversation_id || inv.customer_phone) && inv.status !== "cancelled" && (
                             <DropdownMenuItem onClick={() => act(inv, "resend")}>
                               {inv.sent_at ? t("resend") : t("send")}
                             </DropdownMenuItem>

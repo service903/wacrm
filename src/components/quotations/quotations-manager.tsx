@@ -318,7 +318,7 @@ export function QuotationsManager() {
                           {t("notSent")}
                         </span>
                       ) : (
-                        <span className="text-muted-foreground">{q.conversation_id ? "" : t("noChat")}</span>
+                        <span className="text-muted-foreground">{q.conversation_id || q.customer_phone ? "" : t("noChat")}</span>
                       )}
                     </td>
                     <td className="px-3 py-2 text-right">
@@ -344,7 +344,7 @@ export function QuotationsManager() {
                             {canAct && live && (
                               <DropdownMenuItem onClick={() => setEmailQuoteId(q.id)}>{t("email")}</DropdownMenuItem>
                             )}
-                            {canAct && live && q.conversation_id && (
+                            {canAct && live && (q.conversation_id || q.customer_phone) && (
                               <DropdownMenuItem onClick={() => act(q, "send")}>
                                 {q.sent_at ? t("resend") : t("send")}
                               </DropdownMenuItem>
