@@ -1870,7 +1870,9 @@
         "violet": "보라",
         "pink": "분홍"
       },
-      "searchTagsPlaceholder": "태그 검색…"
+      "searchTagsPlaceholder": "태그 검색…",
+      "changeColor": "클릭해서 색상 변경",
+      "failedToUpdateColor": "색상을 바꾸지 못했습니다."
     },
     "templates": {
       "title": "메시지 템플릿",

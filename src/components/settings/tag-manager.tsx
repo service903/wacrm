@@ -64,6 +64,18 @@ export function TagManager() {
   const [newTagName, setNewTagName] = useState('');
   const [selectedColor, setSelectedColor] = useState(PRESET_COLORS[3].value);
 
+  // Click a tag's dot to give it the next colour.
+  const cycleColor = async (tag: Tag) => {
+    const i = PRESET_COLORS.findIndex((c) => c.value.toLowerCase() === tag.color?.toLowerCase());
+    const next = PRESET_COLORS[(i + 1) % PRESET_COLORS.length].value;
+    setTags((prev) => prev.map((x) => (x.id === tag.id ? { ...x, color: next } : x)));
+    const { error } = await supabase.from('tags').update({ color: next }).eq('id', tag.id);
+    if (error) {
+      toast.error(t('failedToUpdateColor'));
+      setTags((prev) => prev.map((x) => (x.id === tag.id ? { ...x, color: tag.color } : x)));
+    }
+  };
+
   useEffect(() => {
     if (authLoading) return;
     if (!user || !accountId) {
@@ -112,7 +124,8 @@ export function TagManager() {
 
       toast.success(t('tagCreated'));
       setNewTagName('');
-      setSelectedColor(PRESET_COLORS[3].value);
+      // Next tag gets a different colour, so the list is easy to tell apart.
+      setSelectedColor(PRESET_COLORS[(tags.length + 1) % PRESET_COLORS.length].value);
       await fetchTags(accountId);
     } catch (err) {
       console.error('Create error:', err);
@@ -186,8 +199,12 @@ export function TagManager() {
                       border: `1px solid ${tag.color}40`,
                     }}
                   >
-                    <span
-                      className="size-2 rounded-full"
+                    <button
+                      type="button"
+                      onClick={() => void cycleColor(tag)}
+                      title={t('changeColor')}
+                      aria-label={t('changeColor')}
+                      className="size-3 rounded-full ring-offset-1 hover:ring-2 hover:ring-current"
                       style={{ backgroundColor: tag.color }}
                     />
                     {tag.name}

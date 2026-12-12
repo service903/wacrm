@@ -1870,7 +1870,9 @@
         "violet": "Violeta",
         "pink": "Rosa"
       },
-      "searchTagsPlaceholder": "Pesquisar etiquetas…"
+      "searchTagsPlaceholder": "Pesquisar etiquetas…",
+      "changeColor": "Clique para mudar a cor",
+      "failedToUpdateColor": "Não foi possível mudar a cor."
     },
     "templates": {
       "title": "Modelos de mensagem",

@@ -1870,7 +1870,9 @@
         "violet": "Violeta",
         "pink": "Rosa"
       },
-      "searchTagsPlaceholder": "Buscar etiquetas…"
+      "searchTagsPlaceholder": "Buscar etiquetas…",
+      "changeColor": "Haz clic para cambiar el color",
+      "failedToUpdateColor": "No se pudo cambiar el color."
     },
     "templates": {
       "title": "Plantillas de mensaje",

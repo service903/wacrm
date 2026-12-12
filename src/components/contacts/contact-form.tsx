@@ -26,7 +26,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, AlertTriangle } from 'lucide-react';
+import { Loader2, AlertTriangle, Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface ContactFormProps {
@@ -381,17 +381,21 @@ export function ContactForm({
                       key={tag.id}
                       type="button"
                       onClick={() => toggleTag(tag.id)}
-                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors cursor-pointer ${
-                        selected
-                          ? 'ring-2 ring-primary ring-offset-1 ring-offset-border'
-                          : 'opacity-60 hover:opacity-100'
+                      aria-pressed={selected}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                        selected ? 'text-white shadow-sm' : 'bg-background text-foreground hover:bg-muted'
                       }`}
-                      style={{
-                        backgroundColor: tag.color + '20',
-                        color: tag.color,
-                        borderColor: tag.color,
-                      }}
+                      style={
+                        selected
+                          ? { backgroundColor: tag.color, borderColor: tag.color }
+                          : { borderColor: tag.color + '80' }
+                      }
                     >
+                      {selected ? (
+                        <Check className="size-3" />
+                      ) : (
+                        <span className="size-2 rounded-full" style={{ backgroundColor: tag.color }} />
+                      )}
                       {tag.name}
                     </button>
                   );

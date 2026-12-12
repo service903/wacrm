@@ -1870,7 +1870,9 @@
         "violet": "Violet",
         "pink": "Pink"
       },
-      "searchTagsPlaceholder": "Search tags…"
+      "searchTagsPlaceholder": "Search tags…",
+      "changeColor": "Click to change colour",
+      "failedToUpdateColor": "Could not change the colour."
     },
     "templates": {
       "title": "Message templates",
