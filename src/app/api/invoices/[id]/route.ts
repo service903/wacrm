@@ -70,9 +70,6 @@ export async function PATCH(request: Request, { params }: Ctx) {
       if (invoice.status === 'cancelled') {
         return NextResponse.json({ error: 'A cancelled invoice is not sent.' }, { status: 400 })
       }
-      if (!invoice.conversation_id) {
-        return NextResponse.json({ error: 'This invoice has no chat to send it to.' }, { status: 400 })
-      }
       invoice = await sendInvoice(db, accountId, invoice, userId)
       if (invoice.send_error) return NextResponse.json({ error: invoice.send_error, invoice }, { status: 400 })
     } else if (body.action === 'cancel') {
