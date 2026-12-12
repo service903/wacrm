@@ -1,11 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Loader2, MailCheck, Plus, ShieldCheck, X } from 'lucide-react';
+import { Copy, Loader2, Mail, MailCheck, MessageCircle, Plus, Send, ShieldCheck, X } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
@@ -14,6 +15,20 @@ interface AllowEntry {
   note: string | null;
   created_at: string;
   used_at: string | null;
+}
+
+/** The invite the operator sends to an approved email (WhatsApp, email or copied). */
+export function inviteMessage(origin: string, email: string): string {
+  const signup = `${origin}/signup?email=${encodeURIComponent(email)}`
+  return [
+    'Hi! You are invited to try Legalright CRM, the WhatsApp CRM for your business.',
+    '',
+    `1. Open this link: ${signup}`,
+    `2. Sign up with this email: ${email}`,
+    '3. Open the confirmation email we send you and tap the link.',
+    '',
+    `After that you can log in any time at ${origin}/login`,
+  ].join('\n')
 }
 
 /**
@@ -166,6 +181,46 @@ export function SignupControls() {
               <Badge variant={e.used_at ? 'secondary' : 'outline'} className="ml-auto shrink-0">
                 {e.used_at ? `Signed up ${new Date(e.used_at).toLocaleDateString()}` : 'Not signed up yet'}
               </Badge>
+              {!e.used_at && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-border px-2 text-xs font-medium text-foreground hover:bg-muted"
+                    aria-label={`Send the invite to ${e.email}`}
+                  >
+                    <Send className="size-3.5" />
+                    Send invite
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="min-w-52">
+                    <DropdownMenuItem
+                      onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(inviteMessage(window.location.origin, e.email))}`, '_blank', 'noopener')}
+                    >
+                      <MessageCircle className="size-4" />
+                      Send on WhatsApp
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => {
+                        const subject = encodeURIComponent('Your invitation to Legalright CRM')
+                        const body = encodeURIComponent(inviteMessage(window.location.origin, e.email))
+                        window.location.href = `mailto:${encodeURIComponent(e.email)}?subject=${subject}&body=${body}`
+                      }}
+                    >
+                      <Mail className="size-4" />
+                      Send by email
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() =>
+                        void navigator.clipboard
+                          .writeText(inviteMessage(window.location.origin, e.email))
+                          .then(() => toast.success('Invite copied. Paste it anywhere.'))
+                          .catch(() => toast.error('Could not copy.'))
+                      }
+                    >
+                      <Copy className="size-4" />
+                      Copy invite message
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
               <button
                 type="button"
                 onClick={() => void remove(e)}

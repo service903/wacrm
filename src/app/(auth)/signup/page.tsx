@@ -43,7 +43,8 @@ function SignupPageInner() {
   const t = useTranslations("SignupPage");
 
   const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
+  // An invite link can fill in the approved email: /signup?email=...
+  const [email, setEmail] = useState(() => (searchParams.get("email") ?? "").trim().slice(0, 254));
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
