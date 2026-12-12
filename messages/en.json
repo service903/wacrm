@@ -643,7 +643,8 @@
         "email": "Email",
         "company": "Company",
         "tags": "Tags",
-        "createdAt": "Created"
+        "createdAt": "Created",
+        "whatsapp": "WhatsApp"
       },
       "loading": "Loading contacts...",
       "noContactsMatch": "No contacts match your filters.",
@@ -670,7 +671,9 @@
       "selectContact": "Select {name}",
       "chatWith": "Chat with {name} on WhatsApp",
       "exportBtn": "Export",
-      "exportFailed": "Could not export contacts: {reason}"
+      "exportFailed": "Could not export contacts: {reason}",
+      "sameAsPhone": "Same as phone",
+      "samePhoneShort": "Same"
     },
     "form": {
       "addTitle": "Add Contact",

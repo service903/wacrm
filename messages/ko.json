@@ -643,7 +643,8 @@
         "email": "이메일",
         "company": "회사",
         "tags": "태그",
-        "createdAt": "생성일"
+        "createdAt": "생성일",
+        "whatsapp": "WhatsApp"
       },
       "loading": "연락처를 불러오는 중...",
       "noContactsMatch": "필터와 일치하는 연락처가 없습니다.",
@@ -670,7 +671,9 @@
       "selectContact": "{name} 선택",
       "chatWith": "WhatsApp으로 {name}님과 채팅",
       "exportBtn": "내보내기",
-      "exportFailed": "연락처를 내보낼 수 없습니다: {reason}"
+      "exportFailed": "연락처를 내보낼 수 없습니다: {reason}",
+      "sameAsPhone": "전화번호와 같음",
+      "samePhoneShort": "같음"
     },
     "form": {
       "addTitle": "연락처 추가",

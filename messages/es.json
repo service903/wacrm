@@ -643,7 +643,8 @@
         "email": "Correo",
         "company": "Empresa",
         "tags": "Etiquetas",
-        "createdAt": "Creado"
+        "createdAt": "Creado",
+        "whatsapp": "WhatsApp"
       },
       "loading": "Cargando contactos...",
       "noContactsMatch": "Ningún contacto coincide con tus filtros.",
@@ -670,7 +671,9 @@
       "selectContact": "Seleccionar {name}",
       "chatWith": "Chatear con {name} por WhatsApp",
       "exportBtn": "Exportar",
-      "exportFailed": "No se pudieron exportar los contactos: {reason}"
+      "exportFailed": "No se pudieron exportar los contactos: {reason}",
+      "sameAsPhone": "Igual que el teléfono",
+      "samePhoneShort": "Igual"
     },
     "form": {
       "addTitle": "Agregar contacto",
