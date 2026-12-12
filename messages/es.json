@@ -618,7 +618,8 @@
       "cancel": "Cancelar",
       "send": "Enviar",
       "sent": "Factura {number} enviada",
-      "error": "No se pudo enviar la factura."
+      "error": "No se pudo enviar la factura.",
+      "recent": "Aún no hay facturas vinculadas a este cliente. Últimas facturas:"
     }
   },
   "Contacts": {

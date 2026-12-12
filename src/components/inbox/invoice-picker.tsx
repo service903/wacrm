@@ -46,6 +46,8 @@ export function InvoicePicker({
   const t = useTranslations("Inbox.invoicePicker");
   const [q, setQ] = useState("");
   const [list, setList] = useState<InvoiceSummary[] | null>(null);
+  // No invoice for this customer: show the latest ones instead.
+  const [recent, setRecent] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
 
@@ -55,15 +57,37 @@ export function InvoicePicker({
     setList(null);
     let cancelled = false;
     const timer = setTimeout(() => {
-      const params = new URLSearchParams();
-      if (q.trim()) params.set("q", q.trim());
-      else params.set("conversation", conversationId);
-      fetch(`/api/invoices?${params}`, { cache: "no-store" })
-        .then((r) => r.json())
-        .then((d) => {
-          if (!cancelled) setList(((d.invoices ?? []) as InvoiceSummary[]).slice(0, 50));
-        })
-        .catch(() => !cancelled && setList([]));
+      const get = (params: URLSearchParams) =>
+        fetch(`/api/invoices?${params}`, { cache: "no-store" })
+          .then((r) => r.json())
+          .then((d) => ((d.invoices ?? []) as InvoiceSummary[]).slice(0, 50));
+      void (async () => {
+        try {
+          if (q.trim()) {
+            const found = await get(new URLSearchParams({ q: q.trim() }));
+            if (!cancelled) {
+              setRecent(false);
+              setList(found);
+            }
+            return;
+          }
+          const mine = await get(new URLSearchParams({ conversation: conversationId }));
+          if (mine.length > 0) {
+            if (!cancelled) {
+              setRecent(false);
+              setList(mine);
+            }
+            return;
+          }
+          const latest = await get(new URLSearchParams());
+          if (!cancelled) {
+            setRecent(latest.length > 0);
+            setList(latest);
+          }
+        } catch {
+          if (!cancelled) setList([]);
+        }
+      })();
     }, q ? 300 : 0);
     return () => {
       cancelled = true;
@@ -120,6 +144,7 @@ export function InvoicePicker({
           <p className="py-6 text-center text-sm text-muted-foreground">{q ? t("noMatch") : t("none")}</p>
         ) : (
           <div className="max-h-72 space-y-1.5 overflow-y-auto">
+            {recent && <p className="text-xs text-muted-foreground">{t("recent")}</p>}
             {list.map((inv) => (
               <button
                 key={inv.id}

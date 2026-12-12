@@ -39,7 +39,20 @@ export async function GET(request: Request) {
         .maybeSingle()
       if (!conv) return NextResponse.json({ invoices: [], outstanding: null })
       const c = conv as { id: string; contact_id: string | null }
-      chatFilter = c.contact_id ? `conversation_id.eq.${c.id},contact_id.eq.${c.contact_id}` : `conversation_id.eq.${c.id}`
+      const parts = [`conversation_id.eq.${c.id}`]
+      if (c.contact_id) {
+        parts.push(`contact_id.eq.${c.contact_id}`)
+        // Invoices typed in by number are not linked to the chat yet:
+        // match the last 10 digits of the contact's numbers, whatever
+        // spaces or + they were typed with.
+        const { data: contact } = await supabase.from('contacts').select('*').eq('id', c.contact_id).maybeSingle()
+        const row = (contact ?? {}) as { phone?: string | null; whatsapp_phone?: string | null }
+        for (const p of [row.phone, row.whatsapp_phone]) {
+          const d = (p ?? '').replace(/\D/g, '').slice(-10)
+          if (d.length === 10) parts.push(`customer_phone.ilike.*${d.split('').join('*')}`)
+        }
+      }
+      chatFilter = parts.join(',')
     }
 
     const today = indiaDate()

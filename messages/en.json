@@ -618,7 +618,8 @@
       "cancel": "Cancel",
       "send": "Send",
       "sent": "Invoice {number} sent",
-      "error": "Could not send the invoice."
+      "error": "Could not send the invoice.",
+      "recent": "No invoice is linked to this customer yet. Latest invoices:"
     }
   },
   "Contacts": {
