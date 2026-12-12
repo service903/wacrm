@@ -104,7 +104,7 @@ export async function engineSendInteractive(
     // are sent from the inbox.
     throw new Error('Sending a WhatsApp form from an automation is not supported yet.')
   }
-  if (payload.kind === 'payment' || payload.kind === 'call_permission') {
+  if (payload.kind === 'payment' || payload.kind === 'call_permission' || payload.kind === 'link_button') {
     // Payment requests and call permission requests are sent from the inbox.
     throw new Error('This message type can only be sent from the inbox.')
   }

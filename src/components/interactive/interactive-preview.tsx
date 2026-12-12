@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList, IndianRupee, List, Phone, Reply } from "lucide-react";
+import { ClipboardList, ExternalLink, IndianRupee, List, Phone, Reply } from "lucide-react";
 import { formatWhatsAppText } from "@/lib/inbox/formatted-text";
 import { formatRupees } from "@/lib/payments/whatsapp-pay";
 import { cn } from "@/lib/utils";
@@ -117,6 +117,15 @@ export function InteractivePreview({
         >
           <Phone className="h-3.5 w-3.5" />
           <span className="truncate">{labels?.allowCalls ?? "Allow calls"}</span>
+        </button>
+      ) : payload.kind === "link_button" ? (
+        <button
+          type="button"
+          disabled
+          className="flex w-full items-center justify-center gap-1.5 border-t border-border py-2 text-sm font-medium text-primary"
+        >
+          <ExternalLink className="h-3.5 w-3.5" />
+          <span className="truncate">{payload.button_text}</span>
         </button>
       ) : payload.kind === "flow" ? (
         <button

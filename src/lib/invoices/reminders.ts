@@ -411,6 +411,31 @@ export function reminderText(v: { name: string; number: string; amount: string; 
   return lines.join('\n\n')
 }
 
+export const PAY_BUTTON_TEXT = 'View and pay'
+
+/** True when WhatsApp refused because the 24 hour window is closed. */
+export function isWindowError(err: unknown): boolean {
+  const message = err instanceof Error ? err.message : String(err)
+  return /24|window|re-engage|131047/i.test(message)
+}
+
+/** A message whose "View and pay" button opens the invoice's pay page. */
+export async function sendPayButton(
+  db: SupabaseClient,
+  accountId: string,
+  conversationId: string,
+  body: string,
+  url: string,
+  senderId: string | null,
+) {
+  return sendMessageToConversation(db, accountId, {
+    conversationId,
+    messageType: 'interactive',
+    interactivePayload: { kind: 'link_button', body: body.slice(0, 1024), button_text: PAY_BUTTON_TEXT, url },
+    senderId,
+  })
+}
+
 async function businessName(db: SupabaseClient, accountId: string): Promise<string> {
   const { data: s } = await db.from('invoice_settings').select('trade_name, legal_name').eq('account_id', accountId).maybeSingle()
   const fromInvoice = (s as { trade_name?: string | null; legal_name?: string | null } | null)
@@ -513,6 +538,17 @@ export async function sendInvoiceReminder(
     }
 
     if (!opts.allowText) return 'No WhatsApp template is chosen in Settings > Invoices > Payment reminders.'
+    // Open chat: the pay page sits behind a "View and pay" button
+    // instead of a long link. A plain message with the link is the
+    // fallback if WhatsApp refuses the button.
+    if (link) {
+      try {
+        await sendPayButton(db, inv.account_id, conversationId, reminderText({ ...values, link: null }), link, opts.senderId ?? null)
+        return null
+      } catch (err) {
+        if (isWindowError(err)) throw err
+      }
+    }
     await sendMessageToConversation(db, inv.account_id, {
       conversationId,
       messageType: 'text',

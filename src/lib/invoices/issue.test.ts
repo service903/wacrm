@@ -69,3 +69,12 @@ describe('parseSettings', () => {
     })
   })
 })
+
+describe('pay button text', () => {
+  it('names the amount and invoice without a link', async () => {
+    const { payButtonText } = await import('./issue')
+    const text = payButtonText({ number: 'INV/26-27/0006', total: 300000, doc_type: 'tax_invoice' })
+    expect(text).toBe('₹3,000.00 is due for invoice INV/26-27/0006. Tap below to see it and pay by UPI.')
+    expect(text).not.toContain('http')
+  })
+})

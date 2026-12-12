@@ -28,6 +28,7 @@ import {
   sendInteractiveButtons,
   sendInteractiveList,
   sendInteractiveFlow,
+  sendInteractiveLinkButton,
   type MediaKind,
 } from '@/lib/whatsapp/meta-api';
 import {
@@ -393,6 +394,20 @@ export async function sendMessageToConversation(
           accessToken,
           to: phone,
           bodyText: p.body,
+          contextMessageId,
+        });
+        return result.messageId;
+      }
+      if (p.kind === 'link_button') {
+        const result = await sendInteractiveLinkButton({
+          phoneNumberId: config.phone_number_id,
+          accessToken,
+          to: phone,
+          bodyText: p.body,
+          headerText: p.header || undefined,
+          footerText: p.footer || undefined,
+          buttonText: p.button_text,
+          url: p.url,
           contextMessageId,
         });
         return result.messageId;

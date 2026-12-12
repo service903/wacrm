@@ -28,7 +28,7 @@ import {
   type InvoiceLineInput,
 } from '@/lib/invoices/gst'
 import { renderInvoicePdf, type InvoicePdfInput, type SellerSnapshot } from '@/lib/invoices/pdf'
-import { dueDateFor, ensurePayToken, payPageUrl } from '@/lib/invoices/reminders'
+import { dueDateFor, ensurePayToken, payPageUrl, sendPayButton } from '@/lib/invoices/reminders'
 import type { PaymentItem } from '@/lib/payments/whatsapp-pay'
 import { PRIVATE_FILES_BUCKET, privateFileUrl } from '@/lib/storage/private-files'
 import { normalizeStorePhone } from '@/lib/stores/orders'
@@ -383,6 +383,12 @@ export function invoiceCaption(inv: Pick<InvoiceRow, 'number' | 'total' | 'doc_t
   return `${kind} ${inv.number} for ₹${formatAmount(inv.total)}.\n\nView and pay by UPI: ${payLink}\n\nThank you!`
 }
 
+/** Text above the "View and pay" button sent after an unpaid invoice. */
+export function payButtonText(inv: Pick<InvoiceRow, 'number' | 'total' | 'doc_type'>): string {
+  const kind = inv.doc_type === 'bill_of_supply' ? 'bill' : 'invoice'
+  return `₹${formatAmount(inv.total)} is due for ${kind} ${inv.number}. Tap below to see it and pay by UPI.`
+}
+
 /**
  * Sends the PDF in the invoice's chat. Never throws: the outcome is kept
  * on the invoice (sent_at or send_error), because WhatsApp refuses free
@@ -441,11 +447,26 @@ export async function sendInvoice(
       messageType: 'document',
       mediaUrl: signed.signedUrl,
       filename: `${inv.number.replace(/\//g, '-')}.pdf`,
-      contentText: invoiceCaption(inv, payLink),
+      contentText: invoiceCaption(inv),
       senderId,
     })
     // The chat keeps the members only link, not the expiring one.
     await db.from('messages').update({ media_url: privateFileUrl(path) }).eq('id', sent.messageId)
+    // Unpaid: a "View and pay" button follows the PDF (a document can't
+    // carry buttons). A plain message with the link if WhatsApp refuses.
+    if (payLink) {
+      const body = payButtonText(inv)
+      try {
+        await sendPayButton(db, accountId, inv.conversation_id!, body, payLink, senderId)
+      } catch {
+        await sendMessageToConversation(db, accountId, {
+          conversationId: inv.conversation_id!,
+          messageType: 'text',
+          contentText: invoiceCaption(inv, payLink),
+          senderId,
+        }).catch((err) => console.warn('[invoices] pay link not sent:', err instanceof Error ? err.message : err))
+      }
+    }
     await db.from('invoices').update({ sent_at: now, send_error: null, updated_at: now }).eq('id', inv.id)
     return { ...inv, sent_at: now, send_error: null }
   } catch (err) {

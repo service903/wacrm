@@ -115,7 +115,25 @@ export interface InteractiveCallPermissionPayload {
   footer?: undefined
 }
 
+/**
+ * A message with one button that opens a web page (Meta's `cta_url`):
+ * the link stays hidden behind the label, e.g. "Pay now".
+ */
+export interface InteractiveLinkButtonPayload {
+  kind: 'link_button'
+  body: string
+  header?: string
+  footer?: string
+  /** Button label (≤ 20 chars). */
+  button_text: string
+  /** https page the button opens. */
+  url: string
+}
+
+export const LINK_BUTTON_TEXT_MAX = 20
+
 export type InteractiveMessagePayload =
+  | InteractiveLinkButtonPayload
   | InteractiveButtonsPayload
   | InteractiveListPayload
   | InteractiveFlowPayload
@@ -187,6 +205,18 @@ export function validateInteractivePayload(
   }
 
   if (p.kind === 'call_permission') {
+    return ok()
+  }
+
+  if (p.kind === 'link_button') {
+    const l = p as InteractiveLinkButtonPayload
+    if (typeof l.button_text !== 'string' || l.button_text.trim() === '') return fail('The button needs a label.')
+    if (l.button_text.length > LINK_BUTTON_TEXT_MAX) {
+      return fail(`Button label exceeds the ${LINK_BUTTON_TEXT_MAX}-character limit.`)
+    }
+    if (typeof l.url !== 'string' || !/^https:\/\/\S+$/i.test(l.url) || l.url.length > 2000) {
+      return fail('The button link must start with https://')
+    }
     return ok()
   }
 
@@ -327,6 +357,7 @@ export function interactivePayloadPreviewText(
   const body = payload.body?.trim()
   if (body) return body
   if (payload.kind === 'flow') return '[form]'
+  if (payload.kind === 'link_button') return '[link]'
   if (payload.kind === 'payment') return '[payment request]'
   if (payload.kind === 'call_permission') return '[call permission request]'
   return payload.kind === 'buttons' ? '[buttons]' : '[list]'
