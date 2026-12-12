@@ -683,10 +683,10 @@
       "nameLabel": "Nome",
       "namePlaceholder": "Maria Silva",
       "phoneLabel": "Número de telefone",
-      "phonePlaceholder": "+1234567890",
+      "phonePlaceholder": "ex. +91 98765 43210",
       "phoneHint": "Inclua o código do país, ex.: +55 para o Brasil",
       "emailLabel": "E-mail",
-      "emailPlaceholder": "maria@example.com",
+      "emailPlaceholder": "ex. maria@example.com",
       "companyLabel": "Empresa",
       "companyPlaceholder": "Acme Ltda.",
       "tagsLabel": "Tags",
@@ -711,7 +711,7 @@
       "notAuthenticated": "Não autenticado",
       "notLinkedToAccount": "Seu perfil não está vinculado a uma conta.",
       "whatsappLabel": "Número do WhatsApp (se diferente)",
-      "whatsappPlaceholder": "+91 98765 43210",
+      "whatsappPlaceholder": "ex. +91 98765 43210",
       "whatsappHint": "Deixe vazio se o WhatsApp estiver no telefone acima. Se preenchido, todas as mensagens de WhatsApp vão para este número.",
       "whatsappNeedsCountryCode": "Adicione o código do país ao número do WhatsApp, ex. +91."
     },
@@ -783,7 +783,8 @@
       "emailBtn": "E-mail",
       "whatsappNumber": "Número do WhatsApp",
       "whatsappIfDifferent": "Número do WhatsApp (se diferente)",
-      "toastWhatsappNeedsCountryCode": "Adicione o código do país ao número do WhatsApp, ex. +91."
+      "toastWhatsappNeedsCountryCode": "Adicione o código do país ao número do WhatsApp, ex. +91.",
+      "whatsappPlaceholder": "ex. +91 98765 43210"
     },
     "importModal": {
       "title": "Importar contatos",

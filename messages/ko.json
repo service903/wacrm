@@ -683,10 +683,10 @@
       "nameLabel": "이름",
       "namePlaceholder": "홍길동",
       "phoneLabel": "전화번호",
-      "phonePlaceholder": "+1234567890",
+      "phonePlaceholder": "예: +91 98765 43210",
       "phoneHint": "국가 코드를 포함하세요. 예: 미국은 +1",
       "emailLabel": "이메일",
-      "emailPlaceholder": "jane@example.com",
+      "emailPlaceholder": "예: jane@example.com",
       "companyLabel": "회사",
       "companyPlaceholder": "Acme Corp",
       "tagsLabel": "태그",
@@ -711,7 +711,7 @@
       "notAuthenticated": "인증되지 않았습니다",
       "notLinkedToAccount": "프로필이 계정에 연결되어 있지 않습니다.",
       "whatsappLabel": "WhatsApp 번호 (다른 경우)",
-      "whatsappPlaceholder": "+91 98765 43210",
+      "whatsappPlaceholder": "예: +91 98765 43210",
       "whatsappHint": "WhatsApp이 위 전화번호에 있다면 비워 두세요. 입력하면 모든 WhatsApp 메시지가 이 번호로 갑니다.",
       "whatsappNeedsCountryCode": "WhatsApp 번호에 국가 코드를 붙이세요. 예: +91."
     },
@@ -783,7 +783,8 @@
       "emailBtn": "이메일",
       "whatsappNumber": "WhatsApp 번호",
       "whatsappIfDifferent": "WhatsApp 번호 (다른 경우)",
-      "toastWhatsappNeedsCountryCode": "WhatsApp 번호에 국가 코드를 붙이세요. 예: +91."
+      "toastWhatsappNeedsCountryCode": "WhatsApp 번호에 국가 코드를 붙이세요. 예: +91.",
+      "whatsappPlaceholder": "예: +91 98765 43210"
     },
     "importModal": {
       "title": "연락처 가져오기",

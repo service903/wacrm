@@ -683,10 +683,10 @@
       "nameLabel": "Name",
       "namePlaceholder": "Jane Doe",
       "phoneLabel": "Phone Number",
-      "phonePlaceholder": "+1234567890",
+      "phonePlaceholder": "e.g. +91 98765 43210",
       "phoneHint": "Include country code, e.g. +1 for US",
       "emailLabel": "Email",
-      "emailPlaceholder": "jane@example.com",
+      "emailPlaceholder": "e.g. jane@example.com",
       "companyLabel": "Company",
       "companyPlaceholder": "Acme Corp",
       "tagsLabel": "Tags",
@@ -711,7 +711,7 @@
       "notAuthenticated": "Not authenticated",
       "notLinkedToAccount": "Your profile is not linked to an account.",
       "whatsappLabel": "WhatsApp number (if different)",
-      "whatsappPlaceholder": "+91 98765 43210",
+      "whatsappPlaceholder": "e.g. +91 98765 43210",
       "whatsappHint": "Leave empty if WhatsApp is on the phone number above. When filled, all WhatsApp messages go to this number.",
       "whatsappNeedsCountryCode": "Add the country code to the WhatsApp number, e.g. +91."
     },
@@ -783,7 +783,8 @@
       "emailBtn": "Email",
       "whatsappNumber": "WhatsApp number",
       "whatsappIfDifferent": "WhatsApp number (if different)",
-      "toastWhatsappNeedsCountryCode": "Add the country code to the WhatsApp number, e.g. +91."
+      "toastWhatsappNeedsCountryCode": "Add the country code to the WhatsApp number, e.g. +91.",
+      "whatsappPlaceholder": "e.g. +91 98765 43210"
     },
     "importModal": {
       "title": "Import Contacts",

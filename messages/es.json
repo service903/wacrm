@@ -683,10 +683,10 @@
       "nameLabel": "Nombre",
       "namePlaceholder": "María Pérez",
       "phoneLabel": "Número de teléfono",
-      "phonePlaceholder": "+1234567890",
+      "phonePlaceholder": "p. ej. +91 98765 43210",
       "phoneHint": "Incluye el código de país, p. ej. +52 para México",
       "emailLabel": "Correo electrónico",
-      "emailPlaceholder": "maria@example.com",
+      "emailPlaceholder": "p. ej. maria@example.com",
       "companyLabel": "Empresa",
       "companyPlaceholder": "Acme S.A.",
       "tagsLabel": "Etiquetas",
@@ -711,7 +711,7 @@
       "notAuthenticated": "No autenticado",
       "notLinkedToAccount": "Tu perfil no está vinculado a una cuenta.",
       "whatsappLabel": "Número de WhatsApp (si es distinto)",
-      "whatsappPlaceholder": "+91 98765 43210",
+      "whatsappPlaceholder": "p. ej. +91 98765 43210",
       "whatsappHint": "Déjalo vacío si WhatsApp está en el teléfono de arriba. Si lo rellenas, todos los mensajes de WhatsApp irán a este número.",
       "whatsappNeedsCountryCode": "Añade el código de país al número de WhatsApp, p. ej. +91."
     },
@@ -783,7 +783,8 @@
       "emailBtn": "Correo",
       "whatsappNumber": "Número de WhatsApp",
       "whatsappIfDifferent": "Número de WhatsApp (si es distinto)",
-      "toastWhatsappNeedsCountryCode": "Añade el código de país al número de WhatsApp, p. ej. +91."
+      "toastWhatsappNeedsCountryCode": "Añade el código de país al número de WhatsApp, p. ej. +91.",
+      "whatsappPlaceholder": "p. ej. +91 98765 43210"
     },
     "importModal": {
       "title": "Importar contactos",

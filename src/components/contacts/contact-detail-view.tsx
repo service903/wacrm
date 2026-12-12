@@ -578,7 +578,7 @@ export function ContactDetailView({
                     <Input
                       value={editWa}
                       onChange={(e) => setEditWa(e.target.value)}
-                      placeholder="+91 98765 43210"
+                      placeholder={t('whatsappPlaceholder')}
                       className="bg-muted border-border text-foreground h-8 text-sm"
                     />
                   </div>
