@@ -9,26 +9,14 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { EmailDialog } from '@/components/email/email-dialog';
+import { inviteMessage } from '@/lib/platform/invite';
 
 interface AllowEntry {
   email: string;
   note: string | null;
   created_at: string;
   used_at: string | null;
-}
-
-/** The invite the operator sends to an approved email (WhatsApp, email or copied). */
-export function inviteMessage(origin: string, email: string): string {
-  const signup = `${origin}/signup?email=${encodeURIComponent(email)}`
-  return [
-    'Hi! You are invited to try Legalright CRM, the WhatsApp CRM for your business.',
-    '',
-    `1. Open this link: ${signup}`,
-    `2. Sign up with this email: ${email}`,
-    '3. Open the confirmation email we send you and tap the link.',
-    '',
-    `After that you can log in any time at ${origin}/login`,
-  ].join('\n')
 }
 
 /**
@@ -43,6 +31,7 @@ export function SignupControls() {
   const [trialDays, setTrialDays] = useState('');
   const [savedTrial, setSavedTrial] = useState('');
   const [email, setEmail] = useState('');
+  const [inviteEmail, setInviteEmail] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -198,11 +187,7 @@ export function SignupControls() {
                       Send on WhatsApp
                     </DropdownMenuItem>
                     <DropdownMenuItem
-                      onClick={() => {
-                        const subject = encodeURIComponent('Your invitation to Legalright CRM')
-                        const body = encodeURIComponent(inviteMessage(window.location.origin, e.email))
-                        window.location.href = `mailto:${encodeURIComponent(e.email)}?subject=${subject}&body=${body}`
-                      }}
+                      onClick={() => setInviteEmail(e.email)}
                     >
                       <Mail className="size-4" />
                       Send by email
@@ -257,6 +242,12 @@ export function SignupControls() {
           accounts aren&apos;t changed; set their date below.
         </p>
       </div>
+
+      <EmailDialog
+        open={inviteEmail !== null}
+        onOpenChange={(open) => !open && setInviteEmail(null)}
+        target={inviteEmail ? { inviteEmail } : null}
+      />
     </section>
   );
 }

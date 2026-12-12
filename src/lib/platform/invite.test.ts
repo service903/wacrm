@@ -1,8 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
-
-import { inviteMessage } from './signup-controls'
+import { inviteMessage } from './invite'
 
 describe('invite message', () => {
   it('links to sign-up with the approved email filled in', () => {

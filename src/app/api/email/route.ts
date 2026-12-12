@@ -1,6 +1,7 @@
 // ============================================================
 // /api/email (migrations 077, 078)
 //   GET  ?contact_id= | ?invoice_id= | ?quotation_id=     (any member)
+//        ?invite_email=  platform operators: the sign-up invite draft
 //        what the quick email dialog needs: whether email is set up,
 //        the contact's address, a draft subject/body for a document,
 //        the mailbox signature and the contact's recent conversations.
@@ -17,6 +18,8 @@ import { getOrCreateMailbox, sendThreadEmail } from '@/lib/email/store'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { INVOICE_COLUMNS, type InvoiceRow } from '@/lib/invoices/issue'
 import { QUOTE_COLUMNS, type QuotationRow } from '@/lib/quotations/quotes'
+import { NotPlatformAdminError, requirePlatformAdmin } from '@/lib/auth/platform'
+import { INVITE_SUBJECT, inviteMessage } from '@/lib/platform/invite'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 
 export const maxDuration = 60
@@ -67,6 +70,26 @@ export async function GET(request: Request) {
     const { accountId } = await getCurrentAccount()
     const url = new URL(request.url)
     const db = supabaseAdmin()
+    const inviteEmail = url.searchParams.get('invite_email')
+    if (inviteEmail) {
+      // Only platform operators invite new companies.
+      try {
+        await requirePlatformAdmin()
+      } catch (err) {
+        if (err instanceof NotPlatformAdminError) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+        throw err
+      }
+      const to = inviteEmail.trim().toLowerCase().slice(0, 254)
+      const mailbox = emailConfigured() ? await getOrCreateMailbox(db, accountId) : null
+      return NextResponse.json({
+        configured: emailConfigured(),
+        to,
+        draft: { subject: INVITE_SUBJECT, body: inviteMessage(url.origin, to) },
+        attachment: null,
+        signature: mailbox?.signature ?? '',
+        history: [],
+      })
+    }
     const doc = await loadDoc(db, accountId, uuidOrNull(url.searchParams.get('invoice_id')), uuidOrNull(url.searchParams.get('quotation_id')))
     const contactId = uuidOrNull(url.searchParams.get('contact_id')) ?? doc?.row.contact_id ?? null
 

@@ -25,7 +25,9 @@ import { RichEmailEditor, textToEditorHtml } from "./rich-email-editor";
 export type EmailTarget =
   | { contactId: string }
   | { invoiceId: string }
-  | { quotationId: string };
+  | { quotationId: string }
+  /** Platform operators: the sign-up invite for an approved email. */
+  | { inviteEmail: string };
 
 /** One of the contact's email conversations. */
 interface HistoryItem {
@@ -48,12 +50,14 @@ interface Prefill {
 function targetQuery(target: EmailTarget): string {
   if ("invoiceId" in target) return `invoice_id=${encodeURIComponent(target.invoiceId)}`;
   if ("quotationId" in target) return `quotation_id=${encodeURIComponent(target.quotationId)}`;
+  if ("inviteEmail" in target) return `invite_email=${encodeURIComponent(target.inviteEmail)}`;
   return `contact_id=${encodeURIComponent(target.contactId)}`;
 }
 
 function targetBody(target: EmailTarget): Record<string, string> {
   if ("invoiceId" in target) return { invoice_id: target.invoiceId };
   if ("quotationId" in target) return { quotation_id: target.quotationId };
+  if ("inviteEmail" in target) return { invite_email: target.inviteEmail };
   return { contact_id: target.contactId };
 }
 
