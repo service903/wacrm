@@ -511,7 +511,8 @@
       "callPermissionSent": "Call permission request sent. You can call once the customer allows it.",
       "callPermissionError": "Could not send the call permission request.",
       "sendFromCatalog": "Send from catalog",
-      "createQuotation": "Create quotation"
+      "createQuotation": "Create quotation",
+      "sendInvoice": "Enviar factura"
     },
     "bubble": {
       "photo": "Foto",
@@ -605,6 +606,19 @@
       "resumed": "IA reanudada.",
       "updateError": "No se pudo actualizar el asistente de IA.",
       "networkError": "No se pudo conectar con el servidor."
+    },
+    "invoicePicker": {
+      "title": "Enviar una factura",
+      "description": "Elige una factura para enviar en este chat. Se muestran las de este cliente; busca para encontrar otra.",
+      "search": "Buscar por número, nombre o teléfono",
+      "none": "Este cliente aún no tiene facturas. Busca para encontrar una.",
+      "noMatch": "Ninguna factura coincide.",
+      "paid": "Pagada",
+      "unpaid": "Pendiente",
+      "cancel": "Cancelar",
+      "send": "Enviar",
+      "sent": "Factura {number} enviada",
+      "error": "No se pudo enviar la factura."
     }
   },
   "Contacts": {

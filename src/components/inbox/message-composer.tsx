@@ -64,6 +64,7 @@ import { QuickReplyPicker } from "./quick-reply-picker";
 import { FormPicker } from "./form-picker";
 import { PaymentRequestDialog } from "./payment-request-dialog";
 import { NewInvoiceDialog } from "@/components/invoices/new-invoice-dialog";
+import { InvoicePicker } from "@/components/inbox/invoice-picker";
 
 import { CatalogPicker } from "./catalog-picker";
 
@@ -184,6 +185,7 @@ export function MessageComposer({
   const [formPickerOpen, setFormPickerOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [invoiceOpen, setInvoiceOpen] = useState(false);
+  const [invoicePickOpen, setInvoicePickOpen] = useState(false);
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [catalogOpen, setCatalogOpen] = useState(false);
 
@@ -783,6 +785,10 @@ export function MessageComposer({
                     <ReceiptText className="mr-2 h-4 w-4" />
                     {t("createInvoice")}
                   </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setInvoicePickOpen(true)}>
+                    <Send className="mr-2 h-4 w-4" />
+                    {t("sendInvoice")}
+                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => void askCallPermission()}>
                     <PhoneCall className="mr-2 h-4 w-4" />
                     {t("askCallPermission")}
@@ -910,6 +916,9 @@ export function MessageComposer({
         customerName={customerName}
         customerPhone={customerPhone}
       />
+
+      {/* Send an invoice already made. */}
+      <InvoicePicker open={invoicePickOpen} onOpenChange={setInvoicePickOpen} conversationId={conversationId} />
 
       {/* Quotation with Accept / Ask a question buttons, sent in this chat. */}
       <NewInvoiceDialog

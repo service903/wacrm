@@ -27,6 +27,20 @@ export async function GET(request: Request) {
     const from = url.searchParams.get('from') ?? ''
     const to = url.searchParams.get('to') ?? ''
     const csv = url.searchParams.get('format') === 'csv'
+    // From a chat's "Send invoice": that customer's invoices only.
+    const conversation = url.searchParams.get('conversation') ?? ''
+    let chatFilter: string | null = null
+    if (/^[0-9a-f-]{36}$/i.test(conversation) && !q) {
+      const { data: conv } = await supabase
+        .from('conversations')
+        .select('id, contact_id')
+        .eq('id', conversation)
+        .eq('account_id', accountId)
+        .maybeSingle()
+      if (!conv) return NextResponse.json({ invoices: [], outstanding: null })
+      const c = conv as { id: string; contact_id: string | null }
+      chatFilter = c.contact_id ? `conversation_id.eq.${c.id},contact_id.eq.${c.contact_id}` : `conversation_id.eq.${c.id}`
+    }
 
     const today = indiaDate()
     const build = (columns: string, withDue: boolean) => {
@@ -44,6 +58,7 @@ export async function GET(request: Request) {
         query = query.eq('status', 'unpaid')
         if (withDue) query = query.lt('due_date', today)
       }
+      if (chatFilter) query = query.or(chatFilter)
       if (DATE_RE.test(from)) query = query.gte('invoice_date', from)
       if (DATE_RE.test(to)) query = query.lte('invoice_date', to)
       if (q) {

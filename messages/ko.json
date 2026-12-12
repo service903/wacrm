@@ -511,7 +511,8 @@
       "callPermissionSent": "Call permission request sent. You can call once the customer allows it.",
       "callPermissionError": "Could not send the call permission request.",
       "sendFromCatalog": "Send from catalog",
-      "createQuotation": "Create quotation"
+      "createQuotation": "Create quotation",
+      "sendInvoice": "인보이스 보내기"
     },
     "bubble": {
       "photo": "사진",
@@ -605,6 +606,19 @@
       "resumed": "AI가 재개되었습니다.",
       "updateError": "AI 어시스턴트를 업데이트하지 못했습니다.",
       "networkError": "서버에 연결할 수 없습니다."
+    },
+    "invoicePicker": {
+      "title": "인보이스 보내기",
+      "description": "이 채팅에서 보낼 인보이스를 고르세요. 이 고객의 인보이스가 표시되며, 검색으로 다른 것도 찾을 수 있습니다.",
+      "search": "번호, 이름 또는 전화번호로 검색",
+      "none": "이 고객의 인보이스가 아직 없습니다. 검색해서 찾으세요.",
+      "noMatch": "일치하는 인보이스가 없습니다.",
+      "paid": "결제됨",
+      "unpaid": "미결제",
+      "cancel": "취소",
+      "send": "보내기",
+      "sent": "인보이스 {number} 전송됨",
+      "error": "인보이스를 보내지 못했습니다."
     }
   },
   "Contacts": {

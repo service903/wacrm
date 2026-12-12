@@ -73,6 +73,25 @@ export async function PATCH(request: Request, { params }: Ctx) {
       if (invoice.status === 'cancelled') {
         return NextResponse.json({ error: 'A cancelled invoice is not sent.' }, { status: 400 })
       }
+      // Sent from a chat's "Send invoice": that chat becomes the invoice's.
+      const target = typeof body.conversationId === 'string' ? body.conversationId : ''
+      if (target && UUID_RE.test(target) && target !== invoice.conversation_id) {
+        const { data: conv } = await db
+          .from('conversations')
+          .select('id, contact_id')
+          .eq('id', target)
+          .eq('account_id', accountId)
+          .maybeSingle()
+        if (!conv) return NextResponse.json({ error: 'Chat not found.' }, { status: 404 })
+        const c = conv as { id: string; contact_id: string | null }
+        const { data: moved } = await db
+          .from('invoices')
+          .update({ conversation_id: c.id, contact_id: c.contact_id ?? invoice.contact_id, updated_at: now })
+          .eq('id', invoice.id)
+          .select(INVOICE_COLUMNS)
+          .single()
+        if (moved) invoice = moved as InvoiceRow
+      }
       invoice = await sendInvoice(db, accountId, invoice, userId)
       if (invoice.send_error) return NextResponse.json({ error: invoice.send_error, invoice }, { status: 400 })
     } else if (body.action === 'cancel') {
