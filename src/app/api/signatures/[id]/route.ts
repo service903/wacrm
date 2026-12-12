@@ -9,7 +9,7 @@ import { NextResponse } from 'next/server'
 import { getCurrentAccount, toErrorResponse } from '@/lib/auth/account'
 import { sendSignatureRequest } from '@/lib/esign/esign'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
-import { PRIVATE_FILES_BUCKET } from '@/lib/storage/private-files'
+import { serveStoredFile } from '@/lib/storage/serve-file'
 
 type Ctx = { params: Promise<{ id: string }> }
 
@@ -27,11 +27,7 @@ export async function GET(request: Request, { params }: Ctx) {
     if (!req) return NextResponse.json({ error: 'Not found' }, { status: 404 })
     const signed = new URL(request.url).searchParams.get('copy') !== 'original' && req.signed_path
     const path = signed ? req.signed_path! : req.source_path
-    const { data: link, error } = await supabaseAdmin()
-      .storage.from(PRIVATE_FILES_BUCKET)
-      .createSignedUrl(path, 300, { download: `${req.title.replace(/[^\p{L}\p{N} _-]+/gu, '-')}${signed ? ' (signed)' : ''}.pdf` })
-    if (error || !link?.signedUrl) return NextResponse.json({ error: 'Could not open the PDF.' }, { status: 500 })
-    return NextResponse.redirect(link.signedUrl)
+    return serveStoredFile(request, path, { filename: `${req.title.replace(/[^\p{L}\p{N} _-]+/gu, '-')}${signed ? ' (signed)' : ''}.pdf` })
   } catch (err) {
     return toErrorResponse(err)
   }

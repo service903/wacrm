@@ -1,19 +1,14 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { supabaseServiceRole } from '@/lib/supabase/admin'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
-import {
-  PRIVATE_FILES_BUCKET,
-  SIGNED_URL_SECONDS,
-  objectPathFromSegments,
-  pathBelongsToAccount,
-} from '@/lib/storage/private-files'
+import { objectPathFromSegments, pathBelongsToAccount } from '@/lib/storage/private-files'
+import { serveStoredFile } from '@/lib/storage/serve-file'
 
 /**
  * Opens a private customer file (migration 068).
  *
- * Signed in to the business that owns the file: redirect to a signed
- * storage link that expires in a few minutes. Not signed in: a browser
+ * Signed in to the business that owns the file: the file is streamed
+ * from the CRM's own address (no storage link is shown). Not signed in: a browser
  * is sent to the login page and comes back here afterwards. Anyone
  * else gets a plain "not found", so the route never confirms that a
  * file exists in another business.
@@ -61,10 +56,5 @@ export async function GET(
   if (!accountId || !pathBelongsToAccount(objectPath, accountId)) return notFound()
 
   const download = new URL(request.url).searchParams.has('download')
-  const { data, error } = await supabaseServiceRole()
-    .storage.from(PRIVATE_FILES_BUCKET)
-    .createSignedUrl(objectPath, SIGNED_URL_SECONDS, download ? { download: true } : undefined)
-  if (error || !data?.signedUrl) return notFound()
-
-  return NextResponse.redirect(data.signedUrl, { status: 302, headers: NO_STORE })
+  return serveStoredFile(request, objectPath, { download })
 }

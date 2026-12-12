@@ -9,12 +9,13 @@
 
 import { NextResponse } from 'next/server'
 
+import { serveStoredFile } from '@/lib/storage/serve-file'
+
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { ensurePdf, INVOICE_COLUMNS, type InvoiceRow } from '@/lib/invoices/issue'
 import { loadPayInvoice } from '@/lib/invoices/pay-page'
 import { notifyPaidClaim, parsePaidClaim } from '@/lib/invoices/reminders'
 import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rate-limit'
-import { PRIVATE_FILES_BUCKET } from '@/lib/storage/private-files'
 
 export const dynamic = 'force-dynamic'
 
@@ -33,11 +34,7 @@ export async function GET(request: Request, { params }: Ctx) {
     const { data } = await db.from('invoices').select(INVOICE_COLUMNS).eq('id', found.id).single()
     const inv = await ensurePdf(db, found.account_id, data as InvoiceRow)
     const name = `${inv.number.replace(/\//g, '-')}.pdf`
-    const { data: signed, error } = await db.storage
-      .from(PRIVATE_FILES_BUCKET)
-      .createSignedUrl(inv.pdf_path!, 600, { download: name })
-    if (error || !signed?.signedUrl) throw new Error(error?.message ?? 'no link')
-    return NextResponse.redirect(signed.signedUrl, { headers: NO_STORE })
+    return await serveStoredFile(request, inv.pdf_path!, { filename: name, headers: NO_STORE })
   } catch (err) {
     console.error('[pay] PDF failed:', err)
     return NextResponse.json({ error: 'The invoice PDF could not be opened. Please try again.' }, { status: 500, headers: NO_STORE })

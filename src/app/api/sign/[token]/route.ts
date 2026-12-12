@@ -12,7 +12,7 @@ import { NextResponse } from 'next/server'
 import { cleanSignerName, declineRequest, loadSignRequest, parseSignaturePng, signRequest } from '@/lib/esign/esign'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rate-limit'
-import { PRIVATE_FILES_BUCKET } from '@/lib/storage/private-files'
+import { serveStoredFile } from '@/lib/storage/serve-file'
 
 export const dynamic = 'force-dynamic'
 
@@ -30,11 +30,7 @@ export async function GET(request: Request, { params }: Ctx) {
   const wantSigned = new URL(request.url).searchParams.get('copy') === 'signed'
   const path = wantSigned && req.signed_path ? req.signed_path : req.source_path
   const name = `${req.title.replace(/[^\p{L}\p{N} _-]+/gu, '-')}${wantSigned && req.signed_path ? ' (signed)' : ''}.pdf`
-  const { data, error } = await db.storage.from(PRIVATE_FILES_BUCKET).createSignedUrl(path, 600, { download: name })
-  if (error || !data?.signedUrl) {
-    return NextResponse.json({ error: 'The document could not be opened. Please try again.' }, { status: 500, headers: NO_STORE })
-  }
-  return NextResponse.redirect(data.signedUrl, { headers: NO_STORE })
+  return serveStoredFile(request, path, { filename: name, headers: NO_STORE })
 }
 
 export async function POST(request: Request, { params }: Ctx) {
