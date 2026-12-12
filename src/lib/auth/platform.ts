@@ -17,21 +17,8 @@ export class NotPlatformAdminError extends Error {
   }
 }
 
-export function platformAdminEmails(raw = process.env.PLATFORM_ADMIN_EMAILS): string[] {
-  return (raw ?? '')
-    .split(',')
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
-}
-
-export function isPlatformAdminEmail(
-  email: string | null | undefined,
-  confirmed: boolean,
-  allow: string[] = platformAdminEmails(),
-): boolean {
-  if (!email || !confirmed) return false;
-  return allow.includes(email.trim().toLowerCase());
-}
+export { platformAdminEmails, isPlatformAdminEmail } from './platform-emails';
+import { isPlatformAdminEmail } from './platform-emails';
 
 export async function requirePlatformAdmin(): Promise<{ userId: string; email: string }> {
   const supabase = await createClient();

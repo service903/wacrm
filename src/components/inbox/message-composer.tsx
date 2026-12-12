@@ -65,6 +65,7 @@ import { FormPicker } from "./form-picker";
 import { PaymentRequestDialog } from "./payment-request-dialog";
 import { NewInvoiceDialog } from "@/components/invoices/new-invoice-dialog";
 import { InvoicePicker } from "@/components/inbox/invoice-picker";
+import { useFeature } from "@/hooks/use-features";
 
 import { CatalogPicker } from "./catalog-picker";
 
@@ -186,6 +187,7 @@ export function MessageComposer({
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [invoiceOpen, setInvoiceOpen] = useState(false);
   const [invoicePickOpen, setInvoicePickOpen] = useState(false);
+  const hasFeature = useFeature();
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [catalogOpen, setCatalogOpen] = useState(false);
 
@@ -765,30 +767,42 @@ export function MessageComposer({
                     <MessageSquareDashed className="mr-2 h-4 w-4" />
                     {t("interactiveMessage")}
                   </DropdownMenuItem>
+                  {hasFeature("flows") && (
                   <DropdownMenuItem onClick={() => setFormPickerOpen(true)}>
                     <ClipboardList className="mr-2 h-4 w-4" />
                     {t("sendForm")}
                   </DropdownMenuItem>
+                  )}
+                  {hasFeature("catalog") && (
                   <DropdownMenuItem onClick={() => setCatalogOpen(true)}>
                     <Package className="mr-2 h-4 w-4" />
                     {t("sendFromCatalog")}
                   </DropdownMenuItem>
+                  )}
+                  {hasFeature("invoices") && (
                   <DropdownMenuItem onClick={() => setPaymentOpen(true)}>
                     <IndianRupee className="mr-2 h-4 w-4" />
                     {t("requestPayment")}
                   </DropdownMenuItem>
+                  )}
+                  {hasFeature("quotations") && (
                   <DropdownMenuItem onClick={() => setQuoteOpen(true)}>
                     <FileSignature className="mr-2 h-4 w-4" />
                     {t("createQuotation")}
                   </DropdownMenuItem>
+                  )}
+                  {hasFeature("invoices") && (
                   <DropdownMenuItem onClick={() => setInvoiceOpen(true)}>
                     <ReceiptText className="mr-2 h-4 w-4" />
                     {t("createInvoice")}
                   </DropdownMenuItem>
+                  )}
+                  {hasFeature("invoices") && (
                   <DropdownMenuItem onClick={() => setInvoicePickOpen(true)}>
                     <Send className="mr-2 h-4 w-4" />
                     {t("sendInvoice")}
                   </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem onClick={() => void askCallPermission()}>
                     <PhoneCall className="mr-2 h-4 w-4" />
                     {t("askCallPermission")}

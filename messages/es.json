@@ -4984,5 +4984,27 @@
     "createError": "No se pudo crear la plantilla.",
     "created": "Enviada a Meta para aprobación.",
     "adminOnly": "Solo los administradores pueden cambiar el resumen diario."
+  },
+  "Upgrade": {
+    "title": "{feature} no está en tu plan",
+    "body": "Tu plan actual no incluye esta función. Contacta con Legalright para mejorar tu plan y la activaremos.",
+    "back": "Volver al panel",
+    "contact": "Contactar con Legalright",
+    "thisFeature": "Esta función",
+    "features": {
+      "email": "Bandeja de email",
+      "email_marketing": "Email marketing",
+      "tasks": "Tareas y recordatorios",
+      "calendar": "Calendario y reservas online",
+      "pipelines": "Embudos",
+      "broadcasts": "Difusiones",
+      "automations": "Automatizaciones",
+      "flows": "Flujos de chatbot y formularios",
+      "catalog": "Catálogo",
+      "quotations": "Presupuestos",
+      "invoices": "Facturas y pagos",
+      "ads": "Anuncios de clientes potenciales",
+      "ai_agent": "Agente de IA"
+    }
   }
 }

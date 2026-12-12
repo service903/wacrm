@@ -4984,5 +4984,27 @@
     "createError": "Could not create the template.",
     "created": "Sent to Meta for approval.",
     "adminOnly": "Only admins can change the daily summary."
+  },
+  "Upgrade": {
+    "title": "{feature} is not in your plan",
+    "body": "Your current plan does not include this feature. Contact Legalright to upgrade and it will be switched on for you.",
+    "back": "Back to dashboard",
+    "contact": "Contact Legalright",
+    "thisFeature": "This feature",
+    "features": {
+      "email": "Email inbox",
+      "email_marketing": "Email marketing",
+      "tasks": "Tasks and reminders",
+      "calendar": "Calendar and online booking",
+      "pipelines": "Pipelines",
+      "broadcasts": "Broadcasts",
+      "automations": "Automations",
+      "flows": "Chatbot flows and forms",
+      "catalog": "Catalog",
+      "quotations": "Quotations",
+      "invoices": "Invoices and payments",
+      "ads": "Lead ads",
+      "ai_agent": "AI agent"
+    }
   }
 }

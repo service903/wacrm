@@ -23,6 +23,7 @@ import type { PlatformAccountRow } from '@/app/api/platform/accounts/route';
 import { SignupControls } from '@/components/platform/signup-controls';
 import { BillingControls } from '@/components/platform/billing-controls';
 import { AccessBadge, AccountAccessControls } from '@/components/platform/account-access-controls';
+import { AccountFeatureControls, PlanFeaturesControls } from '@/components/platform/plan-features-controls';
 
 /**
  * Operator page: who may sign up, and every customer account on this
@@ -113,6 +114,8 @@ export default function PlatformPage() {
 
       <BillingControls onChanged={() => void load()} />
 
+      <PlanFeaturesControls />
+
       {accounts === null ? (
         <div className="flex h-40 items-center justify-center">
           <Loader2 className="size-5 animate-spin text-primary" />
@@ -154,6 +157,14 @@ export default function PlatformPage() {
                         state={a.access}
                         accessUntil={a.accessUntil}
                         billingPlan={a.billingPlan}
+                        onChanged={load}
+                      />
+                    )}
+                    {!a.isYours && (
+                      <AccountFeatureControls
+                        accountId={a.id}
+                        accountName={a.name}
+                        overrides={a.featureOverrides ?? {}}
                         onChanged={load}
                       />
                     )}

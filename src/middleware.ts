@@ -1,6 +1,8 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { safeNextPath } from '@/lib/storage/private-files'
+import { featureForPath, FEATURE_OFF_MESSAGE } from '@/lib/features/features'
+import { isPlatformAdminEmail } from '@/lib/auth/platform-emails'
 
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
@@ -76,7 +78,7 @@ export async function middleware(request: NextRequest) {
   // Protected pages - redirect to login if not authenticated
   // Every top-level route under src/app/(dashboard)/ belongs here -
   // middleware.test.ts reads that directory and fails on a missing one.
-  const protectedPaths = ['/dashboard', '/inbox', '/contacts', '/pipelines', '/broadcasts', '/automations', '/flows', '/forms', '/catalog', '/invoices', '/quotations', '/ads', '/agents', '/notifications', '/settings', '/platform', '/email', '/email-marketing', '/tasks', '/calendar']
+  const protectedPaths = ['/dashboard', '/inbox', '/contacts', '/pipelines', '/broadcasts', '/automations', '/flows', '/forms', '/catalog', '/invoices', '/quotations', '/ads', '/agents', '/notifications', '/settings', '/platform', '/email', '/email-marketing', '/tasks', '/calendar', '/upgrade']
   if (!user && protectedPaths.some(path => request.nextUrl.pathname.startsWith(path))) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
@@ -89,6 +91,30 @@ export async function middleware(request: NextRequest) {
     return withRefreshedCookies(
       NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     )
+  }
+
+  // Feature switches (migration 094): a feature that is off for this
+  // customer's plan is hidden and refused, page and API alike. The
+  // platform operator is never limited. Before the migration the call
+  // fails and nothing is blocked.
+  const feature = user ? featureForPath(request.nextUrl.pathname) : null
+  if (
+    user &&
+    feature &&
+    !isPlatformAdminEmail(user.email, Boolean(user.email_confirmed_at || user.confirmed_at))
+  ) {
+    const { data: off, error } = await supabase.rpc('my_disabled_features')
+    if (!error && Array.isArray(off) && off.includes(feature)) {
+      if (request.nextUrl.pathname.startsWith('/api/')) {
+        return withRefreshedCookies(
+          NextResponse.json({ error: FEATURE_OFF_MESSAGE, feature }, { status: 403 })
+        )
+      }
+      const url = request.nextUrl.clone()
+      url.pathname = '/upgrade'
+      url.search = `?feature=${feature}`
+      return withRefreshedCookies(NextResponse.redirect(url))
+    }
   }
 
   return supabaseResponse

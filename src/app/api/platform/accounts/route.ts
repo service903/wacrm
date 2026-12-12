@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { cleanSwitches } from '@/lib/features/features';
 import { NotPlatformAdminError, requirePlatformAdmin } from '@/lib/auth/platform';
 import { supabaseServiceRole } from '@/lib/supabase/admin';
 import { accessStateOf, type AccessState } from '@/lib/auth/account-access';
@@ -19,6 +20,8 @@ export interface PlatformAccountRow {
   suspendedReason: string | null;
   /** Starter or Growth (migration 073). */
   billingPlan: 'starter' | 'growth';
+  /** Per customer feature switches (migration 094). */
+  featureOverrides: Record<string, boolean>;
 }
 
 /**
@@ -62,6 +65,7 @@ export async function GET() {
         accessUntil: a.access_until ?? null,
         suspendedReason: a.suspended_reason ?? null,
         billingPlan: a.billing_plan === 'growth' ? 'growth' : 'starter',
+        featureOverrides: cleanSwitches(a.feature_overrides),
       };
     });
 

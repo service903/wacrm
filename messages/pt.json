@@ -4984,5 +4984,27 @@
     "createError": "Não foi possível criar o modelo.",
     "created": "Enviado à Meta para aprovação.",
     "adminOnly": "Somente administradores podem alterar o resumo diário."
+  },
+  "Upgrade": {
+    "title": "{feature} não está no seu plano",
+    "body": "Seu plano atual não inclui este recurso. Fale com a Legalright para fazer upgrade e ele será ativado.",
+    "back": "Voltar ao painel",
+    "contact": "Falar com a Legalright",
+    "thisFeature": "Este recurso",
+    "features": {
+      "email": "Caixa de email",
+      "email_marketing": "Email marketing",
+      "tasks": "Tarefas e lembretes",
+      "calendar": "Agenda e reservas online",
+      "pipelines": "Funis",
+      "broadcasts": "Transmissões",
+      "automations": "Automações",
+      "flows": "Fluxos de chatbot e formulários",
+      "catalog": "Catálogo",
+      "quotations": "Orçamentos",
+      "invoices": "Faturas e pagamentos",
+      "ads": "Anúncios de leads",
+      "ai_agent": "Agente de IA"
+    }
   }
 }

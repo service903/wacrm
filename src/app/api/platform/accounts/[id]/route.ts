@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { cleanSwitches, isFeatureKey } from '@/lib/features/features';
 import { NotPlatformAdminError, requirePlatformAdmin } from '@/lib/auth/platform';
 import {
   AccountNotFoundError,
@@ -111,6 +112,17 @@ export async function PATCH(
       update = { suspended_at: new Date().toISOString(), suspended_reason: reason || null };
     } else if (body?.action === 'resume') {
       update = { suspended_at: null, suspended_reason: null };
+    } else if (body && 'feature' in body) {
+      // { feature, value: true | false | null } - null follows the plan.
+      const b = body as { feature?: unknown; value?: unknown }
+      if (!isFeatureKey(b.feature) || !(b.value === true || b.value === false || b.value === null)) {
+        return NextResponse.json({ error: 'Unknown feature setting.' }, { status: 400 })
+      }
+      const { data: row } = await db.from('accounts').select('feature_overrides').eq('id', account.id).maybeSingle()
+      const next = cleanSwitches(row?.feature_overrides)
+      if (b.value === null) delete next[b.feature]
+      else next[b.feature] = b.value
+      update = { feature_overrides: next }
     } else if (body?.plan === 'starter' || body?.plan === 'growth') {
       update = { billing_plan: body.plan };
     } else if (body && 'accessUntil' in body) {

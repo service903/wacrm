@@ -7,6 +7,7 @@
 //         hidden honeypot field that people never fill in.
 // ============================================================
 
+import { isFeatureEnabled } from '@/lib/features/features'
 import { NextResponse } from 'next/server'
 
 import { supabaseAdmin } from '@/lib/flows/admin-client'
@@ -35,6 +36,8 @@ async function loadPage(slug: string) {
   if (!data) return null
   const settings = normalizeSettings(data as Record<string, unknown>)
   if (isBlocked(await getAccountAccessState(db, settings.account_id))) return null
+  // Calendar switched off for this customer's plan (migration 094).
+  if (!(await isFeatureEnabled(db, settings.account_id, 'calendar'))) return null
   const { data: account } = await db.from('accounts').select('name').eq('id', settings.account_id).maybeSingle()
   return { db, settings, business: (account as { name?: string } | null)?.name ?? '' }
 }

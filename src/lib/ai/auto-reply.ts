@@ -1,4 +1,5 @@
 import { supabaseAdmin } from './admin-client'
+import { isFeatureEnabled } from '@/lib/features/features'
 import { loadAiConfig } from './config'
 import { buildConversationContext } from './context'
 import { retrieveKnowledge } from './knowledge'
@@ -70,6 +71,8 @@ export async function dispatchInboundToAiReply(
 
     const config = await loadAiConfig(db, accountId)
     if (!config || !config.autoReplyEnabled) return
+    // Switched off for this customer's plan (migration 094).
+    if (!(await isFeatureEnabled(db, accountId, 'ai_agent'))) return
 
     // Deterministic, user-configured responders win over the LLM - the
     // caller already excludes messages a Flow consumed. Message-level

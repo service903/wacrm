@@ -17,6 +17,8 @@
 // revoke and re-issue.
 // ============================================================
 
+import { loadPlanFeatureSettings } from "@/lib/features/features";
+import { supabaseServiceRole } from "@/lib/supabase/admin";
 import { NextResponse } from "next/server";
 
 import { requireRole, toErrorResponse } from "@/lib/auth/account";
@@ -215,6 +217,33 @@ export async function POST(request: Request) {
         );
       }
       label = trimmed === "" ? null : trimmed;
+    }
+
+    // User limit of the customer's plan (migration 094): members plus
+    // invitations still open. Existing members are never removed.
+    if (!ctx.access.isPlatformAdmin) {
+      const admin = supabaseServiceRole();
+      const [{ data: acct }, settings, { count: members }, { count: pending }] = await Promise.all([
+        admin.from("accounts").select("*").eq("id", ctx.accountId).maybeSingle(),
+        loadPlanFeatureSettings(admin),
+        admin.from("profiles").select("user_id", { count: "exact", head: true }).eq("account_id", ctx.accountId),
+        admin
+          .from("account_invitations")
+          .select("id", { count: "exact", head: true })
+          .eq("account_id", ctx.accountId)
+          .is("accepted_at", null)
+          .gt("expires_at", new Date().toISOString()),
+      ]);
+      const plan = acct?.billing_plan === "growth" ? "growth" : "starter";
+      const max = settings.planMaxUsers[plan];
+      if (max && (members ?? 0) + (pending ?? 0) >= max) {
+        return NextResponse.json(
+          {
+            error: `Your plan allows up to ${max} users. Remove a member or an unused invite link, or contact Legalright to upgrade.`,
+          },
+          { status: 403 },
+        );
+      }
     }
 
     const { token, hash } = generateInviteToken();

@@ -21,6 +21,9 @@ const h = vi.hoisted(() => ({
   },
 }))
 
+// Plan feature switches (migration 094) are not under test here.
+vi.mock('@/lib/features/features', () => ({ isFeatureEnabled: async () => true }))
+
 vi.mock('./config', () => ({ loadAiConfig: h.loadAiConfig }))
 vi.mock('./context', () => ({ buildConversationContext: h.buildConversationContext }))
 vi.mock('./knowledge', () => ({ retrieveKnowledge: h.retrieveKnowledge }))
