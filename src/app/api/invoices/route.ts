@@ -38,6 +38,8 @@ export async function GET(request: Request) {
         .order('seq', { ascending: false })
         .limit(csv ? 5000 : 300)
       if (status === 'paid' || status === 'unpaid' || status === 'cancelled') query = query.eq('status', status)
+      // Cancelled invoices only show under their own filter (the CSV keeps them).
+      else if (!csv && status !== 'overdue') query = query.neq('status', 'cancelled')
       if (status === 'overdue') {
         query = query.eq('status', 'unpaid')
         if (withDue) query = query.lt('due_date', today)

@@ -48,6 +48,25 @@ export class InvoiceError extends Error {
 // Settings
 // ------------------------------------------------------------
 
+/** tax_invoice when GST registered; otherwise invoice or bill_of_supply. */
+export type DocType = 'tax_invoice' | 'bill_of_supply' | 'invoice'
+export type UntaxedTitle = 'invoice' | 'bill_of_supply'
+
+/** The document type new invoices get under these settings. */
+export function docTypeFor(s: Pick<InvoiceSettings, 'gstRegistered' | 'untaxedTitle'>): DocType {
+  return s.gstRegistered ? 'tax_invoice' : s.untaxedTitle
+}
+
+/** Title printed on the PDF. */
+export function docTitle(t: DocType): string {
+  return t === 'tax_invoice' ? 'TAX INVOICE' : t === 'bill_of_supply' ? 'BILL OF SUPPLY' : 'INVOICE'
+}
+
+/** Name in exports and lists. */
+export function docLabel(t: DocType): string {
+  return t === 'tax_invoice' ? 'Tax Invoice' : t === 'bill_of_supply' ? 'Bill of Supply' : 'Invoice'
+}
+
 export interface InvoiceSettings {
   legalName: string
   tradeName: string | null
@@ -65,10 +84,11 @@ export interface InvoiceSettings {
   autoSend: boolean
   quotePrefix: string
   quoteValidDays: number
+  untaxedTitle: UntaxedTitle
 }
 
 export const SETTINGS_COLUMNS =
-  'legal_name, trade_name, gst_registered, gstin, address, state_code, phone, email, prefix, bank_details, terms, default_gst_rate, default_hsn_sac, auto_send, quote_prefix, quote_valid_days'
+  'legal_name, trade_name, gst_registered, gstin, address, state_code, phone, email, prefix, bank_details, terms, default_gst_rate, default_hsn_sac, auto_send, quote_prefix, quote_valid_days, untaxed_title'
 
 export function rowToSettings(r: Record<string, unknown>): InvoiceSettings {
   return {
@@ -88,6 +108,7 @@ export function rowToSettings(r: Record<string, unknown>): InvoiceSettings {
     autoSend: r.auto_send !== false,
     quotePrefix: String(r.quote_prefix ?? 'QT'),
     quoteValidDays: Number(r.quote_valid_days ?? 15),
+    untaxedTitle: r.untaxed_title === 'bill_of_supply' ? 'bill_of_supply' : 'invoice',
   }
 }
 
@@ -124,7 +145,7 @@ export interface InvoiceRow {
   fy: string
   seq: number
   invoice_date: string
-  doc_type: 'tax_invoice' | 'bill_of_supply'
+  doc_type: DocType
   status: 'unpaid' | 'paid' | 'cancelled'
   contact_id: string | null
   conversation_id: string | null
@@ -255,7 +276,7 @@ export async function issueInvoice(
       fy,
       seq,
       invoice_date: date,
-      doc_type: billOfSupply ? 'bill_of_supply' : 'tax_invoice',
+      doc_type: docTypeFor(settings),
       status: input.paid ? 'paid' : 'unpaid',
       contact_id: input.contactId ?? null,
       conversation_id: input.conversationId ?? null,
@@ -381,6 +402,81 @@ export function invoiceCaption(inv: Pick<InvoiceRow, 'number' | 'total' | 'doc_t
   const kind = inv.doc_type === 'bill_of_supply' ? 'Bill' : 'Invoice'
   if (!payLink) return `${kind} ${inv.number} for ₹${formatAmount(inv.total)}. Thank you!`
   return `${kind} ${inv.number} for ₹${formatAmount(inv.total)}.\n\nView and pay by UPI: ${payLink}\n\nThank you!`
+}
+
+/** What can change on an unpaid invoice. */
+export interface InvoiceEdit {
+  customer: { name: string; phone: string | null; gstin: string | null; address: string }
+  placeOfSupply: string | null
+  lines: InvoiceLineInput[]
+  notes: string
+}
+
+/**
+ * Edits an unpaid invoice in place: same number and date, amounts and
+ * tax worked out again under the current settings (so the title follows
+ * them too), PDF redone. A new phone number unlinks the old chat so the
+ * next send finds the right one. Paid and cancelled invoices are locked.
+ */
+export async function editInvoice(
+  db: SupabaseClient,
+  accountId: string,
+  settings: InvoiceSettings,
+  invoice: InvoiceRow,
+  edit: InvoiceEdit,
+): Promise<InvoiceRow> {
+  if (invoice.status !== 'unpaid') throw new InvoiceError('Only an unpaid invoice can be edited.')
+  if (edit.lines.length === 0) throw new InvoiceError('Add at least one line.')
+  const docType = docTypeFor(settings)
+  const pos =
+    edit.placeOfSupply && isStateCode(edit.placeOfSupply)
+      ? edit.placeOfSupply
+      : defaultPlaceOfSupply(settings.stateCode, edit.customer.gstin)
+  const totals = computeInvoice(edit.lines, {
+    sellerState: settings.stateCode,
+    placeOfSupply: pos,
+    billOfSupply: docType !== 'tax_invoice',
+  })
+  if (totals.total <= 0) throw new InvoiceError('The invoice total must be more than zero.')
+
+  const digits = (p: string | null) => (p ?? '').replace(/\D/g, '').slice(-10)
+  const phoneChanged = digits(edit.customer.phone) !== digits(invoice.customer_phone)
+  const gstin = edit.customer.gstin?.trim().toUpperCase() || null
+  const now = new Date().toISOString()
+  const patch: Record<string, unknown> = {
+    doc_type: docType,
+    seller: sellerSnapshot(settings),
+    customer_name: edit.customer.name.trim().slice(0, 120),
+    customer_phone: edit.customer.phone,
+    customer_gstin: gstin && isValidGstin(gstin) ? gstin : null,
+    customer_address: edit.customer.address.trim().slice(0, 400),
+    place_of_supply: pos,
+    items: totals.lines,
+    taxable: totals.taxable,
+    cgst: totals.cgst,
+    sgst: totals.sgst,
+    igst: totals.igst,
+    total: totals.total,
+    notes: edit.notes.trim().slice(0, 600),
+    send_error: null,
+    updated_at: now,
+    edited_at: now,
+  }
+  if (phoneChanged) Object.assign(patch, { conversation_id: null, contact_id: null })
+  const { data, error } = await db
+    .from('invoices')
+    .update(patch)
+    .eq('id', invoice.id)
+    .eq('account_id', accountId)
+    .eq('status', 'unpaid')
+    .select(INVOICE_COLUMNS)
+    .maybeSingle()
+  if (error) {
+    console.error('[invoices] edit failed:', error)
+    throw new InvoiceError(/edited_at|doc_type/.test(error.message) ? 'Run migration 092 in Supabase first.' : 'Could not save the changes.', 500)
+  }
+  if (!data) throw new InvoiceError('Only an unpaid invoice can be edited.')
+  return ensurePdf(db, accountId, data as InvoiceRow, true)
 }
 
 /** Text above the "View and pay" button sent after an unpaid invoice. */

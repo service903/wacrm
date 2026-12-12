@@ -3816,7 +3816,17 @@
         "pay_link": "Link de pagamento copiado"
       }
     },
-    "askReview": "Pedir uma avaliação no Google"
+    "askReview": "Pedir uma avaliação no Google",
+    "editInvoice": "Editar",
+    "deleteInvoice": "Excluir de vez",
+    "deleteConfirm": "Excluir de vez a fatura cancelada {number}? Isso não pode ser desfeito.",
+    "deleted": "Fatura {number} excluída",
+    "edit": {
+      "title": "Editar fatura",
+      "description": "Corrija os dados do cliente, itens ou valores. A fatura mantém o número e o PDF é refeito. Envie de novo para o cliente receber a cópia corrigida.",
+      "save": "Salvar alterações",
+      "saved": "Fatura {number} atualizada. Envie de novo para o cliente receber a nova cópia."
+    }
   },
   "Quotations": {
     "title": "Quotations",
@@ -3895,7 +3905,7 @@
     "legalName": "Business name (as registered)",
     "tradeName": "Trade name (optional)",
     "registered": "GST registered",
-    "registeredHint": "Turn off if you are not registered. You will issue a Bill of Supply without GST.",
+    "registeredHint": "Desative se não for registrado. Seus documentos não terão GST.",
     "gstin": "GSTIN",
     "gstinLabelOptional": "GSTIN (optional)",
     "gstinOptional": "You can leave this empty and add it later. Invoices print your GSTIN only once it is added.",
@@ -3925,7 +3935,11 @@
     "signatureSaved": "Signature saved.",
     "signatureRemoved": "Signature removed.",
     "quotePrefix": "Quotation prefix",
-    "quoteValidDays": "Quotations valid for (days)"
+    "quoteValidDays": "Quotations valid for (days)",
+    "untaxedTitle": "Título do documento",
+    "titleInvoice": "Fatura",
+    "titleBill": "Bill of Supply",
+    "untaxedTitleHint": "Uma empresa registrada no GST sempre emite uma Tax Invoice. Sem registro, \"Fatura\" é o título usual."
   },
   "QuickChat": {
     "title": "Chat do WhatsApp",

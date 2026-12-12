@@ -34,6 +34,7 @@ interface Form {
   autoSend: boolean;
   quotePrefix: string;
   quoteValidDays: string;
+  untaxedTitle: "invoice" | "bill_of_supply";
 }
 
 const EMPTY: Form = {
@@ -53,6 +54,7 @@ const EMPTY: Form = {
   autoSend: true,
   quotePrefix: "QT",
   quoteValidDays: "15",
+  untaxedTitle: "invoice",
 };
 
 /**
@@ -94,6 +96,7 @@ export function InvoiceSettings() {
             autoSend: s.autoSend !== false,
             quotePrefix: s.quotePrefix ?? "QT",
             quoteValidDays: String(s.quoteValidDays ?? 15),
+            untaxedTitle: s.untaxedTitle === "bill_of_supply" ? "bill_of_supply" : "invoice",
           });
         }
         setLoaded(true);
@@ -167,6 +170,22 @@ export function InvoiceSettings() {
               </div>
               <Switch checked={form.gstRegistered} onCheckedChange={(v) => set("gstRegistered", v)} />
             </div>
+
+            {!form.gstRegistered && (
+              <div className="space-y-1.5">
+                <Label htmlFor="inv-title" className="text-xs">{t("untaxedTitle")}</Label>
+                <select
+                  id="inv-title"
+                  className={SELECT_CLASS}
+                  value={form.untaxedTitle}
+                  onChange={(e) => set("untaxedTitle", e.target.value === "bill_of_supply" ? "bill_of_supply" : "invoice")}
+                >
+                  <option value="invoice">{t("titleInvoice")}</option>
+                  <option value="bill_of_supply">{t("titleBill")}</option>
+                </select>
+                <p className="text-xs text-muted-foreground">{t("untaxedTitleHint")}</p>
+              </div>
+            )}
 
             <div className="grid gap-4 sm:grid-cols-2">
               {form.gstRegistered && (

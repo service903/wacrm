@@ -22,7 +22,7 @@ import { useCan } from "@/hooks/use-can";
 import { formatAmount } from "@/lib/invoices/gst";
 import { cn } from "@/lib/utils";
 
-import { NewInvoiceDialog } from "./new-invoice-dialog";
+import { NewInvoiceDialog, type DocumentPrefill } from "./new-invoice-dialog";
 import { EmailDialog } from "@/components/email/email-dialog";
 import { TallyExportDialog } from "./tally-export-dialog";
 
@@ -30,12 +30,17 @@ interface Invoice {
   id: string;
   number: string;
   invoice_date: string;
-  doc_type: "tax_invoice" | "bill_of_supply";
+  doc_type: "tax_invoice" | "bill_of_supply" | "invoice";
   status: "unpaid" | "paid" | "cancelled";
   conversation_id: string | null;
   contact_id: string | null;
   customer_name: string;
   customer_phone: string | null;
+  customer_gstin?: string | null;
+  customer_address?: string;
+  place_of_supply?: string;
+  notes?: string;
+  items?: { name: string; hsnSac: string | null; quantity: number; gstRate: number; total: number }[];
   total: number;
   sent_at: string | null;
   send_error: string | null;
@@ -87,6 +92,8 @@ export function InvoicesManager() {
   const t = useTranslations("Invoices");
   const tGate = useTranslations("GatedButton");
   const canAct = useCan("send-messages");
+  const isAdmin = useCan("edit-settings");
+  const [editing, setEditing] = useState<{ id: string; prefill: DocumentPrefill } | null>(null);
 
   const [invoices, setInvoices] = useState<Invoice[] | null>(null);
   const [ready, setReady] = useState(true);
@@ -158,6 +165,47 @@ export function InvoicesManager() {
       if (!res.ok) toast.error(data.error ?? t("actionError"));
       else toast.success(t(`done.${action}`, { number: inv.number }));
       if (data.invoice) setInvoices((list) => (list ?? []).map((i) => (i.id === inv.id ? { ...i, ...data.invoice } : i)));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const startEdit = (inv: Invoice) => {
+    setEditing({
+      id: inv.id,
+      prefill: {
+        customer: {
+          name: inv.customer_name,
+          phone: inv.customer_phone,
+          gstin: inv.customer_gstin ?? null,
+          address: inv.customer_address ?? "",
+        },
+        placeOfSupply: inv.place_of_supply ?? null,
+        lines: (inv.items ?? []).map((l) => ({
+          name: l.name,
+          hsnSac: l.hsnSac ?? "",
+          quantity: l.quantity,
+          // Lines keep the GST inclusive total; the form wants one unit's price.
+          unitPrice: Math.round(l.total / Math.max(1, l.quantity)),
+          gstRate: l.gstRate,
+        })),
+        notes: inv.notes ?? "",
+      },
+    });
+  };
+
+  const remove = async (inv: Invoice) => {
+    if (!window.confirm(t("deleteConfirm", { number: inv.number }))) return;
+    setBusyId(inv.id);
+    try {
+      const res = await fetch(`/api/invoices/${inv.id}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(data.error ?? t("actionError"));
+        return;
+      }
+      toast.success(t("deleted", { number: inv.number }));
+      setInvoices((list) => (list ?? []).filter((i) => i.id !== inv.id));
     } finally {
       setBusyId(null);
     }
@@ -462,6 +510,9 @@ export function InvoicesManager() {
                             <DropdownMenuItem onClick={() => setEmailInvoiceId(inv.id)}>{t("email")}</DropdownMenuItem>
                           )}
                           {canAct && inv.status === "unpaid" && (
+                            <DropdownMenuItem onClick={() => startEdit(inv)}>{t("editInvoice")}</DropdownMenuItem>
+                          )}
+                          {canAct && inv.status === "unpaid" && (
                             <DropdownMenuItem onClick={() => act(inv, "mark_paid")}>{t("markPaid")}</DropdownMenuItem>
                           )}
                           {canAct && inv.status === "unpaid" && inv.due_date !== undefined && (
@@ -486,6 +537,11 @@ export function InvoicesManager() {
                               {t("cancelInvoice")}
                             </DropdownMenuItem>
                           )}
+                          {isAdmin && inv.status === "cancelled" && (
+                            <DropdownMenuItem className="text-destructive" onClick={() => remove(inv)}>
+                              {t("deleteInvoice")}
+                            </DropdownMenuItem>
+                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     )}
@@ -500,6 +556,13 @@ export function InvoicesManager() {
 
       <TallyExportDialog open={tallyOpen} onOpenChange={setTallyOpen} />
       <NewInvoiceDialog open={newOpen} onOpenChange={setNewOpen} onCreated={load} />
+      <NewInvoiceDialog
+        open={Boolean(editing)}
+        onOpenChange={(o) => !o && setEditing(null)}
+        editInvoiceId={editing?.id ?? null}
+        prefill={editing?.prefill ?? null}
+        onCreated={load}
+      />
       <EmailDialog
         open={emailInvoiceId !== null}
         onOpenChange={(o) => !o && setEmailInvoiceId(null)}

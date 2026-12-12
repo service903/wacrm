@@ -2,6 +2,8 @@
 // /api/invoices/[id] (migration 070)
 //   GET                                   open the PDF (any member)
 //   PATCH { action: "resend" | "cancel" | "mark_paid", method? } (agent+)
+//   PATCH { action: "edit", customer, placeOfSupply, lines, notes } unpaid only (agent+)
+//   DELETE  a cancelled invoice, for good (admin)
 //   PATCH { action: "remind" | "pause_reminders" | "resume_reminders" |
 //           "pay_link" | "set_due" | "clear_claim", due_date? }
 //           payment collection (085)
@@ -12,9 +14,10 @@ import { NextResponse } from 'next/server'
 
 import { getCurrentAccount, requireRole, toErrorResponse } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
-import { ensurePdf, INVOICE_COLUMNS, sendInvoice, type InvoiceRow } from '@/lib/invoices/issue'
+import { editInvoice, ensurePdf, INVOICE_COLUMNS, InvoiceError, loadInvoiceSettings, sendInvoice, type InvoiceRow } from '@/lib/invoices/issue'
+import { parseManualInvoice } from '@/lib/invoices/manual'
 import { syncLater } from '@/lib/integrations/document-sync'
-import { privateFileUrl } from '@/lib/storage/private-files'
+import { PRIVATE_FILES_BUCKET, privateFileUrl } from '@/lib/storage/private-files'
 import {
   ensurePayToken,
   isDateString,
@@ -82,6 +85,23 @@ export async function PATCH(request: Request, { params }: Ctx) {
         .single()
       // The PDF now says CANCELLED; the number stays used, as GST requires.
       invoice = await ensurePdf(db, accountId, data as InvoiceRow, true)
+    } else if (body.action === 'edit') {
+      const parsed = parseManualInvoice(body)
+      if ('error' in parsed) return NextResponse.json({ error: parsed.error }, { status: 400 })
+      const settings = await loadInvoiceSettings(db, accountId)
+      if (!settings) return NextResponse.json({ error: 'Fill in your business details in Settings, Invoices first.' }, { status: 400 })
+      try {
+        const p = parsed.invoice
+        invoice = await editInvoice(db, accountId, settings, invoice, {
+          customer: p.customer,
+          placeOfSupply: p.placeOfSupply,
+          lines: p.lines,
+          notes: p.notes,
+        })
+      } catch (err) {
+        if (err instanceof InvoiceError) return NextResponse.json({ error: err.message }, { status: err.status })
+        throw err
+      }
     } else if (body.action === 'mark_paid') {
       if (invoice.status !== 'unpaid') {
         return NextResponse.json({ error: 'Only an unpaid invoice can be marked paid.' }, { status: 400 })
@@ -116,6 +136,29 @@ export async function PATCH(request: Request, { params }: Ctx) {
     }
     syncLater(db, accountId, { invoiceId: invoice.id })
     return NextResponse.json({ invoice })
+  } catch (err) {
+    return toErrorResponse(err)
+  }
+}
+
+/**
+ * Deletes a cancelled invoice and its PDF for good (admin). Unpaid and
+ * paid invoices must be cancelled first, so nothing real goes by mistake.
+ */
+export async function DELETE(_request: Request, { params }: Ctx) {
+  try {
+    const { accountId } = await requireRole('admin')
+    const { id } = await params
+    const invoice = await load(accountId, id)
+    if (!invoice) return NextResponse.json({ error: 'Invoice not found.' }, { status: 404 })
+    if (invoice.status !== 'cancelled') {
+      return NextResponse.json({ error: 'Cancel the invoice first, then delete it.' }, { status: 400 })
+    }
+    const db = supabaseAdmin()
+    const { error } = await db.from('invoices').delete().eq('id', invoice.id).eq('account_id', accountId).eq('status', 'cancelled')
+    if (error) throw error
+    if (invoice.pdf_path) await db.storage.from(PRIVATE_FILES_BUCKET).remove([invoice.pdf_path]).catch(() => undefined)
+    return NextResponse.json({ ok: true })
   } catch (err) {
     return toErrorResponse(err)
   }

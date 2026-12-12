@@ -52,7 +52,7 @@ export function invoiceSheetDocument(inv: InvoiceRow, downloadUrl: string | null
     row: {
       Number: inv.number,
       Date: dmy(inv.invoice_date),
-      Type: inv.doc_type === 'bill_of_supply' ? 'Bill of Supply' : 'Tax Invoice',
+      Type: inv.doc_type === 'bill_of_supply' ? 'Bill of Supply' : inv.doc_type === 'invoice' ? 'Invoice' : 'Tax Invoice',
       Customer: inv.customer_name,
       Phone: inv.customer_phone ?? '',
       GSTIN: inv.customer_gstin ?? '',

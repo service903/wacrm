@@ -55,7 +55,7 @@ export function sanitizeLedgerNames(input: Partial<Record<keyof TallyLedgerNames
 export interface TallyInvoice {
   number: string
   invoice_date: string
-  doc_type: 'tax_invoice' | 'bill_of_supply'
+  doc_type: 'tax_invoice' | 'bill_of_supply' | 'invoice'
   status: 'unpaid' | 'paid' | 'cancelled'
   customer_name: string
   customer_phone: string | null

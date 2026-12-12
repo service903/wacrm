@@ -54,6 +54,8 @@ export interface NewInvoiceDialogProps {
   /** "quotation" makes a quotation instead of an invoice. */
   mode?: "invoice" | "quotation";
   prefill?: DocumentPrefill | null;
+  /** Edit this unpaid invoice (filled from prefill) instead of making one. */
+  editInvoiceId?: string | null;
 }
 
 export function NewInvoiceDialog({
@@ -65,7 +67,9 @@ export function NewInvoiceDialog({
   onCreated,
   mode = "invoice",
   prefill = null,
+  editInvoiceId = null,
 }: NewInvoiceDialogProps) {
+  const editing = Boolean(editInvoiceId) && mode === "invoice";
   const t = useTranslations("Invoices");
   const tq = useTranslations("Quotations");
   const quote = mode === "quotation";
@@ -160,6 +164,28 @@ export function NewInvoiceDialog({
         toast.error(tq("new.daysBad"));
         return;
       }
+      if (editing) {
+        const res = await fetch(`/api/invoices/${editInvoiceId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "edit",
+            customer: { name, phone, gstin, address },
+            placeOfSupply: pos || null,
+            lines: payloadLines,
+            notes,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          toast.error(data.error ?? t("new.error"));
+          return;
+        }
+        toast.success(t("edit.saved", { number: data.invoice?.number ?? "" }));
+        onOpenChange(false);
+        onCreated?.();
+        return;
+      }
       const res = await fetch(quote ? "/api/quotations" : "/api/invoices", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -198,8 +224,8 @@ export function NewInvoiceDialog({
     <Dialog open={open} onOpenChange={onOpenChange} disablePointerDismissal>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{quote ? tq("new.title") : t("new.title")}</DialogTitle>
-          <DialogDescription>{quote ? tq("new.description") : t("new.description")}</DialogDescription>
+          <DialogTitle>{editing ? t("edit.title") : quote ? tq("new.title") : t("new.title")}</DialogTitle>
+          <DialogDescription>{editing ? t("edit.description") : quote ? tq("new.description") : t("new.description")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -336,13 +362,13 @@ export function NewInvoiceDialog({
                 onChange={(e) => setValidDays(e.target.value.replace(/\D/g, "").slice(0, 3))}
               />
             </div>
-          ) : (
+          ) : editing ? null : (
             <label className="flex items-center gap-2 text-sm">
               <Checkbox checked={paid} onCheckedChange={(v) => setPaid(v === true)} />
               {t("new.alreadyPaid")}
             </label>
           )}
-          {conversationId && (
+          {conversationId && !editing && (
             <label className="flex items-center gap-2 text-sm">
               <Checkbox checked={send} onCheckedChange={(v) => setSend(v === true)} />
               {quote ? tq("new.sendInChat") : t("new.sendInChat")}
@@ -356,7 +382,7 @@ export function NewInvoiceDialog({
           </Button>
           <Button onClick={submit} disabled={saving || !name.trim() || gstinBad || total <= 0}>
             {saving && <Loader2 className="size-4 animate-spin" />}
-            {quote ? tq("new.create") : t("new.create")}
+            {editing ? t("edit.save") : quote ? tq("new.create") : t("new.create")}
           </Button>
         </DialogFooter>
       </DialogContent>

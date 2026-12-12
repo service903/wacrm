@@ -16,7 +16,7 @@ export interface PayPageData {
   business: string
   gstin: string | null
   number: string
-  docType: 'tax_invoice' | 'bill_of_supply'
+  docType: 'tax_invoice' | 'bill_of_supply' | 'invoice'
   invoiceDate: string
   dueDate: string | null
   status: 'unpaid' | 'paid' | 'cancelled'
@@ -36,7 +36,7 @@ export interface PayInvoiceRow {
   id: string
   account_id: string
   number: string
-  doc_type: 'tax_invoice' | 'bill_of_supply'
+  doc_type: 'tax_invoice' | 'bill_of_supply' | 'invoice'
   invoice_date: string
   due_date: string | null
   status: 'unpaid' | 'paid' | 'cancelled'

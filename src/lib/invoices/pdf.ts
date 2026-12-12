@@ -31,7 +31,7 @@ export interface SellerSnapshot {
 export interface InvoicePdfInput {
   number: string
   date: string // YYYY-MM-DD
-  docType: 'tax_invoice' | 'bill_of_supply'
+  docType: 'tax_invoice' | 'bill_of_supply' | 'invoice'
   seller: SellerSnapshot
   customer: { name: string; phone: string | null; gstin: string | null; address: string }
   placeOfSupply: string
@@ -214,7 +214,7 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
 
   // ---------- Title band ----------
   const quote = inv.kind === 'quotation'
-  const title = quote ? 'QUOTATION' : inv.docType === 'bill_of_supply' ? 'BILL OF SUPPLY' : 'TAX INVOICE'
+  const title = quote ? 'QUOTATION' : inv.docType === 'bill_of_supply' ? 'BILL OF SUPPLY' : inv.docType === 'invoice' ? 'INVOICE' : 'TAX INVOICE'
   page.drawRectangle({ x: 0, y: A4.h - 6, width: A4.w, height: 6, color: BRAND })
   const sellerName = inv.seller.tradeName || inv.seller.legalName
   for (const l of wrap(sellerName, bold, 16, 330)) {

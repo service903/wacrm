@@ -49,6 +49,7 @@ export function parseSettings(body: Record<string, unknown>): { row: Record<stri
       auto_send: body.autoSend !== false,
       quote_prefix: quotePrefix,
       quote_valid_days: validDays,
+      untaxed_title: body.untaxedTitle === 'bill_of_supply' ? 'bill_of_supply' : 'invoice',
     },
   }
 }

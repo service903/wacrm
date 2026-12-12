@@ -3816,7 +3816,17 @@
         "pay_link": "Pay link copied"
       }
     },
-    "askReview": "Ask for a Google review"
+    "askReview": "Ask for a Google review",
+    "editInvoice": "Edit",
+    "deleteInvoice": "Delete for good",
+    "deleteConfirm": "Delete cancelled invoice {number} for good? This cannot be undone.",
+    "deleted": "Invoice {number} deleted",
+    "edit": {
+      "title": "Edit invoice",
+      "description": "Fix the customer's details, items or amounts. The invoice keeps its number and the PDF is made again. Send it again afterwards so the customer gets the corrected copy.",
+      "save": "Save changes",
+      "saved": "Invoice {number} updated. Send it again so the customer gets the new copy."
+    }
   },
   "Quotations": {
     "title": "Quotations",
@@ -3895,7 +3905,7 @@
     "legalName": "Business name (as registered)",
     "tradeName": "Trade name (optional)",
     "registered": "GST registered",
-    "registeredHint": "Turn off if you are not registered. You will issue a Bill of Supply without GST.",
+    "registeredHint": "Turn off if you are not registered. Your documents will carry no GST.",
     "gstin": "GSTIN",
     "gstinLabelOptional": "GSTIN (optional)",
     "gstinOptional": "You can leave this empty and add it later. Invoices print your GSTIN only once it is added.",
@@ -3925,7 +3935,11 @@
     "signatureSaved": "Signature saved.",
     "signatureRemoved": "Signature removed.",
     "quotePrefix": "Quotation prefix",
-    "quoteValidDays": "Quotations valid for (days)"
+    "quoteValidDays": "Quotations valid for (days)",
+    "untaxedTitle": "Document title",
+    "titleInvoice": "Invoice",
+    "titleBill": "Bill of Supply",
+    "untaxedTitleHint": "A GST registered business always issues a Tax Invoice. Without GST registration, \"Invoice\" is the usual title."
   },
   "QuickChat": {
     "title": "WhatsApp chat",

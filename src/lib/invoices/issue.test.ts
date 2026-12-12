@@ -78,3 +78,14 @@ describe('pay button text', () => {
     expect(text).not.toContain('http')
   })
 })
+
+describe('document titles', () => {
+  it('follows GST registration and the chosen title', async () => {
+    const { docTypeFor, docTitle } = await import('./issue')
+    expect(docTypeFor({ gstRegistered: true, untaxedTitle: 'invoice' })).toBe('tax_invoice')
+    expect(docTypeFor({ gstRegistered: false, untaxedTitle: 'invoice' })).toBe('invoice')
+    expect(docTypeFor({ gstRegistered: false, untaxedTitle: 'bill_of_supply' })).toBe('bill_of_supply')
+    expect(docTitle('invoice')).toBe('INVOICE')
+    expect(docTitle('tax_invoice')).toBe('TAX INVOICE')
+  })
+})

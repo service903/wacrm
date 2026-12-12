@@ -102,7 +102,7 @@ export function invoicesCsv(rows: CsvInvoice[]): string {
     [
       r.number,
       r.invoice_date,
-      r.doc_type === 'bill_of_supply' ? 'Bill of Supply' : 'Tax Invoice',
+      r.doc_type === 'bill_of_supply' ? 'Bill of Supply' : r.doc_type === 'invoice' ? 'Invoice' : 'Tax Invoice',
       r.status,
       r.customer_name,
       r.customer_phone,
