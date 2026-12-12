@@ -57,9 +57,9 @@ export function isFeatureKey(v: unknown): v is FeatureKey {
   return typeof v === 'string' && (FEATURE_KEYS as readonly string[]).includes(v)
 }
 
-/** What the brochure promises; used until the operator changes it. */
+/** Everything on until the operator switches features off per plan. */
 export const DEFAULT_PLAN_FEATURES: Record<string, Partial<Record<FeatureKey, boolean>>> = {
-  starter: { flows: false, ai_agent: false, pipelines: false },
+  starter: {},
   growth: {},
 }
 export const DEFAULT_PLAN_MAX_USERS: Record<string, number> = { starter: 3, growth: 10 }

@@ -3,7 +3,9 @@
 --
 -- platform_settings.plan_features   which features each plan has
 --   { "starter": { "flows": false, ... }, "growth": { ... } }
---   A feature missing from the list counts as ON.
+--   A feature missing from the list counts as ON. Everything starts ON,
+--   so no existing customer loses anything; the operator switches off
+--   what a plan should not have in Platform > Plans and features.
 -- platform_settings.plan_max_users  { "starter": 3, "growth": 10 }
 -- accounts.feature_overrides        per customer: { "pipelines": true }
 --   true or false beats the plan; missing = follow the plan.
@@ -14,7 +16,7 @@
 -- ============================================================
 
 ALTER TABLE platform_settings ADD COLUMN IF NOT EXISTS plan_features JSONB NOT NULL DEFAULT
-  '{"starter": {"flows": false, "ai_agent": false, "pipelines": false}, "growth": {}}'::jsonb;
+  '{"starter": {}, "growth": {}}'::jsonb;
 ALTER TABLE platform_settings ADD COLUMN IF NOT EXISTS plan_max_users JSONB NOT NULL DEFAULT
   '{"starter": 3, "growth": 10}'::jsonb;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS feature_overrides JSONB NOT NULL DEFAULT '{}'::jsonb;
