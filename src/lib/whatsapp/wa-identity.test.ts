@@ -201,7 +201,7 @@ describe('resolveContactSendTarget', () => {
         phone: '+1 (555) 123-0000',
         wa_user_id: 'US.13491208655302741918',
       })
-    ).toEqual({ target: '15551230000', isPhone: true })
+    ).toEqual({ target: '15551230000', isPhone: true, field: 'phone' })
   })
 
   it('falls back to the BSUID when there is no phone', () => {
@@ -257,5 +257,17 @@ describe('contactHandle', () => {
   it('is empty only when the contact carries no identity at all', () => {
     expect(contactHandle({})).toBe('')
     expect(contactHandle({ phone: null, wa_username: null, wa_user_id: null })).toBe('')
+  })
+})
+
+describe('separate WhatsApp number', () => {
+  it('sends to whatsapp_phone when set, else phone', () => {
+    expect(resolveContactSendTarget({ phone: '+919074511603', whatsapp_phone: '+919526015891' })).toEqual({
+      target: '919526015891',
+      isPhone: true,
+      field: 'whatsapp_phone',
+    })
+    expect(resolveContactSendTarget({ phone: '+919074511603', whatsapp_phone: '' })?.field).toBe('phone')
+    expect(resolveContactSendTarget({ phone: '+919074511603', whatsapp_phone: null })?.target).toBe('919074511603')
   })
 })

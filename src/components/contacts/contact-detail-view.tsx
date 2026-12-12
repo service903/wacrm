@@ -32,6 +32,7 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Phone,
+  MessageCircle,
   Mail,
   Building2,
   Copy,
@@ -439,6 +440,12 @@ export function ContactDetailView({
                         <Copy className="size-3" />
                       )}
                     </button>
+                    {contact.whatsapp_phone && (
+                      <span className="flex items-center gap-1" title={t('whatsappNumber')}>
+                        <MessageCircle className="size-3" />
+                        {formatPhoneDisplay(contact.whatsapp_phone)}
+                      </span>
+                    )}
                     {contact.email && (
                       <span className="flex items-center gap-1">
                         <Mail className="size-3" />

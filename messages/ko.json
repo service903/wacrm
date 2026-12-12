@@ -706,7 +706,11 @@
       "phoneRequired": "전화번호는 필수입니다",
       "phoneNeedsCountryCode": "국가 코드를 포함하세요. 번호는 +로 시작해야 합니다 (예: +14155550123)",
       "notAuthenticated": "인증되지 않았습니다",
-      "notLinkedToAccount": "프로필이 계정에 연결되어 있지 않습니다."
+      "notLinkedToAccount": "프로필이 계정에 연결되어 있지 않습니다.",
+      "whatsappLabel": "WhatsApp 번호 (다른 경우)",
+      "whatsappPlaceholder": "+91 98765 43210",
+      "whatsappHint": "WhatsApp이 위 전화번호에 있다면 비워 두세요. 입력하면 모든 WhatsApp 메시지가 이 번호로 갑니다.",
+      "whatsappNeedsCountryCode": "WhatsApp 번호에 국가 코드를 붙이세요. 예: +91."
     },
     "detailView": {
       "tabs": {
@@ -773,7 +777,8 @@
       "toastTemplateSent": "\"{name}\" 템플릿을 보냈습니다",
       "toastTemplateFailed": "템플릿을 보내지 못했습니다: {reason}",
       "networkError": "네트워크 오류",
-      "emailBtn": "이메일"
+      "emailBtn": "이메일",
+      "whatsappNumber": "WhatsApp 번호"
     },
     "importModal": {
       "title": "연락처 가져오기",

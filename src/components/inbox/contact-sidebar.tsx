@@ -16,6 +16,7 @@ import {
   DollarSign,
   StickyNote,
   Plus,
+  MessageCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -177,6 +178,13 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
                 <Copy className="h-3 w-3 text-muted-foreground" />
               )}
             </button>
+
+            {contact.whatsapp_phone && (
+              <div className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground" title="WhatsApp">
+                <MessageCircle className="h-4 w-4 text-emerald-600" />
+                <span className="truncate">{formatPhoneDisplay(contact.whatsapp_phone)}</span>
+              </div>
+            )}
 
             {contact.email && (
               <div className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground">

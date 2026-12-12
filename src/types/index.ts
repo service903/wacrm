@@ -110,6 +110,9 @@ export interface Contact {
    *  account, and the only identity Meta sends for a customer who has
    *  adopted a WhatsApp username. */
   wa_user_id?: string | null;
+  /** Separate WhatsApp number (migration 093). When set, WhatsApp goes
+   *  here instead of `phone`. */
+  whatsapp_phone?: string | null;
   /** Portfolio-level BSUID. Reference only - never a lookup key. */
   wa_parent_user_id?: string | null;
   /** WhatsApp username without the leading @. Display only: usernames

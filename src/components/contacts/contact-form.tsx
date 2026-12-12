@@ -55,6 +55,7 @@ export function ContactForm({
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [waPhone, setWaPhone] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
   const [saving, setSaving] = useState(false);
@@ -76,6 +77,7 @@ export function ContactForm({
     if (open) {
       setName(contact?.name ?? '');
       setPhone(contact?.phone ?? '');
+      setWaPhone(contact?.whatsapp_phone ?? '');
       setEmail(contact?.email ?? '');
       setCompany(contact?.company ?? '');
       setSelectedTagIds(contactTags.map((ct) => ct.tag_id));
@@ -144,6 +146,12 @@ export function ContactForm({
       return;
     }
 
+    const waChanged = waPhone.trim() !== (contact?.whatsapp_phone ?? '');
+    if (waPhone.trim() && waChanged && !parseInternationalPhone(waPhone)) {
+      toast.error(t('whatsappNeedsCountryCode'));
+      return;
+    }
+
     // Hard-block an exact duplicate on create (the DB unique index is
     // the real backstop; this avoids a round-trip + a raw error toast).
     if (!isEdit && dupMatch?.exact) {
@@ -169,6 +177,7 @@ export function ContactForm({
           .update({
             name: name.trim() || null,
             phone: phone.trim(),
+            ...(waChanged ? { whatsapp_phone: waPhone.trim() || null } : {}),
             email: email.trim() || null,
             company: company.trim() || null,
             updated_at: new Date().toISOString(),
@@ -183,6 +192,7 @@ export function ContactForm({
             account_id: accountId,
             name: name.trim() || null,
             phone: phone.trim(),
+            ...(waPhone.trim() ? { whatsapp_phone: waPhone.trim() } : {}),
             email: email.trim() || null,
             company: company.trim() || null,
           })
@@ -308,6 +318,20 @@ export function ContactForm({
                 {t('phoneHint')}
               </p>
             )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="cf-wa" className="text-muted-foreground">
+              {t('whatsappLabel')}
+            </Label>
+            <Input
+              id="cf-wa"
+              value={waPhone}
+              onChange={(e) => setWaPhone(e.target.value)}
+              placeholder={t('whatsappPlaceholder')}
+              className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
+            />
+            <p className="text-xs text-muted-foreground">{t('whatsappHint')}</p>
           </div>
 
           <div className="space-y-2">

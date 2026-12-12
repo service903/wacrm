@@ -508,7 +508,7 @@ export async function sendMessageToConversation(
     );
     await db
       .from('contacts')
-      .update({ phone: workingPhone })
+      .update(resolvedTarget.field === 'whatsapp_phone' ? { whatsapp_phone: workingPhone } : { phone: workingPhone })
       .eq('id', contact.id);
   }
 

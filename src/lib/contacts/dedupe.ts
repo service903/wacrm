@@ -50,7 +50,23 @@ export async function findExistingContact(
 
   if (error || !data) return null;
 
-  return pickBestPhoneMatch(data as ExistingContact[], phone);
+  const byPhone = pickBestPhoneMatch(data as ExistingContact[], phone);
+  if (byPhone) return byPhone;
+
+  // A contact whose separate WhatsApp number (migration 093) is this one.
+  // Before the migration the column is missing and this finds nothing.
+  const { data: byWa, error: waError } = await db
+    .from("contacts")
+    .select("*")
+    .eq("account_id", accountId)
+    .in("whatsapp_normalized", phoneVariants(normalized));
+  if (waError || !Array.isArray(byWa)) return null;
+  const rows = (byWa as (ExistingContact & { whatsapp_phone?: string | null })[]).filter((c) => c.whatsapp_phone);
+  const hit = pickBestPhoneMatch(
+    rows.map((c) => ({ ...c, phone: c.whatsapp_phone as string })),
+    phone,
+  );
+  return hit ? (rows.find((c) => c.id === hit.id) ?? null) : null;
 }
 
 export function pickBestPhoneMatch<T extends { phone: string }>(

@@ -171,6 +171,8 @@ export interface WaSendTarget {
    * a BSUID is opaque and has exactly one correct form.
    */
   isPhone: boolean
+  /** Which contact column the phone came from (for the auto-correct). */
+  field?: 'phone' | 'whatsapp_phone'
 }
 
 /**
@@ -185,10 +187,14 @@ export interface WaSendTarget {
  */
 export function resolveContactSendTarget(contact: {
   phone?: string | null
+  whatsapp_phone?: string | null
   wa_user_id?: string | null
 } | null | undefined): WaSendTarget | null {
+  // A separate WhatsApp number (migration 093) wins over the phone.
+  const wa = sanitizePhoneForMeta(contact?.whatsapp_phone ?? '')
+  if (isValidE164(wa)) return { target: wa, isPhone: true, field: 'whatsapp_phone' }
   const sanitized = sanitizePhoneForMeta(contact?.phone ?? '')
-  if (isValidE164(sanitized)) return { target: sanitized, isPhone: true }
+  if (isValidE164(sanitized)) return { target: sanitized, isPhone: true, field: 'phone' }
 
   const waUserId = contact?.wa_user_id?.trim()
   if (isBusinessScopedUserId(waUserId)) {

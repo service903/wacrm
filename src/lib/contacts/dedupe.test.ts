@@ -105,7 +105,9 @@ describe("findExistingContact", () => {
   it("looks candidates up by the exact number and its trunk variants", async () => {
     const { db, calls } = stubDb([]);
     await findExistingContact(db, "acct", "+370 63949836");
-    expect(calls).toHaveLength(1);
+    // Phone first, then the separate WhatsApp number (migration 093).
+    expect(calls).toHaveLength(2);
+    expect(calls[1].column).toBe("whatsapp_normalized");
     expect(calls[0].column).toBe("phone_normalized");
     expect(calls[0].values).toContain("37063949836");
     expect(calls[0].values).toContain("370063949836");
@@ -164,5 +166,23 @@ describe("pickBestPhoneMatch", () => {
     expect(
       pickBestPhoneMatch([{ id: "nyc", phone: "12125551234" }], "13125551234"),
     ).toBeNull();
+  });
+});
+
+describe("findExistingContact by WhatsApp number", () => {
+  it("finds a contact whose separate WhatsApp number matches", async () => {
+    let n = 0;
+    const builder = {
+      select: () => builder,
+      eq: () => builder,
+      in: () =>
+        Promise.resolve({
+          data: n++ === 0 ? [] : [{ id: "w1", phone: "+914842000000", whatsapp_phone: "+919526015891" }],
+          error: null,
+        }),
+    };
+    const db = { from: () => builder } as unknown as SupabaseClient;
+    const hit = await findExistingContact(db, "acct", "919526015891");
+    expect(hit?.id).toBe("w1");
   });
 });

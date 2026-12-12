@@ -706,7 +706,11 @@
       "phoneRequired": "O número de telefone é obrigatório",
       "phoneNeedsCountryCode": "Inclua o código do país - o número deve começar com + (ex.: +5511999990000)",
       "notAuthenticated": "Não autenticado",
-      "notLinkedToAccount": "Seu perfil não está vinculado a uma conta."
+      "notLinkedToAccount": "Seu perfil não está vinculado a uma conta.",
+      "whatsappLabel": "Número do WhatsApp (se diferente)",
+      "whatsappPlaceholder": "+91 98765 43210",
+      "whatsappHint": "Deixe vazio se o WhatsApp estiver no telefone acima. Se preenchido, todas as mensagens de WhatsApp vão para este número.",
+      "whatsappNeedsCountryCode": "Adicione o código do país ao número do WhatsApp, ex. +91."
     },
     "detailView": {
       "tabs": {
@@ -773,7 +777,8 @@
       "toastTemplateSent": "Modelo \"{name}\" enviado",
       "toastTemplateFailed": "Falha ao enviar o modelo: {reason}",
       "networkError": "erro de rede",
-      "emailBtn": "E-mail"
+      "emailBtn": "E-mail",
+      "whatsappNumber": "Número do WhatsApp"
     },
     "importModal": {
       "title": "Importar contatos",

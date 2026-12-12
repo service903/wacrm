@@ -60,7 +60,9 @@ function makeDb(script: Script): SupabaseClient {
       }
       return Promise.resolve({ data: [], error: null });
     },
-    in: () => {
+    in: (column: string) => {
+      // The separate WhatsApp number lookup (migration 093) finds nothing here.
+      if (column === 'whatsapp_normalized') return Promise.resolve({ data: [], error: null });
       const data = script.contactCandidatesByCall
         ? (script.contactCandidatesByCall[contactLookupCalls] ?? [])
         : (script.contactCandidates ?? []);
