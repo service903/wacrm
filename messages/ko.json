@@ -3425,7 +3425,13 @@
     "autoConfirmHint": "When a payment is confirmed, tell the customer in WhatsApp that it was received.",
     "physicalLabel": "I sell physical products",
     "physicalHint": "Leave off for services, fees and consultations.",
-    "save": "Save"
+    "save": "Save",
+    "turnOff": "WhatsApp Pay 끄기",
+    "turnOn": "저장하고 켜기",
+    "turnOffConfirm": "WhatsApp Pay를 끌까요? 인보이스와 알림에 인보이스 페이지로 가는 \"보기 및 결제\" 버튼이 전송되며, 고객은 UPI QR 또는 UPI ID로 결제합니다. 언제든 다시 켤 수 있습니다.",
+    "turnedOff": "WhatsApp Pay가 꺼졌습니다. 이제 인보이스에 \"보기 및 결제\" 버튼이 전송됩니다.",
+    "statusOn": "WhatsApp Pay 켜짐: 인보이스가 \"검토 및 결제\"로 전송됩니다.",
+    "statusOff": "WhatsApp Pay 꺼짐: 인보이스가 \"보기 및 결제\" 버튼으로 전송됩니다."
   },
   "CallsSettings": {
     "title": "WhatsApp voice calls",

@@ -3425,7 +3425,13 @@
     "autoConfirmHint": "When a payment is confirmed, tell the customer in WhatsApp that it was received.",
     "physicalLabel": "I sell physical products",
     "physicalHint": "Leave off for services, fees and consultations.",
-    "save": "Save"
+    "save": "Save",
+    "turnOff": "Turn off WhatsApp Pay",
+    "turnOn": "Save and turn on",
+    "turnOffConfirm": "Turn off WhatsApp Pay? Invoices and reminders will send a \"View and pay\" button to the invoice page, where customers pay by UPI QR or UPI ID. You can turn it on again any time.",
+    "turnedOff": "WhatsApp Pay is off. Invoices now send the \"View and pay\" button.",
+    "statusOn": "WhatsApp Pay is on: invoices are sent with \"Review and pay\".",
+    "statusOff": "WhatsApp Pay is off: invoices are sent with a \"View and pay\" button to the invoice page."
   },
   "CallsSettings": {
     "title": "WhatsApp voice calls",

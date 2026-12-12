@@ -1,6 +1,6 @@
 // ============================================================
 // /api/payments/settings - which WhatsApp payment configuration the
-// inbox uses (migration 066). GET any member, PUT admin+.
+// inbox uses (migration 066). GET any member, PUT and DELETE admin+.
 // ============================================================
 
 import { NextResponse } from 'next/server'
@@ -67,6 +67,25 @@ export async function PUT(request: Request) {
     if (error) {
       console.error('[payments] saving settings failed:', error)
       return NextResponse.json({ error: 'Could not save payment settings.' }, { status: 500 })
+    }
+    return NextResponse.json({ ok: true })
+  } catch (err) {
+    return toErrorResponse(err)
+  }
+}
+
+/**
+ * DELETE - turn WhatsApp Pay off (admin+). Invoices and reminders then
+ * send the "View and pay" link to the invoice page (UPI QR) instead.
+ * Set it up again any time with PUT.
+ */
+export async function DELETE() {
+  try {
+    const { supabase, accountId } = await requireRole('admin')
+    const { error } = await supabase.from('payment_settings').delete().eq('account_id', accountId)
+    if (error) {
+      console.error('[payments] turning off failed:', error)
+      return NextResponse.json({ error: 'Could not turn WhatsApp Pay off.' }, { status: 500 })
     }
     return NextResponse.json({ ok: true })
   } catch (err) {

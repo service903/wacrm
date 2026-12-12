@@ -35,6 +35,8 @@ export function PaymentsSettings() {
   const [physical, setPhysical] = useState(false);
   const [autoConfirm, setAutoConfirm] = useState(true);
   const [saving, setSaving] = useState(false);
+  // WhatsApp Pay is on when settings are saved.
+  const [isOn, setIsOn] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -49,6 +51,7 @@ export function PaymentsSettings() {
           setName(s.configurationName ?? "");
           setPhysical(s.goodsType === "physical-goods");
           setAutoConfirm(s.autoConfirm !== false);
+          setIsOn(true);
         }
         setLoaded(true);
       })
@@ -73,7 +76,26 @@ export function PaymentsSettings() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) toast.error(data.error ?? t("saveError"));
-      else toast.success(t("saved"));
+      else {
+        toast.success(t("saved"));
+        setIsOn(true);
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const turnOff = async () => {
+    if (!window.confirm(t("turnOffConfirm"))) return;
+    setSaving(true);
+    try {
+      const res = await fetch("/api/payments/settings", { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) toast.error(data.error ?? t("saveError"));
+      else {
+        toast.success(t("turnedOff"));
+        setIsOn(false);
+      }
     } finally {
       setSaving(false);
     }
@@ -172,10 +194,18 @@ export function PaymentsSettings() {
                 <Switch checked={physical} onCheckedChange={setPhysical} />
               </label>
 
-              <Button onClick={() => void save()} disabled={saving || !name.trim()}>
-                {saving && <Loader2 className="size-4 animate-spin" />}
-                {t("save")}
-              </Button>
+              <p className="text-xs text-muted-foreground">{isOn ? t("statusOn") : t("statusOff")}</p>
+              <div className="flex flex-wrap gap-2">
+                <Button onClick={() => void save()} disabled={saving || !name.trim()}>
+                  {saving && <Loader2 className="size-4 animate-spin" />}
+                  {isOn ? t("save") : t("turnOn")}
+                </Button>
+                {isOn && (
+                  <Button variant="outline" onClick={() => void turnOff()} disabled={saving}>
+                    {t("turnOff")}
+                  </Button>
+                )}
+              </div>
             </>
           )}
         </CardContent>

@@ -3425,7 +3425,13 @@
     "autoConfirmHint": "When a payment is confirmed, tell the customer in WhatsApp that it was received.",
     "physicalLabel": "I sell physical products",
     "physicalHint": "Leave off for services, fees and consultations.",
-    "save": "Save"
+    "save": "Save",
+    "turnOff": "Desactivar WhatsApp Pay",
+    "turnOn": "Guardar y activar",
+    "turnOffConfirm": "¿Desactivar WhatsApp Pay? Las facturas y recordatorios enviarán un botón \"Ver y pagar\" a la página de la factura, donde el cliente paga con QR o ID de UPI. Puedes volver a activarlo cuando quieras.",
+    "turnedOff": "WhatsApp Pay está desactivado. Las facturas ahora envían el botón \"Ver y pagar\".",
+    "statusOn": "WhatsApp Pay está activado: las facturas se envían con \"Revisar y pagar\".",
+    "statusOff": "WhatsApp Pay está desactivado: las facturas se envían con un botón \"Ver y pagar\"."
   },
   "CallsSettings": {
     "title": "WhatsApp voice calls",
