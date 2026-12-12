@@ -3709,7 +3709,8 @@
     "status": {
       "paid": "Paid",
       "unpaid": "Unpaid",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "overdue": "Overdue"
     },
     "col": {
       "number": "Invoice No.",
