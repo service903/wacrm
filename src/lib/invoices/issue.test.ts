@@ -49,6 +49,12 @@ describe('helpers', () => {
       'Invoice INV/26-27/0007 for ₹19,499.00. Thank you!',
     )
   })
+
+  it('adds the pay page for an unpaid invoice', () => {
+    expect(
+      invoiceCaption({ number: 'INV/26-27/0007', total: 1949900, doc_type: 'tax_invoice' }, 'https://crm.lglright.com/pay/abc'),
+    ).toBe('Invoice INV/26-27/0007 for ₹19,499.00.\n\nView and pay by UPI: https://crm.lglright.com/pay/abc\n\nThank you!')
+  })
 })
 
 describe('parseSettings', () => {

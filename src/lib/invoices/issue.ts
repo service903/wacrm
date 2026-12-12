@@ -28,7 +28,7 @@ import {
   type InvoiceLineInput,
 } from '@/lib/invoices/gst'
 import { renderInvoicePdf, type InvoicePdfInput, type SellerSnapshot } from '@/lib/invoices/pdf'
-import { dueDateFor } from '@/lib/invoices/reminders'
+import { dueDateFor, ensurePayToken, payPageUrl } from '@/lib/invoices/reminders'
 import type { PaymentItem } from '@/lib/payments/whatsapp-pay'
 import { PRIVATE_FILES_BUCKET, privateFileUrl } from '@/lib/storage/private-files'
 import { normalizeStorePhone } from '@/lib/stores/orders'
@@ -377,9 +377,10 @@ export async function ensurePdf(
   return { ...inv, pdf_path: path }
 }
 
-export function invoiceCaption(inv: Pick<InvoiceRow, 'number' | 'total' | 'doc_type'>): string {
+export function invoiceCaption(inv: Pick<InvoiceRow, 'number' | 'total' | 'doc_type'>, payLink: string | null = null): string {
   const kind = inv.doc_type === 'bill_of_supply' ? 'Bill' : 'Invoice'
-  return `${kind} ${inv.number} for ₹${formatAmount(inv.total)}. Thank you!`
+  if (!payLink) return `${kind} ${inv.number} for ₹${formatAmount(inv.total)}. Thank you!`
+  return `${kind} ${inv.number} for ₹${formatAmount(inv.total)}.\n\nView and pay by UPI: ${payLink}\n\nThank you!`
 }
 
 /**
@@ -423,6 +424,15 @@ export async function sendInvoice(
   try {
     const inv = await ensurePdf(db, accountId, invoice)
     const path = inv.pdf_path!
+    // Unpaid: the message also carries the customer's pay page.
+    let payLink: string | null = null
+    if (inv.status === 'unpaid') {
+      try {
+        payLink = payPageUrl(await ensurePayToken(db, { id: inv.id, pay_token: null }))
+      } catch {
+        payLink = null
+      }
+    }
     const { data: signed, error: signError } = await db.storage.from(PRIVATE_FILES_BUCKET).createSignedUrl(path, 3600)
     if (signError || !signed?.signedUrl) throw new Error('Could not make a link to the PDF.')
 
@@ -431,7 +441,7 @@ export async function sendInvoice(
       messageType: 'document',
       mediaUrl: signed.signedUrl,
       filename: `${inv.number.replace(/\//g, '-')}.pdf`,
-      contentText: invoiceCaption(inv),
+      contentText: invoiceCaption(inv, payLink),
       senderId,
     })
     // The chat keeps the members only link, not the expiring one.
