@@ -28,7 +28,7 @@ import {
   type InvoiceLineInput,
 } from '@/lib/invoices/gst'
 import { renderInvoicePdf, type InvoicePdfInput, type SellerSnapshot } from '@/lib/invoices/pdf'
-import { dueDateFor, ensurePayToken, payPageUrl, sendPayButton } from '@/lib/invoices/reminders'
+import { dueDateFor, ensurePayToken, payPageUrl, sendInvoicePayRequest, sendPayButton } from '@/lib/invoices/reminders'
 import type { PaymentItem } from '@/lib/payments/whatsapp-pay'
 import { PRIVATE_FILES_BUCKET, privateFileUrl } from '@/lib/storage/private-files'
 import { normalizeStorePhone } from '@/lib/stores/orders'
@@ -452,19 +452,33 @@ export async function sendInvoice(
     })
     // The chat keeps the members only link, not the expiring one.
     await db.from('messages').update({ media_url: privateFileUrl(path) }).eq('id', sent.messageId)
-    // Unpaid: a "View and pay" button follows the PDF (a document can't
-    // carry buttons). A plain message with the link if WhatsApp refuses.
-    if (payLink) {
+    // Unpaid: a payment message follows the PDF (a document can't carry
+    // buttons): WhatsApp "Review and pay" when payments are set up, else
+    // a "View and pay" button, else a plain message with the link.
+    if (inv.status === 'unpaid') {
       const body = payButtonText(inv)
       try {
-        await sendPayButton(db, accountId, inv.conversation_id!, body, payLink, senderId)
-      } catch {
-        await sendMessageToConversation(db, accountId, {
-          conversationId: inv.conversation_id!,
-          messageType: 'text',
-          contentText: invoiceCaption(inv, payLink),
+        // WhatsApp payments set up: "Review and pay" inside WhatsApp.
+        const asRequest = await sendInvoicePayRequest(
+          db,
+          { id: inv.id, account_id: accountId, number: inv.number, total: inv.total },
+          inv.conversation_id!,
+          body,
           senderId,
-        }).catch((err) => console.warn('[invoices] pay link not sent:', err instanceof Error ? err.message : err))
+        ).catch(() => false)
+        if (!asRequest) {
+          if (!payLink) throw new Error('No pay link.')
+          await sendPayButton(db, accountId, inv.conversation_id!, body, payLink, senderId)
+        }
+      } catch {
+        if (payLink) {
+          await sendMessageToConversation(db, accountId, {
+            conversationId: inv.conversation_id!,
+            messageType: 'text',
+            contentText: invoiceCaption(inv, payLink),
+            senderId,
+          }).catch((err) => console.warn('[invoices] pay link not sent:', err instanceof Error ? err.message : err))
+        }
       }
     }
     await db.from('invoices').update({ sent_at: now, send_error: null, updated_at: now }).eq('id', inv.id)
@@ -519,7 +533,35 @@ export async function onPaymentPaid(accountId: string, paymentId: string): Promi
       }
     }
 
-    // 2. Invoice, if the business wants them sent automatically.
+    // 2. A request sent for an existing invoice (migration 091): that
+    //    invoice is now paid; no new invoice is made.
+    const { data: link } = await db.from('payments').select('invoice_id').eq('id', payment.id).maybeSingle()
+    const invoiceId = (link as { invoice_id?: string | null } | null)?.invoice_id
+    if (invoiceId) {
+      const now = new Date().toISOString()
+      const { data: updated } = await db
+        .from('invoices')
+        .update({
+          status: 'paid',
+          paid_at: (payment.paid_at as string | null) ?? now,
+          payment_method: (payment.method as string | null) || 'whatsapp_pay',
+          transaction_id: (payment.transaction_id as string | null) ?? null,
+          updated_at: now,
+        })
+        .eq('id', invoiceId)
+        .eq('account_id', accountId)
+        .eq('status', 'unpaid')
+        .select(INVOICE_COLUMNS)
+        .maybeSingle()
+      if (updated) {
+        await ensurePdf(db, accountId, updated as InvoiceRow, true)
+        const { syncLater } = await import('@/lib/integrations/document-sync')
+        syncLater(db, accountId, { invoiceId })
+      }
+      return
+    }
+
+    // 3. Invoice, if the business wants them sent automatically.
     const settings = await loadInvoiceSettings(db, accountId)
     if (!settings || !settings.autoSend) return
 

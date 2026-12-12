@@ -17,6 +17,8 @@ import { sendPushToAccount } from '@/lib/notifications/web-push'
 import { cleanTemplateValue, normalizeStorePhone } from '@/lib/stores/orders'
 import { resolveConversationByPhone } from '@/lib/whatsapp/resolve-conversation'
 import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
+import { createPaymentRequest, loadPaymentSettings } from '@/lib/payments/create-request'
+import { ITEM_NAME_MAX, MAX_AMOUNT_PAISE } from '@/lib/payments/whatsapp-pay'
 
 import { formatAmount, indiaDate } from './gst'
 
@@ -413,6 +415,36 @@ export function reminderText(v: { name: string; number: string; amount: string; 
 
 export const PAY_BUTTON_TEXT = 'View and pay'
 
+/**
+ * Sends an unpaid invoice as a WhatsApp "Review and pay" request when the
+ * account has WhatsApp payments set up (Settings > Payments), and links
+ * the request to the invoice (migration 091) so paying it marks the
+ * invoice paid. False when payments aren't set up or the amount is over
+ * the UPI limit; throws when WhatsApp refuses the message.
+ */
+export async function sendInvoicePayRequest(
+  db: SupabaseClient,
+  inv: { id: string; account_id: string; number: string; total: number },
+  conversationId: string,
+  body: string,
+  senderId: string | null,
+): Promise<boolean> {
+  const settings = await loadPaymentSettings(db, inv.account_id)
+  if (!settings || !Number.isSafeInteger(inv.total) || inv.total <= 0 || inv.total > MAX_AMOUNT_PAISE) return false
+  const row = await createPaymentRequest(db, inv.account_id, {
+    conversationId,
+    items: [{ name: `Invoice ${inv.number}`.slice(0, ITEM_NAME_MAX), amount: inv.total, quantity: 1 }],
+    note: body,
+    senderId,
+    settings,
+  })
+  if (row?.id) {
+    const { error } = await db.from('payments').update({ invoice_id: inv.id }).eq('id', row.id as string)
+    if (error) console.warn('[invoices] linking the payment request failed (run migration 091):', error.message)
+  }
+  return true
+}
+
 /** True when WhatsApp refused because the 24 hour window is closed. */
 export function isWindowError(err: unknown): boolean {
   const message = err instanceof Error ? err.message : String(err)
@@ -541,9 +573,15 @@ export async function sendInvoiceReminder(
     // Open chat: the pay page sits behind a "View and pay" button
     // instead of a long link. A plain message with the link is the
     // fallback if WhatsApp refuses the button.
+    const plain = reminderText({ ...values, link: null })
+    try {
+      if (await sendInvoicePayRequest(db, inv, conversationId, plain, opts.senderId ?? null)) return null
+    } catch (err) {
+      if (isWindowError(err)) throw err
+    }
     if (link) {
       try {
-        await sendPayButton(db, inv.account_id, conversationId, reminderText({ ...values, link: null }), link, opts.senderId ?? null)
+        await sendPayButton(db, inv.account_id, conversationId, plain, link, opts.senderId ?? null)
         return null
       } catch (err) {
         if (isWindowError(err)) throw err
