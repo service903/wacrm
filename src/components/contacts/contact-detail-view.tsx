@@ -85,6 +85,7 @@ export function ContactDetailView({
   // Details tab
   const [editName, setEditName] = useState('');
   const [editPhone, setEditPhone] = useState('');
+  const [editWa, setEditWa] = useState('');
   const [editEmail, setEditEmail] = useState('');
   const [editCompany, setEditCompany] = useState('');
   const [savingDetails, setSavingDetails] = useState(false);
@@ -124,6 +125,7 @@ export function ContactDetailView({
       setContact(data);
       setEditName(data.name ?? '');
       setEditPhone(data.phone);
+      setEditWa(data.whatsapp_phone ?? '');
       setEditEmail(data.email ?? '');
       setEditCompany(data.company ?? '');
     }
@@ -225,6 +227,11 @@ export function ContactDetailView({
       toast.error(t('toastPhoneNeedsCountryCode'));
       return;
     }
+    const waChanged = editWa.trim() !== (contact?.whatsapp_phone ?? '');
+    if (waChanged && editWa.trim() && !parseInternationalPhone(editWa)) {
+      toast.error(t('toastWhatsappNeedsCountryCode'));
+      return;
+    }
 
     setSavingDetails(true);
     const { error } = await supabase
@@ -232,6 +239,7 @@ export function ContactDetailView({
       .update({
         name: editName.trim() || null,
         phone: editPhone.trim(),
+        ...(waChanged ? { whatsapp_phone: editWa.trim() || null } : {}),
         email: editEmail.trim() || null,
         company: editCompany.trim() || null,
         updated_at: new Date().toISOString(),
@@ -562,6 +570,15 @@ export function ContactDetailView({
                     <Input
                       value={editPhone}
                       onChange={(e) => setEditPhone(e.target.value)}
+                      className="bg-muted border-border text-foreground h-8 text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-muted-foreground text-xs">{t('whatsappIfDifferent')}</Label>
+                    <Input
+                      value={editWa}
+                      onChange={(e) => setEditWa(e.target.value)}
+                      placeholder="+91 98765 43210"
                       className="bg-muted border-border text-foreground h-8 text-sm"
                     />
                   </div>

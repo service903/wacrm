@@ -781,7 +781,9 @@
       "toastTemplateFailed": "Failed to send template: {reason}",
       "networkError": "network error",
       "emailBtn": "Email",
-      "whatsappNumber": "WhatsApp number"
+      "whatsappNumber": "WhatsApp number",
+      "whatsappIfDifferent": "WhatsApp number (if different)",
+      "toastWhatsappNeedsCountryCode": "Add the country code to the WhatsApp number, e.g. +91."
     },
     "importModal": {
       "title": "Import Contacts",

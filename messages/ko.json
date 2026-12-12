@@ -781,7 +781,9 @@
       "toastTemplateFailed": "템플릿을 보내지 못했습니다: {reason}",
       "networkError": "네트워크 오류",
       "emailBtn": "이메일",
-      "whatsappNumber": "WhatsApp 번호"
+      "whatsappNumber": "WhatsApp 번호",
+      "whatsappIfDifferent": "WhatsApp 번호 (다른 경우)",
+      "toastWhatsappNeedsCountryCode": "WhatsApp 번호에 국가 코드를 붙이세요. 예: +91."
     },
     "importModal": {
       "title": "연락처 가져오기",
