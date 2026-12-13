@@ -9,6 +9,7 @@ import { useTotalUnread } from "@/hooks/use-total-unread";
 import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
 import { useFeature } from "@/hooks/use-features";
 import { featureForPath } from "@/lib/features/features";
+import { createClient } from "@/lib/supabase/client";
 import {
   Bell,
   Bot,
@@ -17,6 +18,7 @@ import {
   GitBranch,
   LayoutDashboard,
   ListTodo,
+  Ticket,
   CalendarClock,
   Newspaper,
   CalendarDays,
@@ -101,6 +103,8 @@ interface NavItem {
    * Purely informational - doesn't affect routing or access.
    */
   beta?: boolean;
+  /** Shown only when the clinic switched tokens on (migration 101). */
+  clinicOnly?: boolean;
 }
 
 const navItems: NavItem[] = [
@@ -110,6 +114,7 @@ const navItems: NavItem[] = [
   { href: "/notifications", labelKey: "notifications", icon: Bell },
   { href: "/tasks", labelKey: "tasks", icon: ListTodo },
   { href: "/calendar", labelKey: "calendar", icon: CalendarDays },
+  { href: "/tokens", labelKey: "tokens", icon: Ticket, clinicOnly: true },
   { href: "/compliance", labelKey: "compliance", icon: CalendarClock },
   { href: "/news", labelKey: "news", icon: Newspaper },
   { href: "/contacts", labelKey: "contacts", icon: Users },
@@ -164,7 +169,23 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
   const unreadNotifications = useUnreadNotifications();
   // Features switched off for this customer's plan (migration 094).
   const hasFeature = useFeature();
+  // Clinic tokens show only for accounts that switched them on.
+  const [tokensOn, setTokensOn] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    createClient()
+      .from("clinic_queue_settings")
+      .select("enabled")
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled) setTokensOn((data as { enabled?: boolean } | null)?.enabled === true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const visibleNavItems = navItems.filter((item) => {
+    if (item.clinicOnly && !tokensOn) return false;
     const f = featureForPath(item.href);
     return !f || hasFeature(f);
   });

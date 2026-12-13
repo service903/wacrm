@@ -61,6 +61,10 @@ const tablesWithoutDomainData = new Set([
   // and every send belongs to a contact, which the contacts check covers.
   "news_posts",
   "news_sends",
+  // Clinic tokens (101): settings, and tokens that belong to a contact
+  // or a walk-in for the day; server-written, members read only.
+  "clinic_queue_settings",
+  "clinic_tokens",
 ]);
 
 function accountScopedTables(): Set<string> {
