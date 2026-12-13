@@ -10,6 +10,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { getAccountAccessState, isBlocked } from '@/lib/auth/account-access'
 
 import type { InvoiceLine } from './gst'
+import { HEX_COLOR_RE, imageType, loadLogo } from './issue'
 import { loadReminderSettings, PAY_TOKEN_RE, upiLink, type PaidClaim } from './reminders'
 
 export interface PayPageData {
@@ -30,6 +31,9 @@ export interface PayPageData {
   upiId: string | null
   upiLink: string | null
   claim: { utr: string; paid_on: string } | null
+  /** Branding (migration 097): '#RRGGBB' or null, and the logo as a data URL. */
+  brandColor: string | null
+  logo: string | null
 }
 
 export interface PayInvoiceRow {
@@ -70,7 +74,9 @@ export async function loadPayInvoice(db: SupabaseClient, token: string): Promise
 
 export async function payPageData(db: SupabaseClient, inv: PayInvoiceRow): Promise<PayPageData> {
   const settings = await loadReminderSettings(db, inv.account_id).catch(() => null)
-  const { data: inv_s } = await db.from('invoice_settings').select('bank_details').eq('account_id', inv.account_id).maybeSingle()
+  const { data: inv_s } = await db.from('invoice_settings').select('*').eq('account_id', inv.account_id).maybeSingle()
+  const brand = (inv_s as { brand_color?: string | null } | null)?.brand_color ?? null
+  const logoBytes = await loadLogo(db, inv.account_id).catch(() => null)
   const business = inv.seller?.tradeName || inv.seller?.legalName || ''
   const payee = settings?.payee_name || business || 'Payee'
   const upiId = settings?.upi_id ?? null
@@ -93,5 +99,7 @@ export async function payPageData(db: SupabaseClient, inv: PayInvoiceRow): Promi
     upiId,
     upiLink: upiId && inv.status === 'unpaid' ? upiLink(upiId, payee, inv.total, `Invoice ${inv.number}`) : null,
     claim: inv.paid_claim ? { utr: inv.paid_claim.utr, paid_on: inv.paid_claim.paid_on } : null,
+    brandColor: brand && HEX_COLOR_RE.test(brand) ? brand : null,
+    logo: logoBytes ? `data:${imageType(logoBytes)};base64,${Buffer.from(logoBytes).toString('base64')}` : null,
   }
 }

@@ -47,6 +47,10 @@ export interface InvoicePdfInput {
   signature?: Uint8Array | null
   /** Print "INVOICE" instead of "TAX INVOICE" (Settings > Invoices). */
   plainTitle?: boolean
+  /** The business's logo (PNG or JPEG), top left (migration 097). */
+  logo?: Uint8Array | null
+  /** '#RRGGBB' brand colour; the standard dark blue when missing. */
+  brandColor?: string | null
 }
 
 const FONT_DIR = path.join(process.cwd(), 'src', 'lib', 'invoices', 'fonts')
@@ -69,7 +73,30 @@ const INK = rgb(0.1, 0.13, 0.16)
 const MUTED = rgb(0.38, 0.42, 0.45)
 const LINE = rgb(0.82, 0.84, 0.86)
 const BRAND = rgb(0.012, 0.196, 0.286) // #033249
-const SHADE = rgb(0.95, 0.96, 0.97)
+const WHITE = rgb(1, 1, 1)
+
+type Rgb = ReturnType<typeof rgb>
+
+/**
+ * The brand colour and what goes with it: a soft tint for shaded areas,
+ * a colour for text (very light colours are too faint to read, so text
+ * falls back to ink) and the text colour on a filled band.
+ */
+export function brandPalette(hex: string | null | undefined): { fill: Rgb; tint: Rgb; text: Rgb; onFill: Rgb } {
+  const m = typeof hex === 'string' ? hex.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i) : null
+  if (!m) return { fill: BRAND, tint: rgb(0.93, 0.95, 0.96), text: BRAND, onFill: WHITE }
+  const [r, g, b] = [m[1], m[2], m[3]].map((h) => parseInt(h, 16) / 255)
+  // Relative luminance (sRGB).
+  const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+  const lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+  const mix = (c: number) => c + (1 - c) * 0.9
+  return {
+    fill: rgb(r, g, b),
+    tint: rgb(mix(r), mix(g), mix(b)),
+    text: lum > 0.45 ? INK : rgb(r, g, b),
+    onFill: lum > 0.45 ? INK : WHITE,
+  }
+}
 
 /** 09526015891 or 9526015891 -> "+91 9526015891". Anything else is shown as typed. */
 export function displayPhone(raw: string): string {
@@ -217,13 +244,27 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
   // ---------- Title band ----------
   const quote = inv.kind === 'quotation'
   const title = quote ? 'QUOTATION' : inv.docType === 'bill_of_supply' ? 'BILL OF SUPPLY' : inv.docType === 'invoice' || inv.plainTitle ? 'INVOICE' : 'TAX INVOICE'
-  page.drawRectangle({ x: 0, y: A4.h - 6, width: A4.w, height: 6, color: BRAND })
+  const pal = brandPalette(inv.brandColor)
+  page.drawRectangle({ x: 0, y: A4.h - 8, width: A4.w, height: 8, color: pal.fill })
+  if (inv.logo) {
+    try {
+      const img = isPng(inv.logo) ? await doc.embedPng(inv.logo) : await doc.embedJpg(inv.logo)
+      // Fit inside 150 x 56 points, top left.
+      const scale = Math.min(150 / img.width, 56 / img.height, 1)
+      const w = img.width * scale
+      const h = img.height * scale
+      page.drawImage(img, { x: M, y: y - h + 4, width: w, height: h })
+      y -= h + 8
+    } catch (err) {
+      console.warn('[invoices] logo image skipped:', err instanceof Error ? err.message : err)
+    }
+  }
   const sellerName = inv.seller.tradeName || inv.seller.legalName
   for (const l of wrap(sellerName, bold, 16, 330)) {
-    text(l, M, y - 10, 16, bold, BRAND)
+    text(l, M, y - 10, 16, bold, pal.text)
     y -= 20
   }
-  right(title, A4.w - M, A4.h - M - 10, 14, bold, BRAND)
+  right(title, A4.w - M, A4.h - M - 10, 16, bold, pal.text)
 
   // Seller details
   y -= 2
@@ -258,7 +299,7 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
 
   // ---------- Bill to ----------
   y -= 16
-  text('BILL TO', M, y, 8, bold, MUTED)
+  text('BILL TO', M, y, 8, bold, pal.text)
   y -= 14
   text(inv.customer.name || 'Customer', M, y, 11, bold)
   y -= 13
@@ -299,10 +340,10 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
   const descWidth = (cols.find((c) => c.key === 'hsn')!.left ?? 250) - (M + 22) - 8
 
   const header = () => {
-    page.drawRectangle({ x: M, y: y - 6, width: A4.w - 2 * M, height: 20, color: SHADE })
+    page.drawRectangle({ x: M, y: y - 7, width: A4.w - 2 * M, height: 22, color: pal.fill })
     for (const c of cols) {
-      if (c.align === 'right') right(c.label, c.x, y, 8, bold, MUTED)
-      else text(c.label, c.left!, y, 8, bold, MUTED)
+      if (c.align === 'right') right(c.label, c.x, y, 8, bold, pal.onFill)
+      else text(c.label, c.left!, y, 8, bold, pal.onFill)
     }
     y -= 22
   }
@@ -343,7 +384,8 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
   const totalsX = A4.w - M - 4
   const labelX = 380
   const row = (label: string, value: string, strong = false) => {
-    text(label, labelX, y, strong ? 10 : 9, strong ? bold : font, strong ? INK : MUTED)
+    if (strong) page.drawRectangle({ x: labelX - 8, y: y - 7, width: A4.w - M - labelX + 8, height: 22, color: pal.tint })
+    text(label, labelX, y, strong ? 10 : 9, strong ? bold : font, strong ? pal.text : MUTED)
     right(value, totalsX, y, strong ? 11 : 9, strong ? bold : font)
     y -= strong ? 18 : 14
   }
@@ -387,7 +429,7 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
     if (!body.trim()) return
     const lines = wrap(body, font, 8.5, A4.w - 2 * M)
     if (y - lines.length * 11 - 16 < 70) newPage()
-    text(label, M, y, 8, bold, MUTED)
+    text(label, M, y, 8, bold, pal.text)
     y -= 12
     for (const l of lines) {
       text(l, M, y, 8.5, font, INK)
@@ -422,6 +464,7 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
   const pages = doc.getPages()
   pages.forEach((p, i) => {
     if (inv.cancelled) cancelledRibbon(p, bold)
+    p.drawRectangle({ x: 0, y: 0, width: A4.w, height: 4, color: pal.fill })
     const footer = `This is a computer generated ${quote ? 'quotation' : tax ? 'invoice' : 'bill'}.  ·  Page ${i + 1} of ${pages.length}`
     p.drawText(footer, {
       x: (A4.w - font.widthOfTextAtSize(footer, 7.5)) / 2,

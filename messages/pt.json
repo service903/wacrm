@@ -3977,7 +3977,20 @@
     "titleBill": "Bill of Supply",
     "untaxedTitleHint": "Uma empresa registrada no GST sempre emite uma Tax Invoice. Sem registro, \"Fatura\" é o título usual.",
     "titleTaxInvoice": "Fatura com imposto",
-    "gstTitleHint": "\"Fatura com imposto\" é o título habitual com GST. \"Fatura\" muda apenas o título impresso; os dados de GST continuam."
+    "gstTitleHint": "\"Fatura com imposto\" é o título habitual com GST. \"Fatura\" muda apenas o título impresso; os dados de GST continuam.",
+    "logo": "Logotipo",
+    "noLogo": "Ainda sem logotipo",
+    "uploadLogo": "Enviar logotipo",
+    "changeLogo": "Trocar",
+    "removeLogo": "Remover",
+    "logoHint": "PNG ou JPG, até 1 MB. Um logotipo largo com fundo transparente fica melhor. Aparece no topo de faturas e orçamentos e na página de pagamento.",
+    "logoTooBig": "A imagem deve ter 1 MB ou menos.",
+    "logoError": "Não foi possível salvar o logotipo.",
+    "logoSaved": "Logotipo salvo.",
+    "logoRemoved": "Logotipo removido.",
+    "brandColor": "Cor da marca",
+    "customColor": "Outra cor",
+    "brandColorHint": "Usada no título, no cabeçalho da tabela e no total de faturas e orçamentos, e na página de pagamento. Clique em Salvar para aplicar."
   },
   "QuickChat": {
     "title": "Chat do WhatsApp",

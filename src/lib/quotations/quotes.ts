@@ -28,7 +28,7 @@ import {
   InvoiceError,
   issueInvoice,
   loadInvoiceSettings,
-  loadSignature,
+  loadPdfBranding,
   sellerSnapshot,
   type InvoiceRow,
   type InvoiceSettings,
@@ -245,7 +245,7 @@ export async function ensureQuotePdf(
   force = false,
 ): Promise<QuotationRow> {
   if (q.pdf_path && !force) return q
-  const signature = await loadSignature(db, accountId)
+  const { signature, logo, brandColor } = await loadPdfBranding(db, accountId)
   const lines = Array.isArray(q.items) ? q.items : []
   const bytes = await renderInvoicePdf({
     kind: 'quotation',
@@ -261,6 +261,8 @@ export async function ensureQuotePdf(
     notes: q.notes,
     cancelled: q.status === 'cancelled',
     signature,
+    logo,
+    brandColor,
   })
   const path = quotePdfPath(accountId, q)
   const { error } = await db.storage

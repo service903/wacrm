@@ -87,10 +87,12 @@ export interface InvoiceSettings {
   untaxedTitle: UntaxedTitle
   /** Printed title when GST registered: "TAX INVOICE" or plain "INVOICE" (migration 096). */
   gstTitle: 'tax_invoice' | 'invoice'
+  /** '#RRGGBB' for invoices, quotations and the pay page, or null (migration 097). */
+  brandColor: string | null
 }
 
 export const SETTINGS_COLUMNS =
-  'legal_name, trade_name, gst_registered, gstin, address, state_code, phone, email, prefix, bank_details, terms, default_gst_rate, default_hsn_sac, auto_send, quote_prefix, quote_valid_days, untaxed_title, gst_title'
+  'legal_name, trade_name, gst_registered, gstin, address, state_code, phone, email, prefix, bank_details, terms, default_gst_rate, default_hsn_sac, auto_send, quote_prefix, quote_valid_days, untaxed_title, gst_title, brand_color'
 
 export function rowToSettings(r: Record<string, unknown>): InvoiceSettings {
   return {
@@ -112,6 +114,7 @@ export function rowToSettings(r: Record<string, unknown>): InvoiceSettings {
     quoteValidDays: Number(r.quote_valid_days ?? 15),
     untaxedTitle: r.untaxed_title === 'bill_of_supply' ? 'bill_of_supply' : 'invoice',
     gstTitle: r.gst_title === 'invoice' ? 'invoice' : 'tax_invoice',
+    brandColor: typeof r.brand_color === 'string' && HEX_COLOR_RE.test(r.brand_color) ? r.brand_color : null,
   }
 }
 
@@ -366,6 +369,40 @@ export function signaturePath(accountId: string): string {
 
 export const SIGNATURE_MAX_BYTES = 1024 * 1024
 
+export const HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/
+
+/** The logo printed on invoices and quotations (migration 097). */
+export function logoPath(accountId: string): string {
+  return `account-${accountId}/invoices/logo`
+}
+
+export const LOGO_MAX_BYTES = 1024 * 1024
+
+export async function loadLogo(db: SupabaseClient, accountId: string): Promise<Uint8Array | null> {
+  const { data, error } = await db.storage.from(PRIVATE_FILES_BUCKET).download(logoPath(accountId))
+  if (error || !data) return null
+  const bytes = new Uint8Array(await data.arrayBuffer())
+  return imageType(bytes) ? bytes : null
+}
+
+/** Everything a PDF needs beyond the document itself: signature, logo, colour, title. */
+export async function loadPdfBranding(db: SupabaseClient, accountId: string) {
+  const [signature, logo, settings] = await Promise.all([
+    loadSignature(db, accountId),
+    loadLogo(db, accountId),
+    loadInvoiceSettings(db, accountId).catch(() => null),
+  ])
+  return { signature, logo, brandColor: settings?.brandColor ?? null, plainTitle: settings?.gstTitle === 'invoice' }
+}
+
+/** Stored PDFs are drawn again the next time they are opened (after a branding change). */
+export async function forgetStoredPdfs(db: SupabaseClient, accountId: string): Promise<void> {
+  await Promise.all([
+    db.from('invoices').update({ pdf_path: null }).eq('account_id', accountId),
+    db.from('quotations').update({ pdf_path: null }).eq('account_id', accountId),
+  ])
+}
+
 /** PNG or JPEG, judged by the file's first bytes, or null. */
 export function imageType(b: Uint8Array): 'image/png' | 'image/jpeg' | null {
   if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'image/png'
@@ -388,9 +425,8 @@ export async function ensurePdf(
   force = false,
 ): Promise<InvoiceRow> {
   if (inv.pdf_path && !force) return inv
-  const signature = await loadSignature(db, accountId)
-  const settings = await loadInvoiceSettings(db, accountId)
-  const bytes = await renderInvoicePdf({ ...pdfInputFromRow(inv), signature, plainTitle: settings?.gstTitle === 'invoice' })
+  const branding = await loadPdfBranding(db, accountId)
+  const bytes = await renderInvoicePdf({ ...pdfInputFromRow(inv), ...branding })
   const path = invoicePdfPath(accountId, inv)
   const { error } = await db.storage
     .from(PRIVATE_FILES_BUCKET)

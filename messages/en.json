@@ -3977,7 +3977,20 @@
     "titleBill": "Bill of Supply",
     "untaxedTitleHint": "A GST registered business always issues a Tax Invoice. Without GST registration, \"Invoice\" is the usual title.",
     "titleTaxInvoice": "Tax Invoice",
-    "gstTitleHint": "\"Tax Invoice\" is the usual title for GST invoices. \"Invoice\" changes only the printed title; the GST details stay."
+    "gstTitleHint": "\"Tax Invoice\" is the usual title for GST invoices. \"Invoice\" changes only the printed title; the GST details stay.",
+    "logo": "Logo",
+    "noLogo": "No logo yet",
+    "uploadLogo": "Upload logo",
+    "changeLogo": "Change",
+    "removeLogo": "Remove",
+    "logoHint": "PNG or JPG, up to 1 MB. A wide logo with a clear background looks best. It prints at the top of invoices and quotations, and shows on the pay page.",
+    "logoTooBig": "The image must be 1 MB or smaller.",
+    "logoError": "Could not save the logo.",
+    "logoSaved": "Logo saved.",
+    "logoRemoved": "Logo removed.",
+    "brandColor": "Brand colour",
+    "customColor": "Other colour",
+    "brandColorHint": "Used for the title, table header and total on invoices and quotations, and on the pay page. Click Save to apply it."
   },
   "QuickChat": {
     "title": "WhatsApp chat",

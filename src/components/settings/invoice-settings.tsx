@@ -13,6 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useCan } from "@/hooks/use-can";
 import { GST_STATES, isValidGstin } from "@/lib/invoices/gst";
+import { cn } from "@/lib/utils";
 
 const SELECT_CLASS =
   "h-9 w-full rounded-lg border border-input bg-transparent px-2 text-sm text-foreground outline-none focus-visible:border-ring dark:bg-input/30";
@@ -36,6 +37,7 @@ interface Form {
   quoteValidDays: string;
   untaxedTitle: "invoice" | "bill_of_supply";
   gstTitle: "tax_invoice" | "invoice";
+  brandColor: string | null;
 }
 
 const EMPTY: Form = {
@@ -57,6 +59,7 @@ const EMPTY: Form = {
   quoteValidDays: "15",
   untaxedTitle: "invoice",
   gstTitle: "tax_invoice",
+  brandColor: null,
 };
 
 /**
@@ -100,6 +103,7 @@ export function InvoiceSettings() {
             quoteValidDays: String(s.quoteValidDays ?? 15),
             untaxedTitle: s.untaxedTitle === "bill_of_supply" ? "bill_of_supply" : "invoice",
             gstTitle: s.gstTitle === "invoice" ? "invoice" : "tax_invoice",
+            brandColor: s.brandColor ?? null,
           });
         }
         setLoaded(true);
@@ -326,7 +330,38 @@ export function InvoiceSettings() {
               </div>
             </div>
 
-            <SignatureBox />
+            <ImageBox kind="logo" />
+
+            <div className="space-y-1.5">
+              <Label className="text-xs">{t("brandColor")}</Label>
+              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border p-3">
+                {BRAND_SWATCHES.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    aria-label={c}
+                    onClick={() => set("brandColor", c)}
+                    className={cn(
+                      "size-7 rounded-full border-2",
+                      (form.brandColor ?? DEFAULT_BRAND) === c ? "border-foreground" : "border-transparent",
+                    )}
+                    style={{ backgroundColor: c }}
+                  />
+                ))}
+                <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <input
+                    type="color"
+                    value={form.brandColor ?? DEFAULT_BRAND}
+                    onChange={(e) => set("brandColor", e.target.value)}
+                    className="size-7 cursor-pointer rounded border border-border bg-transparent p-0"
+                  />
+                  {t("customColor")}
+                </label>
+              </div>
+              <p className="text-xs text-muted-foreground">{t("brandColorHint")}</p>
+            </div>
+
+            <ImageBox kind="signature" />
 
             <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-3">
               <div>
@@ -347,12 +382,17 @@ export function InvoiceSettings() {
   );
 }
 
+const DEFAULT_BRAND = "#033249";
+const BRAND_SWATCHES = [DEFAULT_BRAND, "#1d4ed8", "#0f766e", "#15803d", "#c2410c", "#b91c1c", "#7e22ce", "#374151"];
+
 /**
- * The signature printed above "Authorised signatory". Saved straight
- * away (not with the form), and kept private.
+ * The logo (top left) or the signature (above "Authorised signatory").
+ * Saved straight away (not with the form), and kept private.
  */
-function SignatureBox() {
+function ImageBox({ kind }: { kind: "logo" | "signature" }) {
   const t = useTranslations("InvoiceSettings");
+  const K = kind === "logo" ? "Logo" : "Signature";
+  const endpoint = `/api/invoices/${kind}`;
   const fileRef = useRef<HTMLInputElement>(null);
   const [version, setVersion] = useState(() => Date.now());
   const [hasImage, setHasImage] = useState(true);
@@ -360,22 +400,22 @@ function SignatureBox() {
 
   const upload = async (file: File) => {
     if (file.size > 1024 * 1024) {
-      toast.error(t("signatureTooBig"));
+      toast.error(t(`${kind}TooBig`));
       return;
     }
     setBusy(true);
     try {
       const body = new FormData();
       body.append("file", file);
-      const res = await fetch("/api/invoices/signature", { method: "PUT", body });
+      const res = await fetch(endpoint, { method: "PUT", body });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        toast.error(data.error ?? t("signatureError"));
+        toast.error(data.error ?? t(`${kind}Error`));
         return;
       }
       setHasImage(true);
       setVersion(Date.now());
-      toast.success(t("signatureSaved"));
+      toast.success(t(`${kind}Saved`));
     } finally {
       setBusy(false);
     }
@@ -384,11 +424,11 @@ function SignatureBox() {
   const remove = async () => {
     setBusy(true);
     try {
-      const res = await fetch("/api/invoices/signature", { method: "DELETE" });
-      if (!res.ok) toast.error(t("signatureError"));
+      const res = await fetch(endpoint, { method: "DELETE" });
+      if (!res.ok) toast.error(t(`${kind}Error`));
       else {
         setHasImage(false);
-        toast.success(t("signatureRemoved"));
+        toast.success(t(`${kind}Removed`));
       }
     } finally {
       setBusy(false);
@@ -397,30 +437,30 @@ function SignatureBox() {
 
   return (
     <div className="space-y-1.5">
-      <Label className="text-xs">{t("signature")}</Label>
+      <Label className="text-xs">{t(kind)}</Label>
       <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border p-3">
         <div className="flex h-16 w-48 items-center justify-center rounded-md border border-dashed border-border bg-white">
           {hasImage ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               key={version}
-              src={`/api/invoices/signature?v=${version}`}
-              alt={t("signature")}
+              src={`${endpoint}?v=${version}`}
+              alt={t(kind)}
               className="max-h-14 max-w-44 object-contain"
               onError={() => setHasImage(false)}
             />
           ) : (
-            <span className="text-xs text-muted-foreground">{t("noSignature")}</span>
+            <span className="text-xs text-muted-foreground">{t(`no${K}`)}</span>
           )}
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" disabled={busy} onClick={() => fileRef.current?.click()}>
             {busy && <Loader2 className="size-4 animate-spin" />}
-            {hasImage ? t("changeSignature") : t("uploadSignature")}
+            {hasImage ? t(`change${K}`) : t(`upload${K}`)}
           </Button>
           {hasImage && (
             <Button variant="ghost" size="sm" disabled={busy} onClick={remove}>
-              {t("removeSignature")}
+              {t(`remove${K}`)}
             </Button>
           )}
         </div>
@@ -436,7 +476,7 @@ function SignatureBox() {
           }}
         />
       </div>
-      <p className="text-xs text-muted-foreground">{t("signatureHint")}</p>
+      <p className="text-xs text-muted-foreground">{t(`${kind}Hint`)}</p>
     </div>
   );
 }

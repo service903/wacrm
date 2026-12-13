@@ -10,7 +10,7 @@ import { NextResponse } from 'next/server'
 
 import { getCurrentAccount, requireRole, toErrorResponse } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
-import { imageType, loadSignature, SIGNATURE_MAX_BYTES, signaturePath } from '@/lib/invoices/issue'
+import { forgetStoredPdfs, imageType, loadSignature, SIGNATURE_MAX_BYTES, signaturePath } from '@/lib/invoices/issue'
 import { PRIVATE_FILES_BUCKET } from '@/lib/storage/private-files'
 
 const NO_STORE = { 'Cache-Control': 'private, no-store' }
@@ -47,6 +47,7 @@ export async function PUT(request: Request) {
       console.error('[invoices] signature upload failed:', error)
       return NextResponse.json({ error: 'Could not save the signature.' }, { status: 500 })
     }
+    await forgetStoredPdfs(supabaseAdmin(), accountId)
     return NextResponse.json({ ok: true })
   } catch (err) {
     return toErrorResponse(err)
@@ -57,6 +58,7 @@ export async function DELETE() {
   try {
     const { accountId } = await requireRole('admin')
     await supabaseAdmin().storage.from(PRIVATE_FILES_BUCKET).remove([signaturePath(accountId)])
+    await forgetStoredPdfs(supabaseAdmin(), accountId)
     return NextResponse.json({ ok: true })
   } catch (err) {
     return toErrorResponse(err)

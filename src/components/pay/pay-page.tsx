@@ -79,11 +79,16 @@ export function PayPage({ token, data, qr }: { token: string; data: PayPageData 
     <main className="min-h-screen bg-muted/30 px-4 py-6 md:py-12">
       <div className="mx-auto w-full max-w-md space-y-4">
         <div className="text-center">
+          {data.logo && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={data.logo} alt={data.business} className="mx-auto mb-2 max-h-16 max-w-48 object-contain" />
+          )}
           <p className="text-lg font-semibold text-foreground">{data.business}</p>
           {data.gstin && <p className="text-xs text-muted-foreground">GSTIN {data.gstin}</p>}
         </div>
 
         <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+          {data.brandColor && <div className="h-1.5" style={{ backgroundColor: data.brandColor }} />}
           <div className="space-y-1 p-6 text-center">
             <p className="text-sm text-muted-foreground">
               {data.docType === "bill_of_supply" ? t("bill") : t("invoice")} {data.number}

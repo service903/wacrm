@@ -51,6 +51,7 @@ export function parseSettings(body: Record<string, unknown>): { row: Record<stri
       quote_valid_days: validDays,
       untaxed_title: body.untaxedTitle === 'bill_of_supply' ? 'bill_of_supply' : 'invoice',
       gst_title: body.gstTitle === 'invoice' ? 'invoice' : 'tax_invoice',
+      brand_color: typeof body.brandColor === 'string' && /^#[0-9A-Fa-f]{6}$/.test(body.brandColor) ? body.brandColor.toLowerCase() : null,
     },
   }
 }

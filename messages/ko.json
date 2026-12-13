@@ -3977,7 +3977,20 @@
     "titleBill": "Bill of Supply",
     "untaxedTitleHint": "GST 등록 사업자는 항상 Tax Invoice를 발행합니다. 등록하지 않았다면 \"인보이스\"가 일반적입니다.",
     "titleTaxInvoice": "세금 인보이스",
-    "gstTitleHint": "GST 인보이스에는 보통 \"세금 인보이스\" 제목을 씁니다. \"인보이스\"는 인쇄된 제목만 바꾸며 GST 정보는 그대로입니다."
+    "gstTitleHint": "GST 인보이스에는 보통 \"세금 인보이스\" 제목을 씁니다. \"인보이스\"는 인쇄된 제목만 바꾸며 GST 정보는 그대로입니다.",
+    "logo": "로고",
+    "noLogo": "아직 로고 없음",
+    "uploadLogo": "로고 업로드",
+    "changeLogo": "변경",
+    "removeLogo": "삭제",
+    "logoHint": "PNG 또는 JPG, 최대 1MB. 배경이 투명한 가로형 로고가 가장 보기 좋습니다. 인보이스와 견적서 상단, 결제 페이지에 표시됩니다.",
+    "logoTooBig": "이미지는 1MB 이하여야 합니다.",
+    "logoError": "로고를 저장할 수 없습니다.",
+    "logoSaved": "로고를 저장했습니다.",
+    "logoRemoved": "로고를 삭제했습니다.",
+    "brandColor": "브랜드 색상",
+    "customColor": "다른 색상",
+    "brandColorHint": "인보이스와 견적서의 제목, 표 머리글, 합계와 결제 페이지에 사용됩니다. 저장을 눌러 적용하세요."
   },
   "QuickChat": {
     "title": "WhatsApp 채팅",
