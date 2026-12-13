@@ -85,10 +85,12 @@ export interface InvoiceSettings {
   quotePrefix: string
   quoteValidDays: number
   untaxedTitle: UntaxedTitle
+  /** Printed title when GST registered: "TAX INVOICE" or plain "INVOICE" (migration 096). */
+  gstTitle: 'tax_invoice' | 'invoice'
 }
 
 export const SETTINGS_COLUMNS =
-  'legal_name, trade_name, gst_registered, gstin, address, state_code, phone, email, prefix, bank_details, terms, default_gst_rate, default_hsn_sac, auto_send, quote_prefix, quote_valid_days, untaxed_title'
+  'legal_name, trade_name, gst_registered, gstin, address, state_code, phone, email, prefix, bank_details, terms, default_gst_rate, default_hsn_sac, auto_send, quote_prefix, quote_valid_days, untaxed_title, gst_title'
 
 export function rowToSettings(r: Record<string, unknown>): InvoiceSettings {
   return {
@@ -109,6 +111,7 @@ export function rowToSettings(r: Record<string, unknown>): InvoiceSettings {
     quotePrefix: String(r.quote_prefix ?? 'QT'),
     quoteValidDays: Number(r.quote_valid_days ?? 15),
     untaxedTitle: r.untaxed_title === 'bill_of_supply' ? 'bill_of_supply' : 'invoice',
+    gstTitle: r.gst_title === 'invoice' ? 'invoice' : 'tax_invoice',
   }
 }
 
@@ -386,7 +389,8 @@ export async function ensurePdf(
 ): Promise<InvoiceRow> {
   if (inv.pdf_path && !force) return inv
   const signature = await loadSignature(db, accountId)
-  const bytes = await renderInvoicePdf({ ...pdfInputFromRow(inv), signature })
+  const settings = await loadInvoiceSettings(db, accountId)
+  const bytes = await renderInvoicePdf({ ...pdfInputFromRow(inv), signature, plainTitle: settings?.gstTitle === 'invoice' })
   const path = invoicePdfPath(accountId, inv)
   const { error } = await db.storage
     .from(PRIVATE_FILES_BUCKET)

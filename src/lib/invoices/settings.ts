@@ -50,6 +50,7 @@ export function parseSettings(body: Record<string, unknown>): { row: Record<stri
       quote_prefix: quotePrefix,
       quote_valid_days: validDays,
       untaxed_title: body.untaxedTitle === 'bill_of_supply' ? 'bill_of_supply' : 'invoice',
+      gst_title: body.gstTitle === 'invoice' ? 'invoice' : 'tax_invoice',
     },
   }
 }

@@ -45,6 +45,8 @@ export interface InvoicePdfInput {
   validUntil?: string | null
   /** The business's signature (PNG or JPEG), printed above "Authorised signatory". */
   signature?: Uint8Array | null
+  /** Print "INVOICE" instead of "TAX INVOICE" (Settings > Invoices). */
+  plainTitle?: boolean
 }
 
 const FONT_DIR = path.join(process.cwd(), 'src', 'lib', 'invoices', 'fonts')
@@ -214,7 +216,7 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
 
   // ---------- Title band ----------
   const quote = inv.kind === 'quotation'
-  const title = quote ? 'QUOTATION' : inv.docType === 'bill_of_supply' ? 'BILL OF SUPPLY' : inv.docType === 'invoice' ? 'INVOICE' : 'TAX INVOICE'
+  const title = quote ? 'QUOTATION' : inv.docType === 'bill_of_supply' ? 'BILL OF SUPPLY' : inv.docType === 'invoice' || inv.plainTitle ? 'INVOICE' : 'TAX INVOICE'
   page.drawRectangle({ x: 0, y: A4.h - 6, width: A4.w, height: 6, color: BRAND })
   const sellerName = inv.seller.tradeName || inv.seller.legalName
   for (const l of wrap(sellerName, bold, 16, 330)) {

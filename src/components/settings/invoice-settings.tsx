@@ -35,6 +35,7 @@ interface Form {
   quotePrefix: string;
   quoteValidDays: string;
   untaxedTitle: "invoice" | "bill_of_supply";
+  gstTitle: "tax_invoice" | "invoice";
 }
 
 const EMPTY: Form = {
@@ -55,6 +56,7 @@ const EMPTY: Form = {
   quotePrefix: "QT",
   quoteValidDays: "15",
   untaxedTitle: "invoice",
+  gstTitle: "tax_invoice",
 };
 
 /**
@@ -97,6 +99,7 @@ export function InvoiceSettings() {
             quotePrefix: s.quotePrefix ?? "QT",
             quoteValidDays: String(s.quoteValidDays ?? 15),
             untaxedTitle: s.untaxedTitle === "bill_of_supply" ? "bill_of_supply" : "invoice",
+            gstTitle: s.gstTitle === "invoice" ? "invoice" : "tax_invoice",
           });
         }
         setLoaded(true);
@@ -170,6 +173,22 @@ export function InvoiceSettings() {
               </div>
               <Switch checked={form.gstRegistered} onCheckedChange={(v) => set("gstRegistered", v)} />
             </div>
+
+            {form.gstRegistered && (
+              <div className="space-y-1.5">
+                <Label htmlFor="inv-gst-title" className="text-xs">{t("untaxedTitle")}</Label>
+                <select
+                  id="inv-gst-title"
+                  className={SELECT_CLASS}
+                  value={form.gstTitle}
+                  onChange={(e) => set("gstTitle", e.target.value === "invoice" ? "invoice" : "tax_invoice")}
+                >
+                  <option value="tax_invoice">{t("titleTaxInvoice")}</option>
+                  <option value="invoice">{t("titleInvoice")}</option>
+                </select>
+                <p className="text-xs text-muted-foreground">{t("gstTitleHint")}</p>
+              </div>
+            )}
 
             {!form.gstRegistered && (
               <div className="space-y-1.5">

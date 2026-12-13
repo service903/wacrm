@@ -3975,7 +3975,9 @@
     "untaxedTitle": "Título del documento",
     "titleInvoice": "Factura",
     "titleBill": "Bill of Supply",
-    "untaxedTitleHint": "Una empresa registrada en GST siempre emite una Tax Invoice. Sin registro, \"Factura\" es el título habitual."
+    "untaxedTitleHint": "Una empresa registrada en GST siempre emite una Tax Invoice. Sin registro, \"Factura\" es el título habitual.",
+    "titleTaxInvoice": "Factura con impuestos",
+    "gstTitleHint": "\"Factura con impuestos\" es el título habitual con GST. \"Factura\" solo cambia el título impreso; los datos de GST se mantienen."
   },
   "QuickChat": {
     "title": "Chat de WhatsApp",

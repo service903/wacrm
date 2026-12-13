@@ -6,6 +6,7 @@
 import { NextResponse } from 'next/server'
 
 import { getCurrentAccount, requireRole, toErrorResponse } from '@/lib/auth/account'
+import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { rowToSettings, SETTINGS_COLUMNS } from '@/lib/invoices/issue'
 import { parseSettings } from '@/lib/invoices/settings'
 
@@ -35,12 +36,18 @@ export async function PUT(request: Request) {
     const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
     const parsed = parseSettings(body)
     if ('error' in parsed) return NextResponse.json({ error: parsed.error }, { status: 400 })
+    const { data: before } = await supabase.from('invoice_settings').select('*').eq('account_id', accountId).maybeSingle()
     const { error } = await supabase
       .from('invoice_settings')
       .upsert({ account_id: accountId, ...parsed.row, updated_at: new Date().toISOString() }, { onConflict: 'account_id' })
     if (error) {
       console.error('[invoices] saving settings failed:', error)
       return NextResponse.json({ error: 'Could not save invoice settings.' }, { status: 500 })
+    }
+    // A new title: stored PDFs are drawn again the next time they are opened.
+    const oldTitle = (before as { gst_title?: string } | null)?.gst_title ?? 'tax_invoice'
+    if (oldTitle !== parsed.row.gst_title) {
+      await supabaseAdmin().from('invoices').update({ pdf_path: null }).eq('account_id', accountId).eq('doc_type', 'tax_invoice')
     }
     return NextResponse.json({ ok: true })
   } catch (err) {

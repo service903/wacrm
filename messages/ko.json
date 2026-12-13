@@ -3975,7 +3975,9 @@
     "untaxedTitle": "문서 제목",
     "titleInvoice": "인보이스",
     "titleBill": "Bill of Supply",
-    "untaxedTitleHint": "GST 등록 사업자는 항상 Tax Invoice를 발행합니다. 등록하지 않았다면 \"인보이스\"가 일반적입니다."
+    "untaxedTitleHint": "GST 등록 사업자는 항상 Tax Invoice를 발행합니다. 등록하지 않았다면 \"인보이스\"가 일반적입니다.",
+    "titleTaxInvoice": "세금 인보이스",
+    "gstTitleHint": "GST 인보이스에는 보통 \"세금 인보이스\" 제목을 씁니다. \"인보이스\"는 인쇄된 제목만 바꾸며 GST 정보는 그대로입니다."
   },
   "QuickChat": {
     "title": "WhatsApp 채팅",

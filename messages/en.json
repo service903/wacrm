@@ -3975,7 +3975,9 @@
     "untaxedTitle": "Document title",
     "titleInvoice": "Invoice",
     "titleBill": "Bill of Supply",
-    "untaxedTitleHint": "A GST registered business always issues a Tax Invoice. Without GST registration, \"Invoice\" is the usual title."
+    "untaxedTitleHint": "A GST registered business always issues a Tax Invoice. Without GST registration, \"Invoice\" is the usual title.",
+    "titleTaxInvoice": "Tax Invoice",
+    "gstTitleHint": "\"Tax Invoice\" is the usual title for GST invoices. \"Invoice\" changes only the printed title; the GST details stay."
   },
   "QuickChat": {
     "title": "WhatsApp chat",
