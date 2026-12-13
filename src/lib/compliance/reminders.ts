@@ -38,6 +38,16 @@ export interface Recipient {
   whatsapp_phone: string | null
 }
 
+/**
+ * True when the account has a WhatsApp number connected. Accounts
+ * without one (demo companies, new sign ups) are skipped, so nothing is
+ * logged as failed.
+ */
+export async function hasWhatsApp(db: SupabaseClient, accountId: string): Promise<boolean> {
+  const { data } = await db.from('whatsapp_config').select('id').eq('account_id', accountId).limit(1).maybeSingle()
+  return !!data
+}
+
 /** Sends per 5 minute run, across all accounts. The rest go next run. */
 const SENDS_PER_RUN = 60
 /** A failed send is tried again on later days, this many times in all. */
@@ -206,7 +216,10 @@ export async function runComplianceReminders(db: SupabaseClient, now = new Date(
 
     if (!accountOk.has(r.account_id)) {
       const blocked = isBlocked(await getAccountAccessState(db, r.account_id))
-      accountOk.set(r.account_id, !blocked && (await isFeatureEnabled(db, r.account_id, 'compliance')))
+      accountOk.set(
+        r.account_id,
+        !blocked && (await isFeatureEnabled(db, r.account_id, 'compliance')) && (await hasWhatsApp(db, r.account_id)),
+      )
     }
     if (!accountOk.get(r.account_id)) continue
 

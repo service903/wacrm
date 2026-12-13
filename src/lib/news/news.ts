@@ -10,7 +10,7 @@ import { randomBytes } from 'node:crypto'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { getAccountAccessState, isBlocked } from '@/lib/auth/account-access'
-import { loadReminderRecipients, type Recipient } from '@/lib/compliance/reminders'
+import { hasWhatsApp, loadReminderRecipients, type Recipient } from '@/lib/compliance/reminders'
 import { isFeatureEnabled } from '@/lib/features/features'
 import { HEX_COLOR_RE, imageType, loadLogo } from '@/lib/invoices/issue'
 import { cleanTemplateValue, normalizeStorePhone } from '@/lib/stores/orders'
@@ -151,6 +151,10 @@ export async function runNewsSends(db: SupabaseClient, now = new Date()): Promis
     if (budget <= 0) break
     const blocked = isBlocked(await getAccountAccessState(db, p.account_id))
     if (blocked || !(await isFeatureEnabled(db, p.account_id, 'news'))) continue
+    if (!(await hasWhatsApp(db, p.account_id))) {
+      await finish(db, p, now, 'WhatsApp is not connected, so nothing was sent.')
+      continue
+    }
 
     const template = await approvedTemplate(db, p)
     if (!template) {
