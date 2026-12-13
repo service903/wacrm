@@ -162,6 +162,60 @@ export const FORM_TEMPLATES: FormTemplate[] = [
     },
   },
   {
+    id: "school_admission",
+    name: "School admission",
+    description: "Student, parents, previous school and documents.",
+    category: "SIGN_UP",
+    definition: {
+      submitLabel: "Submit application",
+      pages: [
+        {
+          title: "Student details",
+          fields: [
+            { key: "student_name", type: "short_text", label: "Student name", required: true },
+            { key: "date_of_birth", type: "date", label: "Date of birth", required: true },
+            { key: "gender", type: "single_choice", label: "Gender", required: true, options: ["Girl", "Boy", "Other"] },
+            {
+              key: "class_applied",
+              type: "dropdown",
+              label: "Class applied for",
+              required: true,
+              options: ["Pre KG", "LKG", "UKG", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+            },
+            { key: "stream", type: "dropdown", label: "Stream (11 and 12)", required: false, options: ["Science", "Commerce", "Humanities"] },
+          ],
+        },
+        {
+          title: "Parent details",
+          fields: [
+            { key: "father_name", type: "short_text", label: "Father's name", required: true },
+            { key: "mother_name", type: "short_text", label: "Mother's name", required: true },
+            { key: "parent_mobile", type: "phone", label: "Mobile number", required: true },
+            { key: "parent_email", type: "email", label: "Email", required: false },
+            { key: "address", type: "long_text", label: "Home address", required: true },
+            { key: "needs_bus", type: "single_choice", label: "Needs school bus", required: true, options: ["Yes", "No"] },
+          ],
+        },
+        {
+          title: "Previous school and photo",
+          fields: [
+            { key: "previous_school", type: "short_text", label: "Previous school", required: false, helper: "Leave blank for a first admission" },
+            { key: "last_class", type: "short_text", label: "Last class passed", required: false },
+            { key: "photo", type: "photo", label: "Student photo", required: false, helper: "A recent passport size photo" },
+          ],
+        },
+        {
+          title: "Documents",
+          fields: [
+            { key: "intro_documents", type: "paragraph", label: "Upload the birth certificate, the student's Aadhaar, a passport photo and the last report card or transfer certificate, if you have them.", required: false },
+            { key: "documents", type: "document", label: "Upload documents", required: false, helper: "PDF or photo, up to 10 files" },
+            { key: "consent", type: "consent", label: "I confirm these details are correct and agree that the school may contact me about this admission", required: true },
+          ],
+        },
+      ],
+    },
+  },
+  {
     id: "callback",
     name: "Callback request",
     description: "Name, topic and a good time to call.",
