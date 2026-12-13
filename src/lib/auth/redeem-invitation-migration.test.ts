@@ -53,6 +53,10 @@ const tablesWithoutDomainData = new Set([
   "esign_settings",
   // Daily owner summary (090): admin writes through the API.
   "daily_summary_settings",
+  // Compliance reminders (095): the reminders are settings, and every
+  // send belongs to a contact, which the contacts check covers.
+  "compliance_reminders",
+  "compliance_reminder_sends",
 ]);
 
 function accountScopedTables(): Set<string> {

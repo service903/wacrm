@@ -18,6 +18,7 @@ export type FeatureKey =
   | 'catalog'
   | 'quotations'
   | 'invoices'
+  | 'compliance'
   | 'ads'
   | 'ai_agent'
 
@@ -42,6 +43,7 @@ export const FEATURES: readonly FeatureDef[] = [
   { key: 'catalog', label: 'Catalog', pages: ['/catalog'], apis: ['/api/catalog', '/api/stores'] },
   { key: 'quotations', label: 'Quotations', pages: ['/quotations'], apis: ['/api/quotations'] },
   { key: 'invoices', label: 'Invoices and payments', pages: ['/invoices'], apis: ['/api/invoices', '/api/payments'] },
+  { key: 'compliance', label: 'Compliance reminders', pages: ['/compliance'], apis: ['/api/compliance'] },
   { key: 'ads', label: 'Lead ads', pages: ['/ads'], apis: ['/api/ads'] },
   {
     key: 'ai_agent',
