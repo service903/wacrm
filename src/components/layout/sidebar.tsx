@@ -19,6 +19,7 @@ import {
   LayoutDashboard,
   ListTodo,
   Ticket,
+  GraduationCap,
   CalendarClock,
   Newspaper,
   CalendarDays,
@@ -105,6 +106,7 @@ interface NavItem {
   beta?: boolean;
   /** Shown only when the clinic switched tokens on (migration 101). */
   clinicOnly?: boolean;
+  schoolOnly?: boolean;
 }
 
 const navItems: NavItem[] = [
@@ -115,6 +117,7 @@ const navItems: NavItem[] = [
   { href: "/tasks", labelKey: "tasks", icon: ListTodo },
   { href: "/calendar", labelKey: "calendar", icon: CalendarDays },
   { href: "/tokens", labelKey: "tokens", icon: Ticket, clinicOnly: true },
+  { href: "/school", labelKey: "school", icon: GraduationCap, schoolOnly: true },
   { href: "/compliance", labelKey: "compliance", icon: CalendarClock },
   { href: "/news", labelKey: "news", icon: Newspaper },
   { href: "/contacts", labelKey: "contacts", icon: Users },
@@ -171,14 +174,22 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
   const hasFeature = useFeature();
   // Clinic tokens show only for accounts that switched them on.
   const [tokensOn, setTokensOn] = useState(false);
+  // School tools likewise (migration 102).
+  const [schoolOn, setSchoolOn] = useState(false);
   useEffect(() => {
     let cancelled = false;
-    createClient()
-      .from("clinic_queue_settings")
+    const db = createClient();
+    db.from("clinic_queue_settings")
       .select("enabled")
       .maybeSingle()
       .then(({ data }) => {
         if (!cancelled) setTokensOn((data as { enabled?: boolean } | null)?.enabled === true);
+      });
+    db.from("school_settings")
+      .select("enabled")
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled) setSchoolOn((data as { enabled?: boolean } | null)?.enabled === true);
       });
     return () => {
       cancelled = true;
@@ -186,6 +197,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
   }, []);
   const visibleNavItems = navItems.filter((item) => {
     if (item.clinicOnly && !tokensOn) return false;
+    if (item.schoolOnly && !schoolOn) return false;
     const f = featureForPath(item.href);
     return !f || hasFeature(f);
   });

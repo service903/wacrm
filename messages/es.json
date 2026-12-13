@@ -54,7 +54,8 @@
     "emailMarketing": "Email Marketing",
     "compliance": "Cumplimiento",
     "news": "Noticias y avisos",
-    "tokens": "Turnos"
+    "tokens": "Turnos",
+    "school": "Escuela"
   },
   "Header": {
     "dashboard": "Panel",
@@ -86,7 +87,8 @@
     "emailMarketing": "Email Marketing",
     "compliance": "Recordatorios fiscales",
     "news": "Noticias y avisos",
-    "tokens": "Turnos de la clínica"
+    "tokens": "Turnos de la clínica",
+    "school": "Escuela"
   },
   "ModeToggle": {
     "switchMode": "Cambiar al modo {mode}"
@@ -2162,7 +2164,8 @@
       "data-export": "Exportar datos",
       "billing": "Billing",
       "daily-summary": "Resumen diario",
-      "clinic-tokens": "Turnos de la clínica"
+      "clinic-tokens": "Turnos de la clínica",
+      "school": "Herramientas escolares"
     },
     "groups": {
       "account": "Cuenta",
@@ -5279,5 +5282,63 @@
     "saved": "Guardado",
     "saveError": "No se pudo guardar.",
     "adminOnly": "Solo un administrador puede cambiar estos ajustes."
+  },
+  "School": {
+    "title": "Escuela",
+    "subtitle": "Alumnos, sus padres, clases y rutas de autobús.",
+    "tabStudents": "Alumnos",
+    "settingsTitle": "Herramientas escolares",
+    "settingsDesc": "Para colegios, universidades y academias: guarda cada alumno con su padre o madre, clase, sección, número de lista y ruta.",
+    "enabled": "Activar herramientas escolares",
+    "enabledHint": "Añade Escuela al menú y una sección Alumnos en cada contacto.",
+    "openSchool": "Abrir la página Escuela",
+    "turnedOn": "Herramientas escolares activadas.",
+    "turnedOff": "Herramientas escolares desactivadas.",
+    "loadError": "No se pudo cargar. Inténtalo de nuevo.",
+    "saveError": "No se pudo guardar. Inténtalo de nuevo.",
+    "addStudent": "Añadir alumno",
+    "editStudent": "Editar alumno",
+    "addChild": "Añadir hijo",
+    "studentSaved": "Alumno guardado.",
+    "studentName": "Nombre del alumno",
+    "className": "Clase o curso",
+    "classPlaceholder": "Clase 4",
+    "section": "Sección",
+    "rollNo": "N.º de lista",
+    "admissionNo": "N.º de matrícula",
+    "busRoute": "Ruta de autobús",
+    "routePlaceholder": "Ruta 2",
+    "dob": "Fecha de nacimiento",
+    "parentName": "Nombre del padre o madre",
+    "parentPhone": "WhatsApp del padre o madre",
+    "secondPhone": "Segundo número (opcional)",
+    "parentHint": "El padre o madre se busca por teléfono o se añade como contacto nuevo. Los mensajes sobre el alumno van a este número.",
+    "status": "Estado",
+    "statusActive": "Estudiando",
+    "statusLeft": "Se fue",
+    "statusAlumni": "Egresado",
+    "statusAll": "Todos",
+    "notes": "Notas",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "delete": "Eliminar",
+    "deleteConfirm": "¿Eliminar a {name}? El contacto del padre se mantiene.",
+    "search": "Buscar nombre o n.º de lista",
+    "allClasses": "Todas las clases",
+    "allSections": "Todas las secciones",
+    "allRoutes": "Todas las rutas",
+    "template": "Archivo de ejemplo",
+    "importCsv": "Importar CSV",
+    "importError": "No se pudo importar el archivo.",
+    "importDone": "{added} añadidos, {updated} actualizados, {parents} padres nuevos.",
+    "importSkipped": "Se omitieron {count} filas:",
+    "importRow": "Fila {row}: {reason}",
+    "noStudents": "Aún no hay alumnos.",
+    "noStudentsHint": "Añade uno o importa tu lista en CSV. Descarga el archivo de ejemplo para ver las columnas.",
+    "studentCount": "{count, plural, one {# alumno} other {# alumnos}}",
+    "parent": "Padre o madre",
+    "noParent": "Sin padre",
+    "noChildren": "No hay alumnos vinculados a este contacto.",
+    "rollShort": "Lista {roll}"
   }
 }

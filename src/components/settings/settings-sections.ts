@@ -1,5 +1,6 @@
 import {
   Ticket,
+  GraduationCap,
   Coins,
   CreditCard,
   DatabaseBackup,
@@ -52,6 +53,7 @@ export const SETTINGS_SECTIONS = [
   'invoices',
   'calls',
   'clinic-tokens',
+  'school',
   'website-qr',
   'api',
   'daily-summary',
@@ -90,6 +92,7 @@ export const SECTION_META: Record<SettingsSection, SectionMeta> = {
   invoices: { id: 'invoices', label: 'Invoices', icon: ReceiptText, group: 'workspace' },
   calls: { id: 'calls', label: 'Voice calls', icon: PhoneCall, group: 'workspace' },
   'clinic-tokens': { id: 'clinic-tokens', label: 'Clinic tokens', icon: Ticket, group: 'workspace' },
+  school: { id: 'school', label: 'School tools', icon: GraduationCap, group: 'workspace' },
   'website-qr': { id: 'website-qr', label: 'Website & QR', icon: QrCode, group: 'workspace' },
   api: { id: 'api', label: 'API keys', icon: KeyRound, group: 'workspace' },
   'daily-summary': { id: 'daily-summary', label: 'Daily summary', icon: Sun, group: 'workspace' },

@@ -65,6 +65,9 @@ const tablesWithoutDomainData = new Set([
   // or a walk-in for the day; server-written, members read only.
   "clinic_queue_settings",
   "clinic_tokens",
+  // School tools (migration 102): students of the account, shared by its members.
+  "school_settings",
+  "students",
 ]);
 
 function accountScopedTables(): Set<string> {

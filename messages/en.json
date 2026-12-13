@@ -54,7 +54,8 @@
     "emailMarketing": "Email Marketing",
     "compliance": "Compliance",
     "news": "News and updates",
-    "tokens": "Tokens"
+    "tokens": "Tokens",
+    "school": "School"
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -86,7 +87,8 @@
     "emailMarketing": "Email Marketing",
     "compliance": "Compliance reminders",
     "news": "News and updates",
-    "tokens": "Clinic tokens"
+    "tokens": "Clinic tokens",
+    "school": "School"
   },
   "ModeToggle": {
     "switchMode": "Switch to {mode} mode"
@@ -2162,7 +2164,8 @@
       "data-export": "Export data",
       "billing": "Billing",
       "daily-summary": "Daily summary",
-      "clinic-tokens": "Clinic tokens"
+      "clinic-tokens": "Clinic tokens",
+      "school": "School tools"
     },
     "groups": {
       "account": "Account",
@@ -5279,5 +5282,63 @@
     "saved": "Saved",
     "saveError": "Could not save.",
     "adminOnly": "Only an admin can change these settings."
+  },
+  "School": {
+    "title": "School",
+    "subtitle": "Students, their parents, classes and bus routes.",
+    "tabStudents": "Students",
+    "settingsTitle": "School tools",
+    "settingsDesc": "For schools, colleges and coaching centres: keep each student under their parent with class, section, roll number and bus route.",
+    "enabled": "Turn on school tools",
+    "enabledHint": "Adds School to the left menu and a Students section on each contact.",
+    "openSchool": "Open the School page",
+    "turnedOn": "School tools are on.",
+    "turnedOff": "School tools are off.",
+    "loadError": "Could not load. Please try again.",
+    "saveError": "Could not save. Please try again.",
+    "addStudent": "Add student",
+    "editStudent": "Edit student",
+    "addChild": "Add child",
+    "studentSaved": "Student saved.",
+    "studentName": "Student name",
+    "className": "Class or course",
+    "classPlaceholder": "Class 4",
+    "section": "Section",
+    "rollNo": "Roll no",
+    "admissionNo": "Admission no",
+    "busRoute": "Bus route",
+    "routePlaceholder": "Route 2",
+    "dob": "Date of birth",
+    "parentName": "Parent name",
+    "parentPhone": "Parent WhatsApp number",
+    "secondPhone": "Second parent number (optional)",
+    "parentHint": "The parent is found by phone number, or added as a new contact. Messages about the student go to this number.",
+    "status": "Status",
+    "statusActive": "Studying",
+    "statusLeft": "Left",
+    "statusAlumni": "Passed out",
+    "statusAll": "Everyone",
+    "notes": "Notes",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "deleteConfirm": "Delete {name}? The parent contact stays.",
+    "search": "Search name or roll no",
+    "allClasses": "All classes",
+    "allSections": "All sections",
+    "allRoutes": "All routes",
+    "template": "Sample file",
+    "importCsv": "Import CSV",
+    "importError": "Could not import the file.",
+    "importDone": "{added} added, {updated} updated, {parents} new parents.",
+    "importSkipped": "{count} rows were skipped:",
+    "importRow": "Row {row}: {reason}",
+    "noStudents": "No students yet.",
+    "noStudentsHint": "Add one, or import your list as a CSV file. Download the sample file to see the columns.",
+    "studentCount": "{count, plural, one {# student} other {# students}}",
+    "parent": "Parent",
+    "noParent": "No parent",
+    "noChildren": "No students linked to this contact.",
+    "rollShort": "Roll {roll}"
   }
 }

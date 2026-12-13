@@ -23,6 +23,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { ContactFormResponses } from './contact-form-responses';
 import { ContactAdSource } from './contact-ad-source';
 import { ContactDocuments } from './contact-documents';
+import { ContactStudents } from '@/components/school/contact-students';
 import { ContactDeals } from './contact-deals';
 import { ContactDocumentButtons } from './contact-document-buttons';
 import { Button } from '@/components/ui/button';
@@ -615,6 +616,7 @@ export function ContactDetailView({
                   </Button>
                 </div>
                 {contactId && <ContactAdSource contactId={contactId} />}
+                {contactId && <ContactStudents contactId={contactId} />}
                 {contactId && <ContactDocuments contactId={contactId} />}
                 {contactId && <ContactFormResponses contactId={contactId} />}
               </TabsContent>
