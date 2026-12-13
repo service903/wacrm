@@ -5192,5 +5192,12 @@
     "via_upload": "업로드됨",
     "via_chat": "채팅으로 받음",
     "via_manual": "팀이 표시함"
+  },
+  "ContactActions": {
+    "newDeal": "새 거래",
+    "pipeline": "파이프라인",
+    "openDealHint": "눌러서 열기: 단계, 서류, 할 일",
+    "newInvoice": "인보이스",
+    "newQuotation": "견적서"
   }
 }

@@ -51,6 +51,8 @@ interface DealFormProps {
   pipelineId: string;
   stages: PipelineStage[];
   defaultStageId?: string;
+  /** A new deal starts with this contact chosen (from the contact page). */
+  defaultContact?: Contact | null;
   onSaved: () => void;
 }
 
@@ -61,6 +63,7 @@ export function DealForm({
   pipelineId,
   stages,
   defaultStageId,
+  defaultContact = null,
   onSaved,
 }: DealFormProps) {
   const t = useTranslations("Pipelines.form");
@@ -98,7 +101,7 @@ export function DealForm({
     if (!open) return;
     setConfirmDelete(false);
     setContactSearch("");
-    setPickedContact(deal?.contact ?? null);
+    setPickedContact(deal?.contact ?? (deal ? null : defaultContact));
     if (deal) {
       setTitle(deal.title);
       setValue(String(deal.value ?? ""));
@@ -115,14 +118,14 @@ export function DealForm({
       setTitle("");
       setValue("");
       setCurrency(defaultCurrency);
-      setContactId("");
+      setContactId(defaultContact?.id ?? "");
       setStageId(defaultStageId || stages[0]?.id || "");
       setAssignedTo("");
       setExpectedCloseDate("");
       setNotes("");
       setCustomerNote("");
     }
-  }, [open, deal, defaultStageId, stages, defaultCurrency]);
+  }, [open, deal, defaultStageId, stages, defaultCurrency, defaultContact]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   // Load supporting data once the sheet is open

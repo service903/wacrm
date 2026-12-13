@@ -5192,5 +5192,12 @@
     "via_upload": "Uploaded",
     "via_chat": "Sent in chat",
     "via_manual": "Marked by the team"
+  },
+  "ContactActions": {
+    "newDeal": "New deal",
+    "pipeline": "Pipeline",
+    "openDealHint": "Tap to open: stage, documents, tasks",
+    "newInvoice": "Invoice",
+    "newQuotation": "Quotation"
   }
 }

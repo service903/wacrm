@@ -5192,5 +5192,12 @@
     "via_upload": "Enviado pelo link",
     "via_chat": "Enviado no chat",
     "via_manual": "Marcado pela equipe"
+  },
+  "ContactActions": {
+    "newDeal": "Novo negócio",
+    "pipeline": "Funil",
+    "openDealHint": "Toque para abrir: etapa, documentos, tarefas",
+    "newInvoice": "Fatura",
+    "newQuotation": "Cotação"
   }
 }
