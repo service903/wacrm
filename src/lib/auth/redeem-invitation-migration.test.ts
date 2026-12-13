@@ -68,6 +68,9 @@ const tablesWithoutDomainData = new Set([
   // School tools (migration 102): students of the account, shared by its members.
   "school_settings",
   "students",
+  // Exam results (103): exams and per-student results, server-written.
+  "exams",
+  "exam_results",
 ]);
 
 function accountScopedTables(): Set<string> {
