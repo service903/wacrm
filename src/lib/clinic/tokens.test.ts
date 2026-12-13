@@ -54,7 +54,7 @@ describe('openSessions', () => {
   })
   it('is closed on Sunday', () => {
     expect(openSessions(settings, at('10:00', '2026-12-13'))).toEqual([])
-    expect(closedText(settings)).toContain('closed on Sunday')
+    expect(closedText(settings)).toContain('Closed on Sunday')
   })
 })
 
@@ -93,7 +93,9 @@ describe('messages and ids', () => {
   })
   it('writes the booking message and a valid button', () => {
     const text = bookedText({ name: 'Anjali Menon', token: 8, label: 'Today evening (5 pm to 8 pm)', estimate: 18 * 60 + 10, ahead: 7, alertAhead: 3, already: false })
-    expect(text).toContain('Hi Anjali, your token for Today evening (5 pm to 8 pm) is *8*.')
+    expect(text).toContain('Hi Anjali, your token number is\n*8*')
+    expect(text).toContain('📅 Today evening (5 pm to 8 pm)')
+    expect(text).toContain('👥 7 patients are ahead of you')
     expect(text).toContain('about *6:10 pm*')
     const p = { kind: 'buttons' as const, body: text, buttons: [{ id: tokenReplyId.cancel('11111111-1111-4111-8111-111111111111'), title: 'Cancel token' }] }
     expect(validateInteractivePayload(p)).toEqual({ ok: true })

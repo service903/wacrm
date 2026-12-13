@@ -299,42 +299,54 @@ function firstName(name: string | null | undefined): string {
 }
 
 export function bookedText(args: { name: string | null; token: number; label: string; estimate: number; ahead: number; alertAhead: number; already: boolean }): string {
+  const queue =
+    args.ahead === 0 ? 'You are first in the queue' : `${args.ahead} ${args.ahead === 1 ? 'patient is' : 'patients are'} ahead of you`
   const lines = [
-    args.already
-      ? `Hi ${firstName(args.name)}, you already have token *${args.token}* for ${args.label}.`
-      : `Hi ${firstName(args.name)}, your token for ${args.label} is *${args.token}*.`,
+    args.already ? '🎟️ *You already have a token*' : '🎟️ *Token booked*',
     '',
-    args.ahead === 0 ? 'You are first in the queue.' : `${args.ahead} ${args.ahead === 1 ? 'patient is' : 'patients are'} ahead of you.`,
-    `Estimated time: about *${clock(args.estimate)}*.`,
+    `Hi ${firstName(args.name)}, your token number is`,
+    `*${args.token}*`,
+    '',
+    `📅 ${args.label}`,
+    `⏰ Estimated time: about *${clock(args.estimate)}*`,
+    `👥 ${queue}`,
   ]
-  if (args.alertAhead > 0) lines.push('', `We will message you when you are ${args.alertAhead} away, so you do not need to come early.`)
+  if (args.alertAhead > 0) {
+    lines.push('', `We will message you when ${args.alertAhead} ${args.alertAhead === 1 ? 'patient is' : 'patients are'} ahead of you, so there is no need to come early.`)
+  }
   return lines.join('\n')
 }
 
 export function closedText(settings: QueueSettings): string {
   const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-  const hours = settings.sessions.map((s) => `${s.name} ${clock(hm(s.start))} to ${clock(hm(s.end))}`).join(', ')
   const closed = settings.closed_days.map((d) => days[d]).join(', ')
   return [
-    'Sorry, booking is not open right now.',
+    '🕒 *Booking is not open right now*',
     '',
-    `Consultation hours: ${hours}${closed ? ` (closed on ${closed})` : ''}.`,
-    `Booking opens ${settings.opens_hours_before} hours before each session. Please send "${settings.keywords[0]}" again then.`,
+    'Consultation hours:',
+    ...settings.sessions.map((s) => `• ${s.name}: ${clock(hm(s.start))} to ${clock(hm(s.end))}`),
+    ...(closed ? [`• Closed on ${closed}`] : []),
+    '',
+    `Booking opens ${settings.opens_hours_before} hours before each session. Please send *${settings.keywords[0]}* again then.`,
   ].join('\n')
 }
 
 export function fullText(label: string): string {
-  return `Sorry, all tokens for ${label} are taken. Please call the clinic, or book the next session.`
+  return ['😔 *All tokens are taken*', '', `Every token for ${label} has been booked.`, 'Please call the clinic, or book the next session.'].join('\n')
 }
 
 export function soonText(token: number, ahead: number): string {
   return ahead <= 0
-    ? `Token *${token}*: you are next. Please be at the clinic now.`
-    : `Token *${token}*: ${ahead} ${ahead === 1 ? 'patient is' : 'patients are'} ahead of you. Please start coming to the clinic now.`
+    ? ['⏳ *You are next*', '', `Token *${token}*`, 'Please be at the clinic now.'].join('\n')
+    : ['⏳ *Almost your turn*', '', `Token *${token}*`, `${ahead} ${ahead === 1 ? 'patient is' : 'patients are'} ahead of you.`, 'Please start coming to the clinic now.'].join('\n')
 }
 
 export function turnText(token: number): string {
-  return `Token *${token}*: it is your turn now. Please go in to see the doctor.`
+  return ['🔔 *It is your turn*', '', `Token *${token}*`, 'Please go in to see the doctor now.'].join('\n')
+}
+
+export function cancelledText(token: number, keyword: string): string {
+  return ['❌ *Token cancelled*', '', `Your token *${token}* is cancelled.`, `Send *${keyword}* any time to book again.`].join('\n')
 }
 
 // ------------------------------------------------------------
@@ -411,14 +423,25 @@ async function activeTokensFor(db: SupabaseClient, accountId: string, contactId:
   return (data ?? []) as ClinicToken[]
 }
 
+/** The clinic's name for message headers: trade name, legal name, else the account name. */
+async function clinicName(db: SupabaseClient, accountId: string): Promise<string> {
+  const { data: inv } = await db.from('invoice_settings').select('trade_name, legal_name').eq('account_id', accountId).maybeSingle()
+  const i = inv as { trade_name?: string | null; legal_name?: string | null } | null
+  if (i?.trade_name || i?.legal_name) return (i.trade_name || i.legal_name)!
+  const { data } = await db.from('accounts').select('name').eq('id', accountId).maybeSingle()
+  return (data as { name?: string } | null)?.name ?? ''
+}
+
 async function confirmBooking(db: SupabaseClient, settings: QueueSettings, token: ClinicToken, already: boolean, conversationId: string, name: string | null) {
   const now = indiaNow()
   const session = settings.sessions.find((s) => s.key === token.session_key) ?? settings.sessions[0]
   const tokens = await sessionTokens(db, token.account_id, token.session_date, token.session_key)
   const ahead = aheadOf(tokens, token.id)
   const { label } = sessionLabel(token.session_date, session, now)
+  const header = (await clinicName(db, token.account_id)).trim().slice(0, 60)
   await sendButtons(db, token.account_id, conversationId, {
     kind: 'buttons',
+    ...(header ? { header } : {}),
     body: bookedText({
       name,
       token: token.token_no,
@@ -535,7 +558,7 @@ export async function dispatchTokenTap(args: { accountId: string; conversationId
       return true
     }
     await db.from('clinic_tokens').update({ status: 'cancelled', updated_at: new Date().toISOString() }).eq('id', tok.id)
-    await sendText(db, args.accountId, args.conversationId, `Your token *${tok.token_no}* is cancelled. Send "${settings.keywords[0]}" any time to book again.`)
+    await sendText(db, args.accountId, args.conversationId, cancelledText(tok.token_no, settings.keywords[0]))
     await sendQueueAlerts(db, args.accountId, tok.session_date, tok.session_key)
     return true
   } catch (err) {
