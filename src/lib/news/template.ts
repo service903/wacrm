@@ -101,3 +101,15 @@ export function paragraphs(body: string): string[] {
     .map((p) => p.trim())
     .filter(Boolean)
 }
+
+/** Checks a Legalright library update (operator only). */
+export function parseLibraryInput(b: Record<string, unknown>): { value: { title: string; body: string; topic: string; published: boolean } } | { error: string } {
+  const title = typeof b.title === 'string' ? b.title.trim().replace(/\s+/g, ' ') : ''
+  if (!title || title.length > TITLE_MAX) return { error: `Enter a title (up to ${TITLE_MAX} characters).` }
+  const body = typeof b.body === 'string' ? b.body.replace(/\r\n/g, '\n').trim() : ''
+  if (body.length > BODY_MAX) return { error: `The update can be up to ${BODY_MAX} characters.` }
+  const published = b.published === true
+  if (published && !body) return { error: 'Write the update before publishing it.' }
+  const topic = typeof b.topic === 'string' && /^[a-z_]{1,40}$/.test(b.topic) ? b.topic : 'tax'
+  return { value: { title, body, topic, published } }
+}

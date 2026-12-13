@@ -24,6 +24,7 @@ import { SignupControls } from '@/components/platform/signup-controls';
 import { BillingControls } from '@/components/platform/billing-controls';
 import { AccessBadge, AccountAccessControls } from '@/components/platform/account-access-controls';
 import { AccountFeatureControls, PlanFeaturesControls } from '@/components/platform/plan-features-controls';
+import { NewsLibraryControls } from '@/components/platform/news-library-controls';
 
 /**
  * Operator page: who may sign up, and every customer account on this
@@ -115,6 +116,8 @@ export default function PlatformPage() {
       <BillingControls onChanged={() => void load()} />
 
       <PlanFeaturesControls />
+
+      <NewsLibraryControls />
 
       {accounts === null ? (
         <div className="flex h-40 items-center justify-center">

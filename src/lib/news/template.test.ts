@@ -54,3 +54,12 @@ describe('paragraphs', () => {
     expect(paragraphs('One\nstill one\n\n\nTwo\r\n\r\nThree ')).toEqual(['One\nstill one', 'Two', 'Three'])
   })
 })
+
+describe('parseLibraryInput', () => {
+  it('needs text before publishing', async () => {
+    const { parseLibraryInput } = await import('./template')
+    expect('error' in parseLibraryInput({ title: 'X', body: '', published: true })).toBe(true)
+    const r = parseLibraryInput({ title: ' X  Y ', body: 'Text', published: true, topic: 'BAD!' })
+    expect('value' in r && r.value).toEqual({ title: 'X Y', body: 'Text', topic: 'tax', published: true })
+  })
+})

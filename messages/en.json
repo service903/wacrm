@@ -5159,7 +5159,12 @@
     "savedScheduled": "Update scheduled.",
     "savedSending": "Sending started. It goes out within 5 minutes.",
     "saveError": "Could not save the update.",
-    "cancelled": "The update will not be sent. It is a draft again."
+    "cancelled": "The update will not be sent. It is a draft again.",
+    "libraryTitle": "Ready updates from Legalright",
+    "libraryDesc": "Checked tax updates you can send to your clients under your own name. Tap Send to my clients, review the text, pick the tags and send.",
+    "libraryUse": "Send to my clients",
+    "libraryMore": "Read more",
+    "libraryLess": "Show less"
   },
   "NewsRead": {
     "notFound": "This update is not available.",

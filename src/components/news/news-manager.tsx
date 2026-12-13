@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { NewsLibrary } from "@/components/news/news-library";
 import { useCan } from "@/hooks/use-can";
 import { BODY_MAX, NEWS_TEMPLATE_NAME, newsTemplatePayload, TITLE_MAX } from "@/lib/news/template";
 import { createClient } from "@/lib/supabase/client";
@@ -84,7 +85,7 @@ const when = (iso: string | null) =>
  * by WhatsApp template to tagged clients, now or at a set time, with a
  * "Read update" button to the full text.
  */
-export function NewsManager({ library }: { library?: React.ReactNode } = {}) {
+export function NewsManager() {
   const t = useTranslations("News");
   const canEdit = useCan("edit-settings");
   const [posts, setPosts] = useState<Post[] | null>(null);
@@ -170,17 +171,6 @@ export function NewsManager({ library }: { library?: React.ReactNode } = {}) {
       at: tomorrowAt10(),
       libraryId: from?.libraryId ?? null,
     });
-
-  // The library (part B) opens the editor with its text.
-  useEffect(() => {
-    const onUse = (e: Event) => {
-      const d = (e as CustomEvent<{ title: string; body: string; libraryId: string }>).detail;
-      if (d) openNew(d);
-    };
-    window.addEventListener("news:use", onUse);
-    return () => window.removeEventListener("news:use", onUse);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [templates]);
 
   const openEdit = (p: Post) =>
     setDraft({
@@ -307,7 +297,7 @@ export function NewsManager({ library }: { library?: React.ReactNode } = {}) {
         </div>
       )}
 
-      {library}
+      <NewsLibrary canEdit={canEdit} onUse={(it) => openNew(it)} />
 
       {failed ? (
         <p className="text-sm text-destructive">{failed}</p>

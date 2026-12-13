@@ -5159,7 +5159,12 @@
     "savedScheduled": "Aviso programado.",
     "savedSending": "Envío iniciado. Sale en menos de 5 minutos.",
     "saveError": "No se pudo guardar el aviso.",
-    "cancelled": "El aviso no se enviará. Vuelve a ser borrador."
+    "cancelled": "El aviso no se enviará. Vuelve a ser borrador.",
+    "libraryTitle": "Avisos listos de Legalright",
+    "libraryDesc": "Avisos fiscales revisados que puedes enviar a tus clientes con tu nombre. Pulsa Enviar a mis clientes, revisa el texto, elige las etiquetas y envía.",
+    "libraryUse": "Enviar a mis clientes",
+    "libraryMore": "Leer más",
+    "libraryLess": "Ver menos"
   },
   "NewsRead": {
     "notFound": "Este aviso no está disponible.",
