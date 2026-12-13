@@ -35,6 +35,8 @@ import { dispatchReviewIssueTap } from '@/lib/reviews/reviews'
 import { dispatchInboundToCatalog } from '@/lib/catalog/send'
 import { QUOTE_REPLY_PREFIX } from '@/lib/quotations/reply-prefix'
 import { dispatchQuotationTap } from '@/lib/quotations/quotes'
+import { DOC_REPLY_PREFIX } from '@/lib/documents/reply-prefix'
+import { dispatchDocumentTap, dispatchInboundToDocuments } from '@/lib/documents/chat-filing'
 import { onPaymentPaid } from '@/lib/invoices/issue'
 import { dispatchInboundToFlows } from '@/lib/flows/engine'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
@@ -979,7 +981,9 @@ async function processMessage(
         })
       : interactiveReplyId?.startsWith(QUOTE_REPLY_PREFIX)
         ? await dispatchQuotationTap({ accountId, conversationId: conversation.id, replyId: interactiveReplyId })
-        : false
+        : interactiveReplyId?.startsWith(DOC_REPLY_PREFIX)
+          ? await dispatchDocumentTap({ accountId, conversationId: conversation.id, replyId: interactiveReplyId })
+          : false
   const flowResult = isFormSubmission || catalogTapConsumed
     ? { consumed: false }
     : await dispatchInboundToFlows({
@@ -1062,6 +1066,19 @@ async function processMessage(
           contactId: contactRecord.id,
           text: inboundText,
         })
+  // A photo or PDF while the customer still owes documents: ask which
+  // one it is, so a tap files it (document checklists, migration 100).
+  if (
+    !flowConsumed && !automationConsumed && !isFormSubmission &&
+    (message.type === 'image' || message.type === 'document') && mediaUrl
+  ) {
+    await dispatchInboundToDocuments({
+      accountId,
+      conversationId: conversation.id,
+      contactId: contactRecord.id,
+      messageId: insertedRows[0].id,
+    })
+  }
   const contentConsumed = flowConsumed || automationConsumed || catalogKeywordConsumed || reviewConsumed || statusConsumed
 
   const automationTriggers: (

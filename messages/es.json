@@ -4845,7 +4845,9 @@
     "suggestIntro": "¿Aún sin plantilla? Envía esta a Meta para su aprobación (de minutos a unas horas):",
     "createTemplate": "Crear esta plantilla",
     "waitingApproval": "La plantilla \"{name}\" espera la aprobación de Meta. Elígela aquí cuando esté aprobada.",
-    "saveSettings": "Guardar recordatorios"
+    "saveSettings": "Guardar recordatorios",
+    "askOnFile": "Preguntar qué documento es un archivo",
+    "askOnFileHint": "Cuando un cliente envía una foto o PDF y aún debe documentos, WhatsApp pregunta \"¿Qué documento es este?\" con los que faltan. Su elección lo archiva y lo marca."
   },
   "DocsPage": {
     "notFound": "Este enlace ya no es válido. Pídenos uno nuevo.",
@@ -5178,5 +5180,17 @@
   "NewsRead": {
     "notFound": "Este aviso no está disponible.",
     "footer": "Enviado por {business}. Responde por WhatsApp si tienes preguntas."
+  },
+  "ContactDocuments": {
+    "title": "Documentos",
+    "complete": "Todo recibido",
+    "progress": "{done} de {total} recibidos",
+    "optional": "(opcional)",
+    "open": "Abrir archivo",
+    "missing": "Falta",
+    "askedAgain": "Pedido de nuevo",
+    "via_upload": "Subido",
+    "via_chat": "Enviado en el chat",
+    "via_manual": "Marcado por el equipo"
   }
 }

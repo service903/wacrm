@@ -34,6 +34,7 @@ interface Settings {
   max_reminders: number;
   template_name: string | null;
   template_language: string | null;
+  ask_on_file?: boolean;
 }
 
 interface TemplateOption {
@@ -310,6 +311,17 @@ export function DocumentChecklistSettings() {
                   ))}
                 </div>
               )}
+            </section>
+
+            {/* Files sent in the chat */}
+            <section className="space-y-3 border-t border-border pt-5">
+              <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-3">
+                <div>
+                  <p className="text-sm font-medium text-foreground">{t("askOnFile")}</p>
+                  <p className="text-xs text-muted-foreground">{t("askOnFileHint")}</p>
+                </div>
+                <Switch checked={s.ask_on_file !== false} onCheckedChange={(v) => set("ask_on_file", v)} aria-label={t("askOnFile")} />
+              </div>
             </section>
 
             {/* Reminders */}

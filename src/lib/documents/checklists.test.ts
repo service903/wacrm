@@ -32,7 +32,7 @@ describe('lists', () => {
     expect('error' in parseChecklist({ name: 'GST', items: [] })).toBe(true)
   })
   it('reads settings with safe defaults', () => {
-    expect(normalizeChecklistSettings(null)).toEqual({ reminders_enabled: false, gap_days: 3, max_reminders: 4, template_name: null, template_language: null })
+    expect(normalizeChecklistSettings(null)).toEqual({ reminders_enabled: false, gap_days: 3, max_reminders: 4, template_name: null, template_language: null, ask_on_file: true })
     expect('error' in parseChecklistSettings({ gap_days: 0, max_reminders: 3 })).toBe(true)
     expect(parseChecklistSettings({ reminders_enabled: true, gap_days: 2, max_reminders: 5, template_name: 'document_request', template_language: 'en' })).toEqual({
       reminders_enabled: true,
@@ -40,6 +40,7 @@ describe('lists', () => {
       max_reminders: 5,
       template_name: 'document_request',
       template_language: 'en',
+      ask_on_file: true,
     })
   })
 })

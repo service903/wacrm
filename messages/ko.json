@@ -4845,7 +4845,9 @@
     "suggestIntro": "아직 템플릿이 없나요? 이 템플릿을 Meta에 승인 요청하세요(몇 분에서 몇 시간):",
     "createTemplate": "이 템플릿 만들기",
     "waitingApproval": "템플릿 \"{name}\"이(가) Meta 승인을 기다리는 중입니다. 승인되면 여기서 선택하세요.",
-    "saveSettings": "알림 설정 저장"
+    "saveSettings": "알림 설정 저장",
+    "askOnFile": "파일이 어떤 서류인지 묻기",
+    "askOnFileHint": "고객이 아직 서류를 다 보내지 않은 상태에서 사진이나 PDF를 보내면, WhatsApp이 빠진 서류 목록과 함께 \"어떤 서류인가요?\"라고 묻습니다. 고객이 선택하면 자동으로 저장되고 체크됩니다."
   },
   "DocsPage": {
     "notFound": "이 링크는 더 이상 유효하지 않습니다. 새 링크를 요청해 주세요.",
@@ -5178,5 +5180,17 @@
   "NewsRead": {
     "notFound": "이 공지를 볼 수 없습니다.",
     "footer": "{business}에서 보냈습니다. 궁금한 점은 WhatsApp으로 답장하세요."
+  },
+  "ContactDocuments": {
+    "title": "서류",
+    "complete": "모두 받음",
+    "progress": "{total}개 중 {done}개 받음",
+    "optional": "(선택)",
+    "open": "파일 열기",
+    "missing": "없음",
+    "askedAgain": "다시 요청함",
+    "via_upload": "업로드됨",
+    "via_chat": "채팅으로 받음",
+    "via_manual": "팀이 표시함"
   }
 }

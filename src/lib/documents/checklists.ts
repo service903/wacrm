@@ -67,6 +67,8 @@ export interface ChecklistSettings {
   max_reminders: number
   template_name: string | null
   template_language: string | null
+  /** Ask "Which document is this?" when a customer sends a file (migration 100). */
+  ask_on_file: boolean
 }
 
 export const CHECKLIST_COLUMNS =
@@ -115,6 +117,7 @@ export function normalizeChecklistSettings(row: Record<string, unknown> | null):
     max_reminders: int(row?.max_reminders, 1, 10, 4),
     template_name: str(row?.template_name),
     template_language: str(row?.template_language),
+    ask_on_file: row?.ask_on_file !== false,
   }
 }
 
@@ -131,6 +134,7 @@ export function parseChecklistSettings(body: Record<string, unknown>): Checklist
     max_reminders: max,
     template_name: tpl || null,
     template_language: tpl ? lang || null : null,
+    ask_on_file: body.ask_on_file !== false,
   }
 }
 

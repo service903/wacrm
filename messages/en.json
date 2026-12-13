@@ -4845,7 +4845,9 @@
     "suggestIntro": "No template yet? Send this one to Meta for approval (usually a few minutes to a few hours):",
     "createTemplate": "Create this template for me",
     "waitingApproval": "Template \"{name}\" is waiting for Meta's approval. Choose it here once it is approved.",
-    "saveSettings": "Save reminder settings"
+    "saveSettings": "Save reminder settings",
+    "askOnFile": "Ask which document a file is",
+    "askOnFileHint": "When a customer sends a photo or PDF while they still owe documents, WhatsApp asks \"Which document is this?\" with the missing ones. Their tap files it and ticks it off."
   },
   "DocsPage": {
     "notFound": "This link is not valid any more. Please ask us for a new one.",
@@ -5178,5 +5180,17 @@
   "NewsRead": {
     "notFound": "This update is not available.",
     "footer": "Sent to you by {business}. Reply on WhatsApp if you have questions."
+  },
+  "ContactDocuments": {
+    "title": "Documents",
+    "complete": "All received",
+    "progress": "{done} of {total} received",
+    "optional": "(optional)",
+    "open": "Open file",
+    "missing": "Missing",
+    "askedAgain": "Asked for again",
+    "via_upload": "Uploaded",
+    "via_chat": "Sent in chat",
+    "via_manual": "Marked by the team"
   }
 }
