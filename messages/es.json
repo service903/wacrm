@@ -4702,7 +4702,11 @@
     "sendFailed": "No se pudo enviar. Inténtalo de nuevo.",
     "claimThanks": "¡Gracias! Les hemos avisado.",
     "claimNext": "{business} comprobará el pago y te enviará el recibo.",
-    "footer": "Página de pago segura de Legalright CRM"
+    "footer": "Página de pago segura de Legalright CRM",
+    "saveQr": "Guardar QR en este teléfono",
+    "samePhone1": "Toca el botón de arriba para guardar el QR, o mantén pulsado el QR y guarda la imagen.",
+    "samePhone2": "Abre GPay, PhonePe o Paytm, toca Escanear QR y elige la foto de tu galería.",
+    "samePhone3": "Comprueba el importe {amount} y paga."
   },
   "CustomerStatus": {
     "title": "Actualizaciones para clientes",

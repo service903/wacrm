@@ -4702,7 +4702,11 @@
     "sendFailed": "Could not send. Please try again.",
     "claimThanks": "Thank you! We have let them know.",
     "claimNext": "{business} will check the payment and send your receipt.",
-    "footer": "Secure payment page by Legalright CRM"
+    "footer": "Secure payment page by Legalright CRM",
+    "saveQr": "Save QR to this phone",
+    "samePhone1": "Tap the button above to save the QR, or press and hold the QR and save the image.",
+    "samePhone2": "Open GPay, PhonePe or Paytm, tap Scan QR, then pick the photo from your gallery.",
+    "samePhone3": "Check the amount {amount} and pay."
   },
   "CustomerStatus": {
     "title": "Customer updates",

@@ -142,10 +142,6 @@ export function PayPage({ token, data, qr }: { token: string; data: PayPageData 
 
                 {data.upiLink && (
                   <div className="space-y-3">
-                    <a href={data.upiLink} className={cn(buttonVariants(), "h-11 w-full text-base md:hidden")}>
-                      <Smartphone className="size-5" />
-                      {t("payWithUpi", { amount: rupees(data.total) })}
-                    </a>
                     {qr && (
                       <div className="text-center">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -153,6 +149,30 @@ export function PayPage({ token, data, qr }: { token: string; data: PayPageData 
                         <p className="mt-2 text-xs text-muted-foreground">{t("scanQr")}</p>
                       </div>
                     )}
+                    {/* Paying on this same phone: UPI apps often refuse business
+                        payments opened from a link, but accept the QR picked
+                        from the gallery. So saving the QR comes first. */}
+                    {qr && (
+                      <div className="space-y-2 md:hidden">
+                        <a
+                          href={qr}
+                          download={`upi-qr-${data.number.replace(/[^\w-]+/g, "-")}.png`}
+                          className={cn(buttonVariants(), "h-11 w-full text-base")}
+                        >
+                          <Download className="size-5" />
+                          {t("saveQr")}
+                        </a>
+                        <ol className="list-decimal space-y-0.5 pl-5 text-left text-xs text-muted-foreground">
+                          <li>{t("samePhone1")}</li>
+                          <li>{t("samePhone2")}</li>
+                          <li>{t("samePhone3", { amount: rupees(data.total) })}</li>
+                        </ol>
+                      </div>
+                    )}
+                    <a href={data.upiLink} className={cn(buttonVariants({ variant: "outline" }), "h-10 w-full md:hidden")}>
+                      <Smartphone className="size-4" />
+                      {t("payWithUpi", { amount: rupees(data.total) })}
+                    </a>
                     <button
                       type="button"
                       onClick={copyUpi}
