@@ -123,3 +123,18 @@ describe('keywords', () => {
     expect(matchesKeyword('book an appointment', ['book'])).toBe(false)
   })
 })
+
+describe('the patient with the doctor', () => {
+  it('is never counted as ahead of themselves', () => {
+    const tokens = [
+      { id: 'a', token_no: 1, status: 'called' as const },
+      { id: 'b', token_no: 2, status: 'booked' as const },
+    ]
+    expect(aheadOf(tokens, 'a')).toBe(0)
+    expect(aheadOf(tokens, 'b')).toBe(1)
+  })
+  it('explains why a called token cannot be cancelled', async () => {
+    const { notCancellableText } = await import('./tokens')
+    expect(notCancellableText(1, 'called')).toContain('already been called in')
+  })
+})

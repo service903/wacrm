@@ -345,6 +345,16 @@ export function turnText(token: number): string {
   return ['🔔 *It is your turn*', '', `Token *${token}*`, 'Please go in to see the doctor now.'].join('\n')
 }
 
+export function notCancellableText(token: number, status: TokenStatus): string {
+  const why =
+    status === 'called'
+      ? 'You have already been called in to see the doctor.'
+      : status === 'done'
+        ? 'Your consultation is already finished.'
+        : 'This token is already closed.'
+  return ['ℹ️ *Token cannot be cancelled*', '', `Token *${token}*`, why, 'Please speak to the reception if you need help.'].join('\n')
+}
+
 export function cancelledText(token: number, keyword: string): string {
   return ['❌ *Token cancelled*', '', `Your token *${token}* is cancelled.`, `Send *${keyword}* any time to book again.`].join('\n')
 }
@@ -377,7 +387,9 @@ export function aheadOf(tokens: Pick<ClinicToken, 'status' | 'token_no' | 'id'>[
   const mine = tokens.find((t) => t.id === tokenId)
   if (!mine) return 0
   const waitingBefore = waitingOrder(tokens).findIndex((t) => t.id === tokenId)
-  const withDoctor = tokens.some((t) => t.status === 'called') ? 1 : 0
+  if (mine.status === 'called') return 0
+  // The patient with the doctor counts as ahead, unless that is this patient.
+  const withDoctor = tokens.some((t) => t.status === 'called' && t.id !== tokenId) ? 1 : 0
   return Math.max(0, waitingBefore) + withDoctor
 }
 
@@ -433,6 +445,11 @@ async function clinicName(db: SupabaseClient, accountId: string): Promise<string
 }
 
 async function confirmBooking(db: SupabaseClient, settings: QueueSettings, token: ClinicToken, already: boolean, conversationId: string, name: string | null) {
+  // Already called in: no queue to show, just tell them it is their turn.
+  if (token.status === 'called') {
+    await sendText(db, token.account_id, conversationId, turnText(token.token_no))
+    return
+  }
   const now = indiaNow()
   const session = settings.sessions.find((s) => s.key === token.session_key) ?? settings.sessions[0]
   const tokens = await sessionTokens(db, token.account_id, token.session_date, token.session_key)
@@ -554,7 +571,7 @@ export async function dispatchTokenTap(args: { accountId: string; conversationId
       return true
     }
     if (!['booked', 'arrived'].includes(tok.status)) {
-      await sendText(db, args.accountId, args.conversationId, `Token *${tok.token_no}* can no longer be cancelled.`)
+      await sendText(db, args.accountId, args.conversationId, notCancellableText(tok.token_no, tok.status))
       return true
     }
     await db.from('clinic_tokens').update({ status: 'cancelled', updated_at: new Date().toISOString() }).eq('id', tok.id)
