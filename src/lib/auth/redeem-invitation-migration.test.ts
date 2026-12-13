@@ -73,6 +73,10 @@ const tablesWithoutDomainData = new Set([
   "exam_results",
   // Absence alerts (104): one per student per day, server-written.
   "absence_alerts",
+  // Fee schedules (105): plans, terms and one bill per student per term.
+  "fee_plans",
+  "fee_terms",
+  "fee_invoices",
 ]);
 
 function accountScopedTables(): Set<string> {
