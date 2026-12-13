@@ -19,6 +19,7 @@ export type FeatureKey =
   | 'quotations'
   | 'invoices'
   | 'compliance'
+  | 'news'
   | 'ads'
   | 'ai_agent'
 
@@ -44,6 +45,7 @@ export const FEATURES: readonly FeatureDef[] = [
   { key: 'quotations', label: 'Quotations', pages: ['/quotations'], apis: ['/api/quotations'] },
   { key: 'invoices', label: 'Invoices and payments', pages: ['/invoices'], apis: ['/api/invoices', '/api/payments'] },
   { key: 'compliance', label: 'Compliance reminders', pages: ['/compliance'], apis: ['/api/compliance'] },
+  { key: 'news', label: 'News and updates', pages: ['/news'], apis: ['/api/news'] },
   { key: 'ads', label: 'Lead ads', pages: ['/ads'], apis: ['/api/ads'] },
   {
     key: 'ai_agent',

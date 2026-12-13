@@ -57,6 +57,10 @@ const tablesWithoutDomainData = new Set([
   // send belongs to a contact, which the contacts check covers.
   "compliance_reminders",
   "compliance_reminder_sends",
+  // News and updates (098): the posts are content the business wrote,
+  // and every send belongs to a contact, which the contacts check covers.
+  "news_posts",
+  "news_sends",
 ]);
 
 function accountScopedTables(): Set<string> {
