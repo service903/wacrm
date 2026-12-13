@@ -44,6 +44,8 @@ interface Quotation {
   customer_gstin: string | null;
   customer_address: string;
   place_of_supply: string;
+  customer_country?: string | null;
+  export_type?: "lut" | "igst" | null;
   items: QuoteLine[];
   notes: string;
   total: number;
@@ -180,8 +182,9 @@ export function QuotationsManager() {
 
   const duplicate = (q: Quotation) => {
     setPrefill({
-      customer: { name: q.customer_name, phone: q.customer_phone, gstin: q.customer_gstin, address: q.customer_address },
+      customer: { name: q.customer_name, phone: q.customer_phone, gstin: q.customer_gstin, address: q.customer_address, country: q.customer_country ?? null },
       placeOfSupply: q.place_of_supply,
+      exportType: q.export_type ?? null,
       lines: (q.items ?? []).map((l) => ({
         name: l.name,
         hsnSac: l.hsnSac ?? "",

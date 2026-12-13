@@ -13,7 +13,7 @@ import path from 'node:path'
 import fontkit from '@pdf-lib/fontkit'
 import { degrees, PDFDocument, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
 
-import { amountInWords, formatAmount, stateName, type InvoiceTotals } from './gst'
+import { amountInWords, exportDeclaration, formatAmount, stateName, type ExportType, type InvoiceTotals } from './gst'
 
 export interface SellerSnapshot {
   legalName: string
@@ -26,6 +26,8 @@ export interface SellerSnapshot {
   email: string | null
   bankDetails: string
   terms: string
+  /** LUT reference for exports (migration 099); missing on older invoices. */
+  lutArn?: string | null
 }
 
 export interface InvoicePdfInput {
@@ -33,8 +35,10 @@ export interface InvoicePdfInput {
   date: string // YYYY-MM-DD
   docType: 'tax_invoice' | 'bill_of_supply' | 'invoice'
   seller: SellerSnapshot
-  customer: { name: string; phone: string | null; gstin: string | null; address: string }
+  customer: { name: string; phone: string | null; gstin: string | null; address: string; country?: string | null }
   placeOfSupply: string
+  /** Exports (place of supply 96): "lut" or "igst" (migration 099). */
+  exportType?: ExportType | null
   totals: InvoiceTotals
   paid: { method: string | null; transactionId: string | null; paidAt: string | null } | null
   notes: string
@@ -305,6 +309,7 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
   y -= 13
   const custLines = [
     ...(inv.customer.address ? wrap(inv.customer.address, font, 9, 300) : []),
+    ...(inv.customer.country ? [`Country: ${inv.customer.country}`] : []),
     ...(inv.customer.phone ? [`Phone: ${inv.customer.phone}`] : []),
     ...(inv.customer.gstin ? [`GSTIN: ${inv.customer.gstin}`] : []),
   ]
@@ -312,11 +317,20 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
     text(l, M, y, 9, font, MUTED)
     y -= 12
   }
+  // Exports: the declaration GST law asks for, right under the customer.
+  const declaration = exportDeclaration(inv.exportType, inv.seller.lutArn)
+  if (declaration) {
+    y -= 4
+    for (const l of wrap(declaration, bold, 9, A4.w - 2 * M)) {
+      text(l, M, y, 9, bold, pal.text)
+      y -= 12
+    }
+  }
   y -= 8
 
   // ---------- Items table ----------
   const tax = inv.docType === 'tax_invoice'
-  const inter = inv.totals.igst > 0
+  const inter = inv.totals.igst > 0 || inv.placeOfSupply !== inv.seller.stateCode
   // Column right edges (x) and labels.
   const cols = tax
     ? [

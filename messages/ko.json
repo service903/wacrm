@@ -3785,7 +3785,14 @@
       "error": "Could not make the invoice.",
       "made": "Invoice {number} made.",
       "madeAndSent": "Invoice {number} made and sent.",
-      "madeNotSent": "Invoice {number} made, but not sent: {error}"
+      "madeNotSent": "Invoice {number} made, but not sent: {error}",
+      "country": "국가",
+      "posAbroad": "인도 외 지역 (수출)",
+      "exportType": "이 수출의 GST",
+      "exportLut": "LUT 적용, IGST 없음",
+      "exportIgst": "IGST 포함",
+      "exportLutHint": "GST가 추가되지 않으며 가격이 전체 금액입니다. 설정의 인보이스에서 LUT 번호를 추가하세요.",
+      "exportIgstHint": "IGST가 가격에 포함되며 환급으로 돌려받을 수 있습니다."
     },
     "chatWith": "WhatsApp으로 {name}님과 채팅",
     "tally": {
@@ -3992,7 +3999,9 @@
     "logoRemoved": "로고를 삭제했습니다.",
     "brandColor": "브랜드 색상",
     "customColor": "다른 색상",
-    "brandColorHint": "인보이스와 견적서의 제목, 표 머리글, 합계와 결제 페이지에 사용됩니다. 저장을 눌러 적용하세요."
+    "brandColorHint": "인보이스와 견적서의 제목, 표 머리글, 합계와 결제 페이지에 사용됩니다. 저장을 눌러 적용하세요.",
+    "lutArn": "LUT 번호 (수출용)",
+    "lutArnHint": "이번 회계연도 Letter of Undertaking의 ARN입니다. 인도 외 고객에게 보내는 인보이스에 인쇄됩니다."
   },
   "QuickChat": {
     "title": "WhatsApp 채팅",

@@ -114,6 +114,7 @@ export async function PATCH(request: Request, { params }: Ctx) {
         invoice = await editInvoice(db, accountId, settings, invoice, {
           customer: p.customer,
           placeOfSupply: p.placeOfSupply,
+          exportType: p.exportType,
           lines: p.lines,
           notes: p.notes,
         })

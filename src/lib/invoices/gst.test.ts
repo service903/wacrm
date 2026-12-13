@@ -100,3 +100,52 @@ describe('amounts in words', () => {
     expect(formatAmount(12345678)).toBe('1,23,456.78')
   })
 })
+
+describe('exports (place of supply 96)', () => {
+  const lines = [{ name: 'Recruitment fee', hsnSac: '998512', quantity: 2, unitPrice: 2_950_000, gstRate: 18 }]
+
+  it('knows the export place of supply', async () => {
+    const g = await import('./gst')
+    expect(g.isPlaceOfSupply('96')).toBe(true)
+    expect(g.isPlaceOfSupply('32')).toBe(true)
+    expect(g.isPlaceOfSupply('99')).toBe(false)
+    expect(g.isStateCode('96')).toBe(false)
+    expect(g.stateName('96')).toBe('Outside India')
+  })
+
+  it('picks the export type only for registered sellers abroad', async () => {
+    const { exportTypeFor } = await import('./gst')
+    expect(exportTypeFor('96', true, undefined)).toBe('lut')
+    expect(exportTypeFor('96', true, 'igst')).toBe('igst')
+    expect(exportTypeFor('96', false, 'igst')).toBeNull()
+    expect(exportTypeFor('32', true, 'lut')).toBeNull()
+  })
+
+  it('charges no GST under LUT: the price is the full amount', async () => {
+    const { computeInvoice } = await import('./gst')
+    const t = computeInvoice(lines, { sellerState: '32', placeOfSupply: '96', billOfSupply: false, zeroRated: true })
+    expect(t.total).toBe(5_900_000)
+    expect(t.taxable).toBe(5_900_000)
+    expect(t.igst + t.cgst + t.sgst).toBe(0)
+    expect(t.lines[0].gstRate).toBe(0)
+  })
+
+  it('charges IGST when exporting with IGST', async () => {
+    const { computeInvoice } = await import('./gst')
+    const t = computeInvoice(lines, { sellerState: '32', placeOfSupply: '96', billOfSupply: false })
+    expect(t.total).toBe(5_900_000)
+    expect(t.taxable).toBe(5_000_000)
+    expect(t.igst).toBe(900_000)
+    expect(t.cgst + t.sgst).toBe(0)
+  })
+
+  it('prints the declaration GST law asks for', async () => {
+    const { exportDeclaration } = await import('./gst')
+    expect(exportDeclaration('lut', 'AD3203260012345')).toBe(
+      'Supply meant for export under Letter of Undertaking (LUT AD3203260012345) without payment of IGST.',
+    )
+    expect(exportDeclaration('lut', null)).toBe('Supply meant for export under Letter of Undertaking without payment of IGST.')
+    expect(exportDeclaration('igst')).toBe('Supply meant for export on payment of IGST.')
+    expect(exportDeclaration(null)).toBe('')
+  })
+})

@@ -18,7 +18,7 @@
  * are left out.
  */
 
-import { stateName } from '@/lib/invoices/gst'
+import { EXPORT_POS, stateName } from '@/lib/invoices/gst'
 
 export interface TallyLedgerNames {
   sales: string
@@ -62,6 +62,7 @@ export interface TallyInvoice {
   customer_gstin: string | null
   customer_address: string
   place_of_supply: string
+  customer_country?: string | null
   items: unknown
   taxable: number
   cgst: number
@@ -159,14 +160,17 @@ export function tallyMastersXml(
     const name = partyLedgerName(inv)
     if (seen.has(name)) continue
     seen.add(name)
+    // Exports (place of supply 96): the customer's country, no Indian state.
+    const abroad = inv.place_of_supply === EXPORT_POS
+    const country = abroad ? inv.customer_country?.trim() || 'Outside India' : 'India'
     const parts = [
       `<PARENT>${xmlEscape(ledgers.customerGroup)}</PARENT>`,
       '<ISBILLWISEON>Yes</ISBILLWISEON>',
-      '<COUNTRYNAME>India</COUNTRYNAME>',
+      `<COUNTRYNAME>${xmlEscape(country)}</COUNTRYNAME>`,
     ]
     const address = inv.customer_address.replace(/\s+/g, ' ').trim()
     if (address) parts.push(`<ADDRESS.LIST TYPE="String"><ADDRESS>${xmlEscape(address.slice(0, 200))}</ADDRESS></ADDRESS.LIST>`)
-    const state = stateName(inv.place_of_supply)
+    const state = abroad ? '' : stateName(inv.place_of_supply)
     if (state) parts.push(`<LEDSTATENAME>${xmlEscape(state)}</LEDSTATENAME>`)
     if (inv.customer_gstin) {
       parts.push('<GSTREGISTRATIONTYPE>Regular</GSTREGISTRATIONTYPE>')

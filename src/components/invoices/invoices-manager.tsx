@@ -39,6 +39,8 @@ interface Invoice {
   customer_gstin?: string | null;
   customer_address?: string;
   place_of_supply?: string;
+  customer_country?: string | null;
+  export_type?: "lut" | "igst" | null;
   notes?: string;
   items?: { name: string; hsnSac: string | null; quantity: number; gstRate: number; total: number }[];
   total: number;
@@ -179,8 +181,10 @@ export function InvoicesManager() {
           phone: inv.customer_phone,
           gstin: inv.customer_gstin ?? null,
           address: inv.customer_address ?? "",
+          country: inv.customer_country ?? null,
         },
         placeOfSupply: inv.place_of_supply ?? null,
+        exportType: inv.export_type ?? null,
         lines: (inv.items ?? []).map((l) => ({
           name: l.name,
           hsnSac: l.hsnSac ?? "",

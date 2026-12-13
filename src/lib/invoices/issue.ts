@@ -18,12 +18,15 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import {
   computeInvoice,
+  EXPORT_POS,
+  exportTypeFor,
   financialYear,
   formatAmount,
   indiaDate,
   invoiceNumber,
-  isStateCode,
+  isPlaceOfSupply,
   isValidGstin,
+  type ExportType,
   type InvoiceLine,
   type InvoiceLineInput,
 } from '@/lib/invoices/gst'
@@ -89,10 +92,12 @@ export interface InvoiceSettings {
   gstTitle: 'tax_invoice' | 'invoice'
   /** '#RRGGBB' for invoices, quotations and the pay page, or null (migration 097). */
   brandColor: string | null
+  /** LUT reference (ARN) for exports without IGST, or null (migration 099). */
+  lutArn: string | null
 }
 
 export const SETTINGS_COLUMNS =
-  'legal_name, trade_name, gst_registered, gstin, address, state_code, phone, email, prefix, bank_details, terms, default_gst_rate, default_hsn_sac, auto_send, quote_prefix, quote_valid_days, untaxed_title, gst_title, brand_color'
+  'legal_name, trade_name, gst_registered, gstin, address, state_code, phone, email, prefix, bank_details, terms, default_gst_rate, default_hsn_sac, auto_send, quote_prefix, quote_valid_days, untaxed_title, gst_title, brand_color, lut_arn'
 
 export function rowToSettings(r: Record<string, unknown>): InvoiceSettings {
   return {
@@ -115,6 +120,7 @@ export function rowToSettings(r: Record<string, unknown>): InvoiceSettings {
     untaxedTitle: r.untaxed_title === 'bill_of_supply' ? 'bill_of_supply' : 'invoice',
     gstTitle: r.gst_title === 'invoice' ? 'invoice' : 'tax_invoice',
     brandColor: typeof r.brand_color === 'string' && HEX_COLOR_RE.test(r.brand_color) ? r.brand_color : null,
+    lutArn: typeof r.lut_arn === 'string' && r.lut_arn.trim() ? r.lut_arn.trim() : null,
   }
 }
 
@@ -135,6 +141,7 @@ export function sellerSnapshot(s: InvoiceSettings): SellerSnapshot {
     email: s.email,
     bankDetails: s.bankDetails,
     terms: s.terms,
+    lutArn: s.gstRegistered ? s.lutArn : null,
   }
 }
 
@@ -143,7 +150,7 @@ export function sellerSnapshot(s: InvoiceSettings): SellerSnapshot {
 // ------------------------------------------------------------
 
 export const INVOICE_COLUMNS =
-  'id, number, fy, seq, invoice_date, doc_type, status, contact_id, conversation_id, payment_id, seller, customer_name, customer_phone, customer_gstin, customer_address, place_of_supply, items, taxable, cgst, sgst, igst, total, payment_method, transaction_id, paid_at, notes, pdf_path, sent_at, send_error, cancelled_at, created_at'
+  'id, number, fy, seq, invoice_date, doc_type, status, contact_id, conversation_id, payment_id, seller, customer_name, customer_phone, customer_gstin, customer_address, customer_country, place_of_supply, export_type, items, taxable, cgst, sgst, igst, total, payment_method, transaction_id, paid_at, notes, pdf_path, sent_at, send_error, cancelled_at, created_at'
 
 export interface InvoiceRow {
   id: string
@@ -161,7 +168,9 @@ export interface InvoiceRow {
   customer_phone: string | null
   customer_gstin: string | null
   customer_address: string
+  customer_country: string | null
   place_of_supply: string
+  export_type: ExportType | null
   items: InvoiceLine[]
   taxable: number
   cgst: number
@@ -183,9 +192,11 @@ export interface IssueInput {
   paymentId?: string | null
   conversationId?: string | null
   contactId?: string | null
-  customer: { name: string; phone?: string | null; gstin?: string | null; address?: string | null }
-  /** Two digit state code. Defaults to the customer's GSTIN state, else the seller's. */
+  customer: { name: string; phone?: string | null; gstin?: string | null; address?: string | null; country?: string | null }
+  /** Two digit state code, or "96" outside India. Defaults to the customer's GSTIN state, else the seller's. */
   placeOfSupply?: string | null
+  /** Exports only: "lut" (default) or "igst". */
+  exportType?: ExportType | null
   lines: InvoiceLineInput[]
   paid: { method: string | null; transactionId: string | null; paidAt: string } | null
   notes?: string
@@ -262,10 +273,16 @@ export async function issueInvoice(
 
   const billOfSupply = !settings.gstRegistered
   const pos =
-    input.placeOfSupply && isStateCode(input.placeOfSupply)
+    input.placeOfSupply && isPlaceOfSupply(input.placeOfSupply)
       ? input.placeOfSupply
       : defaultPlaceOfSupply(settings.stateCode, input.customer.gstin)
-  const totals = computeInvoice(input.lines, { sellerState: settings.stateCode, placeOfSupply: pos, billOfSupply })
+  const exportType = exportTypeFor(pos, settings.gstRegistered, input.exportType)
+  const totals = computeInvoice(input.lines, {
+    sellerState: settings.stateCode,
+    placeOfSupply: pos,
+    billOfSupply,
+    zeroRated: exportType === 'lut',
+  })
   if (totals.total <= 0) throw new InvoiceError('The invoice total must be more than zero.')
 
   const date = input.date ?? indiaDate(input.paid ? new Date(input.paid.paidAt) : new Date())
@@ -273,7 +290,8 @@ export async function issueInvoice(
   const { data: seq, error: seqError } = await db.rpc('next_invoice_seq', { p_account_id: accountId, p_fy: fy })
   if (seqError || typeof seq !== 'number') throw new InvoiceError('Could not get the next invoice number.', 500)
 
-  const gstin = input.customer.gstin?.trim().toUpperCase() || null
+  // A customer outside India has no GSTIN.
+  const gstin = pos === EXPORT_POS ? null : input.customer.gstin?.trim().toUpperCase() || null
   const { data: row, error } = await db
     .from('invoices')
     .insert({
@@ -292,7 +310,9 @@ export async function issueInvoice(
       customer_phone: input.customer.phone ?? null,
       customer_gstin: gstin && isValidGstin(gstin) ? gstin : null,
       customer_address: (input.customer.address ?? '').trim().slice(0, 400),
+      customer_country: pos === EXPORT_POS ? input.customer.country?.trim().slice(0, 60) || null : null,
       place_of_supply: pos,
+      export_type: exportType,
       items: totals.lines,
       taxable: totals.taxable,
       cgst: totals.cgst,
@@ -346,8 +366,10 @@ export function pdfInputFromRow(inv: InvoiceRow): InvoicePdfInput {
       phone: inv.customer_phone,
       gstin: inv.customer_gstin,
       address: inv.customer_address,
+      country: inv.customer_country ?? null,
     },
     placeOfSupply: inv.place_of_supply,
+    exportType: inv.export_type ?? null,
     totals: { lines, taxable: inv.taxable, cgst: inv.cgst, sgst: inv.sgst, igst: inv.igst, total: inv.total },
     paid:
       inv.status === 'paid' && inv.paid_at
@@ -446,8 +468,9 @@ export function invoiceCaption(inv: Pick<InvoiceRow, 'number' | 'total' | 'doc_t
 
 /** What can change on an unpaid invoice. */
 export interface InvoiceEdit {
-  customer: { name: string; phone: string | null; gstin: string | null; address: string }
+  customer: { name: string; phone: string | null; gstin: string | null; address: string; country?: string | null }
   placeOfSupply: string | null
+  exportType?: ExportType | null
   lines: InvoiceLineInput[]
   notes: string
 }
@@ -469,19 +492,21 @@ export async function editInvoice(
   if (edit.lines.length === 0) throw new InvoiceError('Add at least one line.')
   const docType = docTypeFor(settings)
   const pos =
-    edit.placeOfSupply && isStateCode(edit.placeOfSupply)
+    edit.placeOfSupply && isPlaceOfSupply(edit.placeOfSupply)
       ? edit.placeOfSupply
       : defaultPlaceOfSupply(settings.stateCode, edit.customer.gstin)
+  const exportType = exportTypeFor(pos, settings.gstRegistered, edit.exportType)
   const totals = computeInvoice(edit.lines, {
     sellerState: settings.stateCode,
     placeOfSupply: pos,
     billOfSupply: docType !== 'tax_invoice',
+    zeroRated: exportType === 'lut',
   })
   if (totals.total <= 0) throw new InvoiceError('The invoice total must be more than zero.')
 
   const digits = (p: string | null) => (p ?? '').replace(/\D/g, '').slice(-10)
   const phoneChanged = digits(edit.customer.phone) !== digits(invoice.customer_phone)
-  const gstin = edit.customer.gstin?.trim().toUpperCase() || null
+  const gstin = pos === EXPORT_POS ? null : edit.customer.gstin?.trim().toUpperCase() || null
   const now = new Date().toISOString()
   const patch: Record<string, unknown> = {
     doc_type: docType,
@@ -490,7 +515,9 @@ export async function editInvoice(
     customer_phone: edit.customer.phone,
     customer_gstin: gstin && isValidGstin(gstin) ? gstin : null,
     customer_address: edit.customer.address.trim().slice(0, 400),
+    customer_country: pos === EXPORT_POS ? edit.customer.country?.trim().slice(0, 60) || null : null,
     place_of_supply: pos,
+    export_type: exportType,
     items: totals.lines,
     taxable: totals.taxable,
     cgst: totals.cgst,

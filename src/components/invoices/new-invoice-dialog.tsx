@@ -18,7 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { formatAmount, GST_STATES, isValidGstin } from "@/lib/invoices/gst";
+import { EXPORT_POS, formatAmount, isValidGstin, PLACES_OF_SUPPLY } from "@/lib/invoices/gst";
 import { rupeesToPaise } from "@/lib/payments/whatsapp-pay";
 
 const SELECT_CLASS =
@@ -37,8 +37,9 @@ const blankLine = (rate = "18"): Line => ({ name: "", hsnSac: "", quantity: "1",
 
 /** A filled form, e.g. when duplicating a quotation. Prices are in paise. */
 export interface DocumentPrefill {
-  customer: { name: string; phone: string | null; gstin: string | null; address: string };
+  customer: { name: string; phone: string | null; gstin: string | null; address: string; country?: string | null };
   placeOfSupply: string | null;
+  exportType?: "lut" | "igst" | null;
   lines: { name: string; hsnSac: string; quantity: number; unitPrice: number; gstRate: number }[];
   notes: string;
 }
@@ -79,6 +80,8 @@ export function NewInvoiceDialog({
   const [gstin, setGstin] = useState("");
   const [address, setAddress] = useState("");
   const [pos, setPos] = useState("");
+  const [country, setCountry] = useState("");
+  const [exportType, setExportType] = useState<"lut" | "igst">("lut");
   const [lines, setLines] = useState<Line[]>([blankLine()]);
   const [paid, setPaid] = useState(true);
   const [notes, setNotes] = useState("");
@@ -94,6 +97,8 @@ export function NewInvoiceDialog({
     setGstin(prefill?.customer.gstin ?? "");
     setAddress(prefill?.customer.address ?? "");
     setPos(prefill?.placeOfSupply ?? "");
+    setCountry(prefill?.customer.country ?? "");
+    setExportType(prefill?.exportType === "igst" ? "igst" : "lut");
     setPaid(!quote);
     setNotes(prefill?.notes ?? "");
     setSend(Boolean(conversationId));
@@ -138,8 +143,12 @@ export function NewInvoiceDialog({
     [lines],
   );
 
-  const gstinBad = gstin.length > 0 && !isValidGstin(gstin);
+  const abroad = pos === EXPORT_POS;
+  const gstinBad = !abroad && gstin.length > 0 && !isValidGstin(gstin);
   const registered = defaults?.registered !== false;
+  // An export under LUT carries no GST, so the price is the full amount.
+  const noGst = !registered || (abroad && exportType === "lut");
+  const customer = { name, phone, gstin: abroad ? "" : gstin, address, country: abroad ? country : "" };
 
   const submit = async () => {
     const payloadLines = [];
@@ -154,7 +163,7 @@ export function NewInvoiceDialog({
         hsnSac: l.hsnSac,
         quantity: Number(l.quantity),
         unitPrice,
-        gstRate: registered ? Number(l.gstRate) : 0,
+        gstRate: noGst ? 0 : Number(l.gstRate),
       });
     }
     setSaving(true);
@@ -170,8 +179,9 @@ export function NewInvoiceDialog({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action: "edit",
-            customer: { name, phone, gstin, address },
+            customer,
             placeOfSupply: pos || null,
+            exportType: abroad ? exportType : null,
             lines: payloadLines,
             notes,
           }),
@@ -191,8 +201,9 @@ export function NewInvoiceDialog({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           conversationId,
-          customer: { name, phone, gstin, address },
+          customer,
           placeOfSupply: pos || null,
+          exportType: abroad ? exportType : null,
           lines: payloadLines,
           paid: quote ? false : paid,
           notes,
@@ -238,32 +249,56 @@ export function NewInvoiceDialog({
               <Label htmlFor="ni-phone" className="text-xs">{t("new.phone")}</Label>
               <Input id="ni-phone" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="ni-gstin" className="text-xs">{t("new.gstin")}</Label>
-              <Input
-                id="ni-gstin"
-                maxLength={15}
-                value={gstin}
-                onChange={(e) => {
-                  const v = e.target.value.toUpperCase().replace(/\s/g, "");
-                  setGstin(v);
-                  if (isValidGstin(v)) setPos(v.slice(0, 2));
-                }}
-              />
-              {gstinBad && <p className="text-xs text-destructive">{t("new.gstinBad")}</p>}
-            </div>
+            {abroad ? (
+              <div className="space-y-1.5">
+                <Label htmlFor="ni-country" className="text-xs">{t("new.country")}</Label>
+                <Input id="ni-country" maxLength={60} placeholder="United Arab Emirates" value={country} onChange={(e) => setCountry(e.target.value)} />
+              </div>
+            ) : (
+              <div className="space-y-1.5">
+                <Label htmlFor="ni-gstin" className="text-xs">{t("new.gstin")}</Label>
+                <Input
+                  id="ni-gstin"
+                  maxLength={15}
+                  value={gstin}
+                  onChange={(e) => {
+                    const v = e.target.value.toUpperCase().replace(/\s/g, "");
+                    setGstin(v);
+                    if (isValidGstin(v)) setPos(v.slice(0, 2));
+                  }}
+                />
+                {gstinBad && <p className="text-xs text-destructive">{t("new.gstinBad")}</p>}
+              </div>
+            )}
             <div className="space-y-1.5">
               <Label htmlFor="ni-pos" className="text-xs">{t("new.placeOfSupply")}</Label>
               <select id="ni-pos" className={SELECT_CLASS} value={pos} onChange={(e) => setPos(e.target.value)}>
                 <option value="">{t("new.posDefault")}</option>
-                {GST_STATES.map((s) => (
+                {PLACES_OF_SUPPLY.map((s) => (
                   <option key={s.code} value={s.code}>
-                    {s.name} ({s.code})
+                    {s.code === EXPORT_POS ? t("new.posAbroad") : `${s.name} (${s.code})`}
                   </option>
                 ))}
               </select>
             </div>
           </div>
+          {abroad && registered && (
+            <div className="space-y-1.5 rounded-lg border border-border p-3">
+              <Label htmlFor="ni-export" className="text-xs">{t("new.exportType")}</Label>
+              <select
+                id="ni-export"
+                className={SELECT_CLASS}
+                value={exportType}
+                onChange={(e) => setExportType(e.target.value === "igst" ? "igst" : "lut")}
+              >
+                <option value="lut">{t("new.exportLut")}</option>
+                <option value="igst">{t("new.exportIgst")}</option>
+              </select>
+              <p className="text-xs text-muted-foreground">
+                {exportType === "lut" ? t("new.exportLutHint") : t("new.exportIgstHint")}
+              </p>
+            </div>
+          )}
           <div className="space-y-1.5">
             <Label htmlFor="ni-address" className="text-xs">{t("new.address")}</Label>
             <Textarea id="ni-address" rows={2} maxLength={400} value={address} onChange={(e) => setAddress(e.target.value)} />
@@ -309,8 +344,8 @@ export function NewInvoiceDialog({
                 <select
                   aria-label="GST"
                   className={`${SELECT_CLASS} col-span-3 px-1 sm:col-span-2`}
-                  value={registered ? l.gstRate : "0"}
-                  disabled={!registered}
+                  value={noGst ? "0" : l.gstRate}
+                  disabled={noGst}
                   onChange={(e) => setLine(i, { gstRate: e.target.value })}
                 >
                   {RATES.map((r) => (

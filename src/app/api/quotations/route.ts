@@ -87,6 +87,7 @@ export async function POST(request: Request) {
       contactId,
       customer: input.customer,
       placeOfSupply: input.placeOfSupply,
+      exportType: input.exportType,
       lines: input.lines,
       notes: input.notes,
       validDays,

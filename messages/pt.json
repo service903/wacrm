@@ -3785,7 +3785,14 @@
       "error": "Could not make the invoice.",
       "made": "Invoice {number} made.",
       "madeAndSent": "Invoice {number} made and sent.",
-      "madeNotSent": "Invoice {number} made, but not sent: {error}"
+      "madeNotSent": "Invoice {number} made, but not sent: {error}",
+      "country": "País",
+      "posAbroad": "Fora da Índia (exportação)",
+      "exportType": "GST nesta exportação",
+      "exportLut": "Com LUT, sem IGST",
+      "exportIgst": "Com IGST",
+      "exportLutHint": "Nenhum GST é adicionado: o preço é o valor total. Adicione sua referência LUT em Configurações, Faturas.",
+      "exportIgstHint": "O IGST está incluído no preço e você pode recuperá-lo como reembolso."
     },
     "chatWith": "Conversar com {name} no WhatsApp",
     "tally": {
@@ -3992,7 +3999,9 @@
     "logoRemoved": "Logotipo removido.",
     "brandColor": "Cor da marca",
     "customColor": "Outra cor",
-    "brandColorHint": "Usada no título, no cabeçalho da tabela e no total de faturas e orçamentos, e na página de pagamento. Clique em Salvar para aplicar."
+    "brandColorHint": "Usada no título, no cabeçalho da tabela e no total de faturas e orçamentos, e na página de pagamento. Clique em Salvar para aplicar.",
+    "lutArn": "Referência LUT (para exportações)",
+    "lutArnHint": "O ARN da sua Letter of Undertaking deste ano fiscal. Ele é impresso nas faturas para clientes fora da Índia."
   },
   "QuickChat": {
     "title": "Chat do WhatsApp",

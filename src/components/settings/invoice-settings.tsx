@@ -38,6 +38,7 @@ interface Form {
   untaxedTitle: "invoice" | "bill_of_supply";
   gstTitle: "tax_invoice" | "invoice";
   brandColor: string | null;
+  lutArn: string;
 }
 
 const EMPTY: Form = {
@@ -60,6 +61,7 @@ const EMPTY: Form = {
   untaxedTitle: "invoice",
   gstTitle: "tax_invoice",
   brandColor: null,
+  lutArn: "",
 };
 
 /**
@@ -104,6 +106,7 @@ export function InvoiceSettings() {
             untaxedTitle: s.untaxedTitle === "bill_of_supply" ? "bill_of_supply" : "invoice",
             gstTitle: s.gstTitle === "invoice" ? "invoice" : "tax_invoice",
             brandColor: s.brandColor ?? null,
+            lutArn: s.lutArn ?? "",
           });
         }
         setLoaded(true);
@@ -191,6 +194,20 @@ export function InvoiceSettings() {
                   <option value="invoice">{t("titleInvoice")}</option>
                 </select>
                 <p className="text-xs text-muted-foreground">{t("gstTitleHint")}</p>
+              </div>
+            )}
+
+            {form.gstRegistered && (
+              <div className="space-y-1.5">
+                <Label htmlFor="inv-lut" className="text-xs">{t("lutArn")}</Label>
+                <Input
+                  id="inv-lut"
+                  maxLength={30}
+                  placeholder="AD320326001234X"
+                  value={form.lutArn}
+                  onChange={(e) => set("lutArn", e.target.value.toUpperCase().replace(/\s/g, ""))}
+                />
+                <p className="text-xs text-muted-foreground">{t("lutArnHint")}</p>
               </div>
             )}
 

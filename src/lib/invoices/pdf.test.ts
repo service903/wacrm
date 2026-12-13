@@ -110,3 +110,24 @@ describe('sellerStateLine', () => {
     expect(sellerStateLine('00')).toBe('')
   })
 })
+
+describe('export invoice PDF', () => {
+  it('renders an export under LUT with the country and declaration', async () => {
+    const totals = computeInvoice(
+      [{ name: 'Recruitment fee per placement', hsnSac: '998512', quantity: 3, unitPrice: 2_500_000, gstRate: 18 }],
+      { sellerState: '32', placeOfSupply: '96', billOfSupply: false, zeroRated: true },
+    )
+    const base = sample()
+    const bytes = await renderInvoicePdf({
+      ...base,
+      seller: { ...base.seller, lutArn: 'AD3203260012345' },
+      customer: { name: 'Emirates Build LLC', phone: null, gstin: null, address: 'Al Quoz, Dubai', country: 'United Arab Emirates' },
+      placeOfSupply: '96',
+      exportType: 'lut',
+      totals,
+      paid: null,
+    })
+    expect(bytes.byteLength).toBeGreaterThan(1000)
+    if (process.env.INVOICE_PDF_OUT) writeFileSync(process.env.INVOICE_PDF_OUT.replace(/\.pdf$/, '-export.pdf'), bytes)
+  })
+})

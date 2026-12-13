@@ -18,8 +18,11 @@ import {
   formatAmount,
   indiaDate,
   invoiceNumber,
-  isStateCode,
+  EXPORT_POS,
+  exportTypeFor,
+  isPlaceOfSupply,
   isValidGstin,
+  type ExportType,
   type InvoiceLine,
   type InvoiceLineInput,
 } from '@/lib/invoices/gst'
@@ -45,7 +48,7 @@ import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
 import { QUOTE_REPLY_PREFIX } from './reply-prefix'
 
 export const QUOTE_COLUMNS =
-  'id, number, fy, seq, quote_date, valid_until, doc_type, status, contact_id, conversation_id, seller, customer_name, customer_phone, customer_gstin, customer_address, place_of_supply, items, taxable, cgst, sgst, igst, total, notes, pdf_path, sent_at, send_error, accepted_at, payment_id, invoice_id, cancelled_at, created_at'
+  'id, number, fy, seq, quote_date, valid_until, doc_type, status, contact_id, conversation_id, seller, customer_name, customer_phone, customer_gstin, customer_address, customer_country, place_of_supply, export_type, items, taxable, cgst, sgst, igst, total, notes, pdf_path, sent_at, send_error, accepted_at, payment_id, invoice_id, cancelled_at, created_at'
 
 export interface QuotationRow {
   id: string
@@ -63,7 +66,9 @@ export interface QuotationRow {
   customer_phone: string | null
   customer_gstin: string | null
   customer_address: string
+  customer_country: string | null
   place_of_supply: string
+  export_type: ExportType | null
   items: InvoiceLine[]
   taxable: number
   cgst: number
@@ -162,8 +167,9 @@ export function quoteButtons(q: Pick<QuotationRow, 'id' | 'number' | 'total' | '
 export interface QuoteInput {
   conversationId?: string | null
   contactId?: string | null
-  customer: { name: string; phone?: string | null; gstin?: string | null; address?: string | null }
+  customer: { name: string; phone?: string | null; gstin?: string | null; address?: string | null; country?: string | null }
   placeOfSupply?: string | null
+  exportType?: ExportType | null
   lines: InvoiceLineInput[]
   notes?: string
   validDays?: number | null
@@ -179,10 +185,16 @@ export async function issueQuotation(
   if (input.lines.length === 0) throw new InvoiceError('Add at least one line.')
   const billOfSupply = !settings.gstRegistered
   const pos =
-    input.placeOfSupply && isStateCode(input.placeOfSupply)
+    input.placeOfSupply && isPlaceOfSupply(input.placeOfSupply)
       ? input.placeOfSupply
       : defaultPlaceOfSupply(settings.stateCode, input.customer.gstin)
-  const totals = computeInvoice(input.lines, { sellerState: settings.stateCode, placeOfSupply: pos, billOfSupply })
+  const exportType = exportTypeFor(pos, settings.gstRegistered, input.exportType)
+  const totals = computeInvoice(input.lines, {
+    sellerState: settings.stateCode,
+    placeOfSupply: pos,
+    billOfSupply,
+    zeroRated: exportType === 'lut',
+  })
   if (totals.total <= 0) throw new InvoiceError('The total must be more than zero.')
 
   const date = indiaDate()
@@ -191,7 +203,7 @@ export async function issueQuotation(
   if (seqError || typeof seq !== 'number') throw new InvoiceError('Could not get the next quotation number.', 500)
   const days = input.validDays && input.validDays > 0 && input.validDays <= 365 ? input.validDays : settings.quoteValidDays
 
-  const gstin = input.customer.gstin?.trim().toUpperCase() || null
+  const gstin = pos === EXPORT_POS ? null : input.customer.gstin?.trim().toUpperCase() || null
   const { data: row, error } = await db
     .from('quotations')
     .insert({
@@ -209,7 +221,9 @@ export async function issueQuotation(
       customer_phone: input.customer.phone ?? null,
       customer_gstin: gstin && isValidGstin(gstin) ? gstin : null,
       customer_address: (input.customer.address ?? '').trim().slice(0, 400),
+      customer_country: pos === EXPORT_POS ? input.customer.country?.trim().slice(0, 60) || null : null,
       place_of_supply: pos,
+      export_type: exportType,
       items: totals.lines,
       taxable: totals.taxable,
       cgst: totals.cgst,
@@ -254,8 +268,9 @@ export async function ensureQuotePdf(
     validUntil: q.valid_until,
     docType: q.doc_type,
     seller: q.seller,
-    customer: { name: q.customer_name, phone: q.customer_phone, gstin: q.customer_gstin, address: q.customer_address },
+    customer: { name: q.customer_name, phone: q.customer_phone, gstin: q.customer_gstin, address: q.customer_address, country: q.customer_country ?? null },
     placeOfSupply: q.place_of_supply,
+    exportType: q.export_type ?? null,
     totals: { lines, taxable: q.taxable, cgst: q.cgst, sgst: q.sgst, igst: q.igst, total: q.total },
     paid: null,
     notes: q.notes,
@@ -359,8 +374,9 @@ export async function invoiceFromQuote(
     paymentId: opts.paymentId ?? null,
     conversationId: q.conversation_id,
     contactId: q.contact_id,
-    customer: { name: q.customer_name, phone: q.customer_phone, gstin: q.customer_gstin, address: q.customer_address },
+    customer: { name: q.customer_name, phone: q.customer_phone, gstin: q.customer_gstin, address: q.customer_address, country: q.customer_country ?? null },
     placeOfSupply: q.place_of_supply,
+    exportType: q.export_type ?? null,
     lines: quoteLinesAsInputs(q.items),
     paid: opts.paid,
     notes: q.notes,

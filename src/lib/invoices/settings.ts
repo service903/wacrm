@@ -31,6 +31,8 @@ export function parseSettings(body: Record<string, unknown>): { row: Record<stri
   if (!Number.isFinite(rate) || rate < 0 || rate > 40) return { error: 'The GST rate must be between 0 and 40.' }
   const hsn = str(body.defaultHsnSac, 8)
   if (hsn && !/^[0-9]{4,8}$/.test(hsn)) return { error: 'HSN/SAC is 4 to 8 digits.' }
+  const lutArn = str(body.lutArn, 30).toUpperCase()
+  if (lutArn && !/^[A-Z0-9/-]{6,30}$/.test(lutArn)) return { error: 'The LUT reference can have letters, numbers, / and - only.' }
   return {
     row: {
       legal_name: legalName,
@@ -51,6 +53,7 @@ export function parseSettings(body: Record<string, unknown>): { row: Record<stri
       quote_valid_days: validDays,
       untaxed_title: body.untaxedTitle === 'bill_of_supply' ? 'bill_of_supply' : 'invoice',
       gst_title: body.gstTitle === 'invoice' ? 'invoice' : 'tax_invoice',
+      lut_arn: gstRegistered && lutArn ? lutArn : null,
       brand_color: typeof body.brandColor === 'string' && /^#[0-9A-Fa-f]{6}$/.test(body.brandColor) ? body.brandColor.toLowerCase() : null,
     },
   }

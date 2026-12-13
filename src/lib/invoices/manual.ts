@@ -1,15 +1,17 @@
 // Checks a hand made invoice (Invoices page > New invoice) and builds
 // the CSV export. Pure, so it is easy to test.
 
-import { isStateCode, isValidGstin, type InvoiceLineInput } from '@/lib/invoices/gst'
+import { EXPORT_POS, isPlaceOfSupply, isValidGstin, type ExportType, type InvoiceLineInput } from '@/lib/invoices/gst'
 
 export const MANUAL_MAX_LINES = 50
 const MAX_PAISE = 50_000_000_00 // Rs 5 crore a line
 
 export interface ManualInvoice {
   conversationId: string | null
-  customer: { name: string; phone: string | null; gstin: string | null; address: string }
+  customer: { name: string; phone: string | null; gstin: string | null; address: string; country: string | null }
   placeOfSupply: string | null
+  /** Customers outside India only. */
+  exportType: ExportType | null
   lines: InvoiceLineInput[]
   paid: boolean
   method: string | null
@@ -23,10 +25,14 @@ export function parseManualInvoice(body: Record<string, unknown>): { invoice: Ma
   const c = (body.customer ?? {}) as Record<string, unknown>
   const name = str(c.name, 120)
   if (!name) return { error: "Enter the customer's name." }
-  const gstin = str(c.gstin, 15).toUpperCase()
-  if (gstin && !isValidGstin(gstin)) return { error: "The customer's GSTIN is not valid." }
   const pos = str(body.placeOfSupply, 2)
-  if (pos && !isStateCode(pos)) return { error: 'Choose a valid place of supply.' }
+  if (pos && !isPlaceOfSupply(pos)) return { error: 'Choose a valid place of supply.' }
+  const abroad = pos === EXPORT_POS
+  // A customer outside India has no GSTIN; whatever was typed is dropped.
+  const gstin = abroad ? '' : str(c.gstin, 15).toUpperCase()
+  if (gstin && !isValidGstin(gstin)) return { error: "The customer's GSTIN is not valid." }
+  const country = abroad ? str(c.country, 60) : ''
+  if (abroad && !country) return { error: "Enter the customer's country." }
 
   const raw = Array.isArray(body.lines) ? body.lines : []
   if (raw.length === 0) return { error: 'Add at least one line.' }
@@ -51,8 +57,9 @@ export function parseManualInvoice(body: Record<string, unknown>): { invoice: Ma
   return {
     invoice: {
       conversationId: typeof body.conversationId === 'string' && body.conversationId ? body.conversationId : null,
-      customer: { name, phone: str(c.phone, 30) || null, gstin: gstin || null, address: str(c.address, 400) },
+      customer: { name, phone: str(c.phone, 30) || null, gstin: gstin || null, address: str(c.address, 400), country: country || null },
       placeOfSupply: pos || null,
+      exportType: abroad ? (body.exportType === 'igst' ? 'igst' : 'lut') : null,
       lines,
       paid: body.paid === true,
       method: str(body.method, 30) || null,
@@ -84,6 +91,8 @@ export interface CsvInvoice {
   customer_phone: string | null
   customer_gstin: string | null
   place_of_supply: string
+  export_type?: 'lut' | 'igst' | null
+  customer_country?: string | null
   taxable: number
   cgst: number
   sgst: number
@@ -95,7 +104,7 @@ export interface CsvInvoice {
 
 export function invoicesCsv(rows: CsvInvoice[]): string {
   const head = [
-    'Invoice No', 'Date', 'Type', 'Status', 'Customer', 'Phone', 'Customer GSTIN', 'Place of supply',
+    'Invoice No', 'Date', 'Type', 'Status', 'Customer', 'Phone', 'Customer GSTIN', 'Place of supply', 'Export', 'Country',
     'Taxable', 'CGST', 'SGST', 'IGST', 'Total', 'Paid by', 'Transaction ID',
   ]
   const body = rows.map((r) =>
@@ -108,6 +117,8 @@ export function invoicesCsv(rows: CsvInvoice[]): string {
       r.customer_phone,
       r.customer_gstin,
       r.place_of_supply,
+      r.export_type === 'lut' ? 'Export under LUT' : r.export_type === 'igst' ? 'Export with IGST' : '',
+      r.customer_country ?? '',
       rupees(r.taxable),
       rupees(r.cgst),
       rupees(r.sgst),

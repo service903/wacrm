@@ -14,7 +14,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { after } from 'next/server'
 
-import { GST_STATES } from '@/lib/invoices/gst'
+import { PLACES_OF_SUPPLY } from '@/lib/invoices/gst'
 import type { InvoiceRow } from '@/lib/invoices/issue'
 import { UPLOAD_LINK_SECONDS } from '@/lib/integrations/form-uploads'
 import type { QuotationRow } from '@/lib/quotations/quotes'
@@ -39,7 +39,7 @@ function dmy(iso: string | null | undefined): string {
 }
 
 function stateName(code: string): string {
-  const s = GST_STATES.find((x) => x.code === code)
+  const s = PLACES_OF_SUPPLY.find((x) => x.code === code)
   return s ? `${s.name} (${code})` : code
 }
 

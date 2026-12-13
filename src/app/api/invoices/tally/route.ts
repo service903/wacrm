@@ -18,7 +18,7 @@ import { fetchPagesUpTo } from '@/lib/supabase/paged-query'
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const COLUMNS =
-  'number, invoice_date, doc_type, status, customer_name, customer_phone, customer_gstin, customer_address, place_of_supply, items, taxable, cgst, sgst, igst, total, payment_method, transaction_id, paid_at'
+  'number, invoice_date, doc_type, status, customer_name, customer_phone, customer_gstin, customer_address, customer_country, place_of_supply, items, taxable, cgst, sgst, igst, total, payment_method, transaction_id, paid_at'
 
 export const maxDuration = 60
 

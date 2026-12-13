@@ -49,12 +49,50 @@ export const GST_STATES: ReadonlyArray<{ code: string; name: string }> = [
   { code: '97', name: 'Other Territory' },
 ]
 
+/** Place of supply for a customer outside India (GST code for other countries). */
+export const EXPORT_POS = '96'
+export const EXPORT_POS_NAME = 'Outside India'
+
+/** States plus "Outside India", for the place of supply on invoices and quotations. */
+export const PLACES_OF_SUPPLY: ReadonlyArray<{ code: string; name: string }> = [
+  ...GST_STATES,
+  { code: EXPORT_POS, name: EXPORT_POS_NAME },
+]
+
 export function stateName(code: string | null | undefined): string {
+  if (code === EXPORT_POS) return EXPORT_POS_NAME
   return GST_STATES.find((s) => s.code === code)?.name ?? ''
 }
 
 export function isStateCode(v: unknown): v is string {
   return typeof v === 'string' && GST_STATES.some((s) => s.code === v)
+}
+
+/** A state, or "96" for a customer outside India. */
+export function isPlaceOfSupply(v: unknown): v is string {
+  return v === EXPORT_POS || isStateCode(v)
+}
+
+/**
+ * How an export is taxed. "lut": zero rated under a Letter of Undertaking,
+ * no IGST. "igst": IGST charged (the business claims it back). Only for a
+ * GST registered seller and a customer outside India; otherwise null.
+ */
+export type ExportType = 'lut' | 'igst'
+
+export function exportTypeFor(placeOfSupply: string, gstRegistered: boolean, requested: unknown): ExportType | null {
+  if (placeOfSupply !== EXPORT_POS || !gstRegistered) return null
+  return requested === 'igst' ? 'igst' : 'lut'
+}
+
+/** The line GST law asks for on an export invoice. */
+export function exportDeclaration(type: ExportType | null | undefined, lutArn?: string | null): string {
+  if (type === 'lut') {
+    const ref = lutArn?.trim() ? ` (LUT ${lutArn.trim()})` : ''
+    return `Supply meant for export under Letter of Undertaking${ref} without payment of IGST.`
+  }
+  if (type === 'igst') return 'Supply meant for export on payment of IGST.'
+  return ''
 }
 
 /** 15 characters: 2 digit state code, PAN, entity number, Z, check. */
@@ -145,12 +183,13 @@ export interface InvoiceTotals {
  */
 export function computeInvoice(
   inputs: InvoiceLineInput[],
-  opts: { sellerState: string; placeOfSupply: string; billOfSupply: boolean },
+  opts: { sellerState: string; placeOfSupply: string; billOfSupply: boolean; zeroRated?: boolean },
 ): InvoiceTotals {
   const interState = opts.sellerState !== opts.placeOfSupply
   const lines = inputs.map((it): InvoiceLine => {
     const total = it.unitPrice * it.quantity
-    const rate = opts.billOfSupply ? 0 : it.gstRate
+    // An export under LUT carries no GST: the price is the full amount.
+    const rate = opts.billOfSupply || opts.zeroRated ? 0 : it.gstRate
     const taxable = rate ? Math.round((total * 100) / (100 + rate)) : total
     const tax = total - taxable
     const cgst = interState ? 0 : Math.round(tax / 2)

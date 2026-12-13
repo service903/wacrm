@@ -149,6 +149,7 @@ export async function POST(request: Request) {
       contactId,
       customer: input.customer,
       placeOfSupply: input.placeOfSupply,
+      exportType: input.exportType,
       lines: input.lines,
       paid: input.paid ? { method: input.method ?? 'manual', transactionId: null, paidAt: new Date().toISOString() } : null,
       notes: input.notes,
