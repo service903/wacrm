@@ -67,7 +67,7 @@ export interface MatchResult {
  * Finds the student for each row: by admission number, else class +
  * section + roll number, else class + section + name. Pure, for tests.
  */
-export function matchRows(students: StudentLite[], rows: SheetRow[]): MatchResult {
+export function matchRows(students: StudentLite[], rows: SheetRow[], needMarks = true): MatchResult {
   const byAdm = new Map<string, StudentLite>()
   const byRoll = new Map<string, StudentLite[]>()
   const byName = new Map<string, StudentLite[]>()
@@ -100,7 +100,7 @@ export function matchRows(students: StudentLite[], rows: SheetRow[]): MatchResul
       out.unmatched.push({ row: r.row, reason: `${s.name} appears twice in the file.` })
       continue
     }
-    if (r.marks.length === 0) {
+    if (needMarks && r.marks.length === 0) {
       out.unmatched.push({ row: r.row, reason: `No marks for ${s.name}.` })
       continue
     }
@@ -110,7 +110,7 @@ export function matchRows(students: StudentLite[], rows: SheetRow[]): MatchResul
   return out
 }
 
-async function loadStudents(db: SupabaseClient, accountId: string): Promise<StudentLite[]> {
+export async function loadStudents(db: SupabaseClient, accountId: string): Promise<StudentLite[]> {
   const out: StudentLite[] = []
   for (let from = 0; ; from += 1000) {
     const { data } = await db

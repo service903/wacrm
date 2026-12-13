@@ -5386,7 +5386,18 @@
     "parent": "Parent",
     "noParent": "No parent",
     "noChildren": "No students linked to this contact.",
-    "rollShort": "Roll {roll}"
+    "rollShort": "Roll {roll}",
+    "tabAbsence": "Absence",
+    "absenceIntro": "Tick the students who are absent today. Their parents get a WhatsApp message within 5 minutes. You can also upload the absent list from your school software.",
+    "date": "Date",
+    "absentUpload": "Upload absent list",
+    "absenceTemplateMissing": "You need a WhatsApp template for absence alerts. Create the suggested one; Meta usually approves it within a day.",
+    "pickClass": "Choose a class",
+    "sendAbsence": "Alert {count} parents",
+    "absentToday": "Absent on this day ({count})",
+    "noAbsent": "Nobody is marked absent for this day.",
+    "undo": "Undo",
+    "absenceQueued": "{count} alerts will go out within 5 minutes."
   },
   "ProgressCard": {
     "notFound": "This progress card is not available.",

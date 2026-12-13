@@ -71,6 +71,8 @@ const tablesWithoutDomainData = new Set([
   // Exam results (103): exams and per-student results, server-written.
   "exams",
   "exam_results",
+  // Absence alerts (104): one per student per day, server-written.
+  "absence_alerts",
 ]);
 
 function accountScopedTables(): Set<string> {

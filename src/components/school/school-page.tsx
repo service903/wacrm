@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+import { AbsenceTab } from "./absence-tab";
 import { ResultsTab } from "./results-tab";
 import { StudentsTab } from "./students-tab";
 
@@ -22,10 +23,14 @@ export function SchoolPage() {
       <Tabs defaultValue="students">
         <TabsList>
           <TabsTrigger value="students">{t("tabStudents")}</TabsTrigger>
+          <TabsTrigger value="absence">{t("tabAbsence")}</TabsTrigger>
           <TabsTrigger value="results">{t("tabResults")}</TabsTrigger>
         </TabsList>
         <TabsContent value="students" className="pt-3">
           <StudentsTab />
+        </TabsContent>
+        <TabsContent value="absence" className="pt-3">
+          <AbsenceTab />
         </TabsContent>
         <TabsContent value="results" className="pt-3">
           <ResultsTab />
