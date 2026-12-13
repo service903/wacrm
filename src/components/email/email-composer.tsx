@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Loader2, Paperclip, Send, X } from "lucide-react";
 import { toast } from "sonner";
@@ -69,7 +69,43 @@ export function EmailComposer({
   const [sending, setSending] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  async function addFiles(files: FileList | null) {
+  // Saved files from the document library (migration 106).
+  const [library, setLibrary] = useState<{ id: string; title: string; media_url: string; filename: string }[]>([]);
+  const [fetchingDoc, setFetchingDoc] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/quick-replies", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (cancelled || !d) return;
+        const docs = ((d.quick_replies ?? []) as { id: string; title: string; kind: string; media_url?: string | null; filename?: string | null }[])
+          .filter((q) => q.kind === "document" && q.media_url && q.filename)
+          .map((q) => ({ id: q.id, title: q.title, media_url: q.media_url!, filename: q.filename! }));
+        setLibrary(docs);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function attachFromLibrary(id: string) {
+    const doc = library.find((d) => d.id === id);
+    if (!doc) return;
+    setFetchingDoc(true);
+    try {
+      const res = await fetch(doc.media_url);
+      if (!res.ok) throw new Error(t("uploadFailed"));
+      const blob = await res.blob();
+      await addFiles([new File([blob], doc.filename, { type: blob.type || "application/octet-stream" })]);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t("uploadFailed"));
+    } finally {
+      setFetchingDoc(false);
+    }
+  }
+
+  async function addFiles(files: FileList | File[] | null) {
     if (!files?.length) return;
     const supabase = createClient();
     for (const file of Array.from(files)) {
@@ -210,6 +246,20 @@ export function EmailComposer({
           <Paperclip className="size-4" />
           {t("attach")}
         </Button>
+        {library.length > 0 && (
+          <select
+            value=""
+            disabled={disabled || sending || fetchingDoc}
+            onChange={(e) => e.target.value && attachFromLibrary(e.target.value)}
+            aria-label={t("fromLibrary")}
+            className="h-8 max-w-44 rounded-lg border border-input bg-transparent px-2 text-sm text-foreground outline-none dark:bg-input/30"
+          >
+            <option value="">{fetchingDoc ? "…" : t("fromLibrary")}</option>
+            {library.map((d) => (
+              <option key={d.id} value={d.id}>{d.title}</option>
+            ))}
+          </select>
+        )}
         {onCancel && (
           <Button size="sm" variant="ghost" onClick={onCancel} disabled={sending} className="ml-auto">
             {t("discard")}

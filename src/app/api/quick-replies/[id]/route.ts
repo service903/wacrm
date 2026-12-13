@@ -46,6 +46,23 @@ export async function PATCH(
   if (loadError) return NextResponse.json({ error: loadError.message }, { status: 500 })
   if (!stored) return notFound()
 
+  // A saved file (migration 106): only its name and caption change.
+  if ((stored as { kind: string }).kind === 'document') {
+    const update: Record<string, unknown> = {}
+    if (typeof body.title === 'string') {
+      const title = body.title.trim()
+      if (!title) return NextResponse.json({ error: t('common.titleEmpty') }, { status: 400 })
+      update.title = title.slice(0, 120)
+    }
+    if ('content_text' in body) {
+      update.content_text = typeof body.content_text === 'string' && body.content_text.trim() ? body.content_text.trim().slice(0, 1024) : null
+    }
+    if (Object.keys(update).length === 0) return NextResponse.json({ ok: true })
+    const { error } = await supabaseAdmin().from('quick_replies').update(update).eq('id', id).eq('account_id', ctx.accountId)
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ ok: true })
+  }
+
   const patch = resolveQuickReplyPatch(body, stored as StoredQuickReply)
   if (!patch.ok) return NextResponse.json({ error: patch.error }, { status: 400 })
 
@@ -81,8 +98,13 @@ export async function DELETE(
     .delete()
     .eq('id', id)
     .eq('account_id', ctx.accountId)
-    .select('id')
+    .select('*')
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   if (!deleted || deleted.length === 0) return notFound()
+  // A saved file goes with its quick reply (migration 106).
+  const path = (deleted[0] as { media_path?: string | null }).media_path
+  if (path && path.startsWith(`account-${ctx.accountId}/library/`)) {
+    await supabaseAdmin().storage.from('chat-media').remove([path]).catch(() => {})
+  }
   return NextResponse.json({ ok: true })
 }

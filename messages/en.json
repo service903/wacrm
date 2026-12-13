@@ -2428,7 +2428,14 @@
       "textPlaceholder": "The message text to insert",
       "cancel": "Cancel",
       "save": "Save",
-      "searchPlaceholder": "Search quick replies…"
+      "searchPlaceholder": "Search quick replies…",
+      "kindDocument": "Document",
+      "docTooLarge": "The file is bigger than 16 MB.",
+      "docRequired": "Choose the file to save.",
+      "docReplace": "Choose another file",
+      "docChoose": "Choose a file (PDF, Word, Excel, PowerPoint)",
+      "docCaption": "Message to send with it (optional)",
+      "docHint": "Saved once, sent in one tap: pick it from quick replies in a chat, or attach it to an email with \"From library\"."
     },
     "deleteAccount": {
       "title": "Delete company account",
@@ -4256,7 +4263,8 @@
       "clear": "Clear formatting",
       "undo": "Undo",
       "redo": "Redo"
-    }
+    },
+    "fromLibrary": "From library"
   },
   "Tasks": {
     "saveFailed": "Could not save. Try again.",

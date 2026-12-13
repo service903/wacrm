@@ -414,6 +414,13 @@ export function MessageComposer({
         openInteractiveBuilder(qr.interactive_payload);
         return;
       }
+      if (qr.kind === "document" && qr.media_url) {
+        // A library file (migration 106): staged like an upload, but with
+        // no path, so discarding or a failed send never deletes it.
+        removeStaged(draftRef.current?.path);
+        setDraft({ kind: "document", mediaUrl: qr.media_url, path: "", filename: qr.filename || "document.pdf", caption: qr.content_text ?? "" });
+        return;
+      }
       const body = qr.content_text ?? "";
       // Separate the snippet from any existing draft with a newline so the
       // words don't run together ("Thanks" + "we'll…" > "Thankswe'll…").
@@ -429,7 +436,7 @@ export function MessageComposer({
         }
       });
     },
-    [openInteractiveBuilder, adjustHeight],
+    [openInteractiveBuilder, adjustHeight, removeStaged],
   );
 
   // Upload a captured file to chat-media and stage it as a draft.

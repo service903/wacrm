@@ -3,6 +3,7 @@ import { getCurrentAccount, requireRole, toErrorResponse } from '@/lib/auth/acco
 import { supabaseAdmin } from '@/lib/automations/admin-client'
 import { validateInteractivePayload } from '@/lib/whatsapp/interactive'
 import { getT } from '@/lib/i18n/translate'
+import { parseDocumentReply } from '@/lib/quick-replies/document'
 
 const t = getT('Api')
 
@@ -38,9 +39,24 @@ export async function POST(request: Request) {
   if (!body) return NextResponse.json({ error: t('common.invalidJson') }, { status: 400 })
 
   const title = typeof body.title === 'string' ? body.title.trim() : ''
-  const kind = body.kind === 'interactive' ? 'interactive' : 'text'
+  const kind = body.kind === 'interactive' ? 'interactive' : body.kind === 'document' ? 'document' : 'text'
   if (!title) {
     return NextResponse.json({ error: t('quickReplies.titleRequired') }, { status: 400 })
+  }
+
+  // A saved file (migration 106).
+  if (kind === 'document') {
+    const doc = parseDocumentReply(body, ctx.accountId, process.env.NEXT_PUBLIC_SUPABASE_URL ?? '')
+    if ('error' in doc) return NextResponse.json({ error: doc.error }, { status: 400 })
+    const { data, error } = await supabaseAdmin()
+      .from('quick_replies')
+      .insert({ account_id: ctx.accountId, user_id: ctx.userId, title: title.slice(0, 120), kind, ...doc })
+      .select()
+      .single()
+    if (error) {
+      return NextResponse.json({ error: /kind_check|matches_kind|media_url/.test(error.message) ? 'Run migration 106 in Supabase first.' : error.message }, { status: 500 })
+    }
+    return NextResponse.json({ quick_reply: data }, { status: 201 })
   }
 
   let content_text: string | null = null

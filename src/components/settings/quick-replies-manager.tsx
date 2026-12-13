@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { NoSearchResults, SearchInput } from "@/components/ui/search-input";
 import { filterBySearch } from "@/lib/search/match";
-import { Loader2, MessageSquare, Pencil, Plus, Trash2, Zap } from "lucide-react";
+import { FileText, Loader2, MessageSquare, Pencil, Plus, Trash2, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 
@@ -27,6 +27,11 @@ import {
   type InteractiveMessagePayload,
 } from "@/lib/whatsapp/interactive";
 import type { QuickReply, QuickReplyKind } from "@/types";
+import { deleteAccountMedia, MEDIA_MAX_BYTES_BY_KIND, uploadAccountMedia } from "@/lib/storage/upload-media";
+
+/** Files a library document may be (WhatsApp sends them as documents). */
+const DOC_ACCEPT =
+  "application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,text/plain";
 
 interface DraftState {
   id?: string;
@@ -34,6 +39,10 @@ interface DraftState {
   kind: QuickReplyKind;
   content_text: string;
   interactive_payload: InteractiveMessagePayload;
+  /** Document kind (migration 106). */
+  media_url?: string;
+  media_path?: string;
+  filename?: string;
 }
 
 function emptyDraft(): DraftState {
@@ -86,7 +95,33 @@ export function QuickRepliesManager() {
       content_text: qr.content_text ?? "",
       interactive_payload:
         qr.interactive_payload ?? blankButtonsPayload(),
+      media_url: qr.media_url ?? undefined,
+      media_path: qr.media_path ?? undefined,
+      filename: qr.filename ?? undefined,
     });
+  const [uploading, setUploading] = useState(false);
+
+  const uploadDoc = useCallback(
+    async (file: File | undefined) => {
+      if (!file || !draft) return;
+      if (file.size > MEDIA_MAX_BYTES_BY_KIND.document) {
+        toast.error(t("docTooLarge"));
+        return;
+      }
+      setUploading(true);
+      try {
+        const { publicUrl, path } = await uploadAccountMedia("chat-media", file, "library");
+        // Replacing a file not yet saved: drop the earlier upload.
+        if (!draft.id && draft.media_path) void deleteAccountMedia("chat-media", draft.media_path).catch(() => {});
+        setDraft((d) => (d ? { ...d, media_url: publicUrl, media_path: path, filename: file.name, title: d.title || file.name.replace(/\.[^.]+$/, "") } : d));
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : t("saveError"));
+      } finally {
+        setUploading(false);
+      }
+    },
+    [draft, t],
+  );
 
   const save = useCallback(async () => {
     if (!draft) return;
@@ -94,10 +129,18 @@ export function QuickRepliesManager() {
       toast.error(t("nameRequired"));
       return;
     }
+    if (draft.kind === "document" && !draft.media_path) {
+      toast.error(t("docRequired"));
+      return;
+    }
     const payload =
       draft.kind === "interactive"
         ? { title: draft.title, kind: "interactive", interactive_payload: draft.interactive_payload }
-        : { title: draft.title, kind: "text", content_text: draft.content_text };
+        : draft.kind === "document"
+          ? draft.id
+            ? { title: draft.title, content_text: draft.content_text }
+            : { title: draft.title, kind: "document", content_text: draft.content_text, media_url: draft.media_url, media_path: draft.media_path, filename: draft.filename }
+          : { title: draft.title, kind: "text", content_text: draft.content_text };
 
     setSaving(true);
     try {
@@ -172,6 +215,8 @@ export function QuickRepliesManager() {
             >
               {qr.kind === "interactive" ? (
                 <Zap className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              ) : qr.kind === "document" ? (
+                <FileText className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               ) : (
                 <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
               )}
@@ -180,7 +225,9 @@ export function QuickRepliesManager() {
                 <p className="truncate text-xs text-muted-foreground">
                   {qr.kind === "interactive" && qr.interactive_payload
                     ? interactivePayloadPreviewText(qr.interactive_payload)
-                    : qr.content_text}
+                    : qr.kind === "document"
+                      ? [qr.filename, qr.content_text].filter(Boolean).join(" · ")
+                      : qr.content_text}
                 </p>
               </div>
               <div className="flex shrink-0 gap-1">
@@ -219,7 +266,7 @@ export function QuickRepliesManager() {
                   className="bg-muted text-foreground"
                 />
               </div>
-              <div className="flex gap-2">
+              {!(draft.id && draft.kind === "document") && <div className="flex gap-2">
                 <KindTab
                   active={draft.kind === "text"}
                   label={t("kindText")}
@@ -230,8 +277,38 @@ export function QuickRepliesManager() {
                   label={t("kindInteractive")}
                   onClick={() => setDraft({ ...draft, kind: "interactive" })}
                 />
-              </div>
-              {draft.kind === "text" ? (
+                {!draft.id && (
+                  <KindTab
+                    active={draft.kind === "document"}
+                    label={t("kindDocument")}
+                    onClick={() => setDraft({ ...draft, kind: "document" })}
+                  />
+                )}
+              </div>}
+              {draft.kind === "document" ? (
+                <div className="space-y-2">
+                  {draft.filename ? (
+                    <a href={draft.media_url} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-md border border-border bg-muted px-3 py-2 text-sm text-foreground hover:underline">
+                      <FileText className="h-4 w-4 text-primary" /> {draft.filename}
+                    </a>
+                  ) : null}
+                  {!draft.id && (
+                    <label className="flex cursor-pointer items-center gap-2 text-sm text-primary">
+                      {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                      {draft.filename ? t("docReplace") : t("docChoose")}
+                      <input type="file" accept={DOC_ACCEPT} className="hidden" disabled={uploading} onChange={(e) => uploadDoc(e.target.files?.[0])} />
+                    </label>
+                  )}
+                  <Textarea
+                    value={draft.content_text}
+                    onChange={(e) => setDraft({ ...draft, content_text: e.target.value })}
+                    placeholder={t("docCaption")}
+                    maxLength={1024}
+                    className="min-h-20 bg-muted text-foreground"
+                  />
+                  <p className="text-xs text-muted-foreground">{t("docHint")}</p>
+                </div>
+              ) : draft.kind === "text" ? (
                 <Textarea
                   value={draft.content_text}
                   onChange={(e) => setDraft({ ...draft, content_text: e.target.value })}
@@ -250,7 +327,7 @@ export function QuickRepliesManager() {
             <Button variant="outline" onClick={() => setDraft(null)} disabled={saving}>
               {t("cancel")}
             </Button>
-            <Button onClick={save} disabled={saving}>
+            <Button onClick={save} disabled={saving || uploading}>
               {saving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
               {t("save")}
             </Button>

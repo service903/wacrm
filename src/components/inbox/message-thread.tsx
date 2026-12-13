@@ -744,7 +744,8 @@ export function MessageThread({
           // The upload never reached the recipient - GC the orphaned
           // object rather than leaving it in the public bucket forever.
           onFailure: () => {
-            void deleteAccountMedia(CHAT_MEDIA_BUCKET, payload.path).catch(() => {});
+            // Library files (migration 106) carry no path and are kept.
+            if (payload.path) void deleteAccountMedia(CHAT_MEDIA_BUCKET, payload.path).catch(() => {});
           },
         },
       );

@@ -2428,7 +2428,14 @@
       "textPlaceholder": "O texto da mensagem a inserir",
       "cancel": "Cancelar",
       "save": "Salvar",
-      "searchPlaceholder": "Pesquisar respostas rápidas…"
+      "searchPlaceholder": "Pesquisar respostas rápidas…",
+      "kindDocument": "Documento",
+      "docTooLarge": "O arquivo passa de 16 MB.",
+      "docRequired": "Escolha o arquivo para salvar.",
+      "docReplace": "Escolher outro arquivo",
+      "docChoose": "Escolher um arquivo (PDF, Word, Excel, PowerPoint)",
+      "docCaption": "Mensagem para enviar junto (opcional)",
+      "docHint": "Salvo uma vez, enviado com um toque: escolha nas respostas rápidas de um chat ou anexe a um e-mail com \"Da biblioteca\"."
     },
     "deleteAccount": {
       "title": "Excluir conta da empresa",
@@ -4256,7 +4263,8 @@
       "clear": "Limpar formatação",
       "undo": "Desfazer",
       "redo": "Refazer"
-    }
+    },
+    "fromLibrary": "Da biblioteca"
   },
   "Tasks": {
     "saveFailed": "Não foi possível salvar. Tente de novo.",

@@ -2428,7 +2428,14 @@
       "textPlaceholder": "삽입할 메시지 텍스트",
       "cancel": "취소",
       "save": "저장",
-      "searchPlaceholder": "빠른 답장 검색…"
+      "searchPlaceholder": "빠른 답장 검색…",
+      "kindDocument": "문서",
+      "docTooLarge": "파일이 16MB보다 큽니다.",
+      "docRequired": "저장할 파일을 선택하세요.",
+      "docReplace": "다른 파일 선택",
+      "docChoose": "파일 선택 (PDF, Word, Excel, PowerPoint)",
+      "docCaption": "함께 보낼 메시지 (선택)",
+      "docHint": "한 번 저장하면 한 번에 보냅니다. 채팅의 빠른 답장에서 고르거나 이메일에서 \"라이브러리에서\"로 첨부하세요."
     },
     "deleteAccount": {
       "title": "회사 계정 삭제",
@@ -4256,7 +4263,8 @@
       "clear": "서식 지우기",
       "undo": "실행 취소",
       "redo": "다시 실행"
-    }
+    },
+    "fromLibrary": "라이브러리에서"
   },
   "Tasks": {
     "saveFailed": "저장하지 못했습니다. 다시 시도하세요.",
