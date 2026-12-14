@@ -22,6 +22,7 @@ import { CustomerStatusSettings } from '@/components/settings/customer-status-se
 import { DocumentChecklistSettings } from '@/components/settings/document-checklist-settings';
 import { ClinicTokenSettings } from '@/components/settings/clinic-token-settings';
 import { SchoolSettings } from '@/components/settings/school-settings';
+import { ProjectSettings } from '@/components/settings/project-settings';
 import { AgreementSettings } from '@/components/settings/agreement-settings';
 import { InboxSettings } from '@/components/settings/inbox-settings';
 import { MembersTab } from '@/components/settings/members-tab';
@@ -120,6 +121,7 @@ function SettingsPageInner() {
     calls: <CallsSettings />,
     'clinic-tokens': <ClinicTokenSettings />,
     school: <SchoolSettings />,
+    projects: <ProjectSettings />,
     'website-qr': <ChatWidgetSettings />,
     api: <ApiKeysSettings />,
     'daily-summary': <DailySummarySettings />,

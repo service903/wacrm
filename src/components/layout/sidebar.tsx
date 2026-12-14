@@ -20,6 +20,7 @@ import {
   ListTodo,
   Ticket,
   GraduationCap,
+  HardHat,
   CalendarClock,
   Newspaper,
   CalendarDays,
@@ -107,6 +108,8 @@ interface NavItem {
   /** Shown only when the clinic switched tokens on (migration 101). */
   clinicOnly?: boolean;
   schoolOnly?: boolean;
+  /** Shown only when construction projects are on (migration 107). */
+  projectsOnly?: boolean;
 }
 
 const navItems: NavItem[] = [
@@ -118,6 +121,7 @@ const navItems: NavItem[] = [
   { href: "/calendar", labelKey: "calendar", icon: CalendarDays },
   { href: "/tokens", labelKey: "tokens", icon: Ticket, clinicOnly: true },
   { href: "/school", labelKey: "school", icon: GraduationCap, schoolOnly: true },
+  { href: "/projects", labelKey: "projects", icon: HardHat, projectsOnly: true },
   { href: "/compliance", labelKey: "compliance", icon: CalendarClock },
   { href: "/news", labelKey: "news", icon: Newspaper },
   { href: "/contacts", labelKey: "contacts", icon: Users },
@@ -176,6 +180,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
   const [tokensOn, setTokensOn] = useState(false);
   // School tools likewise (migration 102).
   const [schoolOn, setSchoolOn] = useState(false);
+  const [projectsOn, setProjectsOn] = useState(false);
   useEffect(() => {
     let cancelled = false;
     const db = createClient();
@@ -191,6 +196,12 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
       .then(({ data }) => {
         if (!cancelled) setSchoolOn((data as { enabled?: boolean } | null)?.enabled === true);
       });
+    db.from("project_settings")
+      .select("enabled")
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled) setProjectsOn((data as { enabled?: boolean } | null)?.enabled === true);
+      });
     return () => {
       cancelled = true;
     };
@@ -198,6 +209,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
   const visibleNavItems = navItems.filter((item) => {
     if (item.clinicOnly && !tokensOn) return false;
     if (item.schoolOnly && !schoolOn) return false;
+    if (item.projectsOnly && !projectsOn) return false;
     const f = featureForPath(item.href);
     return !f || hasFeature(f);
   });

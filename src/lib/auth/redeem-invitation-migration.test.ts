@@ -77,6 +77,12 @@ const tablesWithoutDomainData = new Set([
   "fee_plans",
   "fee_terms",
   "fee_invoices",
+  // Construction projects (107): settings, projects that belong to an
+  // owner contact, their stages and updates; server-written.
+  "project_settings",
+  "projects",
+  "project_stages",
+  "project_updates",
 ]);
 
 function accountScopedTables(): Set<string> {
