@@ -5587,6 +5587,7 @@
       "partly_sent": "Enviada sem fotos",
       "failed": "Não enviada",
       "not_sent": "Só salva"
-    }
+    },
+    "billedOutside": "Cobrada antes do CRM"
   }
 }

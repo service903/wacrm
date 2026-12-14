@@ -180,6 +180,7 @@ export function ProjectView({ id, onBack, onDeleted }: { id: string; onBack: () 
                       {inv.send_error ? <span className="block text-destructive">{inv.send_error}</span> : null}
                     </p>
                   )}
+                  {!inv && s.billed_at && s.status === "done" && amount > 0 && <p className="text-xs text-muted-foreground">{t("billedOutside")}</p>}
                   {s.bill_error && !inv && <p className="text-xs text-destructive">{s.bill_error}</p>}
                 </div>
                 <div className="flex flex-wrap gap-1">
@@ -189,7 +190,7 @@ export function ProjectView({ id, onBack, onDeleted }: { id: string; onBack: () 
                   {s.status !== "done" && (
                     <Button variant="outline" size="sm" disabled={busy} onClick={() => setFinishing(s)}><CheckCircle2 className="size-4" /> {t("markDone")}</Button>
                   )}
-                  {s.status === "done" && amount > 0 && !s.invoice_id && (
+                  {s.status === "done" && amount > 0 && !s.invoice_id && !s.billed_at && (
                     <Button variant="outline" size="sm" disabled={busy} onClick={() => stageAction(s, "bill")}><Receipt className="size-4" /> {t("billStage")}</Button>
                   )}
                   {s.status === "done" && (

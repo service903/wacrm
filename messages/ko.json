@@ -5587,6 +5587,7 @@
       "partly_sent": "사진 없이 보냄",
       "failed": "보내지 못함",
       "not_sent": "저장만 함"
-    }
+    },
+    "billedOutside": "CRM 사용 전에 청구함"
   }
 }
