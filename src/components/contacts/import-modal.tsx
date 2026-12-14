@@ -38,6 +38,8 @@ import {
   Tag,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useReadSheet } from '@/hooks/use-read-sheet';
+import { SHEET_ACCEPT } from '@/lib/sheets';
 
 const DEFAULT_TAG_COLOR = '#3b82f6';
 const PREVIEW_LIMIT = 5;
@@ -127,6 +129,7 @@ export function ImportModal({
   onImported,
 }: ImportModalProps) {
   const t = useTranslations('Contacts.importModal');
+  const readSheet = useReadSheet();
   const supabase = createClient();
   const { accountId, canEditSettings } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -170,7 +173,12 @@ export function ImportModal({
     setFile(selected);
     setResult(null);
 
-    const text = await selected.text();
+    const text = await readSheet(selected);
+    if (text === null) {
+      setFile(null);
+      e.target.value = '';
+      return;
+    }
     const {
       rows,
       hasTagsColumn: csvHasTags,
@@ -496,7 +504,7 @@ export function ImportModal({
           <input
             ref={fileInputRef}
             type="file"
-            accept=".csv,text/csv"
+            accept={SHEET_ACCEPT}
             onChange={handleFileChange}
             className="hidden"
           />

@@ -15,6 +15,8 @@ import { createClient } from "@/lib/supabase/client";
 import { EXAM_SAMPLE_CSV, EXAM_TEMPLATE_NAME, examTemplatePayload } from "@/lib/school/marks";
 
 import { SELECT_CLASS } from "./student-dialog";
+import { useReadSheet } from "@/hooks/use-read-sheet";
+import { downloadCsvAsXlsx, SHEET_ACCEPT } from "@/lib/sheets";
 
 interface Exam {
   id: string;
@@ -62,12 +64,7 @@ type Unmatched = { row: number; reason: string }[];
 const num = (n: number) => (Number.isInteger(Number(n)) ? String(Number(n)) : Number(n).toFixed(1));
 
 function downloadSample() {
-  const url = URL.createObjectURL(new Blob([EXAM_SAMPLE_CSV], { type: "text/csv" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "marks-sample.csv";
-  a.click();
-  URL.revokeObjectURL(url);
+  downloadCsvAsXlsx(EXAM_SAMPLE_CSV, "marks-sample.xlsx", "Marks");
 }
 
 function showUnmatched(t: ReturnType<typeof useTranslations>, list: Unmatched | undefined) {
@@ -159,6 +156,7 @@ export function ResultsTab() {
 
 function NewExamDialog({ open, onOpenChange, onCreated }: { open: boolean; onOpenChange: (v: boolean) => void; onCreated: (id: string) => void }) {
   const t = useTranslations("School");
+  const readSheet = useReadSheet();
   const [name, setName] = useState("");
   const [date, setDate] = useState("");
   const [max, setMax] = useState("100");
@@ -169,10 +167,12 @@ function NewExamDialog({ open, onOpenChange, onCreated }: { open: boolean; onOpe
     if (!file) return;
     setBusy(true);
     try {
+      const csv = await readSheet(file);
+      if (csv === null) return;
       const res = await fetch("/api/school/exams", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, exam_date: date, default_max: Number(max), csv: await file.text() }),
+        body: JSON.stringify({ name, exam_date: date, default_max: Number(max), csv }),
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -215,7 +215,7 @@ function NewExamDialog({ open, onOpenChange, onCreated }: { open: boolean; onOpe
           </div>
           <div className="space-y-1">
             <Label htmlFor="ex-file" className="text-xs">{t("marksFile")}</Label>
-            <Input id="ex-file" type="file" accept=".csv,text/csv" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            <Input id="ex-file" type="file" accept={SHEET_ACCEPT} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
           </div>
           <p className="text-xs text-muted-foreground">{t("marksHint")}</p>
           <Button variant="ghost" size="sm" onClick={downloadSample}>
@@ -235,6 +235,7 @@ function NewExamDialog({ open, onOpenChange, onCreated }: { open: boolean; onOpe
 
 function ExamDetail({ id, onBack }: { id: string; onBack: () => void }) {
   const t = useTranslations("School");
+  const readSheet = useReadSheet();
   const canSend = useCan("edit-settings");
   const [d, setD] = useState<{ exam: Exam; results: Result[]; students: Record<string, StudentInfo>; parents: Record<string, { name: string | null; phone: string | null; email: string | null }> } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -274,10 +275,12 @@ function ExamDetail({ id, onBack }: { id: string; onBack: () => void }) {
   async function replace(file: File) {
     setBusy(true);
     try {
+      const csv = await readSheet(file);
+      if (csv === null) return;
       const r = await fetch(`/api/school/exams/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ csv: await file.text() }),
+        body: JSON.stringify({ csv }),
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) toast.error(j.error ?? t("saveError"));
@@ -335,7 +338,7 @@ function ExamDetail({ id, onBack }: { id: string; onBack: () => void }) {
                     <Button variant="outline" size="sm" disabled={busy} onClick={() => fileRef.current?.click()}>
                       {busy ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />} {t("replaceMarks")}
                     </Button>
-                    <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => e.target.files?.[0] && replace(e.target.files[0])} />
+                    <input ref={fileRef} type="file" accept={SHEET_ACCEPT} className="hidden" onChange={(e) => e.target.files?.[0] && replace(e.target.files[0])} />
                     <Button size="sm" onClick={() => setSendOpen(true)}>
                       <Send className="size-4" /> {t("sendToParents")}
                     </Button>

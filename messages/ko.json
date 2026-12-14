@@ -800,8 +800,8 @@
     "importModal": {
       "title": "연락처 가져오기",
       "desc": "필수 <phoneCode>phone</phoneCode> 열이 포함된 CSV를 업로드하세요. 선택 항목: <nameCode>name</nameCode>, <emailCode>email</emailCode>, <companyCode>company</companyCode>, <tagsCode>tags</tagsCode> (쉼표로 구분; 여러 태그가 있는 셀은 따옴표로 묶으세요).",
-      "uploadDropzone": "클릭하여 CSV 파일 선택",
-      "uploadHint": "브라우저 제한까지 .csv 업로드 가능",
+      "uploadDropzone": "클릭하여 Excel/CSV 파일 선택",
+      "uploadHint": ".xlsx 또는 .csv 파일",
       "rowsReady": "{count}개 행 준비됨",
       "rowsReady_plural": "{count}개 행 준비됨",
       "preview": "미리보기 · 처음 {count}개",
@@ -1127,7 +1127,7 @@
           "all": "전체 연락처",
           "tags": "태그로 필터링",
           "customField": "커스텀 필드",
-          "csv": "CSV 업로드"
+          "csv": "Excel/CSV 업로드"
         },
         "allDesc": "데이터베이스의 전체 연락처 {count}명에게 보냅니다.",
         "allDescLoading": "데이터베이스의 전체 연락처에게 보냅니다.",
@@ -1147,7 +1147,7 @@
         "operatorContains": "포함",
         "value": "값",
         "valuePlaceholder": "일치시킬 값",
-        "uploadCsv": "CSV 파일 업로드",
+        "uploadCsv": "Excel/CSV 파일 업로드",
         "csvFormatDesc": "'phone' 열(E.164 형식)이 필요합니다. 'name' 열은 선택 사항입니다.",
         "csvContactsFound": "CSV에서 유효한 연락처 {count}개를 찾았습니다.",
         "csvInvalidPhones": "{count}개 행을 건너뛰었습니다. 전화번호는 +와 국가 코드로 시작해야 합니다 (예: +14155550123).",
@@ -4615,12 +4615,12 @@
       "addPeople": "사람 추가",
       "add": "리스트에 추가",
       "mode": {
-        "type": "입력 또는 CSV",
+        "type": "입력 또는 Excel/CSV",
         "tags": "태그가 있는 연락처",
         "all": "모든 연락처"
       },
       "typeHint": "한 줄에 하나씩: 이메일, 또는 이름과 이메일.",
-      "uploadCsv": "CSV 업로드",
+      "uploadCsv": "Excel/CSV 업로드",
       "fileTooBig": "파일이 너무 큽니다(최대 5MB).",
       "found": "주소 {count}개 찾음",
       "noneFound": "이메일 주소를 찾지 못했습니다.",
@@ -5309,7 +5309,7 @@
     "examPlaceholder": "1학기 시험",
     "examDate": "시험 날짜",
     "defaultMax": "기본 만점",
-    "marksFile": "점수 파일 (CSV)",
+    "marksFile": "점수 파일 (Excel/CSV)",
     "marksHint": "학생마다 한 행, 과목마다 한 열입니다. 만점은 머리글에 \"수학 (50)\"처럼 쓰세요. 결시는 AB로 쓰세요.",
     "marksSample": "점수 예시 파일",
     "uploadMarks": "점수 올리기",
@@ -5391,7 +5391,7 @@
     "allSections": "모든 반",
     "allRoutes": "모든 노선",
     "template": "예시 파일",
-    "importCsv": "CSV 가져오기",
+    "importCsv": "Excel/CSV 가져오기",
     "importError": "파일을 가져오지 못했습니다.",
     "importDone": "{added}명 추가, {updated}명 수정, 새 학부모 {parents}명.",
     "importSkipped": "{count}개 행을 건너뛰었습니다:",
@@ -5594,5 +5594,9 @@
       "not_sent": "저장만 함"
     },
     "billedOutside": "CRM 사용 전에 청구함"
+  },
+  "Sheets": {
+    "unreadable": "이 Excel 파일을 읽을 수 없습니다. Excel에서 열어 .xlsx 또는 CSV로 다시 저장하세요.",
+    "oldXls": "오래된 .xls 파일은 읽을 수 없습니다. Excel에서 파일 > 다른 이름으로 저장 > Excel 통합 문서(.xlsx)를 선택한 뒤 업로드하세요."
   }
 }

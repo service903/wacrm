@@ -19,6 +19,8 @@ import {
   X,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useReadSheet } from '@/hooks/use-read-sheet';
+import { SHEET_ACCEPT } from '@/lib/sheets';
 
 type AudienceType = 'all' | 'tags' | 'custom_field' | 'csv';
 type CustomFieldOperator = 'is' | 'is_not' | 'contains';
@@ -51,6 +53,7 @@ export function Step2SelectAudience({
   onBack,
 }: Step2Props) {
   const t = useTranslations('Broadcasts.wizard');
+  const readSheet = useReadSheet();
 
   const OPERATOR_OPTIONS = useMemo<{ value: CustomFieldOperator; label: string }[]>(() => [
     { value: 'is', label: t('selectAudience.operatorIs') },
@@ -189,7 +192,12 @@ export function Step2SelectAudience({
     const selected = e.target.files?.[0];
     if (!selected) return;
 
-    const result = parseBroadcastCsv(await selected.text());
+    const text = await readSheet(selected);
+    if (text === null) {
+      e.target.value = '';
+      return;
+    }
+    const result = parseBroadcastCsv(text);
 
     if (!result.ok) {
       toast.error(
@@ -443,7 +451,7 @@ export function Step2SelectAudience({
           <input
             ref={csvInputRef}
             type="file"
-            accept=".csv,text/csv"
+            accept={SHEET_ACCEPT}
             onChange={handleCsvChange}
             className="hidden"
           />

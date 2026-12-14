@@ -376,7 +376,7 @@
           },
           "contacts": {
             "title": "Adicione seus contatos",
-            "description": "Importe um CSV, ou os contatos são adicionados quando escrevem para você.",
+            "description": "Importe um Excel/CSV, ou os contatos são adicionados quando escrevem para você.",
             "action": "Adicionar contatos"
           },
           "template": {
@@ -799,9 +799,9 @@
     },
     "importModal": {
       "title": "Importar contatos",
-      "desc": "Envie um CSV com uma coluna <phoneCode>phone</phoneCode> obrigatória. Opcionais: <nameCode>name</nameCode>, <emailCode>email</emailCode>, <companyCode>company</companyCode>, <tagsCode>tags</tagsCode> (separadas por vírgula; coloque células com várias tags entre aspas).",
-      "uploadDropzone": "Clique para escolher um arquivo CSV",
-      "uploadHint": ".csv até o limite do seu navegador",
+      "desc": "Envie um Excel/CSV com uma coluna <phoneCode>phone</phoneCode> obrigatória. Opcionais: <nameCode>name</nameCode>, <emailCode>email</emailCode>, <companyCode>company</companyCode>, <tagsCode>tags</tagsCode> (separadas por vírgula; coloque células com várias tags entre aspas).",
+      "uploadDropzone": "Clique para escolher um arquivo Excel/CSV",
+      "uploadHint": "Arquivo .xlsx ou .csv",
       "rowsReady": "{count} linha pronta",
       "rowsReady_plural": "{count} linhas prontas",
       "preview": "Pré-visualização · primeiras {count}",
@@ -1127,13 +1127,13 @@
           "all": "Todos os contatos",
           "tags": "Filtrar por tags",
           "customField": "Campo personalizado",
-          "csv": "Enviar CSV"
+          "csv": "Enviar Excel/CSV"
         },
         "allDesc": "Enviar para todos os {count} contatos do seu banco de dados.",
         "allDescLoading": "Enviar para todos os contatos do seu banco de dados.",
         "tagDesc": "Enviar para contatos com tags específicas.",
         "customFieldDesc": "Enviar para contatos que atendem a uma regra de campo personalizado.",
-        "csvDesc": "Envie um CSV com números de telefone (e nomes opcionais).",
+        "csvDesc": "Envie um Excel/CSV com números de telefone (e nomes opcionais).",
         "selectTags": "Selecionar tags",
         "searchTags": "Buscar tags...",
         "noTagsFound": "Nenhuma tag encontrada.",
@@ -1147,7 +1147,7 @@
         "operatorContains": "Contém",
         "value": "Valor",
         "valuePlaceholder": "Valor a comparar",
-        "uploadCsv": "Enviar arquivo CSV",
+        "uploadCsv": "Enviar arquivo Excel/CSV",
         "csvFormatDesc": "Deve conter uma coluna 'phone' (formato E.164). A coluna 'name' é opcional.",
         "csvContactsFound": "{count} contato(s) válido(s) encontrado(s) no CSV.",
         "csvInvalidPhones": "{count} linha(s) ignorada(s): os números de telefone devem começar com + e o código do país (ex.: +5511999990000).",
@@ -4615,12 +4615,12 @@
       "addPeople": "Adicionar pessoas",
       "add": "Adicionar à lista",
       "mode": {
-        "type": "Digitar ou CSV",
+        "type": "Digitar ou Excel/CSV",
         "tags": "Contatos com etiquetas",
         "all": "Todos os contatos"
       },
       "typeHint": "Um por linha: um e-mail, ou um nome e um e-mail.",
-      "uploadCsv": "Enviar CSV",
+      "uploadCsv": "Enviar Excel/CSV",
       "fileTooBig": "O arquivo é grande demais (no máximo 5 MB).",
       "found": "{count, plural, one {# endereço encontrado} other {# endereços encontrados}}",
       "noneFound": "Nenhum endereço de e-mail encontrado.",
@@ -5309,7 +5309,7 @@
     "examPlaceholder": "Prova do 1º bimestre",
     "examDate": "Data da prova",
     "defaultMax": "Nota máxima padrão",
-    "marksFile": "Arquivo de notas (CSV)",
+    "marksFile": "Arquivo de notas (Excel/CSV)",
     "marksHint": "Uma linha por aluno e uma coluna por matéria. Escreva a nota máxima no cabeçalho, como \"Matemática (50)\". Escreva AB para falta.",
     "marksSample": "Arquivo de notas de exemplo",
     "uploadMarks": "Enviar notas",
@@ -5391,13 +5391,13 @@
     "allSections": "Todas as seções",
     "allRoutes": "Todas as rotas",
     "template": "Arquivo de exemplo",
-    "importCsv": "Importar CSV",
+    "importCsv": "Importar Excel/CSV",
     "importError": "Não foi possível importar o arquivo.",
     "importDone": "{added} adicionados, {updated} atualizados, {parents} novos responsáveis.",
     "importSkipped": "{count} linhas foram ignoradas:",
     "importRow": "Linha {row}: {reason}",
     "noStudents": "Ainda não há alunos.",
-    "noStudentsHint": "Adicione um ou importe sua lista em CSV. Baixe o arquivo de exemplo para ver as colunas.",
+    "noStudentsHint": "Adicione um ou importe sua lista em Excel/CSV. Baixe o arquivo de exemplo para ver as colunas.",
     "studentCount": "{count, plural, one {# aluno} other {# alunos}}",
     "parent": "Responsável",
     "noParent": "Sem responsável",
@@ -5594,5 +5594,9 @@
       "not_sent": "Só salva"
     },
     "billedOutside": "Cobrada antes do CRM"
+  },
+  "Sheets": {
+    "unreadable": "Não foi possível ler este arquivo do Excel. Abra-o no Excel e salve novamente como .xlsx ou CSV.",
+    "oldXls": "Arquivos .xls antigos não podem ser lidos. No Excel escolha Arquivo > Salvar como > Pasta de Trabalho do Excel (.xlsx) e envie esse arquivo."
   }
 }

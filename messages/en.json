@@ -376,7 +376,7 @@
           },
           "contacts": {
             "title": "Add your contacts",
-            "description": "Import a CSV, or contacts are added as people message you.",
+            "description": "Import an Excel or CSV file, or contacts are added as people message you.",
             "action": "Add contacts"
           },
           "template": {
@@ -799,9 +799,9 @@
     },
     "importModal": {
       "title": "Import Contacts",
-      "desc": "Upload a CSV with a required <phoneCode>phone</phoneCode> column. Optional: <nameCode>name</nameCode>, <emailCode>email</emailCode>, <companyCode>company</companyCode>, <tagsCode>tags</tagsCode> (comma-separated; quote multi-tag cells).",
-      "uploadDropzone": "Click to choose a CSV file",
-      "uploadHint": ".csv up to your browser limit",
+      "desc": "Upload an Excel or CSV file with a required <phoneCode>phone</phoneCode> column. Optional: <nameCode>name</nameCode>, <emailCode>email</emailCode>, <companyCode>company</companyCode>, <tagsCode>tags</tagsCode> (comma-separated; quote multi-tag cells).",
+      "uploadDropzone": "Click to choose an Excel or CSV file",
+      "uploadHint": ".xlsx or .csv file",
       "rowsReady": "{count} row ready",
       "rowsReady_plural": "{count} rows ready",
       "preview": "Preview · first {count}",
@@ -832,7 +832,7 @@
       "close": "Close",
       "importBtn": "Import {count} contact",
       "importBtn_plural": "Import {count} contacts",
-      "toastNoValidRows": "No valid rows found. Ensure CSV has a \"phone\" column header.",
+      "toastNoValidRows": "No valid rows found. Make sure the first row has a \"phone\" column.",
       "toastTagsWarning": "Contacts imported, but some tag assignments failed.",
       "toastImported": "{count} contact imported",
       "toastImported_plural": "{count} contacts imported",
@@ -1127,13 +1127,13 @@
           "all": "All Contacts",
           "tags": "Filter by Tags",
           "customField": "Custom Field",
-          "csv": "Upload CSV"
+          "csv": "Upload Excel or CSV"
         },
         "allDesc": "Send to all {count} contacts in your database.",
         "allDescLoading": "Send to all contacts in your database.",
         "tagDesc": "Send to contacts matching specific tags.",
         "customFieldDesc": "Send to contacts matching a custom field rule.",
-        "csvDesc": "Upload a CSV with phone numbers (and optional names).",
+        "csvDesc": "Upload an Excel or CSV file with phone numbers (and optional names).",
         "selectTags": "Select Tags",
         "searchTags": "Search tags...",
         "noTagsFound": "No tags found.",
@@ -1147,14 +1147,14 @@
         "operatorContains": "Contains",
         "value": "Value",
         "valuePlaceholder": "Value to match",
-        "uploadCsv": "Upload CSV File",
+        "uploadCsv": "Upload Excel or CSV file",
         "csvFormatDesc": "Must contain a 'phone' column (E.164 format). 'name' column is optional.",
-        "csvContactsFound": "{count} valid contact(s) found in CSV.",
+        "csvContactsFound": "{count} valid contact(s) found in the file.",
         "csvInvalidPhones": "{count} row(s) skipped: phone numbers must start with + and a country code (e.g. +14155550123).",
         "errorLoadTags": "Failed to load tags",
         "errorLoadFields": "Failed to load custom fields",
-        "errorCsvParse": "Could not parse CSV file.",
-        "errorCsvMissingPhone": "CSV must have a 'phone' column.",
+        "errorCsvParse": "Could not read the file.",
+        "errorCsvMissingPhone": "The file must have a 'phone' column.",
         "audienceSummary": "Audience Summary",
         "calculating": "Calculating…",
         "estimatedRecipients": "estimated recipients",
@@ -4615,12 +4615,12 @@
       "addPeople": "Add people",
       "add": "Add to list",
       "mode": {
-        "type": "Type or CSV",
+        "type": "Type or upload",
         "tags": "Contacts with tags",
         "all": "All contacts"
       },
       "typeHint": "One per line: an email, or a name and an email.",
-      "uploadCsv": "Upload CSV",
+      "uploadCsv": "Upload Excel or CSV",
       "fileTooBig": "The file is too big (5 MB at most).",
       "found": "{count, plural, one {# address found} other {# addresses found}}",
       "noneFound": "No email addresses found.",
@@ -5309,7 +5309,7 @@
     "examPlaceholder": "Term 1 examination",
     "examDate": "Exam date",
     "defaultMax": "Default maximum marks",
-    "marksFile": "Marks file (CSV)",
+    "marksFile": "Marks file (Excel or CSV)",
     "marksHint": "One row per student and one column per subject. Write the maximum in the header, like \"Malayalam (50)\". Write AB for absent.",
     "marksSample": "Sample marks file",
     "uploadMarks": "Upload marks",
@@ -5391,13 +5391,13 @@
     "allSections": "All sections",
     "allRoutes": "All routes",
     "template": "Sample file",
-    "importCsv": "Import CSV",
+    "importCsv": "Import Excel or CSV",
     "importError": "Could not import the file.",
     "importDone": "{added} added, {updated} updated, {parents} new parents.",
     "importSkipped": "{count} rows were skipped:",
     "importRow": "Row {row}: {reason}",
     "noStudents": "No students yet.",
-    "noStudentsHint": "Add one, or import your list as a CSV file. Download the sample file to see the columns.",
+    "noStudentsHint": "Add one, or import your list as an Excel or CSV file. Download the sample file to see the columns.",
     "studentCount": "{count, plural, one {# student} other {# students}}",
     "parent": "Parent",
     "noParent": "No parent",
@@ -5594,5 +5594,9 @@
       "not_sent": "Saved only"
     },
     "billedOutside": "Billed before the CRM"
+  },
+  "Sheets": {
+    "unreadable": "This Excel file could not be read. Open it in Excel and save it again as .xlsx, or as CSV.",
+    "oldXls": "Old .xls files cannot be read. In Excel choose File > Save As > Excel Workbook (.xlsx), then upload that."
   }
 }

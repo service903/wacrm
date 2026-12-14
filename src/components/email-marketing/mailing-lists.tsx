@@ -13,6 +13,8 @@ import { SearchInput } from "@/components/ui/search-input";
 import { Textarea } from "@/components/ui/textarea";
 import { useCan } from "@/hooks/use-can";
 import { cn } from "@/lib/utils";
+import { useReadSheet } from "@/hooks/use-read-sheet";
+import { SHEET_ACCEPT } from "@/lib/sheets";
 
 interface ListRow {
   id: string;
@@ -209,6 +211,7 @@ type AddMode = "type" | "tags" | "all";
 
 function ListDetail({ id, onBack }: { id: string; onBack: () => void }) {
   const t = useTranslations("EmailMarketing");
+  const readSheet = useReadSheet();
   const canEdit = useCan("send-messages");
   const [name, setName] = useState("");
   const [members, setMembers] = useState<MemberRow[]>([]);
@@ -257,7 +260,9 @@ function ListDetail({ id, onBack }: { id: string; onBack: () => void }) {
       toast.error(t("lists.fileTooBig"));
       return;
     }
-    setTyped(await file.text());
+    const text = /\.txt$/i.test(file.name) ? await file.text() : await readSheet(file);
+    if (text === null) return;
+    setTyped(text);
     setMode("type");
   }
 
@@ -452,7 +457,7 @@ function ListDetail({ id, onBack }: { id: string; onBack: () => void }) {
                   {t("lists.uploadCsv")}
                   <input
                     type="file"
-                    accept=".csv,.txt,text/csv,text/plain"
+                    accept={`${SHEET_ACCEPT},.txt,text/plain`}
                     className="sr-only"
                     onChange={(e) => {
                       const f = e.target.files?.[0];

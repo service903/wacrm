@@ -13,6 +13,8 @@ import { createClient } from "@/lib/supabase/client";
 import { ABSENCE_TEMPLATE_NAME, absenceTemplatePayload, todayInIndia } from "@/lib/school/absence-template";
 
 import { SELECT_CLASS, type ParentInfo, type StudentRow } from "./student-dialog";
+import { useReadSheet } from "@/hooks/use-read-sheet";
+import { SHEET_ACCEPT } from "@/lib/sheets";
 
 interface Alert {
   id: string;
@@ -32,6 +34,7 @@ const daysBack = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:0
 /** School > Absence: tick who is absent; parents get a WhatsApp message. */
 export function AbsenceTab() {
   const t = useTranslations("School");
+  const readSheet = useReadSheet();
   const today = todayInIndia();
   const [date, setDate] = useState(today);
   const [classes, setClasses] = useState<Record<string, string[]>>({});
@@ -193,7 +196,7 @@ export function AbsenceTab() {
         <Button variant="outline" size="sm" disabled={busy || !choice} onClick={() => fileRef.current?.click()}>
           <Upload className="size-4" /> {t("absentUpload")}
         </Button>
-        <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; if (f) send({ csv: await f.text() }); }} />
+        <input ref={fileRef} type="file" accept={SHEET_ACCEPT} className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; const csv = f ? await readSheet(f) : null; if (csv !== null) send({ csv }); e.target.value = ""; }} />
       </div>
       {!suggested ? (
         <div className="rounded-lg border border-dashed border-border p-3 text-xs text-muted-foreground">

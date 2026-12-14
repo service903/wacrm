@@ -11,6 +11,8 @@ import { Input } from "@/components/ui/input";
 import { useCan } from "@/hooks/use-can";
 
 import { SELECT_CLASS, StudentDialog, type ParentInfo, type StudentRow } from "./student-dialog";
+import { useReadSheet } from "@/hooks/use-read-sheet";
+import { downloadCsvAsXlsx, SHEET_ACCEPT } from "@/lib/sheets";
 
 interface Data {
   students: StudentRow[];
@@ -26,6 +28,7 @@ const TEMPLATE =
 /** School > Students: the list, filters, add, edit and CSV import. */
 export function StudentsTab() {
   const t = useTranslations("School");
+  const readSheet = useReadSheet();
   const canImport = useCan("edit-settings");
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -70,7 +73,8 @@ export function StudentsTab() {
   async function importFile(file: File) {
     setImporting(true);
     try {
-      const csv = await file.text();
+      const csv = await readSheet(file);
+      if (csv === null) return;
       const r = await fetch("/api/school/students/import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -94,12 +98,7 @@ export function StudentsTab() {
   }
 
   function downloadTemplate() {
-    const url = URL.createObjectURL(new Blob([TEMPLATE], { type: "text/csv" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "students-template.csv";
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadCsvAsXlsx(TEMPLATE, "students-template.xlsx", "Students");
   }
 
   const classNames = data ? Object.keys(data.classes) : [];
@@ -140,7 +139,7 @@ export function StudentsTab() {
               <Button variant="outline" size="sm" disabled={importing} onClick={() => fileRef.current?.click()}>
                 {importing ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />} {t("importCsv")}
               </Button>
-              <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => e.target.files?.[0] && importFile(e.target.files[0])} />
+              <input ref={fileRef} type="file" accept={SHEET_ACCEPT} className="hidden" onChange={(e) => e.target.files?.[0] && importFile(e.target.files[0])} />
             </>
           )}
           <Button size="sm" onClick={() => { setEditing(null); setDialogOpen(true); }}>
