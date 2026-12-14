@@ -37,6 +37,7 @@ import {
   type InvoiceSettings,
 } from '@/lib/invoices/issue'
 import { renderInvoicePdf, type SellerSnapshot } from '@/lib/invoices/pdf'
+import { quoteTermsFor } from '@/lib/quotations/terms'
 import { createPaymentRequest, loadPaymentSettings } from '@/lib/payments/create-request'
 import { ITEM_NAME_MAX, MAX_AMOUNT_PAISE, MAX_ITEMS, type PaymentItem } from '@/lib/payments/whatsapp-pay'
 import { PRIVATE_FILES_BUCKET, privateFileUrl } from '@/lib/storage/private-files'
@@ -216,7 +217,7 @@ export async function issueQuotation(
       doc_type: billOfSupply ? 'bill_of_supply' : 'tax_invoice',
       contact_id: input.contactId ?? null,
       conversation_id: input.conversationId ?? null,
-      seller: sellerSnapshot(settings),
+      seller: { ...sellerSnapshot(settings), terms: quoteTermsFor(settings) },
       customer_name: input.customer.name.trim().slice(0, 120),
       customer_phone: input.customer.phone ?? null,
       customer_gstin: gstin && isValidGstin(gstin) ? gstin : null,

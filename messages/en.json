@@ -4017,7 +4017,12 @@
     "customColor": "Other colour",
     "brandColorHint": "Used for the title, table header and total on invoices and quotations, and on the pay page. Click Save to apply it.",
     "lutArn": "LUT reference (for exports)",
-    "lutArnHint": "The ARN of your Letter of Undertaking for this financial year. It is printed on invoices to customers outside India."
+    "lutArnHint": "The ARN of your Letter of Undertaking for this financial year. It is printed on invoices to customers outside India.",
+    "quoteTerms": "Quotation terms (optional)",
+    "quoteTermsSuggest": "Use standard terms",
+    "quoteTermsReplace": "Replace your quotation terms with the standard terms?",
+    "quoteTermsPlaceholder": "For example: valid for 15 days, 50% advance to confirm, GST extra as shown",
+    "quoteTermsHint": "Printed on quotations instead of the terms above. Left empty, quotations use the invoice terms. Applies to new quotations."
   },
   "QuickChat": {
     "title": "WhatsApp chat",

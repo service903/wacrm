@@ -4017,7 +4017,12 @@
     "customColor": "다른 색상",
     "brandColorHint": "인보이스와 견적서의 제목, 표 머리글, 합계와 결제 페이지에 사용됩니다. 저장을 눌러 적용하세요.",
     "lutArn": "LUT 번호 (수출용)",
-    "lutArnHint": "이번 회계연도 Letter of Undertaking의 ARN입니다. 인도 외 고객에게 보내는 인보이스에 인쇄됩니다."
+    "lutArnHint": "이번 회계연도 Letter of Undertaking의 ARN입니다. 인도 외 고객에게 보내는 인보이스에 인쇄됩니다.",
+    "quoteTerms": "견적서 조건 (선택)",
+    "quoteTermsSuggest": "표준 조건 사용",
+    "quoteTermsReplace": "견적서 조건을 표준 조건으로 바꿀까요?",
+    "quoteTermsPlaceholder": "예: 15일간 유효, 확정 시 50% 선금, GST 별도",
+    "quoteTermsHint": "위의 조건 대신 견적서에 인쇄됩니다. 비워 두면 인보이스 조건을 사용합니다. 새 견적서부터 적용됩니다."
   },
   "QuickChat": {
     "title": "WhatsApp 채팅",

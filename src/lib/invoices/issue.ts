@@ -82,6 +82,8 @@ export interface InvoiceSettings {
   prefix: string
   bankDetails: string
   terms: string
+  /** Printed on quotations instead of terms; empty means use terms (migration 108). */
+  quoteTerms: string
   defaultGstRate: number
   defaultHsnSac: string | null
   autoSend: boolean
@@ -97,7 +99,7 @@ export interface InvoiceSettings {
 }
 
 export const SETTINGS_COLUMNS =
-  'legal_name, trade_name, gst_registered, gstin, address, state_code, phone, email, prefix, bank_details, terms, default_gst_rate, default_hsn_sac, auto_send, quote_prefix, quote_valid_days, untaxed_title, gst_title, brand_color, lut_arn'
+  'legal_name, trade_name, gst_registered, gstin, address, state_code, phone, email, prefix, bank_details, terms, quote_terms, default_gst_rate, default_hsn_sac, auto_send, quote_prefix, quote_valid_days, untaxed_title, gst_title, brand_color, lut_arn'
 
 export function rowToSettings(r: Record<string, unknown>): InvoiceSettings {
   return {
@@ -112,6 +114,7 @@ export function rowToSettings(r: Record<string, unknown>): InvoiceSettings {
     prefix: String(r.prefix ?? 'INV'),
     bankDetails: String(r.bank_details ?? ''),
     terms: String(r.terms ?? ''),
+    quoteTerms: String(r.quote_terms ?? ''),
     defaultGstRate: Number(r.default_gst_rate ?? 0),
     defaultHsnSac: (r.default_hsn_sac as string | null) ?? null,
     autoSend: r.auto_send !== false,

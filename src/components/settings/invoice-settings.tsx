@@ -13,6 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useCan } from "@/hooks/use-can";
 import { GST_STATES, isValidGstin } from "@/lib/invoices/gst";
+import { QUOTE_TERMS_MAX, suggestedQuoteTerms } from "@/lib/quotations/terms";
 import { cn } from "@/lib/utils";
 
 const SELECT_CLASS =
@@ -30,6 +31,7 @@ interface Form {
   prefix: string;
   bankDetails: string;
   terms: string;
+  quoteTerms: string;
   defaultGstRate: string;
   defaultHsnSac: string;
   autoSend: boolean;
@@ -53,6 +55,7 @@ const EMPTY: Form = {
   prefix: "INV",
   bankDetails: "",
   terms: "",
+  quoteTerms: "",
   defaultGstRate: "18",
   defaultHsnSac: "",
   autoSend: true,
@@ -98,6 +101,7 @@ export function InvoiceSettings() {
             prefix: s.prefix ?? "INV",
             bankDetails: s.bankDetails ?? "",
             terms: s.terms ?? "",
+            quoteTerms: s.quoteTerms ?? "",
             defaultGstRate: String(s.defaultGstRate ?? 0),
             defaultHsnSac: s.defaultHsnSac ?? "",
             autoSend: s.autoSend !== false,
@@ -345,6 +349,32 @@ export function InvoiceSettings() {
                   onChange={(e) => set("quoteValidDays", e.target.value.replace(/\D/g, ""))}
                 />
               </div>
+            </div>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="inv-qterms" className="text-xs">{t("quoteTerms")}</Label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 text-xs"
+                  onClick={() => {
+                    if (form.quoteTerms.trim() && !window.confirm(t("quoteTermsReplace"))) return;
+                    set("quoteTerms", suggestedQuoteTerms(Number(form.quoteValidDays || 15)));
+                  }}
+                >
+                  {t("quoteTermsSuggest")}
+                </Button>
+              </div>
+              <Textarea
+                id="inv-qterms"
+                rows={form.quoteTerms ? 8 : 2}
+                maxLength={QUOTE_TERMS_MAX}
+                value={form.quoteTerms}
+                placeholder={t("quoteTermsPlaceholder")}
+                onChange={(e) => set("quoteTerms", e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">{t("quoteTermsHint")}</p>
             </div>
 
             <ImageBox kind="logo" />

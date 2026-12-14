@@ -4017,7 +4017,12 @@
     "customColor": "Outra cor",
     "brandColorHint": "Usada no título, no cabeçalho da tabela e no total de faturas e orçamentos, e na página de pagamento. Clique em Salvar para aplicar.",
     "lutArn": "Referência LUT (para exportações)",
-    "lutArnHint": "O ARN da sua Letter of Undertaking deste ano fiscal. Ele é impresso nas faturas para clientes fora da Índia."
+    "lutArnHint": "O ARN da sua Letter of Undertaking deste ano fiscal. Ele é impresso nas faturas para clientes fora da Índia.",
+    "quoteTerms": "Condições do orçamento (opcional)",
+    "quoteTermsSuggest": "Usar condições padrão",
+    "quoteTermsReplace": "Substituir as condições do orçamento pelas condições padrão?",
+    "quoteTermsPlaceholder": "Por exemplo: válido por 15 dias, 50% de adiantamento para confirmar, GST à parte conforme indicado",
+    "quoteTermsHint": "Impressas nos orçamentos no lugar das condições acima. Se ficar vazio, os orçamentos usam as condições da fatura. Vale para novos orçamentos."
   },
   "QuickChat": {
     "title": "Chat do WhatsApp",
