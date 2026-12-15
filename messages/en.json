@@ -5686,9 +5686,10 @@
     "picked": "{count} selected",
     "remove": "Remove",
     "max200": "Only the first 200 were added.",
-    "rules": "Anyone asked in the last 90 days, opted out or without a WhatsApp number is skipped.",
+    "rules": "A whole tag adds only real customers (a paid invoice or a won deal). Anyone asked in the last 90 days, opted out or without a WhatsApp number is skipped.",
     "cancel": "Cancel",
     "movedTitle": "Google reviews have moved",
-    "movedHint": "Find the review link, switch and template under Reviews in the left menu."
+    "movedHint": "Find the review link, switch and template under Reviews in the left menu.",
+    "notCustomers": "{count, plural, one {# contact with this tag was left out: no paid invoice or won deal in the CRM.} other {# contacts with this tag were left out: no paid invoice or won deal in the CRM.}}"
   }
 }

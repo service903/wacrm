@@ -5686,9 +5686,10 @@
     "picked": "{count} seleccionados",
     "remove": "Quitar",
     "max200": "Solo se añadieron los primeros 200.",
-    "rules": "Se omite a quien se le pidió en los últimos 90 días, se dio de baja o no tiene WhatsApp.",
+    "rules": "Una etiqueta completa solo añade clientes reales (factura pagada o trato ganado). Se omite a quien se le pidió en los últimos 90 días, se dio de baja o no tiene WhatsApp.",
     "cancel": "Cancelar",
     "movedTitle": "Las reseñas de Google se han movido",
-    "movedHint": "El enlace, el interruptor y la plantilla están ahora en Reseñas, en el menú de la izquierda."
+    "movedHint": "El enlace, el interruptor y la plantilla están ahora en Reseñas, en el menú de la izquierda.",
+    "notCustomers": "{count, plural, one {Se dejó fuera # contacto de esta etiqueta: no tiene factura pagada ni trato ganado en el CRM.} other {Se dejaron fuera # contactos de esta etiqueta: sin factura pagada ni trato ganado en el CRM.}}"
   }
 }

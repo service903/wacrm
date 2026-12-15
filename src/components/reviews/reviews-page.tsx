@@ -241,6 +241,23 @@ function RequestList({ show, empty, reload }: { show: Show; empty: string; reloa
   );
 }
 
+/** Contacts with a paid invoice or a won deal: people who really used the service. */
+async function realCustomers(ids: string[]): Promise<Set<string>> {
+  const db = createClient();
+  const out = new Set<string>();
+  for (let i = 0; i < ids.length; i += 100) {
+    const chunk = ids.slice(i, i + 100);
+    const [inv, deals] = await Promise.all([
+      db.from("invoices").select("contact_id").in("contact_id", chunk).eq("status", "paid"),
+      db.from("deals").select("contact_id").in("contact_id", chunk).eq("status", "won"),
+    ]);
+    for (const r of [...(inv.data ?? []), ...(deals.data ?? [])] as { contact_id: string | null }[]) {
+      if (r.contact_id) out.add(r.contact_id);
+    }
+  }
+  return out;
+}
+
 interface Pick {
   id: string;
   name: string | null;
@@ -304,11 +321,19 @@ function AskDialogButton({ onDone }: { onDone: () => void }) {
         .select("contact:contacts(id, name, phone)")
         .eq("tag_id", tagId)
         .limit(500);
-      const list = ((data ?? []) as unknown as { contact: Pick | Pick[] | null }[])
+      const all = ((data ?? []) as unknown as { contact: Pick | Pick[] | null }[])
         .flatMap((r) => (Array.isArray(r.contact) ? r.contact : r.contact ? [r.contact] : []))
         .filter((c) => c.phone);
+      // Google counts reviews from people who never used the service as
+      // fake, so a whole tag adds only real customers: a paid invoice or
+      // a won deal in the CRM. Single customers can still be picked by hand.
+      const real = await realCustomers(all.map((c) => c.id));
+      const list = all.filter((c) => real.has(c.id));
       add(list);
-      if (list.length + picked.length > 200) setNote(t("max200"));
+      const notes: string[] = [];
+      if (all.length > list.length) notes.push(t("notCustomers", { count: all.length - list.length }));
+      if (list.length + picked.length > 200) notes.push(t("max200"));
+      setNote(notes.length ? notes.join(" ") : null);
     } finally {
       setTagBusy(false);
     }

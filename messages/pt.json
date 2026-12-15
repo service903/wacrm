@@ -5686,9 +5686,10 @@
     "picked": "{count} selecionados",
     "remove": "Remover",
     "max200": "Só os primeiros 200 foram adicionados.",
-    "rules": "Quem recebeu pedido nos últimos 90 dias, saiu da lista ou não tem WhatsApp é ignorado.",
+    "rules": "Uma etiqueta inteira adiciona só clientes reais (fatura paga ou negócio ganho). Quem recebeu pedido nos últimos 90 dias, saiu da lista ou não tem WhatsApp é ignorado.",
     "cancel": "Cancelar",
     "movedTitle": "As avaliações do Google mudaram de lugar",
-    "movedHint": "O link, a chave e o modelo agora ficam em Avaliações, no menu à esquerda."
+    "movedHint": "O link, a chave e o modelo agora ficam em Avaliações, no menu à esquerda.",
+    "notCustomers": "{count, plural, one {# contato desta etiqueta ficou de fora: sem fatura paga ou negócio ganho no CRM.} other {# contatos desta etiqueta ficaram de fora: sem fatura paga ou negócio ganho no CRM.}}"
   }
 }
