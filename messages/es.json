@@ -3794,7 +3794,7 @@
       "priceHint": "Price is for one, including GST.",
       "notes": "Notes (optional)",
       "alreadyPaid": "Already paid",
-      "sendInChat": "Send the PDF in this chat",
+      "sendInChat": "Enviarla en este chat, y por correo si tiene dirección",
       "cancel": "Cancel",
       "create": "Create invoice",
       "lineIncomplete": "Line {n}: enter the item and its price.",
@@ -3808,7 +3808,8 @@
       "exportLut": "Con LUT, sin IGST",
       "exportIgst": "Con IGST",
       "exportLutHint": "No se añade GST: el precio es el importe total. Añade tu referencia LUT en Ajustes, Facturas.",
-      "exportIgstHint": "El IGST está incluido en el precio y puedes recuperarlo como reembolso."
+      "exportIgstHint": "El IGST está incluido en el precio y puedes recuperarlo como reembolso.",
+      "sendByEmail": "Enviarla al cliente por correo"
     },
     "chatWith": "Chatear con {name} por WhatsApp",
     "tally": {
@@ -3943,11 +3944,12 @@
       "description": "The customer gets the PDF with Accept and Ask a question buttons.",
       "validDays": "Valid for (days)",
       "daysBad": "Valid days must be from 1 to 365.",
-      "sendInChat": "Send it in this chat",
+      "sendInChat": "Enviarlo en este chat, y por correo si tiene dirección",
       "create": "Make quotation",
       "made": "Quotation {number} made.",
       "madeAndSent": "Quotation {number} made and sent.",
-      "madeNotSent": "Quotation {number} made, but not sent: {error}"
+      "madeNotSent": "Quotation {number} made, but not sent: {error}",
+      "sendByEmail": "Enviarlo al cliente por correo"
     },
     "deleteQuotation": "Delete",
     "deleteConfirm": "Delete quotation {number}? It is removed from the CRM with its PDF and cannot be brought back. The number is not used again.",
@@ -4022,7 +4024,14 @@
     "quoteTermsSuggest": "Usar condiciones estándar",
     "quoteTermsReplace": "¿Reemplazar sus condiciones del presupuesto por las estándar?",
     "quoteTermsPlaceholder": "Por ejemplo: válido 15 días, 50% de anticipo para confirmar, GST aparte como se indica",
-    "quoteTermsHint": "Se imprimen en los presupuestos en lugar de las condiciones de arriba. Si se deja vacío, se usan las de la factura. Se aplica a los nuevos presupuestos."
+    "quoteTermsHint": "Se imprimen en los presupuestos en lugar de las condiciones de arriba. Si se deja vacío, se usan las de la factura. Se aplica a los nuevos presupuestos.",
+    "emailCopies": "Enviar también por correo",
+    "emailCopiesHint": "Los clientes con correo reciben el documento también por correo, con el PDF adjunto. Los demás solo por WhatsApp. Queda una copia en su bandeja de Correo.",
+    "emailDoc": {
+      "invoice": "Facturas (también cobros por etapas y cuotas)",
+      "quotation": "Presupuestos",
+      "reminder": "Recordatorios de pago"
+    }
   },
   "QuickChat": {
     "title": "Chat de WhatsApp",
@@ -4701,7 +4710,7 @@
     "description": "Las facturas sin pagar se reclaman por WhatsApp hasta que se pagan. Cada recordatorio lleva un botón a una página donde el cliente ve la factura y paga con UPI.",
     "loadError": "No se pudieron cargar los recordatorios de pago.",
     "enabled": "Enviar recordatorios de pago",
-    "enabledHint": "Los recordatorios salen entre las 10 y las 19 h y se detienen en cuanto la factura se paga.",
+    "enabledHint": "Los recordatorios salen entre las 10 y las 19 h y se detienen en cuanto se paga la factura. Sin plantilla de WhatsApp se envían solo por correo.",
     "dueDays": "Pago con vencimiento a (días)",
     "dueDaysHint": "Las nuevas facturas sin pagar vencen estos días después de su fecha.",
     "days": "Recordar estos días después del vencimiento",
@@ -5598,5 +5607,33 @@
   "Sheets": {
     "unreadable": "No se pudo leer este archivo de Excel. Ábralo en Excel y guárdelo de nuevo como .xlsx o CSV.",
     "oldXls": "Los archivos .xls antiguos no se pueden leer. En Excel elija Archivo > Guardar como > Libro de Excel (.xlsx) y suba ese archivo."
+  },
+  "Delivery": {
+    "titleSent": "{number} enviado",
+    "titleNotSent": "{number} no enviado",
+    "kind": {
+      "invoice": "Factura",
+      "quotation": "Presupuesto",
+      "reminder": "Recordatorio de pago"
+    },
+    "email": "Correo",
+    "sent": "Enviado",
+    "sentTo": "Enviado a {to}",
+    "failed": "Falló: {error}",
+    "notSent": "No enviado",
+    "reason": {
+      "not_connected": "No hay un número de WhatsApp conectado",
+      "no_chat": "No hay chat de WhatsApp con este cliente",
+      "no_email": "Este cliente no tiene correo electrónico",
+      "off": "Las copias por correo están desactivadas para este documento (Ajustes > Facturas)",
+      "not_setup": "El correo no está configurado en este CRM"
+    },
+    "addEmailHint": "Escriba el correo del cliente para enviarlo ahora. Se guarda en el contacto para la próxima vez.",
+    "sendByEmail": "Enviar por correo",
+    "emailNow": "Enviar por correo ahora",
+    "retryEmail": "Reintentar el correo",
+    "done": "Listo",
+    "emailed": "Enviado por correo",
+    "emailFailed": "Falló el correo"
   }
 }

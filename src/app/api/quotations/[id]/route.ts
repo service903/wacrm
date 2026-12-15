@@ -22,6 +22,7 @@ import {
   type QuotationRow,
 } from '@/lib/quotations/quotes'
 import { PRIVATE_FILES_BUCKET, privateFileUrl } from '@/lib/storage/private-files'
+import { delivered, deliveryError } from '@/lib/documents/deliver'
 
 type Ctx = { params: Promise<{ id: string }> }
 
@@ -65,7 +66,9 @@ export async function PATCH(request: Request, { params }: Ctx) {
 
     if (body.action === 'send') {
       quote = await sendQuotation(db, accountId, quote, userId)
-      if (quote.send_error) return NextResponse.json({ error: quote.send_error, quotation: quote }, { status: 400 })
+      if (quote.delivery && !delivered(quote.delivery)) {
+        return NextResponse.json({ error: deliveryError(quote.delivery), quotation: quote }, { status: 400 })
+      }
     } else if (body.action === 'cancel' || body.action === 'decline') {
       if (quote.status === 'cancelled' || quote.status === 'declined') return NextResponse.json({ quotation: quote })
       if (quote.invoice_id) {
@@ -89,7 +92,7 @@ export async function PATCH(request: Request, { params }: Ctx) {
         return NextResponse.json({ error: 'Fill in your business details in Settings, Invoices first.' }, { status: 400 })
       }
       let invoice = await invoiceFromQuote(db, accountId, settings, quote, { paid: null, createdBy: userId })
-      if (body.send === true && invoice.conversation_id) invoice = await sendInvoice(db, accountId, invoice, userId)
+      if (body.send === true) invoice = await sendInvoice(db, accountId, invoice, userId, { whatsapp: Boolean(invoice.conversation_id) })
       const { data } = await db
         .from('quotations')
         .update({ status: 'accepted', accepted_at: quote.accepted_at ?? now, updated_at: now })

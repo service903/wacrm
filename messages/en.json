@@ -3794,7 +3794,7 @@
       "priceHint": "Price is for one, including GST.",
       "notes": "Notes (optional)",
       "alreadyPaid": "Already paid",
-      "sendInChat": "Send the PDF in this chat",
+      "sendInChat": "Send it in this chat, and by email if they have an address",
       "cancel": "Cancel",
       "create": "Create invoice",
       "lineIncomplete": "Line {n}: enter the item and its price.",
@@ -3808,7 +3808,8 @@
       "exportLut": "Under LUT, no IGST",
       "exportIgst": "With IGST",
       "exportLutHint": "No GST is added: the price is the full amount. Add your LUT reference in Settings, Invoices.",
-      "exportIgstHint": "IGST is included in the price, and you can claim it back as a refund."
+      "exportIgstHint": "IGST is included in the price, and you can claim it back as a refund.",
+      "sendByEmail": "Send it to the customer by email"
     },
     "chatWith": "Chat with {name} on WhatsApp",
     "tally": {
@@ -3943,11 +3944,12 @@
       "description": "The customer gets the PDF with Accept and Ask a question buttons.",
       "validDays": "Valid for (days)",
       "daysBad": "Valid days must be from 1 to 365.",
-      "sendInChat": "Send it in this chat",
+      "sendInChat": "Send it in this chat, and by email if they have an address",
       "create": "Make quotation",
       "made": "Quotation {number} made.",
       "madeAndSent": "Quotation {number} made and sent.",
-      "madeNotSent": "Quotation {number} made, but not sent: {error}"
+      "madeNotSent": "Quotation {number} made, but not sent: {error}",
+      "sendByEmail": "Send it to the customer by email"
     },
     "deleteQuotation": "Delete",
     "deleteConfirm": "Delete quotation {number}? It is removed from the CRM with its PDF and cannot be brought back. The number is not used again.",
@@ -4022,7 +4024,14 @@
     "quoteTermsSuggest": "Use standard terms",
     "quoteTermsReplace": "Replace your quotation terms with the standard terms?",
     "quoteTermsPlaceholder": "For example: valid for 15 days, 50% advance to confirm, GST extra as shown",
-    "quoteTermsHint": "Printed on quotations instead of the terms above. Left empty, quotations use the invoice terms. Applies to new quotations."
+    "quoteTermsHint": "Printed on quotations instead of the terms above. Left empty, quotations use the invoice terms. Applies to new quotations.",
+    "emailCopies": "Also send by email",
+    "emailCopiesHint": "Customers with an email address get the document by email too, with the PDF attached. Customers without one get WhatsApp only. A copy stays in your Email inbox.",
+    "emailDoc": {
+      "invoice": "Invoices (also stage and fee bills)",
+      "quotation": "Quotations",
+      "reminder": "Payment reminders"
+    }
   },
   "QuickChat": {
     "title": "WhatsApp chat",
@@ -4701,7 +4710,7 @@
     "description": "Unpaid invoices are chased on WhatsApp until they are paid. Each reminder has a button to a page where the customer can see the invoice and pay by UPI.",
     "loadError": "Could not load payment reminders.",
     "enabled": "Send payment reminders",
-    "enabledHint": "Reminders go out between 10 am and 7 pm, and stop as soon as the invoice is paid.",
+    "enabledHint": "Reminders go out between 10 am and 7 pm, and stop as soon as the invoice is paid. Without a WhatsApp template they go by email only.",
     "dueDays": "Payment due after (days)",
     "dueDaysHint": "New unpaid invoices are due this many days after the invoice date.",
     "days": "Remind on these days after the due date",
@@ -5598,5 +5607,33 @@
   "Sheets": {
     "unreadable": "This Excel file could not be read. Open it in Excel and save it again as .xlsx, or as CSV.",
     "oldXls": "Old .xls files cannot be read. In Excel choose File > Save As > Excel Workbook (.xlsx), then upload that."
+  },
+  "Delivery": {
+    "titleSent": "{number} sent",
+    "titleNotSent": "{number} not sent",
+    "kind": {
+      "invoice": "Invoice",
+      "quotation": "Quotation",
+      "reminder": "Payment reminder"
+    },
+    "email": "Email",
+    "sent": "Sent",
+    "sentTo": "Sent to {to}",
+    "failed": "Failed: {error}",
+    "notSent": "Not sent",
+    "reason": {
+      "not_connected": "No WhatsApp number is connected",
+      "no_chat": "No WhatsApp chat with this customer",
+      "no_email": "This customer has no email address",
+      "off": "Email copies are off for this document (Settings > Invoices)",
+      "not_setup": "Email is not set up for this CRM"
+    },
+    "addEmailHint": "Type the customer's email address to send it now. It is saved to the contact for next time.",
+    "sendByEmail": "Send by email",
+    "emailNow": "Email it now",
+    "retryEmail": "Try the email again",
+    "done": "Done",
+    "emailed": "Emailed",
+    "emailFailed": "Email failed"
   }
 }

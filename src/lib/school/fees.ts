@@ -231,6 +231,9 @@ export async function billTerm(db: SupabaseClient, plan: FeePlanRow, term: FeeTe
         notice = error ? 'failed' : 'sent'
       }
       await db.from('fee_invoices').update({ invoice_id: inv.id, notice_status: notice, error }).eq('id', claimId)
+      // The fee bill by email too, when the parent has an email address (migration 109).
+      const { emailDocument } = await import('@/lib/documents/deliver')
+      await emailDocument(db, plan.account_id, { kind: 'invoice', id: inv.id })
     } catch (err) {
       // Give the student back so the next run tries again.
       await db.from('fee_invoices').delete().eq('id', claimId)

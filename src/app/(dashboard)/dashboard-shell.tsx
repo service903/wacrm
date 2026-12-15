@@ -12,6 +12,7 @@ import { PresenceHeartbeat } from "@/components/presence/presence-heartbeat";
 import { BrowserNotificationsListener } from "@/components/notifications/browser-notifications-listener";
 import { CallManager } from "@/components/calls/call-manager";
 import { QuickChatProvider } from "@/components/quick-chat/quick-chat";
+import { DeliveryDialog } from "@/components/documents/delivery-dialog";
 
 // Auth-gated dashboard shell. Extracted from the layout so the layout
 // itself can stay a server component and export metadata (noindex) -
@@ -59,6 +60,8 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
       <BrowserNotificationsListener />
       {/* WhatsApp voice calls: rings for customer calls, runs active calls. */}
       <CallManager />
+      {/* After sending a document: WhatsApp and email results. */}
+      <DeliveryDialog />
       <Sidebar open={sidebarOpen} onClose={closeSidebar} />
       <div className="flex flex-1 flex-col overflow-hidden">
         <Header onOpenSidebar={() => setSidebarOpen(true)} />

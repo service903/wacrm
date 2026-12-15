@@ -22,6 +22,7 @@ import { useCan } from "@/hooks/use-can";
 import { formatAmount } from "@/lib/invoices/gst";
 import { cn } from "@/lib/utils";
 import { SignatureStatus, type SignatureListItem } from "@/components/pipelines/deal-agreements";
+import { EmailMark, showDelivery } from "@/components/documents/delivery-dialog";
 
 interface QuoteLine {
   name: string;
@@ -51,6 +52,9 @@ interface Quotation {
   total: number;
   sent_at: string | null;
   send_error: string | null;
+  email_to?: string | null;
+  emailed_at?: string | null;
+  email_error?: string | null;
   payment_id: string | null;
   invoice_id: string | null;
 }
@@ -137,8 +141,12 @@ export function QuotationsManager() {
         body: JSON.stringify({ action, send: action === "invoice" }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) toast.error(data.error ?? t("actionError"));
-      else if (action === "invoice") toast.success(t("done.invoice", { number: data.invoice?.number ?? "" }));
+      if (action === "send" && data.quotation?.delivery) showDelivery("quotation", q, data.quotation.delivery);
+      else if (!res.ok) toast.error(data.error ?? t("actionError"));
+      else if (action === "invoice") {
+        toast.success(t("done.invoice", { number: data.invoice?.number ?? "" }));
+        showDelivery("invoice", data.invoice, data.invoice?.delivery);
+      }
       else toast.success(t(`done.${action}`, { number: q.number }));
       if (data.quotation) setQuotes((list) => (list ?? []).map((x) => (x.id === q.id ? { ...x, ...data.quotation } : x)));
     } finally {
@@ -320,9 +328,10 @@ export function QuotationsManager() {
                           <AlertTriangle className="size-3.5" />
                           {t("notSent")}
                         </span>
-                      ) : (
+                      ) : q.emailed_at ? null : (
                         <span className="text-muted-foreground">{q.conversation_id || q.customer_phone ? "" : t("noChat")}</span>
                       )}
+                      <EmailMark sentAt={q.emailed_at} to={q.email_to} error={q.email_error} />
                     </td>
                     <td className="px-3 py-2 text-right">
                       <div className="flex items-center justify-end gap-0.5">
@@ -347,7 +356,7 @@ export function QuotationsManager() {
                             {canAct && live && (
                               <DropdownMenuItem onClick={() => setEmailQuoteId(q.id)}>{t("email")}</DropdownMenuItem>
                             )}
-                            {canAct && live && (q.conversation_id || q.customer_phone) && (
+                            {canAct && live && (
                               <DropdownMenuItem onClick={() => act(q, "send")}>
                                 {q.sent_at ? t("resend") : t("send")}
                               </DropdownMenuItem>

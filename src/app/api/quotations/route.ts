@@ -93,7 +93,7 @@ export async function POST(request: Request) {
       validDays,
       createdBy: userId,
     })
-    if (input.send && quote.conversation_id) quote = await sendQuotation(db, accountId, quote, userId)
+    if (input.send) quote = await sendQuotation(db, accountId, quote, userId, { whatsapp: Boolean(quote.conversation_id) })
     syncLater(db, accountId, { quoteId: quote.id })
     return NextResponse.json({ quotation: quote })
   } catch (err) {

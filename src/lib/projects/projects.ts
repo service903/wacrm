@@ -15,6 +15,7 @@ import { resolveConversationByPhone } from '@/lib/whatsapp/resolve-conversation'
 import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
 
 import { firstName, stageAmount, stageLineName, updateMessage, type ProjectInput, type StageStatus } from './plan'
+import type { Delivery } from '@/lib/documents/deliver'
 
 export interface ProjectRow {
   id: string
@@ -269,7 +270,7 @@ export async function billStage(
   project: ProjectRow,
   stages: StageRow[],
   stageId: string,
-): Promise<{ invoiceId: string | null; number: string | null; sent: boolean; error: string | null }> {
+): Promise<{ invoiceId: string | null; number: string | null; sent: boolean; error: string | null; delivery?: Delivery | null }> {
   const index = stages.findIndex((s) => s.id === stageId)
   const stage = stages[index]
   const amount = stageAmount(Number(project.contract_value), stages, index)
@@ -302,12 +303,14 @@ export async function billStage(
     })
     await db.from('project_stages').update({ invoice_id: inv.id }).eq('id', stage.id)
     const sent = await sendInvoice(db, accountId, inv, userId)
-    return { invoiceId: inv.id, number: inv.number, sent: Boolean(sent.sent_at), error: sent.send_error }
+    const d = sent.delivery
+    const reached = d ? d.whatsapp.status === 'sent' || d.email.status === 'sent' : Boolean(sent.sent_at)
+    return { invoiceId: inv.id, number: inv.number, sent: reached, error: reached ? null : sent.send_error ?? sent.email_error ?? null, delivery: d ?? null }
   } catch (err) {
     const error = (err instanceof Error ? err.message : String(err)).slice(0, 300)
     // Give the stage back so "Bill again" can retry.
     await db.from('project_stages').update({ billed_at: null, bill_error: error }).eq('id', stage.id)
-    return { invoiceId: null, number: null, sent: false, error }
+    return { invoiceId: null, number: null, sent: false, error, delivery: null }
   }
 }
 

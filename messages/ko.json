@@ -3794,7 +3794,7 @@
       "priceHint": "Price is for one, including GST.",
       "notes": "Notes (optional)",
       "alreadyPaid": "Already paid",
-      "sendInChat": "Send the PDF in this chat",
+      "sendInChat": "이 대화로 보내고, 주소가 있으면 이메일로도 보내기",
       "cancel": "Cancel",
       "create": "Create invoice",
       "lineIncomplete": "Line {n}: enter the item and its price.",
@@ -3808,7 +3808,8 @@
       "exportLut": "LUT 적용, IGST 없음",
       "exportIgst": "IGST 포함",
       "exportLutHint": "GST가 추가되지 않으며 가격이 전체 금액입니다. 설정의 인보이스에서 LUT 번호를 추가하세요.",
-      "exportIgstHint": "IGST가 가격에 포함되며 환급으로 돌려받을 수 있습니다."
+      "exportIgstHint": "IGST가 가격에 포함되며 환급으로 돌려받을 수 있습니다.",
+      "sendByEmail": "고객에게 이메일로 보내기"
     },
     "chatWith": "WhatsApp으로 {name}님과 채팅",
     "tally": {
@@ -3943,11 +3944,12 @@
       "description": "The customer gets the PDF with Accept and Ask a question buttons.",
       "validDays": "Valid for (days)",
       "daysBad": "Valid days must be from 1 to 365.",
-      "sendInChat": "Send it in this chat",
+      "sendInChat": "이 대화로 보내고, 주소가 있으면 이메일로도 보내기",
       "create": "Make quotation",
       "made": "Quotation {number} made.",
       "madeAndSent": "Quotation {number} made and sent.",
-      "madeNotSent": "Quotation {number} made, but not sent: {error}"
+      "madeNotSent": "Quotation {number} made, but not sent: {error}",
+      "sendByEmail": "고객에게 이메일로 보내기"
     },
     "deleteQuotation": "Delete",
     "deleteConfirm": "Delete quotation {number}? It is removed from the CRM with its PDF and cannot be brought back. The number is not used again.",
@@ -4022,7 +4024,14 @@
     "quoteTermsSuggest": "표준 조건 사용",
     "quoteTermsReplace": "견적서 조건을 표준 조건으로 바꿀까요?",
     "quoteTermsPlaceholder": "예: 15일간 유효, 확정 시 50% 선금, GST 별도",
-    "quoteTermsHint": "위의 조건 대신 견적서에 인쇄됩니다. 비워 두면 인보이스 조건을 사용합니다. 새 견적서부터 적용됩니다."
+    "quoteTermsHint": "위의 조건 대신 견적서에 인쇄됩니다. 비워 두면 인보이스 조건을 사용합니다. 새 견적서부터 적용됩니다.",
+    "emailCopies": "이메일로도 보내기",
+    "emailCopiesHint": "이메일 주소가 있는 고객은 PDF가 첨부된 이메일로도 받습니다. 없는 고객은 WhatsApp으로만 받습니다. 사본은 이메일 받은편지함에 남습니다.",
+    "emailDoc": {
+      "invoice": "인보이스 (단계별·수업료 청구 포함)",
+      "quotation": "견적서",
+      "reminder": "결제 알림"
+    }
   },
   "QuickChat": {
     "title": "WhatsApp 채팅",
@@ -4701,7 +4710,7 @@
     "description": "미결제 송장은 결제될 때까지 WhatsApp으로 알림을 보냅니다. 각 알림에는 고객이 송장을 보고 UPI로 결제할 수 있는 페이지 버튼이 있습니다.",
     "loadError": "결제 알림을 불러오지 못했습니다.",
     "enabled": "결제 알림 보내기",
-    "enabledHint": "알림은 오전 10시부터 오후 7시 사이에 발송되며 송장이 결제되면 즉시 중지됩니다.",
+    "enabledHint": "알림은 오전 10시~오후 7시에 발송되며 결제되면 바로 멈춥니다. WhatsApp 템플릿이 없으면 이메일로만 발송됩니다.",
     "dueDays": "결제 기한 (일)",
     "dueDaysHint": "새 미결제 송장은 송장 날짜로부터 이 일수 뒤가 마감일입니다.",
     "days": "마감일 이후 알림을 보낼 날",
@@ -5598,5 +5607,33 @@
   "Sheets": {
     "unreadable": "이 Excel 파일을 읽을 수 없습니다. Excel에서 열어 .xlsx 또는 CSV로 다시 저장하세요.",
     "oldXls": "오래된 .xls 파일은 읽을 수 없습니다. Excel에서 파일 > 다른 이름으로 저장 > Excel 통합 문서(.xlsx)를 선택한 뒤 업로드하세요."
+  },
+  "Delivery": {
+    "titleSent": "{number} 발송됨",
+    "titleNotSent": "{number} 발송 안 됨",
+    "kind": {
+      "invoice": "인보이스",
+      "quotation": "견적서",
+      "reminder": "결제 알림"
+    },
+    "email": "이메일",
+    "sent": "발송됨",
+    "sentTo": "{to}(으)로 발송됨",
+    "failed": "실패: {error}",
+    "notSent": "발송 안 됨",
+    "reason": {
+      "not_connected": "연결된 WhatsApp 번호가 없습니다",
+      "no_chat": "이 고객과의 WhatsApp 대화가 없습니다",
+      "no_email": "이 고객의 이메일 주소가 없습니다",
+      "off": "이 문서는 이메일 사본이 꺼져 있습니다 (설정 > 인보이스)",
+      "not_setup": "이 CRM에 이메일이 설정되지 않았습니다"
+    },
+    "addEmailHint": "지금 보내려면 고객 이메일을 입력하세요. 다음을 위해 연락처에 저장됩니다.",
+    "sendByEmail": "이메일로 보내기",
+    "emailNow": "지금 이메일 보내기",
+    "retryEmail": "이메일 다시 시도",
+    "done": "완료",
+    "emailed": "이메일 발송됨",
+    "emailFailed": "이메일 실패"
   }
 }

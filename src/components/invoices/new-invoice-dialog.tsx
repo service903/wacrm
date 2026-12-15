@@ -20,6 +20,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { EXPORT_POS, formatAmount, isValidGstin, PLACES_OF_SUPPLY } from "@/lib/invoices/gst";
 import { rupeesToPaise } from "@/lib/payments/whatsapp-pay";
+import { showDelivery } from "@/components/documents/delivery-dialog";
 
 const SELECT_CLASS =
   "h-9 w-full rounded-lg border border-input bg-transparent px-2 text-sm text-foreground outline-none focus-visible:border-ring dark:bg-input/30";
@@ -208,7 +209,7 @@ export function NewInvoiceDialog({
           paid: quote ? false : paid,
           notes,
           validDays: quote ? days : undefined,
-          send: Boolean(conversationId) && send,
+          send,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -217,7 +218,10 @@ export function NewInvoiceDialog({
         return;
       }
       const inv = quote ? data.quotation : data.invoice;
-      if (quote) {
+      if (inv?.delivery) {
+        toast.success(quote ? tq("new.made", { number: inv.number }) : t("new.made", { number: inv.number }));
+        showDelivery(quote ? "quotation" : "invoice", inv, inv.delivery);
+      } else if (quote) {
         if (inv?.send_error) toast.warning(tq("new.madeNotSent", { number: inv.number, error: inv.send_error }));
         else if (inv?.sent_at) toast.success(tq("new.madeAndSent", { number: inv.number }));
         else toast.success(tq("new.made", { number: inv?.number ?? "" }));
@@ -403,10 +407,10 @@ export function NewInvoiceDialog({
               {t("new.alreadyPaid")}
             </label>
           )}
-          {conversationId && !editing && (
+          {!editing && (
             <label className="flex items-center gap-2 text-sm">
               <Checkbox checked={send} onCheckedChange={(v) => setSend(v === true)} />
-              {quote ? tq("new.sendInChat") : t("new.sendInChat")}
+              {conversationId ? (quote ? tq("new.sendInChat") : t("new.sendInChat")) : quote ? tq("new.sendByEmail") : t("new.sendByEmail")}
             </label>
           )}
         </div>

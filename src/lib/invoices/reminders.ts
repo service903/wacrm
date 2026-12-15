@@ -21,6 +21,7 @@ import { createPaymentRequest, loadPaymentSettings } from '@/lib/payments/create
 import { ITEM_NAME_MAX, MAX_AMOUNT_PAISE } from '@/lib/payments/whatsapp-pay'
 
 import { formatAmount, indiaDate } from './gst'
+import type { Delivery } from '@/lib/documents/deliver'
 
 export const UPI_ID_RE = /^[A-Za-z0-9._-]{2,64}@[A-Za-z0-9.-]{2,64}$/
 export const DEFAULT_SCHEDULE = [0, 3, 7, 15]
@@ -159,7 +160,6 @@ export function parseReminderSettings(
   const tpl = typeof body.template_name === 'string' ? body.template_name.trim().slice(0, 512) : ''
   const lang = typeof body.template_language === 'string' ? body.template_language.trim().slice(0, 20) : ''
   const enabled = body.enabled === true
-  if (enabled && !tpl) return { error: 'Choose the WhatsApp template for reminders before switching them on.' }
   return {
     settings: {
       enabled,
@@ -603,6 +603,42 @@ export async function sendInvoiceReminder(
   }
 }
 
+/**
+ * Sends one reminder on both channels: WhatsApp (as sendInvoiceReminder)
+ * when a number is connected, and by email when the customer has an
+ * email address (migration 109). `reason` is null when at least one
+ * channel reached the customer. Never throws.
+ */
+export async function remindInvoice(
+  db: SupabaseClient,
+  inv: ReminderInvoice,
+  settings: ReminderSettings,
+  opts: { allowText?: boolean; senderId?: string | null } = {},
+): Promise<{ reason: string | null; delivery: Delivery }> {
+  const { delivered, emailDocument, failed, hasWhatsApp, SENT, skipped } = await import('@/lib/documents/deliver')
+  if (inv.status !== 'unpaid') {
+    const r = failed('This invoice is not unpaid.')
+    return { reason: r.detail, delivery: { whatsapp: r, email: { ...r, to: null } } }
+  }
+  let whatsapp: Delivery['whatsapp'] = skipped('not_connected')
+  if (await hasWhatsApp(db, inv.account_id)) {
+    const why = await sendInvoiceReminder(db, inv, settings, opts)
+    whatsapp = why ? failed(why) : SENT
+  }
+  const email = await emailDocument(db, inv.account_id, { kind: 'reminder', id: inv.id, userId: opts.senderId ?? null })
+  const delivery = { whatsapp, email }
+  if (delivered(delivery)) return { reason: null, delivery }
+  const reason =
+    whatsapp.status === 'failed'
+      ? whatsapp.detail
+      : email.status === 'failed'
+        ? email.detail
+        : email.detail === 'no_email'
+          ? 'WhatsApp is not connected and the customer has no email address.'
+          : 'WhatsApp is not connected and email reminders are off (Settings > Invoices).'
+  return { reason, delivery }
+}
+
 /** Records a reminder attempt on the invoice (counted only when sent). */
 export async function recordReminder(
   db: SupabaseClient,
@@ -645,7 +681,6 @@ export async function runPaymentReminders(db: SupabaseClient, now = new Date()):
     .from('payment_reminder_settings')
     .select('*')
     .eq('enabled', true)
-    .not('template_name', 'is', null)
   if (settingsError) return 0 // migration 085 not run yet
   const settingsByAccount = new Map<string, ReminderSettings>()
   for (const row of (accounts ?? []) as Record<string, unknown>[]) {
@@ -689,7 +724,7 @@ export async function runPaymentReminders(db: SupabaseClient, now = new Date()):
       .maybeSingle()
     if (!claimed) continue
 
-    const reason = await sendInvoiceReminder(db, inv, settings)
+    const { reason } = await remindInvoice(db, inv, settings)
     if (reason === null) {
       await db.from('invoices').update({ reminder_error: null }).eq('id', inv.id)
       sent++

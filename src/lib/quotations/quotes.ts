@@ -47,9 +47,10 @@ import { resolveConversationByPhone } from '@/lib/whatsapp/resolve-conversation'
 import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
 
 import { QUOTE_REPLY_PREFIX } from './reply-prefix'
+import type { Delivery } from '@/lib/documents/deliver'
 
 export const QUOTE_COLUMNS =
-  'id, number, fy, seq, quote_date, valid_until, doc_type, status, contact_id, conversation_id, seller, customer_name, customer_phone, customer_gstin, customer_address, customer_country, place_of_supply, export_type, items, taxable, cgst, sgst, igst, total, notes, pdf_path, sent_at, send_error, accepted_at, payment_id, invoice_id, cancelled_at, created_at'
+  'id, number, fy, seq, quote_date, valid_until, doc_type, status, contact_id, conversation_id, seller, customer_name, customer_phone, customer_gstin, customer_address, customer_country, place_of_supply, export_type, items, taxable, cgst, sgst, igst, total, notes, pdf_path, sent_at, send_error, accepted_at, payment_id, invoice_id, cancelled_at, created_at, email_to, emailed_at, email_error'
 
 export interface QuotationRow {
   id: string
@@ -85,6 +86,12 @@ export interface QuotationRow {
   invoice_id: string | null
   cancelled_at: string | null
   created_at: string
+  /** Email copy (migration 109). */
+  email_to?: string | null
+  emailed_at?: string | null
+  email_error?: string | null
+  /** Set by sendQuotation: what happened on each channel. Not stored. */
+  delivery?: Delivery
 }
 
 // ------------------------------------------------------------
@@ -292,10 +299,45 @@ export async function ensureQuotePdf(
 }
 
 /**
+ * Sends the quotation on both channels: WhatsApp when a number is
+ * connected, and by email when the customer has an email address
+ * (migration 109). Never throws; outcomes are returned in `delivery`.
+ */
+export async function sendQuotation(
+  db: SupabaseClient,
+  accountId: string,
+  quote: QuotationRow,
+  senderId: string | null = null,
+  opts: { whatsapp?: boolean } = {},
+): Promise<QuotationRow> {
+  const { emailDocument, hasWhatsApp, skipped } = await import('@/lib/documents/deliver')
+  if (quote.status !== 'open' || isExpired(quote)) {
+    const row = await sendQuotationOnWhatsApp(db, accountId, quote, senderId)
+    const failed = { status: 'failed' as const, detail: row.send_error }
+    return { ...row, delivery: { whatsapp: failed, email: { ...failed, to: null } } }
+  }
+  let row = quote
+  let whatsapp: Delivery['whatsapp']
+  if (opts.whatsapp === false) whatsapp = skipped('no_chat')
+  else if (!(await hasWhatsApp(db, accountId))) whatsapp = skipped('not_connected')
+  else {
+    row = await sendQuotationOnWhatsApp(db, accountId, quote, senderId)
+    whatsapp = row.send_error ? { status: 'failed', detail: row.send_error } : { status: 'sent', detail: null }
+  }
+  const email = await emailDocument(db, accountId, { kind: 'quotation', id: quote.id, userId: senderId })
+  return {
+    ...row,
+    ...(email.status === 'sent' ? { email_to: email.to, emailed_at: new Date().toISOString(), email_error: null } : {}),
+    ...(email.status === 'failed' ? { email_to: email.to, email_error: email.detail } : {}),
+    delivery: { whatsapp, email },
+  }
+}
+
+/**
  * Sends the PDF and the Accept / Ask a question buttons in the chat.
  * Never throws: the outcome is kept on the quotation.
  */
-export async function sendQuotation(
+async function sendQuotationOnWhatsApp(
   db: SupabaseClient,
   accountId: string,
   quote: QuotationRow,

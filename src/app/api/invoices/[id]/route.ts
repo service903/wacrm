@@ -14,6 +14,7 @@ import { NextResponse } from 'next/server'
 
 import { getCurrentAccount, requireRole, toErrorResponse } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
+import { delivered, deliveryError } from '@/lib/documents/deliver'
 import { editInvoice, ensurePdf, INVOICE_COLUMNS, InvoiceError, loadInvoiceSettings, sendInvoice, type InvoiceRow } from '@/lib/invoices/issue'
 import { parseManualInvoice } from '@/lib/invoices/manual'
 import { syncLater } from '@/lib/integrations/document-sync'
@@ -26,7 +27,7 @@ import {
   payPageUrl,
   recordReminder,
   REMINDER_COLUMNS,
-  sendInvoiceReminder,
+  remindInvoice,
 } from '@/lib/invoices/reminders'
 
 type Ctx = { params: Promise<{ id: string }> }
@@ -93,7 +94,9 @@ export async function PATCH(request: Request, { params }: Ctx) {
         if (moved) invoice = moved as InvoiceRow
       }
       invoice = await sendInvoice(db, accountId, invoice, userId)
-      if (invoice.send_error) return NextResponse.json({ error: invoice.send_error, invoice }, { status: 400 })
+      if (invoice.delivery && !delivered(invoice.delivery)) {
+        return NextResponse.json({ error: deliveryError(invoice.delivery), invoice }, { status: 400 })
+      }
     } else if (body.action === 'cancel') {
       if (invoice.status === 'cancelled') return NextResponse.json({ invoice })
       const { data } = await db
@@ -214,11 +217,10 @@ async function collection(
 
   if (body.action === 'remind') {
     const settings = await loadReminderSettings(db, accountId)
-    const reason = await sendInvoiceReminder(db, inv, settings, { allowText: true, senderId: userId })
+    const { reason, delivery } = await remindInvoice(db, inv, settings, { allowText: true, senderId: userId })
     await recordReminder(db, inv, reason)
     const { data } = await db.from('invoices').select(fields).eq('id', inv.id).single()
-    if (reason) return NextResponse.json({ error: reason, invoice: data }, { status: 400 })
-    return NextResponse.json({ invoice: data })
+    return NextResponse.json({ invoice: data, delivery, ...(reason ? { error: reason } : {}) }, { status: reason ? 400 : 200 })
   }
 
   let patch: Record<string, unknown>

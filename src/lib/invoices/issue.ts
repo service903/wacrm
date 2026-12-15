@@ -37,6 +37,7 @@ import { PRIVATE_FILES_BUCKET, privateFileUrl } from '@/lib/storage/private-file
 import { normalizeStorePhone } from '@/lib/stores/orders'
 import { resolveConversationByPhone } from '@/lib/whatsapp/resolve-conversation'
 import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
+import type { Delivery } from '@/lib/documents/deliver'
 
 export class InvoiceError extends Error {
   readonly status: number
@@ -96,10 +97,12 @@ export interface InvoiceSettings {
   brandColor: string | null
   /** LUT reference (ARN) for exports without IGST, or null (migration 099). */
   lutArn: string | null
+  /** Documents also sent by email: invoice, quotation, reminder (migration 109). */
+  emailDocs: string[]
 }
 
 export const SETTINGS_COLUMNS =
-  'legal_name, trade_name, gst_registered, gstin, address, state_code, phone, email, prefix, bank_details, terms, quote_terms, default_gst_rate, default_hsn_sac, auto_send, quote_prefix, quote_valid_days, untaxed_title, gst_title, brand_color, lut_arn'
+  'legal_name, trade_name, gst_registered, gstin, address, state_code, phone, email, prefix, bank_details, terms, quote_terms, default_gst_rate, default_hsn_sac, auto_send, quote_prefix, quote_valid_days, untaxed_title, gst_title, brand_color, lut_arn, email_docs'
 
 export function rowToSettings(r: Record<string, unknown>): InvoiceSettings {
   return {
@@ -124,6 +127,7 @@ export function rowToSettings(r: Record<string, unknown>): InvoiceSettings {
     gstTitle: r.gst_title === 'invoice' ? 'invoice' : 'tax_invoice',
     brandColor: typeof r.brand_color === 'string' && HEX_COLOR_RE.test(r.brand_color) ? r.brand_color : null,
     lutArn: typeof r.lut_arn === 'string' && r.lut_arn.trim() ? r.lut_arn.trim() : null,
+    emailDocs: Array.isArray(r.email_docs) ? (r.email_docs as unknown[]).filter((x): x is string => typeof x === 'string') : ['invoice', 'quotation', 'reminder'],
   }
 }
 
@@ -153,7 +157,7 @@ export function sellerSnapshot(s: InvoiceSettings): SellerSnapshot {
 // ------------------------------------------------------------
 
 export const INVOICE_COLUMNS =
-  'id, number, fy, seq, invoice_date, doc_type, status, contact_id, conversation_id, payment_id, seller, customer_name, customer_phone, customer_gstin, customer_address, customer_country, place_of_supply, export_type, items, taxable, cgst, sgst, igst, total, payment_method, transaction_id, paid_at, notes, pdf_path, sent_at, send_error, cancelled_at, created_at'
+  'id, number, fy, seq, invoice_date, doc_type, status, contact_id, conversation_id, payment_id, seller, customer_name, customer_phone, customer_gstin, customer_address, customer_country, place_of_supply, export_type, items, taxable, cgst, sgst, igst, total, payment_method, transaction_id, paid_at, notes, pdf_path, sent_at, send_error, cancelled_at, created_at, email_to, emailed_at, email_error'
 
 export interface InvoiceRow {
   id: string
@@ -189,6 +193,12 @@ export interface InvoiceRow {
   send_error: string | null
   cancelled_at: string | null
   created_at: string
+  /** Email copy (migration 109). */
+  email_to?: string | null
+  emailed_at?: string | null
+  email_error?: string | null
+  /** Set by sendInvoice: what happened on each channel. Not stored. */
+  delivery?: Delivery
 }
 
 export interface IssueInput {
@@ -556,11 +566,50 @@ export function payButtonText(inv: Pick<InvoiceRow, 'number' | 'total' | 'doc_ty
 }
 
 /**
+ * Sends the invoice on both channels: the PDF in the WhatsApp chat when a
+ * number is connected, and by email when the customer has an email
+ * address (migration 109). Never throws: each outcome is kept on the
+ * invoice and returned in `delivery`. `whatsapp: false` skips WhatsApp
+ * (no chat to send to).
+ */
+export async function sendInvoice(
+  db: SupabaseClient,
+  accountId: string,
+  invoice: InvoiceRow,
+  senderId: string | null = null,
+  opts: { whatsapp?: boolean } = {},
+): Promise<InvoiceRow> {
+  const { emailDocument, hasWhatsApp, skipped } = await import('@/lib/documents/deliver')
+  let row = invoice
+  let whatsapp: Delivery['whatsapp']
+  if (invoice.status === 'cancelled') {
+    whatsapp = { status: 'failed', detail: 'A cancelled invoice is not sent.' }
+  } else if (opts.whatsapp === false) {
+    whatsapp = skipped('no_chat')
+  } else if (!(await hasWhatsApp(db, accountId))) {
+    whatsapp = skipped('not_connected')
+  } else {
+    row = await sendInvoiceOnWhatsApp(db, accountId, invoice, senderId)
+    whatsapp = row.send_error ? { status: 'failed', detail: row.send_error } : { status: 'sent', detail: null }
+  }
+  const email =
+    invoice.status === 'cancelled'
+      ? { status: 'skipped' as const, detail: 'off', to: null }
+      : await emailDocument(db, accountId, { kind: 'invoice', id: invoice.id, userId: senderId })
+  return {
+    ...row,
+    ...(email.status === 'sent' ? { email_to: email.to, emailed_at: new Date().toISOString(), email_error: null } : {}),
+    ...(email.status === 'failed' ? { email_to: email.to, email_error: email.detail } : {}),
+    delivery: { whatsapp, email },
+  }
+}
+
+/**
  * Sends the PDF in the invoice's chat. Never throws: the outcome is kept
  * on the invoice (sent_at or send_error), because WhatsApp refuses free
  * messages once the 24 hour window has closed.
  */
-export async function sendInvoice(
+async function sendInvoiceOnWhatsApp(
   db: SupabaseClient,
   accountId: string,
   invoice: InvoiceRow,

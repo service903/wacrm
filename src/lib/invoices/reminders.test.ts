@@ -56,9 +56,9 @@ describe('settings', () => {
   it('checks a save', () => {
     const ok = parseReminderSettings({ enabled: true, due_days: 10, schedule: [0, 5], template_name: 'payment_reminder', template_language: 'en', upi_id: 'shop@okhdfcbank' })
     expect('settings' in ok && ok.settings).toMatchObject({ enabled: true, due_days: 10, schedule: [0, 5], upi_id: 'shop@okhdfcbank' })
-    expect(parseReminderSettings({ enabled: true, due_days: 7, schedule: [0] })).toEqual({
-      error: 'Choose the WhatsApp template for reminders before switching them on.',
-    })
+    // Without a template, reminders can still be switched on: they go by email only.
+    const noTemplate = parseReminderSettings({ enabled: true, due_days: 7, schedule: [0] })
+    expect('settings' in noTemplate && noTemplate.settings).toMatchObject({ enabled: true, template_name: null })
     expect('error' in parseReminderSettings({ due_days: 7, schedule: [0], upi_id: 'not a upi' })).toBe(true)
     expect('error' in parseReminderSettings({ due_days: 400, schedule: [0] })).toBe(true)
     expect('error' in parseReminderSettings({ due_days: 7, schedule: 'x' })).toBe(true)

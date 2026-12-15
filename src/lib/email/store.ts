@@ -112,7 +112,7 @@ export async function getOrCreateMailbox(db: Db, accountId: string): Promise<Mai
 
 export interface SendInput {
   accountId: string
-  userId: string
+  userId: string | null
   userEmail: string | null
   threadId?: string | null
   to: string[] | string

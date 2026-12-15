@@ -1,6 +1,7 @@
 // Checks the invoice settings form (Settings > Invoices).
 
 import { isStateCode, isValidGstin } from '@/lib/invoices/gst'
+import { EMAIL_DOC_KINDS } from '@/lib/documents/email-text'
 import { QUOTE_TERMS_MAX } from '@/lib/quotations/terms'
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
@@ -48,6 +49,9 @@ export function parseSettings(body: Record<string, unknown>): { row: Record<stri
       bank_details: str(body.bankDetails, 400),
       terms: str(body.terms, 600),
       quote_terms: str(body.quoteTerms, QUOTE_TERMS_MAX),
+      email_docs: Array.isArray(body.emailDocs)
+        ? EMAIL_DOC_KINDS.filter((k) => (body.emailDocs as unknown[]).includes(k))
+        : [...EMAIL_DOC_KINDS],
       default_gst_rate: Math.round(rate * 100) / 100,
       default_hsn_sac: hsn || null,
       auto_send: body.autoSend !== false,

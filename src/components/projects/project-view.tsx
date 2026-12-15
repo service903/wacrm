@@ -15,6 +15,9 @@ import { currentStageIndex, progressPercent, stageAmount } from "@/lib/projects/
 import { ProjectDialog } from "./project-dialog";
 import { rupees, type OwnerContact, type Project, type Stage, type StageInvoice, type Update } from "./types";
 import { UpdateComposer, type UpdateDraft } from "./update-composer";
+import { showDelivery, type DeliveryResult } from "@/components/documents/delivery-dialog";
+
+type Bill = { invoiceId?: string | null; number: string | null; sent: boolean; error: string | null; delivery?: DeliveryResult | null };
 
 interface Detail {
   project: Project;
@@ -71,8 +74,12 @@ export function ProjectView({ id, onBack, onDeleted }: { id: string; onBack: () 
     }
   }
 
-  function billToast(bill: { number: string | null; sent: boolean; error: string | null } | null) {
+  function billToast(bill: Bill | null) {
     if (!bill) return;
+    if (bill.invoiceId && bill.number && bill.delivery) {
+      showDelivery("invoice", { id: bill.invoiceId, number: bill.number }, bill.delivery);
+      return;
+    }
     if (bill.number && bill.sent) toast.success(t("billSent", { number: bill.number }));
     else if (bill.number) toast.warning(t("billMadeNotSent", { number: bill.number, error: bill.error ?? "" }));
     else if (bill.error) toast.error(bill.error);
@@ -279,7 +286,7 @@ function FinishDialog({
   stage: Stage;
   amount: number;
   onClose: () => void;
-  onDone: (bill: { number: string | null; sent: boolean; error: string | null } | null) => void;
+  onDone: (bill: Bill | null) => void;
 }) {
   const t = useTranslations("Projects");
   const [bill, setBill] = useState(amount > 0 && !stage.invoice_id);

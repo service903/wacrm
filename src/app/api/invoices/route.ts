@@ -155,7 +155,7 @@ export async function POST(request: Request) {
       notes: input.notes,
       createdBy: userId,
     })
-    if (input.send && invoice.conversation_id) invoice = await sendInvoice(db, accountId, invoice, userId)
+    if (input.send) invoice = await sendInvoice(db, accountId, invoice, userId, { whatsapp: Boolean(invoice.conversation_id) })
     syncLater(db, accountId, { invoiceId: invoice.id })
     return NextResponse.json({ invoice })
   } catch (err) {

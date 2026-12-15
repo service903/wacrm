@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -41,6 +42,7 @@ interface Form {
   gstTitle: "tax_invoice" | "invoice";
   brandColor: string | null;
   lutArn: string;
+  emailDocs: string[];
 }
 
 const EMPTY: Form = {
@@ -65,6 +67,7 @@ const EMPTY: Form = {
   gstTitle: "tax_invoice",
   brandColor: null,
   lutArn: "",
+  emailDocs: ["invoice", "quotation", "reminder"],
 };
 
 /**
@@ -111,6 +114,7 @@ export function InvoiceSettings() {
             gstTitle: s.gstTitle === "invoice" ? "invoice" : "tax_invoice",
             brandColor: s.brandColor ?? null,
             lutArn: s.lutArn ?? "",
+            emailDocs: Array.isArray(s.emailDocs) ? s.emailDocs : ["invoice", "quotation", "reminder"],
           });
         }
         setLoaded(true);
@@ -416,6 +420,34 @@ export function InvoiceSettings() {
                 <p className="text-xs text-muted-foreground">{t("autoSendHint")}</p>
               </div>
               <Switch checked={form.autoSend} onCheckedChange={(v) => set("autoSend", v)} />
+            </div>
+
+            <div className="space-y-3 rounded-lg border border-border p-3">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-medium text-foreground">{t("emailCopies")}</p>
+                  <p className="text-xs text-muted-foreground">{t("emailCopiesHint")}</p>
+                </div>
+                <Switch
+                  checked={form.emailDocs.length > 0}
+                  onCheckedChange={(v) => set("emailDocs", v ? ["invoice", "quotation", "reminder"] : [])}
+                />
+              </div>
+              {form.emailDocs.length > 0 && (
+                <div className="flex flex-wrap gap-x-5 gap-y-2">
+                  {(["invoice", "quotation", "reminder"] as const).map((k) => (
+                    <label key={k} className="flex items-center gap-2 text-sm">
+                      <Checkbox
+                        checked={form.emailDocs.includes(k)}
+                        onCheckedChange={(v) =>
+                          set("emailDocs", v === true ? [...form.emailDocs.filter((x) => x !== k), k] : form.emailDocs.filter((x) => x !== k))
+                        }
+                      />
+                      {t(`emailDoc.${k}`)}
+                    </label>
+                  ))}
+                </div>
+              )}
             </div>
 
             <Button onClick={save} disabled={saving || !form.legalName.trim() || gstinBad}>

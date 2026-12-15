@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils";
 import { NewInvoiceDialog, type DocumentPrefill } from "./new-invoice-dialog";
 import { EmailDialog } from "@/components/email/email-dialog";
 import { TallyExportDialog } from "./tally-export-dialog";
+import { EmailMark, showDelivery } from "@/components/documents/delivery-dialog";
 
 interface Invoice {
   id: string;
@@ -46,6 +47,9 @@ interface Invoice {
   total: number;
   sent_at: string | null;
   send_error: string | null;
+  email_to?: string | null;
+  emailed_at?: string | null;
+  email_error?: string | null;
   // Payment collection (migration 085); missing before it is run.
   due_date?: string | null;
   reminders_paused?: boolean;
@@ -164,7 +168,8 @@ export function InvoicesManager() {
         body: JSON.stringify({ action }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) toast.error(data.error ?? t("actionError"));
+      if (action === "resend" && data.invoice?.delivery) showDelivery("invoice", inv, data.invoice.delivery);
+      else if (!res.ok) toast.error(data.error ?? t("actionError"));
       else toast.success(t(`done.${action}`, { number: inv.number }));
       if (data.invoice) setInvoices((list) => (list ?? []).map((i) => (i.id === inv.id ? { ...i, ...data.invoice } : i)));
     } finally {
@@ -225,6 +230,10 @@ export function InvoicesManager() {
       });
       const data = await res.json().catch(() => ({}));
       if (data.invoice) setInvoices((list) => (list ?? []).map((i) => (i.id === inv.id ? { ...i, ...data.invoice } : i)));
+      if (action === "remind" && data.delivery) {
+        showDelivery("reminder", inv, data.delivery);
+        return;
+      }
       if (!res.ok) {
         toast.error(data.error ?? t("actionError"));
         return;
@@ -481,9 +490,10 @@ export function InvoicesManager() {
                         <AlertTriangle className="size-3.5" />
                         {t("notSent")}
                       </span>
-                    ) : (
+                    ) : inv.emailed_at ? null : (
                       <span className="text-muted-foreground">{inv.conversation_id || inv.customer_phone ? "" : t("noChat")}</span>
                     )}
+                    <EmailMark sentAt={inv.emailed_at} to={inv.email_to} error={inv.email_error} />
                   </td>
                   <td className="px-3 py-2 text-right">
                     <div className="flex items-center justify-end gap-0.5">
@@ -505,7 +515,7 @@ export function InvoicesManager() {
                           <DropdownMenuItem onClick={() => window.open(`/api/invoices/${inv.id}`, "_blank", "noopener")}>
                             {t("openPdf")}
                           </DropdownMenuItem>
-                          {canAct && (inv.conversation_id || inv.customer_phone) && inv.status !== "cancelled" && (
+                          {canAct && inv.status !== "cancelled" && (
                             <DropdownMenuItem onClick={() => act(inv, "resend")}>
                               {inv.sent_at ? t("resend") : t("send")}
                             </DropdownMenuItem>
