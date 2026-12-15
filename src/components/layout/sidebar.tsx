@@ -43,6 +43,7 @@ import {
   Package,
   ReceiptText,
   FileSignature,
+ Star,
 } from "lucide-react";
 import type { AccountRole } from "@/lib/auth/roles";
 
@@ -125,6 +126,7 @@ const navItems: NavItem[] = [
   { href: "/compliance", labelKey: "compliance", icon: CalendarClock },
   { href: "/news", labelKey: "news", icon: Newspaper },
   { href: "/contacts", labelKey: "contacts", icon: Users },
+  { href: "/reviews", labelKey: "reviews", icon: Star },
   { href: "/pipelines", labelKey: "pipelines", icon: GitBranch },
   { href: "/broadcasts", labelKey: "broadcasts", icon: Radio },
   { href: "/email-marketing", labelKey: "emailMarketing", icon: MailPlus },

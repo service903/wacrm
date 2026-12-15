@@ -56,7 +56,8 @@
     "news": "소식 및 공지",
     "tokens": "번호표",
     "school": "학교",
-    "projects": "프로젝트"
+    "projects": "프로젝트",
+    "reviews": "리뷰"
   },
   "Header": {
     "dashboard": "대시보드",
@@ -90,7 +91,8 @@
     "news": "소식 및 공지",
     "tokens": "진료 번호표",
     "school": "학교",
-    "projects": "프로젝트"
+    "projects": "프로젝트",
+    "reviews": "리뷰"
   },
   "ModeToggle": {
     "switchMode": "{mode} 모드로 전환"
@@ -5644,5 +5646,49 @@
     "skippedOne": "{name} 요청 안 됨: {reason}",
     "skippedMany": "{count}명 요청 안 됨. 예: {reason}",
     "error": "리뷰를 요청하지 못했습니다."
+  },
+  "ReviewsPage": {
+    "title": "리뷰",
+    "subtitle": "WhatsApp으로 고객에게 Google 리뷰를 요청하고, 불만 고객을 리뷰 전에 찾아내세요.",
+    "setupNoLink": "시작하려면 Google 리뷰 링크를 추가하고 리뷰 요청을 켜세요.",
+    "setupOff": "리뷰 요청이 꺼져 있습니다. 설정에서 켜세요.",
+    "openSettings": "설정 열기",
+    "tabOverview": "개요",
+    "tabRequests": "요청",
+    "tabSettings": "설정",
+    "statAsked": "요청함",
+    "statClicked": "리뷰 페이지 열람",
+    "statIssues": "문제 알림",
+    "statWaiting": "발송 대기",
+    "statsHint": "최근 30일.",
+    "problemsTitle": "해결할 문제",
+    "problemsHint": "\"문제가 있었어요\"를 누른 고객입니다. 나쁜 리뷰가 되기 전에 대화를 열어 해결하세요.",
+    "noProblems": "보고된 문제가 없습니다. 👍",
+    "noRequests": "아직 리뷰 요청이 없습니다.",
+    "loadError": "리뷰 요청을 불러오지 못했습니다.",
+    "show": {
+      "all": "전체",
+      "clicked": "링크 열람",
+      "issue": "문제 알림",
+      "waiting": "대기",
+      "failed": "발송 안 됨"
+    },
+    "colCustomer": "고객",
+    "colAsked": "요청일",
+    "colStatus": "상태",
+    "fromInvoice": "결제 후",
+    "byHand": "직접 요청",
+    "openChat": "대화 열기",
+    "ask": "리뷰 요청",
+    "askHint": "고객을 검색하거나 태그로 한 번에 추가하세요. 한 번에 최대 200명.",
+    "searchPlaceholder": "이름 또는 번호로 검색",
+    "addTag": "태그의 모든 고객 추가…",
+    "picked": "{count}명 선택됨",
+    "remove": "제거",
+    "max200": "처음 200명만 추가되었습니다.",
+    "rules": "최근 90일 안에 요청받았거나, 수신 거부했거나, WhatsApp 번호가 없는 고객은 제외됩니다.",
+    "cancel": "취소",
+    "movedTitle": "Google 리뷰가 이동했습니다",
+    "movedHint": "리뷰 링크, 스위치, 템플릿은 이제 왼쪽 메뉴의 리뷰에 있습니다."
   }
 }

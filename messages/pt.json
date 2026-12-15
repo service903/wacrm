@@ -56,7 +56,8 @@
     "news": "Notícias e avisos",
     "tokens": "Senhas",
     "school": "Escola",
-    "projects": "Projetos"
+    "projects": "Projetos",
+    "reviews": "Avaliações"
   },
   "Header": {
     "dashboard": "Painel",
@@ -90,7 +91,8 @@
     "news": "Notícias e avisos",
     "tokens": "Senhas da clínica",
     "school": "Escola",
-    "projects": "Projetos"
+    "projects": "Projetos",
+    "reviews": "Avaliações"
   },
   "ModeToggle": {
     "switchMode": "Mudar para o modo {mode}"
@@ -5644,5 +5646,49 @@
     "skippedOne": "{name} não recebeu: {reason}",
     "skippedMany": "{count} contatos não receberam. Por exemplo: {reason}",
     "error": "Não foi possível pedir a avaliação."
+  },
+  "ReviewsPage": {
+    "title": "Avaliações",
+    "subtitle": "Peça aos clientes uma avaliação no Google pelo WhatsApp e encontre os insatisfeitos antes que publiquem.",
+    "setupNoLink": "Adicione seu link de avaliação do Google e ligue os pedidos para começar.",
+    "setupOff": "Os pedidos de avaliação estão desligados. Ligue-os em Configurações para pedir.",
+    "openSettings": "Abrir configurações",
+    "tabOverview": "Visão geral",
+    "tabRequests": "Pedidos",
+    "tabSettings": "Configurações",
+    "statAsked": "Pedidos",
+    "statClicked": "Abriram a página de avaliação",
+    "statIssues": "Relataram um problema",
+    "statWaiting": "Aguardando envio",
+    "statsHint": "Últimos 30 dias.",
+    "problemsTitle": "Problemas para resolver",
+    "problemsHint": "Clientes que tocaram em \"Algo não estava certo\". Abra a conversa e resolva antes que vire uma avaliação ruim.",
+    "noProblems": "Nenhum problema relatado. 👍",
+    "noRequests": "Ainda não há pedidos de avaliação.",
+    "loadError": "Não foi possível carregar os pedidos.",
+    "show": {
+      "all": "Todos",
+      "clicked": "Abriram o link",
+      "issue": "Relataram problema",
+      "waiting": "Aguardando",
+      "failed": "Não enviados"
+    },
+    "colCustomer": "Cliente",
+    "colAsked": "Pedido em",
+    "colStatus": "Status",
+    "fromInvoice": "Após o pagamento",
+    "byHand": "Pedido manual",
+    "openChat": "Abrir conversa",
+    "ask": "Pedir avaliação",
+    "askHint": "Procure clientes ou adicione todos de uma etiqueta. Até 200 por vez.",
+    "searchPlaceholder": "Buscar por nome ou número",
+    "addTag": "Adicionar todos de uma etiqueta…",
+    "picked": "{count} selecionados",
+    "remove": "Remover",
+    "max200": "Só os primeiros 200 foram adicionados.",
+    "rules": "Quem recebeu pedido nos últimos 90 dias, saiu da lista ou não tem WhatsApp é ignorado.",
+    "cancel": "Cancelar",
+    "movedTitle": "As avaliações do Google mudaram de lugar",
+    "movedHint": "O link, a chave e o modelo agora ficam em Avaliações, no menu à esquerda."
   }
 }

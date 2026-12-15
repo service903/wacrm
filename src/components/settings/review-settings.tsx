@@ -49,7 +49,7 @@ interface Recent {
  * is paid, every customer is asked the same way: a review, or a private
  * "Something wasn't right".
  */
-export function ReviewSettings() {
+export function ReviewSettings({ activity = true }: { activity?: boolean } = {}) {
   const t = useTranslations("Reviews");
   const canEdit = useCan("edit-settings");
   const [s, setS] = useState<Settings | null>(null);
@@ -164,6 +164,7 @@ export function ReviewSettings() {
           <Loader2 className="size-5 animate-spin text-primary" />
         ) : (
           <>
+            {activity && (<>
             <div className="grid grid-cols-3 gap-2">
               {[
                 { label: t("statAsked"), value: stats.sent },
@@ -177,6 +178,7 @@ export function ReviewSettings() {
               ))}
             </div>
             <p className="-mt-3 text-[11px] text-muted-foreground">{t("statsHint")}</p>
+            </>)}
 
             <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-3">
               <div>
@@ -253,7 +255,7 @@ export function ReviewSettings() {
               {t("save")}
             </Button>
 
-            {recent.length > 0 && (
+            {activity && recent.length > 0 && (
               <section className="space-y-2 border-t border-border pt-4">
                 <p className="text-sm font-medium text-foreground">{t("recentTitle")}</p>
                 <ul className="space-y-1.5">

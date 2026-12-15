@@ -56,7 +56,8 @@
     "news": "Noticias y avisos",
     "tokens": "Turnos",
     "school": "Escuela",
-    "projects": "Proyectos"
+    "projects": "Proyectos",
+    "reviews": "Reseñas"
   },
   "Header": {
     "dashboard": "Panel",
@@ -90,7 +91,8 @@
     "news": "Noticias y avisos",
     "tokens": "Turnos de la clínica",
     "school": "Escuela",
-    "projects": "Proyectos"
+    "projects": "Proyectos",
+    "reviews": "Reseñas"
   },
   "ModeToggle": {
     "switchMode": "Cambiar al modo {mode}"
@@ -5644,5 +5646,49 @@
     "skippedOne": "No se pidió a {name}: {reason}",
     "skippedMany": "No se pidió a {count} contactos. Por ejemplo: {reason}",
     "error": "No se pudo pedir la reseña."
+  },
+  "ReviewsPage": {
+    "title": "Reseñas",
+    "subtitle": "Pida a sus clientes una reseña en Google por WhatsApp y detecte a los insatisfechos antes de que publiquen.",
+    "setupNoLink": "Añada su enlace de reseñas de Google y active las solicitudes para empezar.",
+    "setupOff": "Las solicitudes de reseña están desactivadas. Actívelas en Ajustes para pedirlas.",
+    "openSettings": "Abrir ajustes",
+    "tabOverview": "Resumen",
+    "tabRequests": "Solicitudes",
+    "tabSettings": "Ajustes",
+    "statAsked": "Solicitadas",
+    "statClicked": "Abrieron la página de reseña",
+    "statIssues": "Nos contaron un problema",
+    "statWaiting": "Pendientes de envío",
+    "statsHint": "Últimos 30 días.",
+    "problemsTitle": "Problemas por resolver",
+    "problemsHint": "Clientes que pulsaron \"Algo no estuvo bien\". Abra el chat y resuélvalo antes de que se convierta en una mala reseña.",
+    "noProblems": "Ningún problema reportado. 👍",
+    "noRequests": "Aún no hay solicitudes de reseña.",
+    "loadError": "No se pudieron cargar las solicitudes.",
+    "show": {
+      "all": "Todas",
+      "clicked": "Abrieron el enlace",
+      "issue": "Contaron un problema",
+      "waiting": "Pendientes",
+      "failed": "No enviadas"
+    },
+    "colCustomer": "Cliente",
+    "colAsked": "Solicitada",
+    "colStatus": "Estado",
+    "fromInvoice": "Tras el pago",
+    "byHand": "Pedida a mano",
+    "openChat": "Abrir chat",
+    "ask": "Pedir una reseña",
+    "askHint": "Busque clientes o añada a todos los de una etiqueta. Hasta 200 a la vez.",
+    "searchPlaceholder": "Buscar por nombre o número",
+    "addTag": "Añadir a todos los de una etiqueta…",
+    "picked": "{count} seleccionados",
+    "remove": "Quitar",
+    "max200": "Solo se añadieron los primeros 200.",
+    "rules": "Se omite a quien se le pidió en los últimos 90 días, se dio de baja o no tiene WhatsApp.",
+    "cancel": "Cancelar",
+    "movedTitle": "Las reseñas de Google se han movido",
+    "movedHint": "El enlace, el interruptor y la plantilla están ahora en Reseñas, en el menú de la izquierda."
   }
 }

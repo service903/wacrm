@@ -56,7 +56,8 @@
     "news": "News and updates",
     "tokens": "Tokens",
     "school": "School",
-    "projects": "Projects"
+    "projects": "Projects",
+    "reviews": "Reviews"
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -90,7 +91,8 @@
     "news": "News and updates",
     "tokens": "Clinic tokens",
     "school": "School",
-    "projects": "Projects"
+    "projects": "Projects",
+    "reviews": "Reviews"
   },
   "ModeToggle": {
     "switchMode": "Switch to {mode} mode"
@@ -5644,5 +5646,49 @@
     "skippedOne": "{name} not asked: {reason}",
     "skippedMany": "{count} contacts not asked. For example: {reason}",
     "error": "Could not ask for a review."
+  },
+  "ReviewsPage": {
+    "title": "Reviews",
+    "subtitle": "Ask customers for a Google review on WhatsApp, and catch unhappy customers before they post.",
+    "setupNoLink": "Add your Google review link and switch review requests on to start.",
+    "setupOff": "Review requests are switched off. Switch them on in Settings to ask customers.",
+    "openSettings": "Open settings",
+    "tabOverview": "Overview",
+    "tabRequests": "Requests",
+    "tabSettings": "Settings",
+    "statAsked": "Asked",
+    "statClicked": "Opened the review page",
+    "statIssues": "Told us a problem",
+    "statWaiting": "Waiting to send",
+    "statsHint": "Last 30 days.",
+    "problemsTitle": "Problems to fix",
+    "problemsHint": "Customers who tapped \"Something wasn't right\". Open the chat and sort it out before it becomes a bad review.",
+    "noProblems": "No problems reported. 👍",
+    "noRequests": "No review requests yet.",
+    "loadError": "Could not load review requests.",
+    "show": {
+      "all": "All",
+      "clicked": "Opened the link",
+      "issue": "Told us a problem",
+      "waiting": "Waiting",
+      "failed": "Not sent"
+    },
+    "colCustomer": "Customer",
+    "colAsked": "Asked",
+    "colStatus": "Status",
+    "fromInvoice": "After payment",
+    "byHand": "Asked by hand",
+    "openChat": "Open chat",
+    "ask": "Ask for a review",
+    "askHint": "Search for customers or add everyone with a tag. Up to 200 at a time.",
+    "searchPlaceholder": "Search by name or number",
+    "addTag": "Add everyone with a tag…",
+    "picked": "{count} selected",
+    "remove": "Remove",
+    "max200": "Only the first 200 were added.",
+    "rules": "Anyone asked in the last 90 days, opted out or without a WhatsApp number is skipped.",
+    "cancel": "Cancel",
+    "movedTitle": "Google reviews have moved",
+    "movedHint": "Find the review link, switch and template under Reviews in the left menu."
   }
 }

@@ -16,7 +16,7 @@ import { WhatsAppConfig } from '@/components/settings/whatsapp-config';
 import { TemplateManager } from '@/components/settings/template-manager';
 import { QuickRepliesManager } from '@/components/settings/quick-replies-manager';
 import { FieldsAndTagsPanel } from '@/components/settings/fields-and-tags-panel';
-import { ReviewSettings } from '@/components/settings/review-settings';
+import { ReviewsMovedNote } from '@/components/reviews/reviews-moved-note';
 import { DealsSettings } from '@/components/settings/deals-settings';
 import { CustomerStatusSettings } from '@/components/settings/customer-status-settings';
 import { DocumentChecklistSettings } from '@/components/settings/document-checklist-settings';
@@ -115,7 +115,7 @@ function SettingsPageInner() {
       <div className="space-y-6">
         <InvoiceSettings />
         <PaymentReminderSettings />
-        <ReviewSettings />
+        <ReviewsMovedNote />
       </div>
     ),
     calls: <CallsSettings />,
