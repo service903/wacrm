@@ -5644,12 +5644,19 @@
   },
   "AskReview": {
     "button": "Ask for a Google review",
-    "confirmMany": "Ask {count} contacts for a Google review on WhatsApp? Anyone asked in the last 90 days is skipped.",
     "sent": "{count, plural, one {Review request sent} other {# review requests sent}}",
     "queued": "{count, plural, one {Review request queued. It goes out within 5 minutes, between 10 am and 8 pm.} other {# review requests queued. They go out within the next few minutes, between 10 am and 8 pm.}}",
     "skippedOne": "{name} not asked: {reason}",
     "skippedMany": "{count} contacts not asked. For example: {reason}",
-    "error": "Could not ask for a review."
+    "error": "Could not ask for a review.",
+    "previewTitle": "Check the message before sending",
+    "previewForOne": "This is what {name} will get on WhatsApp.",
+    "previewForMany": "Shown for {name}. Each of the {count} customers gets their own name and service.",
+    "previewTemplate": "WhatsApp template: {name}",
+    "previewRules": "Anyone asked in the last 90 days, opted out or without a WhatsApp number is skipped.",
+    "back": "Back",
+    "sendOne": "Send to {name}",
+    "sendMany": "Send to {count} customers"
   },
   "ReviewsPage": {
     "title": "Reviews",

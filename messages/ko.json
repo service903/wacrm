@@ -5644,12 +5644,19 @@
   },
   "AskReview": {
     "button": "Google 리뷰 요청",
-    "confirmMany": "{count}명에게 WhatsApp으로 Google 리뷰를 요청할까요? 최근 90일 안에 요청받은 사람은 제외됩니다.",
     "sent": "{count, plural, other {리뷰 요청 #건 발송됨}}",
     "queued": "{count, plural, other {리뷰 요청 #건 대기 중. 오전 10시~오후 8시 사이에 몇 분 안에 발송됩니다.}}",
     "skippedOne": "{name} 요청 안 됨: {reason}",
     "skippedMany": "{count}명 요청 안 됨. 예: {reason}",
-    "error": "리뷰를 요청하지 못했습니다."
+    "error": "리뷰를 요청하지 못했습니다.",
+    "previewTitle": "보내기 전에 메시지를 확인하세요",
+    "previewForOne": "{name}님이 WhatsApp으로 받을 메시지입니다.",
+    "previewForMany": "{name}님 기준 미리보기입니다. {count}명 각자 자신의 이름과 서비스로 받습니다.",
+    "previewTemplate": "WhatsApp 템플릿: {name}",
+    "previewRules": "최근 90일 안에 요청받았거나, 수신 거부했거나, WhatsApp 번호가 없는 고객은 제외됩니다.",
+    "back": "뒤로",
+    "sendOne": "{name}님에게 보내기",
+    "sendMany": "{count}명에게 보내기"
   },
   "ReviewsPage": {
     "title": "리뷰",

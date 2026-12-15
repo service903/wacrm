@@ -5644,12 +5644,19 @@
   },
   "AskReview": {
     "button": "Pedir avaliação no Google",
-    "confirmMany": "Pedir uma avaliação no Google a {count} contatos pelo WhatsApp? Quem recebeu pedido nos últimos 90 dias é ignorado.",
     "sent": "{count, plural, one {Pedido de avaliação enviado} other {# pedidos de avaliação enviados}}",
     "queued": "{count, plural, one {Pedido na fila. Sai em até 5 minutos, entre 10h e 20h.} other {# pedidos na fila. Saem nos próximos minutos, entre 10h e 20h.}}",
     "skippedOne": "{name} não recebeu: {reason}",
     "skippedMany": "{count} contatos não receberam. Por exemplo: {reason}",
-    "error": "Não foi possível pedir a avaliação."
+    "error": "Não foi possível pedir a avaliação.",
+    "previewTitle": "Confira a mensagem antes de enviar",
+    "previewForOne": "É isto que {name} vai receber no WhatsApp.",
+    "previewForMany": "Exibido para {name}. Cada um dos {count} clientes recebe seu próprio nome e serviço.",
+    "previewTemplate": "Modelo do WhatsApp: {name}",
+    "previewRules": "Quem recebeu pedido nos últimos 90 dias, saiu da lista ou não tem WhatsApp é ignorado.",
+    "back": "Voltar",
+    "sendOne": "Enviar para {name}",
+    "sendMany": "Enviar para {count} clientes"
   },
   "ReviewsPage": {
     "title": "Avaliações",

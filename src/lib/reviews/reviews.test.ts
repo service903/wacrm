@@ -116,3 +116,13 @@ describe('service in the review request', () => {
     expect(p.sample_values.body).toHaveLength(3)
   })
 })
+
+describe('review preview', () => {
+  it('fills the template variables in order', async () => {
+    const { fillTemplate } = await import('./reviews')
+    expect(fillTemplate('Hi {{1}}, thanks for choosing {{2}} for your {{3}}.', ['Binu', 'Legalright', 'GST registration'])).toBe(
+      'Hi Binu, thanks for choosing Legalright for your GST registration.',
+    )
+    expect(fillTemplate('Hi {{1}} {{4}}', ['Binu'])).toBe('Hi Binu {{4}}')
+  })
+})

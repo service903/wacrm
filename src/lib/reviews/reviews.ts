@@ -165,7 +165,7 @@ export function serviceFromItems(items: unknown): string | null {
  * else the customer's latest paid invoice of the last year. Stage bills
  * and school fee bills are left out ("your Foundation stage" reads oddly).
  */
-async function serviceFor(db: SupabaseClient, row: RequestRow): Promise<string | null> {
+async function serviceFor(db: SupabaseClient, row: { account_id: string; contact_id: string; invoice_id?: string | null }): Promise<string | null> {
   try {
     type Inv = { id: string; items: unknown }
     let inv: Inv | null
@@ -195,6 +195,76 @@ async function serviceFor(db: SupabaseClient, row: RequestRow): Promise<string |
     return serviceFromItems(inv.items)
   } catch {
     return null
+  }
+}
+
+type Tpl = { name: string; body_text: string; language: string | null; buttons: unknown }
+
+async function findApprovedTemplate(db: SupabaseClient, accountId: string, name: string, language: string | null): Promise<Tpl | null> {
+  let tq = db
+    .from('message_templates')
+    .select('name, body_text, language, buttons')
+    .eq('account_id', accountId)
+    .eq('name', name)
+    .eq('status', 'APPROVED')
+  if (language) tq = tq.eq('language', language)
+  const { data } = await tq.limit(1).maybeSingle()
+  return (data as Tpl | null) ?? null
+}
+
+/** Fills {{1}}, {{2}}… in a template body. */
+export function fillTemplate(body: string, values: string[]): string {
+  return body.replace(/\{\{(\d+)\}\}/g, (m, n) => values[Number(n) - 1] ?? m)
+}
+
+export interface ReviewPreview {
+  /** The customer the preview is for. */
+  forName: string
+  /** The message as this customer will see it. */
+  text: string
+  /** Button labels under the message (templates only). */
+  buttons: string[]
+  /** The WhatsApp template used, or null for a plain message. */
+  template: string | null
+  /** Why it may not send, e.g. the template is not approved yet. */
+  warning: string | null
+}
+
+/**
+ * The exact message one customer would get, without sending anything:
+ * same choice of template and same name, business and service as
+ * sendReviewRequest. Never throws.
+ */
+export async function previewReviewMessage(db: SupabaseClient, accountId: string, contactId: string): Promise<ReviewPreview | { error: string }> {
+  try {
+    const settings = await loadReviewSettings(db, accountId)
+    if (!settings.review_url) return { error: 'Add your Google review link in Settings first.' }
+    const { data: c } = await db.from('contacts').select('name, phone').eq('account_id', accountId).eq('id', contactId).maybeSingle()
+    if (!c) return { error: 'Contact not found.' }
+    const contact = c as { name: string | null; phone: string | null }
+    const forName = contact.name || contact.phone || ''
+    const name = firstName(contact.name)
+    const business = await businessName(db, accountId)
+    const service = await serviceFor(db, { account_id: accountId, contact_id: contactId })
+    if (settings.template_name) {
+      const withService = service ? await findApprovedTemplate(db, accountId, REVIEW_SERVICE_TEMPLATE_NAME, settings.template_language) : null
+      const tpl = withService ?? (await findApprovedTemplate(db, accountId, settings.template_name, settings.template_language))
+      if (!tpl) {
+        return { forName, text: '', buttons: [], template: settings.template_name, warning: `The template "${settings.template_name}" is not approved yet, so this will not send.` }
+      }
+      const values = withService ? [name, business, service!] : [name, business]
+      const buttons = (Array.isArray(tpl.buttons) ? (tpl.buttons as { text?: string }[]) : []).map((b) => String(b.text ?? '')).filter(Boolean)
+      return { forName, text: fillTemplate(tpl.body_text, values.map((v) => cleanTemplateValue(v))), buttons, template: tpl.name, warning: null }
+    }
+    return {
+      forName,
+      text: reviewText(contact.name, business, settings.review_url, service),
+      buttons: [],
+      template: null,
+      warning: 'No template is chosen, so this only reaches customers who messaged you in the last 24 hours.',
+    }
+  } catch {
+    return { error: 'Could not make the preview.' }
   }
 }
 
@@ -230,18 +300,7 @@ export async function sendReviewRequest(db: SupabaseClient, row: RequestRow, set
     const service = await serviceFor(db, row)
 
     if (settings.template_name) {
-      type Tpl = { name: string; body_text: string; language: string | null; buttons: unknown }
-      const findTemplate = async (name: string, language: string | null): Promise<Tpl | null> => {
-        let tq = db
-          .from('message_templates')
-          .select('name, body_text, language, buttons')
-          .eq('account_id', row.account_id)
-          .eq('name', name)
-          .eq('status', 'APPROVED')
-        if (language) tq = tq.eq('language', language)
-        const { data } = await tq.limit(1).maybeSingle()
-        return (data as Tpl | null) ?? null
-      }
+      const findTemplate = (name: string, language: string | null) => findApprovedTemplate(db, row.account_id, name, language)
       // When the service is known and the service template is approved,
       // name the service; otherwise the chosen template, as before.
       const withService = service ? await findTemplate(REVIEW_SERVICE_TEMPLATE_NAME, settings.template_language) : null

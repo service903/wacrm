@@ -5644,12 +5644,19 @@
   },
   "AskReview": {
     "button": "Pedir reseña en Google",
-    "confirmMany": "¿Pedir una reseña en Google a {count} contactos por WhatsApp? Se omite a quien se le pidió en los últimos 90 días.",
     "sent": "{count, plural, one {Solicitud de reseña enviada} other {# solicitudes de reseña enviadas}}",
     "queued": "{count, plural, one {Solicitud en cola. Sale en unos 5 minutos, entre las 10 y las 20 h.} other {# solicitudes en cola. Salen en los próximos minutos, entre las 10 y las 20 h.}}",
     "skippedOne": "No se pidió a {name}: {reason}",
     "skippedMany": "No se pidió a {count} contactos. Por ejemplo: {reason}",
-    "error": "No se pudo pedir la reseña."
+    "error": "No se pudo pedir la reseña.",
+    "previewTitle": "Revise el mensaje antes de enviarlo",
+    "previewForOne": "Esto es lo que recibirá {name} por WhatsApp.",
+    "previewForMany": "Vista para {name}. Cada uno de los {count} clientes recibe su propio nombre y servicio.",
+    "previewTemplate": "Plantilla de WhatsApp: {name}",
+    "previewRules": "Se omite a quien se le pidió en los últimos 90 días, se dio de baja o no tiene WhatsApp.",
+    "back": "Volver",
+    "sendOne": "Enviar a {name}",
+    "sendMany": "Enviar a {count} clientes"
   },
   "ReviewsPage": {
     "title": "Reseñas",
