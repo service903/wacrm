@@ -19,7 +19,7 @@ import { cleanTemplateValue, normalizeStorePhone } from '@/lib/stores/orders'
 import { resolveConversationByPhone } from '@/lib/whatsapp/resolve-conversation'
 import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
 
-import { ISSUE_BUTTON_TEXT } from './review-template'
+import { ISSUE_BUTTON_TEXT, REVIEW_SERVICE_TEMPLATE_NAME } from './review-template'
 
 export const REVIEW_TOKEN_RE = /^[A-Za-z0-9_-]{22,40}$/
 const COOLDOWN_DAYS = 90
@@ -113,9 +113,9 @@ function firstName(name: string | null | undefined): string {
 }
 
 /** The plain message, used inside the 24 hour window when no template is chosen. */
-export function reviewText(name: string | null, business: string, link: string): string {
+export function reviewText(name: string | null, business: string, link: string, service: string | null = null): string {
   return [
-    `Hi ${firstName(name)}, thank you for choosing ${business || 'us'}! 🙏`,
+    `Hi ${firstName(name)}, thank you for choosing ${business || 'us'}${service ? ` for your ${service}` : ''}! 🙏`,
     '',
     'We would love to hear about your experience. Could you leave us a short Google review? It takes less than a minute:',
     link,
@@ -132,10 +132,77 @@ async function businessName(db: SupabaseClient, accountId: string): Promise<stri
   return (data as { name?: string } | null)?.name ?? ''
 }
 
+/** Invoice lines that say nothing about the service. */
+const GENERIC_LINE = /^(payment|advance|balance|amount|misc|miscellaneous|others?|charges?|fees?|professional fees?|service charges?)\b/i
+
+/** Shortens a line name to a service: first part, at most 60 characters. */
+function cleanService(name: string): string {
+  let v = name.split(/\n| - | – | — |\(|\|/)[0].replace(/\s+/g, ' ').trim()
+  if (v.length > 60) v = v.slice(0, 60).replace(/\s+\S*$/, '')
+  return v.replace(/[.,;:]+$/, '')
+}
+
+/**
+ * The service a customer paid for, from the invoice lines: "GST
+ * registration", or "GST registration and Trademark filing". Null when
+ * the lines are only generic ("Payment", "Advance").
+ */
+export function serviceFromItems(items: unknown): string | null {
+  const names = (Array.isArray(items) ? items : [])
+    .map((l) => cleanService(String((l as { name?: unknown })?.name ?? '')))
+    .filter((n) => n.length >= 3 && !GENERIC_LINE.test(n))
+  const unique = [...new Set(names)]
+  if (unique.length === 0) return null
+  if (unique.length >= 2) {
+    const two = `${unique[0]} and ${unique[1]}`
+    if (two.length <= 60) return two
+  }
+  return unique[0]
+}
+
+/**
+ * The service to name in a review request: from the request's invoice, or
+ * else the customer's latest paid invoice of the last year. Stage bills
+ * and school fee bills are left out ("your Foundation stage" reads oddly).
+ */
+async function serviceFor(db: SupabaseClient, row: RequestRow): Promise<string | null> {
+  try {
+    type Inv = { id: string; items: unknown }
+    let inv: Inv | null
+    if (row.invoice_id) {
+      const { data } = await db.from('invoices').select('id, items').eq('id', row.invoice_id).maybeSingle()
+      inv = (data as Inv | null) ?? null
+    } else {
+      const since = new Date(Date.now() - 365 * 86_400_000).toISOString()
+      const { data } = await db
+        .from('invoices')
+        .select('id, items')
+        .eq('account_id', row.account_id)
+        .eq('contact_id', row.contact_id)
+        .eq('status', 'paid')
+        .gt('created_at', since)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle()
+      inv = (data as Inv | null) ?? null
+    }
+    if (!inv) return null
+    const [stage, fee] = await Promise.all([
+      db.from('project_stages').select('id').eq('invoice_id', inv.id).limit(1),
+      db.from('fee_invoices').select('id').eq('invoice_id', inv.id).limit(1),
+    ])
+    if (stage.data?.length || fee.data?.length) return null
+    return serviceFromItems(inv.items)
+  } catch {
+    return null
+  }
+}
+
 interface RequestRow {
   id: string
   account_id: string
   contact_id: string
+  invoice_id?: string | null
   token: string
   created_at: string
 }
@@ -160,20 +227,29 @@ export async function sendReviewRequest(db: SupabaseClient, row: RequestRow, set
     const business = await businessName(db, row.account_id)
     const link = reviewLinkUrl(row.token) ?? settings.review_url
 
+    const service = await serviceFor(db, row)
+
     if (settings.template_name) {
-      let tq = db
-        .from('message_templates')
-        .select('body_text, language, buttons')
-        .eq('account_id', row.account_id)
-        .eq('name', settings.template_name)
-        .eq('status', 'APPROVED')
-      if (settings.template_language) tq = tq.eq('language', settings.template_language)
-      const { data: tpl } = await tq.limit(1).maybeSingle()
-      if (!tpl) return `The template "${settings.template_name}" is not approved yet.`
-      const template = tpl as { body_text: string; language: string | null; buttons: unknown }
+      type Tpl = { name: string; body_text: string; language: string | null; buttons: unknown }
+      const findTemplate = async (name: string, language: string | null): Promise<Tpl | null> => {
+        let tq = db
+          .from('message_templates')
+          .select('name, body_text, language, buttons')
+          .eq('account_id', row.account_id)
+          .eq('name', name)
+          .eq('status', 'APPROVED')
+        if (language) tq = tq.eq('language', language)
+        const { data } = await tq.limit(1).maybeSingle()
+        return (data as Tpl | null) ?? null
+      }
+      // When the service is known and the service template is approved,
+      // name the service; otherwise the chosen template, as before.
+      const withService = service ? await findTemplate(REVIEW_SERVICE_TEMPLATE_NAME, settings.template_language) : null
+      const template = withService ?? (await findTemplate(settings.template_name, settings.template_language))
+      if (!template) return `The template "${settings.template_name}" is not approved yet.`
       let count = 0
       for (const m of template.body_text.matchAll(/\{\{(\d+)\}\}/g)) count = Math.max(count, Number(m[1]))
-      const order = [firstName(contact.name), business]
+      const order = withService ? [firstName(contact.name), business, service!] : [firstName(contact.name), business]
       const body = Array.from({ length: count }, (_, i) => cleanTemplateValue(order[i] ?? business))
       const buttons = Array.isArray(template.buttons) ? (template.buttons as { type?: string; url?: string }[]) : []
       const buttonParams: Record<number, string> = {}
@@ -183,8 +259,8 @@ export async function sendReviewRequest(db: SupabaseClient, row: RequestRow, set
       await sendMessageToConversation(db, row.account_id, {
         conversationId,
         messageType: 'template',
-        templateName: settings.template_name,
-        templateLanguage: settings.template_language || template.language || 'en',
+        templateName: template.name,
+        templateLanguage: template.language || settings.template_language || 'en',
         templateParams: body,
         templateMessageParams: { body, ...(Object.keys(buttonParams).length ? { buttonParams } : {}) },
       })
@@ -194,7 +270,7 @@ export async function sendReviewRequest(db: SupabaseClient, row: RequestRow, set
     await sendMessageToConversation(db, row.account_id, {
       conversationId,
       messageType: 'text',
-      contentText: reviewText(contact.name, business, link),
+      contentText: reviewText(contact.name, business, link, service),
     })
     return null
   } catch (err) {
@@ -211,7 +287,7 @@ export async function runReviewRequests(db: SupabaseClient, now = new Date()): P
   if (!isReviewHour(now)) return 0
   const { data, error } = await db
     .from('review_requests')
-    .select('id, account_id, contact_id, token, created_at')
+    .select('id, account_id, contact_id, invoice_id, token, created_at')
     .eq('status', 'queued')
     .lte('due_at', now.toISOString())
     .order('due_at')
@@ -285,7 +361,7 @@ async function queueOne(db: SupabaseClient, accountId: string, contactId: string
   const { data, error } = await db
     .from('review_requests')
     .insert({ account_id: accountId, contact_id: contactId, invoice_id: invoiceId, token: newReviewToken(), due_at: new Date().toISOString() })
-    .select('id, account_id, contact_id, token, created_at')
+    .select('id, account_id, contact_id, invoice_id, token, created_at')
     .single()
   return error || !data ? 'Could not queue the request. Has migration 088 been run?' : (data as RequestRow)
 }

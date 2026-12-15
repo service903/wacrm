@@ -4936,7 +4936,11 @@
       "skipped": "Skipped",
       "clicked": "Opened review page",
       "issue": "Problem reported"
-    }
+    },
+    "serviceTitle": "Name the service in the message",
+    "serviceIntro": "\"…thank you for choosing Legalright for your GST registration.\" The service comes from the customer's paid invoice. Customers without one get the normal message. Stage bills and school fees are never named.",
+    "createServiceTemplate": "Send the service template to Meta",
+    "serviceReady": "Approved. Customers with a paid invoice get the message naming their service."
   },
   "SignPage": {
     "notFound": "This link is not valid any more. Please ask for a new one.",

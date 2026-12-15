@@ -1,6 +1,7 @@
 // The Google review template that Settings > Invoices > Google reviews
 // can send to Meta for approval (migration 088). Safe in the browser.
-// Variables: 1 customer name, 2 business name. The same message goes to
+// Variables: 1 customer name, 2 business name (3 the service, in the
+// service version). The same message goes to
 // every customer (Google forbids asking only happy ones), with a review
 // button and a private "Something wasn't right" button.
 
@@ -14,13 +15,25 @@ export const REVIEW_TEMPLATE_SAMPLES = ['Anu', 'Legalright']
 /** The label of the private feedback button. Inbound taps are matched on it. */
 export const ISSUE_BUTTON_TEXT = "Something wasn't right"
 
-export function reviewTemplatePayload(reviewBase: string, buttonText: string) {
+/**
+ * The same message naming the service the customer paid for (variable 3,
+ * from the invoice lines). Used instead of the plain one whenever the
+ * service is known and this template is approved.
+ */
+export const REVIEW_SERVICE_TEMPLATE_NAME = 'google_review_service'
+
+export const REVIEW_SERVICE_TEMPLATE_BODY =
+  'Hi {{1}}, thank you for choosing {{2}} for your {{3}}. We would love to hear about your experience. Could you leave us a short Google review? It takes less than a minute and helps others find us. If anything was not right, please tap the button below and tell us directly.'
+
+export const REVIEW_SERVICE_TEMPLATE_SAMPLES = ['Anu', 'Legalright', 'GST registration']
+
+export function reviewTemplatePayload(reviewBase: string, buttonText: string, withService = false) {
   return {
-    name: REVIEW_TEMPLATE_NAME,
+    name: withService ? REVIEW_SERVICE_TEMPLATE_NAME : REVIEW_TEMPLATE_NAME,
     category: 'Marketing' as const,
     language: 'en',
-    body_text: REVIEW_TEMPLATE_BODY,
-    sample_values: { body: REVIEW_TEMPLATE_SAMPLES },
+    body_text: withService ? REVIEW_SERVICE_TEMPLATE_BODY : REVIEW_TEMPLATE_BODY,
+    sample_values: { body: withService ? REVIEW_SERVICE_TEMPLATE_SAMPLES : REVIEW_TEMPLATE_SAMPLES },
     // Meta wants quick replies first, then link buttons.
     buttons: [
       { type: 'QUICK_REPLY' as const, text: ISSUE_BUTTON_TEXT },

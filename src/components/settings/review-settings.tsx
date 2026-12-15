@@ -11,7 +11,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useCan } from "@/hooks/use-can";
-import { ISSUE_BUTTON_TEXT, REVIEW_TEMPLATE_BODY, REVIEW_TEMPLATE_NAME, reviewTemplatePayload } from "@/lib/reviews/review-template";
+import {
+  ISSUE_BUTTON_TEXT,
+  REVIEW_SERVICE_TEMPLATE_BODY,
+  REVIEW_SERVICE_TEMPLATE_NAME,
+  REVIEW_TEMPLATE_BODY,
+  REVIEW_TEMPLATE_NAME,
+  reviewTemplatePayload,
+} from "@/lib/reviews/review-template";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -59,7 +66,7 @@ export function ReviewSettings({ activity = true }: { activity?: boolean } = {})
   const [templates, setTemplates] = useState<TemplateOption[]>([]);
   const [failed, setFailed] = useState("");
   const [saving, setSaving] = useState(false);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState<"plain" | "service" | null>(null);
 
   const loadTemplates = async () => {
     const { data } = await createClient()
@@ -98,6 +105,7 @@ export function ReviewSettings({ activity = true }: { activity?: boolean } = {})
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setS((p) => (p ? { ...p, [k]: v } : p));
   const approved = templates.filter((tp) => tp.status === "APPROVED");
   const suggested = templates.find((tp) => tp.name === REVIEW_TEMPLATE_NAME);
+  const serviceTpl = templates.find((tp) => tp.name === REVIEW_SERVICE_TEMPLATE_NAME);
   const tplValue = s?.template_name ? `${s.template_name}|${s.template_language ?? ""}` : "";
 
   async function save() {
@@ -121,17 +129,17 @@ export function ReviewSettings({ activity = true }: { activity?: boolean } = {})
     }
   }
 
-  async function createTemplate() {
+  async function createTemplate(withService = false) {
     if (!reviewBase || !reviewBase.startsWith("https://")) {
       toast.error(t("noSiteUrl"));
       return;
     }
-    setCreating(true);
+    setCreating(withService ? "service" : "plain");
     try {
       const res = await fetch("/api/whatsapp/templates/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(reviewTemplatePayload(reviewBase, t("buttonText"))),
+        body: JSON.stringify(reviewTemplatePayload(reviewBase, t("buttonText"), withService)),
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -141,7 +149,7 @@ export function ReviewSettings({ activity = true }: { activity?: boolean } = {})
       toast.success(t("created"));
       await loadTemplates();
     } finally {
-      setCreating(false);
+      setCreating(null);
     }
   }
 
@@ -238,14 +246,34 @@ export function ReviewSettings({ activity = true }: { activity?: boolean } = {})
                     {REVIEW_TEMPLATE_BODY}
                     {"\n"}[{ISSUE_BUTTON_TEXT}] [{t("buttonText")}]
                   </p>
-                  <Button variant="outline" size="sm" onClick={createTemplate} disabled={creating}>
-                    {creating ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+                  <Button variant="outline" size="sm" onClick={() => createTemplate()} disabled={creating !== null}>
+                    {creating === "plain" ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
                     {t("createTemplate")}
                   </Button>
                 </div>
               ) : suggested.status !== "APPROVED" ? (
                 <p className="text-xs text-amber-700 dark:text-amber-400">{t("waitingApproval", { name: REVIEW_TEMPLATE_NAME })}</p>
               ) : null}
+              <div className="space-y-2 rounded-lg border border-dashed border-border p-3">
+                <p className="text-xs font-medium text-foreground">{t("serviceTitle")}</p>
+                <p className="text-xs text-muted-foreground">{t("serviceIntro")}</p>
+                {!serviceTpl ? (
+                  <>
+                    <p className="whitespace-pre-line rounded-md bg-muted/60 p-2 text-xs text-foreground">
+                      {REVIEW_SERVICE_TEMPLATE_BODY}
+                      {"\n"}[{ISSUE_BUTTON_TEXT}] [{t("buttonText")}]
+                    </p>
+                    <Button variant="outline" size="sm" onClick={() => createTemplate(true)} disabled={creating !== null}>
+                      {creating === "service" ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+                      {t("createServiceTemplate")}
+                    </Button>
+                  </>
+                ) : serviceTpl.status !== "APPROVED" ? (
+                  <p className="text-xs text-amber-700 dark:text-amber-400">{t("waitingApproval", { name: REVIEW_SERVICE_TEMPLATE_NAME })}</p>
+                ) : (
+                  <p className="text-xs text-emerald-700 dark:text-emerald-400">{t("serviceReady")}</p>
+                )}
+              </div>
             </div>
 
             <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">{t("policy")}</p>

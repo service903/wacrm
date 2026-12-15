@@ -68,6 +68,7 @@ describe('review helpers', () => {
 describe('suggested review template', () => {
   it('passes the checks the CRM runs before sending a template to Meta', () => {
     expect(() => validateTemplatePayload(reviewTemplatePayload('https://crm.lglright.com/r/', 'Write a review'))).not.toThrow()
+    expect(() => validateTemplatePayload(reviewTemplatePayload('https://crm.lglright.com/r/', 'Write a review', true))).not.toThrow()
   })
   it('asks every customer the same way (no filtering by mood)', () => {
     expect(REVIEW_TEMPLATE_BODY).not.toMatch(/^\{\{|\}\}$/)
@@ -87,5 +88,31 @@ describe('ask any contact for a review', () => {
     expect(await askForReviews(db({ enabled: false, review_url: 'https://g.page/r/x/review' }), 'acc', ['c1'])).toEqual({
       error: 'Switch on "Ask paid customers for a review" in Settings > Invoices > Google reviews first.',
     })
+  })
+})
+
+describe('service in the review request', () => {
+  it('takes the service from the invoice lines', async () => {
+    const { serviceFromItems } = await import('./reviews')
+    expect(serviceFromItems([{ name: 'GST registration - ABC Pvt Ltd' }])).toBe('GST registration')
+    expect(serviceFromItems([{ name: 'GST registration' }, { name: 'Trademark filing (Class 9)' }])).toBe('GST registration and Trademark filing')
+    expect(serviceFromItems([{ name: 'Advance payment' }, { name: 'Company incorporation' }])).toBe('Company incorporation')
+    expect(serviceFromItems([{ name: 'Payment' }])).toBeNull()
+    expect(serviceFromItems(null)).toBeNull()
+    const long = serviceFromItems([{ name: 'Annual ROC compliance and secretarial support for private limited companies in Kerala' }])
+    expect(long!.length).toBeLessThanOrEqual(60)
+  })
+  it('names the service in the plain message', async () => {
+    const { reviewText } = await import('./reviews')
+    expect(reviewText('Anu Mathew', 'Legalright', 'https://x/r/a', 'GST registration')).toContain(
+      'thank you for choosing Legalright for your GST registration!',
+    )
+  })
+  it('the service template passes the template checks', async () => {
+    const { reviewTemplatePayload } = await import('./review-template')
+    const p = reviewTemplatePayload('https://crm.example/r/', 'Leave a review', true)
+    expect(p.name).toBe('google_review_service')
+    expect(p.body_text).toContain('for your {{3}}')
+    expect(p.sample_values.body).toHaveLength(3)
   })
 })
