@@ -56,6 +56,7 @@ import { formatPhoneDisplay } from "@/lib/phone/format";
 import { EmailDialog } from '@/components/email/email-dialog';
 import { ContactTasks } from '@/components/tasks/contact-tasks';
 import { RecordAppointments } from '@/components/appointments/record-appointments';
+import { AskReviewButton } from '@/components/reviews/ask-review-button';
 interface ContactDetailViewProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -505,6 +506,7 @@ export function ContactDetailView({
                   target={{ contactId: contact.id }}
                 />
                 <ContactDocumentButtons contact={contact} />
+                <AskReviewButton contactIds={[contact.id]} />
               </div>
             </SheetHeader>
 

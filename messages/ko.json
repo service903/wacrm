@@ -5635,5 +5635,14 @@
     "done": "완료",
     "emailed": "이메일 발송됨",
     "emailFailed": "이메일 실패"
+  },
+  "AskReview": {
+    "button": "Google 리뷰 요청",
+    "confirmMany": "{count}명에게 WhatsApp으로 Google 리뷰를 요청할까요? 최근 90일 안에 요청받은 사람은 제외됩니다.",
+    "sent": "{count, plural, other {리뷰 요청 #건 발송됨}}",
+    "queued": "{count, plural, other {리뷰 요청 #건 대기 중. 오전 10시~오후 8시 사이에 몇 분 안에 발송됩니다.}}",
+    "skippedOne": "{name} 요청 안 됨: {reason}",
+    "skippedMany": "{count}명 요청 안 됨. 예: {reason}",
+    "error": "리뷰를 요청하지 못했습니다."
   }
 }

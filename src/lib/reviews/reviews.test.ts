@@ -75,3 +75,17 @@ describe('suggested review template', () => {
     expect(p.buttons.map((b) => b.type)).toEqual(['QUICK_REPLY', 'URL'])
   })
 })
+
+describe('ask any contact for a review', () => {
+  it('refuses before the link is added or the switch is on', async () => {
+    const { askForReviews } = await import('./reviews')
+    const db = (row: Record<string, unknown> | null) =>
+      ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: row }) }) }) }) }) as never
+    expect(await askForReviews(db(null), 'acc', ['c1'])).toEqual({
+      error: 'Add your Google review link in Settings > Invoices > Google reviews first.',
+    })
+    expect(await askForReviews(db({ enabled: false, review_url: 'https://g.page/r/x/review' }), 'acc', ['c1'])).toEqual({
+      error: 'Switch on "Ask paid customers for a review" in Settings > Invoices > Google reviews first.',
+    })
+  })
+})

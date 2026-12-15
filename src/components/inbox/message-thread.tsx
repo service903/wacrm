@@ -77,6 +77,7 @@ import {
 
 import { formatPhoneDisplay } from "@/lib/phone/format";
 import { requestCall } from "@/lib/calls/call-client";
+import { AskReviewButton } from "@/components/reviews/ask-review-button";
 const MESSAGE_PAGE_SIZE = 200;
 
 interface ReplyDraft {
@@ -1084,6 +1085,9 @@ export function MessageThread({
               <Phone className="h-3.5 w-3.5" />
             </button>
           )}
+
+          {/* Ask this customer for a Google review (no invoice needed). */}
+          {contact?.id && contact?.phone && <AskReviewButton contactIds={[contact.id]} variant="icon" />}
 
           {/* Contact-panel toggle - desktop only. The contact sidebar
               eats a chunk of horizontal width that crowds the thread on

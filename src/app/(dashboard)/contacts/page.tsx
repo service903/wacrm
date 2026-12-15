@@ -69,6 +69,7 @@ import {
 import { pageAfterRangeError, pageAfterShrink } from '@/lib/contacts/page-bounds';
 
 import { formatPhoneDisplay } from "@/lib/phone/format";
+import { AskReviewButton } from '@/components/reviews/ask-review-button';
 const PAGE_SIZE = 25;
 
 interface ContactWithTags extends Contact {
@@ -717,6 +718,7 @@ export default function ContactsPage() {
               </DropdownMenuContent>
             </DropdownMenu>
 
+            <AskReviewButton contactIds={[...selected]} />
             <Button
               variant="ghost"
               size="sm"

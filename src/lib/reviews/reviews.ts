@@ -3,7 +3,8 @@
 //
 //   parseReviewSettings / loadReviewSettings
 //   runReviewRequests        the 5 minute job: send the queued requests
-//   queueReviewRequest       "Ask for a review" by hand
+//   queueReviewRequest       "Ask for a review" on an invoice
+//   askForReviews            "Ask for a review" for any contacts
 //   dispatchReviewIssueTap   the customer tapped "Something wasn't right"
 // ============================================================
 
@@ -219,31 +220,39 @@ export async function runReviewRequests(db: SupabaseClient, now = new Date()): P
   const cache = new Map<string, ReviewSettings>()
   let sent = 0
   for (const row of data as RequestRow[]) {
-    // Claim first, so two runs never send the same request.
-    const { data: claimed } = await db
-      .from('review_requests')
-      .update({ status: 'sent', sent_at: now.toISOString() })
-      .eq('id', row.id)
-      .eq('status', 'queued')
-      .select('id')
-      .maybeSingle()
-    if (!claimed) continue
-    if (now.getTime() - Date.parse(row.created_at) > STALE_MS) {
-      await db.from('review_requests').update({ status: 'skipped', sent_at: null, error: 'Too old to send.' }).eq('id', row.id)
-      continue
-    }
     if (!cache.has(row.account_id)) cache.set(row.account_id, await loadReviewSettings(db, row.account_id))
-    const reason = await sendReviewRequest(db, row, cache.get(row.account_id)!)
-    if (reason === null) sent++
-    else {
-      const skip = reason.startsWith('skip:')
-      await db
-        .from('review_requests')
-        .update({ status: skip ? 'skipped' : 'failed', sent_at: null, error: (skip ? reason.slice(5) : reason).slice(0, 300) })
-        .eq('id', row.id)
-    }
+    if ((await processRequest(db, row, cache.get(row.account_id)!, now)) === null) sent++
   }
   return sent
+}
+
+/**
+ * Claims one queued request and sends it. Null when sent, else the reason
+ * (already taken by another run, too old, skipped or failed). Never throws.
+ */
+async function processRequest(db: SupabaseClient, row: RequestRow, settings: ReviewSettings, now: Date): Promise<string | null> {
+  // Claim first, so two runs never send the same request.
+  const { data: claimed } = await db
+    .from('review_requests')
+    .update({ status: 'sent', sent_at: now.toISOString() })
+    .eq('id', row.id)
+    .eq('status', 'queued')
+    .select('id')
+    .maybeSingle()
+  if (!claimed) return 'Already being sent.'
+  if (now.getTime() - Date.parse(row.created_at) > STALE_MS) {
+    await db.from('review_requests').update({ status: 'skipped', sent_at: null, error: 'Too old to send.' }).eq('id', row.id)
+    return 'Too old to send.'
+  }
+  const reason = await sendReviewRequest(db, row, settings)
+  if (reason === null) return null
+  const skip = reason.startsWith('skip:')
+  const text = (skip ? reason.slice(5) : reason).slice(0, 300)
+  await db
+    .from('review_requests')
+    .update({ status: skip ? 'skipped' : 'failed', sent_at: null, error: text })
+    .eq('id', row.id)
+  return text
 }
 
 /**
@@ -256,6 +265,12 @@ export async function queueReviewRequest(
   contactId: string,
   invoiceId: string | null,
 ): Promise<string | null> {
+  const r = await queueOne(db, accountId, contactId, invoiceId)
+  return typeof r === 'string' ? r : null
+}
+
+/** Queues one request due now. The new row, or why not. */
+async function queueOne(db: SupabaseClient, accountId: string, contactId: string, invoiceId: string | null): Promise<RequestRow | string> {
   const settings = await loadReviewSettings(db, accountId)
   if (!settings.review_url) return 'Add your Google review link in Settings > Invoices > Google reviews first.'
   const since = new Date(Date.now() - COOLDOWN_DAYS * 86_400_000).toISOString()
@@ -267,10 +282,60 @@ export async function queueReviewRequest(
     .gt('created_at', since)
     .limit(1)
   if (recent?.length) return 'This customer was already asked for a review in the last 90 days.'
-  const { error } = await db
+  const { data, error } = await db
     .from('review_requests')
     .insert({ account_id: accountId, contact_id: contactId, invoice_id: invoiceId, token: newReviewToken(), due_at: new Date().toISOString() })
-  return error ? 'Could not queue the request. Has migration 088 been run?' : null
+    .select('id, account_id, contact_id, token, created_at')
+    .single()
+  return error || !data ? 'Could not queue the request. Has migration 088 been run?' : (data as RequestRow)
+}
+
+/** At most this many contacts in one "Ask for a review". */
+export const MAX_ASK = 200
+/** Up to this many are sent at once; the rest go with the 5 minute job. */
+const SEND_NOW = 10
+
+export interface AskResult {
+  sent: number
+  queued: number
+  skipped: { name: string; reason: string }[]
+}
+
+/**
+ * "Ask for a Google review" for any contacts, with no invoice needed.
+ * During sending hours a few are sent straight away; the rest are queued
+ * for the 5 minute job (outside 10 am to 8 pm they wait for 10 am).
+ * Each customer is still asked at most once in 90 days. Never throws.
+ */
+export async function askForReviews(db: SupabaseClient, accountId: string, contactIds: string[], now = new Date()): Promise<AskResult | { error: string }> {
+  const settings = await loadReviewSettings(db, accountId)
+  if (!settings.review_url) return { error: 'Add your Google review link in Settings > Invoices > Google reviews first.' }
+  if (!settings.enabled) return { error: 'Switch on "Ask paid customers for a review" in Settings > Invoices > Google reviews first.' }
+  const ids = [...new Set(contactIds)].slice(0, MAX_ASK)
+  const { data } = await db.from('contacts').select('id, name, phone').eq('account_id', accountId).in('id', ids)
+  const contacts = (data ?? []) as { id: string; name: string | null; phone: string | null }[]
+  const out: AskResult = { sent: 0, queued: 0, skipped: [] }
+  const sendNow = isReviewHour(now) && contacts.length <= SEND_NOW
+  for (const c of contacts) {
+    const name = c.name || c.phone || 'Contact'
+    if (!c.phone) {
+      out.skipped.push({ name, reason: 'No WhatsApp number.' })
+      continue
+    }
+    const row = await queueOne(db, accountId, c.id, null)
+    if (typeof row === 'string') {
+      out.skipped.push({ name, reason: row })
+      continue
+    }
+    if (!sendNow) {
+      out.queued++
+      continue
+    }
+    const reason = await processRequest(db, row, settings, now)
+    if (reason === null) out.sent++
+    else out.skipped.push({ name, reason })
+  }
+  return out
 }
 
 /**
