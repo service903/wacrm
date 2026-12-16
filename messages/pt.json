@@ -2367,6 +2367,8 @@
       "generalKnowledgeDesc": "Quando um cliente pergunta algo que as suas instruções e a base de conhecimento não cobrem, como funciona um registo ou processo comum, a IA responde com o seu próprio conhecimento geral em passos curtos em vez de lhe passar a conversa. Nunca inventa os seus preços ou políticas, nem indica taxas ou prazos oficiais exatos.",
       "autoReply": "Responder automaticamente a mensagens recebidas",
       "autoReplyDesc": "O bot responde automaticamente a novas mensagens recebidas (apenas quando nenhum fluxo as trata e nenhum agente está atribuído). Transfere para um humano quando não consegue ajudar.",
+      "approveReplies": "Segurar as respostas da IA para minha aprovação",
+      "approveRepliesDesc": "A IA escreve a resposta mas não envia. Você recebe um alerta com som, confere ou edita a resposta no chat e depois envia ou descarta. O cliente espera até alguém aprovar.",
       "officeHoursOnly": "Resposta automática só fora do horário de expediente",
       "officeHoursOnlyDesc": "Durante o expediente a IA fica em silêncio para que a sua equipa responda pessoalmente; responde automaticamente ao fim do dia, à noite e nos dias de folga. Os rascunhos na caixa de entrada continuam disponíveis a qualquer hora.",
       "officeDays": "Dias de expediente",
@@ -5677,6 +5679,20 @@
     "buyNowNote": "\"Buy now\" só aparece quando os pagamentos estão configurados.",
     "galleryNote": "Depois seguem as outras fotos de cada item.",
     "schoolValuesNote": "Os espaços numerados são preenchidos para cada responsável, como o nome do aluno e a data."
+  },
+  "AiDrafts": {
+    "waiting": "Resposta da IA aguardando sua aprovação. Edite se precisar e depois envie ou descarte.",
+    "send": "Enviar",
+    "discard": "Descartar",
+    "sent": "Resposta enviada.",
+    "discarded": "Resposta da IA descartada.",
+    "sendFailed": "Não foi possível enviar a resposta.",
+    "previewTitle": "Resposta da IA",
+    "editedNote": "Você alterou a resposta da IA. A sua versão será enviada.",
+    "alertTitle": "Resposta da IA aguardando para {name}",
+    "aCustomer": "um cliente",
+    "openChat": "Abrir chat",
+    "moreWaiting": "Mais {count} respostas da IA estão aguardando."
   },
   "AskReview": {
     "button": "Pedir avaliação no Google",

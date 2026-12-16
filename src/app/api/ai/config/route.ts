@@ -41,7 +41,7 @@ export async function GET() {
       // `api_key` is selected only to derive `has_key` - it is stripped
       // out below and never returned to the client.
       .select(
-        'provider, model, base_url, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, api_key, embeddings_api_key, general_knowledge, auto_reply_outside_hours, office_days, office_start, office_end',
+        'provider, model, base_url, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, api_key, embeddings_api_key, general_knowledge, auto_reply_outside_hours, office_days, office_start, office_end, approve_replies',
       )
       .eq('account_id', accountId)
       .maybeSingle()
@@ -217,6 +217,7 @@ export async function POST(request: Request) {
           embeddingsApiKey: null,
           generalKnowledge: false,
           autoReplyOutsideHours: false,
+          approveReplies: false,
           officeHours: DEFAULT_OFFICE_HOURS,
         })
       } catch (err) {
@@ -260,6 +261,7 @@ export async function POST(request: Request) {
     }
     // Like the handoff target: only touch it when the form sent it.
     if ('general_knowledge' in body) shared.general_knowledge = generalKnowledge
+    if ('approve_replies' in body) shared.approve_replies = body.approve_replies === true
     if (hoursProvided) {
       shared.auto_reply_outside_hours = outsideHours
       shared.office_days = officeDays

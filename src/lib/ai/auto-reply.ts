@@ -9,6 +9,7 @@ import { isWithinOfficeHours } from './office-hours'
 import { buildHandoffSummary } from './handoff'
 import { logAiUsage } from './usage'
 import { latestUserMessage } from './query'
+import { holdReplyForApproval } from './reply-drafts'
 import {
   engineSendText,
   loadAccountMetaCredentials,
@@ -137,7 +138,9 @@ export async function dispatchInboundToAiReply(
     // 25 s or when our reply lands, whichever is first, so there's
     // nothing to undo on the handoff / no-text path. Strictly
     // best-effort: a failed indicator must never cost us the reply.
-    if (inboundMessageId) {
+    // Not when replies wait for approval: "typing" with no answer after
+    // it would only confuse the customer.
+    if (inboundMessageId && !config.approveReplies) {
       await showTypingIndicator(db, accountId, inboundMessageId)
     }
 
@@ -232,6 +235,12 @@ export async function dispatchInboundToAiReply(
       return
     }
     if (claimed !== true) return
+
+    // Held for a person to check and send (migration 111).
+    if (config.approveReplies) {
+      await holdReplyForApproval(db, { accountId, conversationId, contactId, text })
+      return
+    }
 
     await engineSendText({
       accountId,

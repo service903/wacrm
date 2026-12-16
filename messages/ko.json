@@ -2367,6 +2367,8 @@
       "generalKnowledgeDesc": "고객이 안내문과 지식 베이스에 없는 질문(예: 일반적인 등록이나 절차 방법)을 하면, 상담원에게 넘기는 대신 AI가 자체 일반 지식으로 간단한 단계를 안내합니다. 귀사의 가격이나 정책을 지어내지 않으며, 정확한 정부 수수료나 기한은 말하지 않습니다.",
       "autoReply": "수신 메시지 자동 응답",
       "autoReplyDesc": "봇이 새 수신 메시지에 자동으로 응답합니다(플로우가 처리하지 않고 담당 상담원이 없는 경우에만). 도움을 줄 수 없으면 사람에게 인계합니다.",
+      "approveReplies": "AI 답장을 내 승인 후에 보내기",
+      "approveRepliesDesc": "AI가 답장을 작성하지만 보내지 않습니다. 소리와 함께 알림을 받고, 채팅에서 답장을 확인하거나 수정한 뒤 보내거나 버립니다. 누군가 승인할 때까지 고객은 기다립니다.",
       "officeHoursOnly": "업무 시간 외에만 자동 응답",
       "officeHoursOnlyDesc": "업무 시간에는 AI가 응답하지 않아 팀이 직접 답변하고, 저녁·야간·휴무일에는 자동으로 응답합니다. 받은 편지함의 초안 기능은 언제든 사용할 수 있습니다.",
       "officeDays": "근무일",
@@ -5677,6 +5679,20 @@
     "buyNowNote": "\"Buy now\"는 결제가 설정된 경우에만 표시됩니다.",
     "galleryNote": "각 항목의 추가 사진이 이어서 전송됩니다.",
     "schoolValuesNote": "번호가 매겨진 자리는 학생 이름과 날짜처럼 학부모마다 채워집니다."
+  },
+  "AiDrafts": {
+    "waiting": "AI 답장이 승인을 기다리고 있습니다. 필요하면 수정한 뒤 보내거나 버리세요.",
+    "send": "보내기",
+    "discard": "버리기",
+    "sent": "답장을 보냈습니다.",
+    "discarded": "AI 답장을 버렸습니다.",
+    "sendFailed": "답장을 보내지 못했습니다.",
+    "previewTitle": "AI 답장",
+    "editedNote": "AI 답장을 수정했습니다. 수정한 내용이 전송됩니다.",
+    "alertTitle": "{name}님에게 보낼 AI 답장이 대기 중입니다",
+    "aCustomer": "고객",
+    "openChat": "채팅 열기",
+    "moreWaiting": "AI 답장 {count}개가 더 대기 중입니다."
   },
   "AskReview": {
     "button": "Google 리뷰 요청",

@@ -16,6 +16,7 @@ function config(overrides: Partial<AiConfig> = {}): AiConfig {
     embeddingsApiKey: null,
     generalKnowledge: false,
     autoReplyOutsideHours: false,
+    approveReplies: false,
     officeHours: { days: [1, 2, 3, 4, 5, 6], start: '10:00', end: '17:30', timezone: 'Asia/Kolkata' },
     ...overrides,
   }

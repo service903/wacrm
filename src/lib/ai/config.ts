@@ -16,6 +16,7 @@ interface AiConfigRow {
   embeddings_api_key: string | null
   general_knowledge: boolean | null
   auto_reply_outside_hours: boolean | null
+  approve_replies: boolean | null
   office_days: number[] | null
   office_start: string | null
   office_end: string | null
@@ -23,7 +24,7 @@ interface AiConfigRow {
 }
 
 const CONFIG_COLUMNS =
-  'provider, model, base_url, api_key, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, embeddings_api_key, general_knowledge, auto_reply_outside_hours, office_days, office_start, office_end, office_timezone'
+  'provider, model, base_url, api_key, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, embeddings_api_key, general_knowledge, auto_reply_outside_hours, office_days, office_start, office_end, office_timezone, approve_replies'
 
 /**
  * Load and decrypt the account's AI config for *use* (draft or
@@ -90,6 +91,7 @@ export async function loadAiConfig(
     embeddingsApiKey,
     generalKnowledge: row.general_knowledge === true,
     autoReplyOutsideHours: row.auto_reply_outside_hours === true,
+    approveReplies: row.approve_replies === true,
     officeHours: {
       days: row.office_days ? cleanOfficeDays(row.office_days) : DEFAULT_OFFICE_HOURS.days,
       start: shortTime(row.office_start, DEFAULT_OFFICE_HOURS.start),

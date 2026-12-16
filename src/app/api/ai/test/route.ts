@@ -104,6 +104,7 @@ export async function POST(request: Request) {
         embeddingsApiKey: null,
         generalKnowledge: false,
         autoReplyOutsideHours: false,
+        approveReplies: false,
         officeHours: DEFAULT_OFFICE_HOURS,
       })
     } catch (err) {

@@ -2367,6 +2367,8 @@
       "generalKnowledgeDesc": "When a customer asks something your instructions and knowledge base don’t cover, such as how a common registration or process works, the AI answers from its own general knowledge in short steps instead of handing it to you. It never invents your own prices or policies, and doesn’t quote exact government fees or dates.",
       "autoReply": "Auto-reply to inbound messages",
       "autoReplyDesc": "The bot answers new inbound messages automatically (only when no flow handles them and no agent is assigned). Hands off to a human when it can’t help.",
+      "approveReplies": "Hold AI replies for my approval",
+      "approveRepliesDesc": "The AI writes its reply but does not send it. You get an alert with sound, check or edit the reply in the chat, then send or discard it. Customers wait until someone approves.",
       "officeHoursOnly": "Auto reply only outside office hours",
       "officeHoursOnlyDesc": "During office hours the AI stays silent so your team replies in person; it answers automatically in the evenings, at night and on days off. Drafts in the inbox still work at any time.",
       "officeDays": "Office days",
@@ -5677,6 +5679,20 @@
     "buyNowNote": "\"Buy now\" shows only when payments are set up.",
     "galleryNote": "The extra photos of each item follow.",
     "schoolValuesNote": "The numbered spaces are filled in for each parent, such as the student name and date."
+  },
+  "AiDrafts": {
+    "waiting": "AI reply waiting for your OK. Edit it if needed, then send or discard.",
+    "send": "Send",
+    "discard": "Discard",
+    "sent": "Reply sent.",
+    "discarded": "AI reply discarded.",
+    "sendFailed": "Could not send the reply.",
+    "previewTitle": "AI reply",
+    "editedNote": "You changed the AI reply. Your version goes.",
+    "alertTitle": "AI reply waiting for {name}",
+    "aCustomer": "a customer",
+    "openChat": "Open chat",
+    "moreWaiting": "{count} more AI replies are waiting."
   },
   "AskReview": {
     "button": "Ask for a Google review",

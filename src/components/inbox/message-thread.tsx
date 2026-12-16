@@ -51,6 +51,7 @@ import {
 } from "./message-composer";
 import { deleteAccountMedia } from "@/lib/storage/upload-media";
 import { TemplatePicker } from "./template-picker";
+import { AiDraftCard } from "./ai-draft-card";
 import { AiThreadBanner } from "./ai-thread-banner";
 import { buildReplyPreview } from "./reply-quote";
 import {
@@ -1337,6 +1338,14 @@ export function MessageThread({
             onAssignChange(conversation.id, patch.assigned_agent_id ?? null);
           }
         }}
+      />
+
+      {/* AI reply waiting for approval (migration 111) */}
+      <AiDraftCard
+        conversationId={conversation.id}
+        contactName={contact?.name ?? null}
+        contactPhone={contact ? formatPhoneDisplay(contactHandle(contact)) : null}
+        refreshKey={messages.length}
       />
 
       {/* Composer */}

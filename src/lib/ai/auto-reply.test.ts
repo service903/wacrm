@@ -28,6 +28,8 @@ vi.mock('./config', () => ({ loadAiConfig: h.loadAiConfig }))
 vi.mock('./context', () => ({ buildConversationContext: h.buildConversationContext }))
 vi.mock('./knowledge', () => ({ retrieveKnowledge: h.retrieveKnowledge }))
 vi.mock('./generate', () => ({ generateReply: h.generateReply }))
+const holdReply = vi.hoisted(() => vi.fn(async () => true))
+vi.mock('./reply-drafts', () => ({ holdReplyForApproval: holdReply }))
 vi.mock('@/lib/flows/meta-send', () => ({
   engineSendText: h.engineSendText,
   loadAccountMetaCredentials: h.loadAccountMetaCredentials,
@@ -113,6 +115,7 @@ function aiConfig(overrides: Partial<AiConfig> = {}): AiConfig {
     embeddingsApiKey: null,
     generalKnowledge: false,
     autoReplyOutsideHours: false,
+    approveReplies: false,
     officeHours: { days: [1, 2, 3, 4, 5, 6], start: '10:00', end: '17:30', timezone: 'Asia/Kolkata' },
     ...overrides,
   }
@@ -247,6 +250,16 @@ describe('dispatchInboundToAiReply - eligibility gates', () => {
     await dispatchInboundToAiReply(ARGS)
     expect(h.engineSendText).not.toHaveBeenCalled()
     expect(h.sendTypingIndicator).not.toHaveBeenCalled()
+  })
+
+  it('holds the reply for approval instead of sending it', async () => {
+    holdReply.mockClear()
+    h.loadAiConfig.mockResolvedValue(aiConfig({ approveReplies: true }))
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).not.toHaveBeenCalled()
+    expect(h.sendTypingIndicator).not.toHaveBeenCalled()
+    expect(holdReply).toHaveBeenCalledTimes(1)
+    expect(holdReply.mock.calls[0]).toBeDefined()
   })
 
   it('still replies when no office day applies', async () => {

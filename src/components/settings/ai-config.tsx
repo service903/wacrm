@@ -77,6 +77,7 @@ export function AiConfig() {
   const [autoReplyEnabled, setAutoReplyEnabled] = useState(false);
   const [generalKnowledge, setGeneralKnowledge] = useState(false);
   const [outsideHours, setOutsideHours] = useState(false);
+  const [approveReplies, setApproveReplies] = useState(false);
   const [officeDays, setOfficeDays] = useState<number[]>(DEFAULT_OFFICE_HOURS.days);
   const [officeStart, setOfficeStart] = useState(DEFAULT_OFFICE_HOURS.start);
   const [officeEnd, setOfficeEnd] = useState(DEFAULT_OFFICE_HOURS.end);
@@ -116,6 +117,7 @@ export function AiConfig() {
         setAutoReplyEnabled(data.auto_reply_enabled);
         setGeneralKnowledge(data.general_knowledge === true);
         setOutsideHours(data.auto_reply_outside_hours === true);
+        setApproveReplies(data.approve_replies === true);
         if (Array.isArray(data.office_days)) setOfficeDays(data.office_days);
         if (data.office_start) setOfficeStart(data.office_start);
         if (data.office_end) setOfficeEnd(data.office_end);
@@ -174,6 +176,7 @@ export function AiConfig() {
     auto_reply_enabled: autoReplyEnabled,
     general_knowledge: generalKnowledge,
     auto_reply_outside_hours: outsideHours,
+    approve_replies: approveReplies,
     office_days: officeDays,
     office_start: officeStart,
     office_end: officeEnd,
@@ -258,6 +261,7 @@ export function AiConfig() {
         setAutoReplyEnabled(false);
         setGeneralKnowledge(false);
         setOutsideHours(false);
+        setApproveReplies(false);
         setOfficeDays(DEFAULT_OFFICE_HOURS.days);
         setOfficeStart(DEFAULT_OFFICE_HOURS.start);
         setOfficeEnd(DEFAULT_OFFICE_HOURS.end);
@@ -507,6 +511,22 @@ export function AiConfig() {
                 checked={autoReplyEnabled}
                 onCheckedChange={setAutoReplyEnabled}
                 disabled={disabled || !isActive}
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-4 rounded-md border border-border p-3">
+              <div>
+                <p className="text-sm font-medium text-foreground">
+                  {t('approveReplies')}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {t('approveRepliesDesc')}
+                </p>
+              </div>
+              <Switch
+                checked={approveReplies}
+                onCheckedChange={setApproveReplies}
+                disabled={disabled || !autoReplyEnabled}
               />
             </div>
 

@@ -14,6 +14,7 @@ import { CallManager } from "@/components/calls/call-manager";
 import { QuickChatProvider } from "@/components/quick-chat/quick-chat";
 import { DeliveryDialog } from "@/components/documents/delivery-dialog";
 import { ConfirmSendDialog } from "@/components/send-preview/confirm-send-dialog";
+import { AiDraftAlerts } from "@/components/inbox/ai-draft-alerts";
 
 // Auth-gated dashboard shell. Extracted from the layout so the layout
 // itself can stay a server component and export metadata (noindex) -
@@ -64,6 +65,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
       {/* After sending a document: WhatsApp and email results. */}
       <DeliveryDialog />
       <ConfirmSendDialog />
+      <AiDraftAlerts />
       <Sidebar open={sidebarOpen} onClose={closeSidebar} />
       <div className="flex flex-1 flex-col overflow-hidden">
         <Header onOpenSidebar={() => setSidebarOpen(true)} />

@@ -38,6 +38,8 @@ export interface AiConfig {
   generalKnowledge: boolean
   /** When true, auto reply stays silent during `officeHours`. */
   autoReplyOutsideHours: boolean
+  /** Hold auto replies for a person to approve (migration 111). */
+  approveReplies: boolean
   officeHours: OfficeHours
 }
 
