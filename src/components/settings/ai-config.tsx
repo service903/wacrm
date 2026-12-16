@@ -30,7 +30,8 @@ import { AI_PROVIDER_DEFAULT_MODEL } from '@/lib/ai/defaults';
 import type { AiProvider } from '@/lib/ai/types';
 import type { AccountMember } from '@/types';
 import { fetchAccountMembers, memberLabel } from '@/lib/account/members';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { DEFAULT_OFFICE_HOURS } from '@/lib/ai/office-hours';
 import { invalidateAiAccountStatus } from '@/lib/ai/account-status-cache';
 
 const MASKED_KEY = '••••••••••••••••';
@@ -74,6 +75,17 @@ export function AiConfig() {
   const [systemPrompt, setSystemPrompt] = useState('');
   const [isActive, setIsActive] = useState(false);
   const [autoReplyEnabled, setAutoReplyEnabled] = useState(false);
+  const [generalKnowledge, setGeneralKnowledge] = useState(false);
+  const [outsideHours, setOutsideHours] = useState(false);
+  const [officeDays, setOfficeDays] = useState<number[]>(DEFAULT_OFFICE_HOURS.days);
+  const [officeStart, setOfficeStart] = useState(DEFAULT_OFFICE_HOURS.start);
+  const [officeEnd, setOfficeEnd] = useState(DEFAULT_OFFICE_HOURS.end);
+  const locale = useLocale();
+  // Short weekday names in the UI language; 14 Dec 2026 is a Monday.
+  const weekdayName = (d: number) =>
+    new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(
+      new Date(Date.UTC(2026, 11, 13 + d)),
+    );
   const [maxPerConversation, setMaxPerConversation] = useState(3);
   // Empty string = leave unassigned (shared queue).
   const [handoffAgentId, setHandoffAgentId] = useState('');
@@ -102,6 +114,11 @@ export function AiConfig() {
         setSystemPrompt(data.system_prompt ?? '');
         setIsActive(data.is_active);
         setAutoReplyEnabled(data.auto_reply_enabled);
+        setGeneralKnowledge(data.general_knowledge === true);
+        setOutsideHours(data.auto_reply_outside_hours === true);
+        if (Array.isArray(data.office_days)) setOfficeDays(data.office_days);
+        if (data.office_start) setOfficeStart(data.office_start);
+        if (data.office_end) setOfficeEnd(data.office_end);
         setMaxPerConversation(data.auto_reply_max_per_conversation ?? 3);
         setHandoffAgentId(data.handoff_agent_id ?? '');
         setHasStoredKey(Boolean(data.has_key));
@@ -155,6 +172,11 @@ export function AiConfig() {
     system_prompt: systemPrompt.trim() || null,
     is_active: isActive,
     auto_reply_enabled: autoReplyEnabled,
+    general_knowledge: generalKnowledge,
+    auto_reply_outside_hours: outsideHours,
+    office_days: officeDays,
+    office_start: officeStart,
+    office_end: officeEnd,
     auto_reply_max_per_conversation: maxPerConversation,
     handoff_agent_id: handoffAgentId || null,
   });
@@ -234,6 +256,11 @@ export function AiConfig() {
         setEmbeddingsKeyEdited(false);
         setIsActive(false);
         setAutoReplyEnabled(false);
+        setGeneralKnowledge(false);
+        setOutsideHours(false);
+        setOfficeDays(DEFAULT_OFFICE_HOURS.days);
+        setOfficeStart(DEFAULT_OFFICE_HOURS.start);
+        setOfficeEnd(DEFAULT_OFFICE_HOURS.end);
         setSystemPrompt('');
         setHandoffAgentId('');
       } else {
@@ -454,6 +481,22 @@ export function AiConfig() {
             <div className="flex items-center justify-between gap-4 rounded-md border border-border p-3">
               <div>
                 <p className="text-sm font-medium text-foreground">
+                  {t('generalKnowledge')}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {t('generalKnowledgeDesc')}
+                </p>
+              </div>
+              <Switch
+                checked={generalKnowledge}
+                onCheckedChange={setGeneralKnowledge}
+                disabled={disabled}
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-4 rounded-md border border-border p-3">
+              <div>
+                <p className="text-sm font-medium text-foreground">
                   {t('autoReply')}
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -465,6 +508,82 @@ export function AiConfig() {
                 onCheckedChange={setAutoReplyEnabled}
                 disabled={disabled || !isActive}
               />
+            </div>
+
+            <div className="space-y-3 rounded-md border border-border p-3">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-medium text-foreground">
+                    {t('officeHoursOnly')}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {t('officeHoursOnlyDesc')}
+                  </p>
+                </div>
+                <Switch
+                  checked={outsideHours}
+                  onCheckedChange={setOutsideHours}
+                  disabled={disabled || !autoReplyEnabled}
+                />
+              </div>
+              {outsideHours && (
+                <div className="space-y-3">
+                  <div className="space-y-1.5">
+                    <Label>{t('officeDays')}</Label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[1, 2, 3, 4, 5, 6, 7].map((d) => {
+                        const on = officeDays.includes(d);
+                        return (
+                          <Button
+                            key={d}
+                            type="button"
+                            size="sm"
+                            variant={on ? 'default' : 'outline'}
+                            aria-pressed={on}
+                            disabled={disabled || !autoReplyEnabled}
+                            onClick={() =>
+                              setOfficeDays((prev) =>
+                                on
+                                  ? prev.filter((x) => x !== d)
+                                  : [...prev, d].sort((a, b) => a - b),
+                              )
+                            }
+                          >
+                            {weekdayName(d)}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-end gap-3">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="ai-office-start">{t('officeFrom')}</Label>
+                      <Input
+                        id="ai-office-start"
+                        type="time"
+                        value={officeStart}
+                        onChange={(e) => setOfficeStart(e.target.value)}
+                        disabled={disabled || !autoReplyEnabled}
+                        className="w-32"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="ai-office-end">{t('officeTo')}</Label>
+                      <Input
+                        id="ai-office-end"
+                        type="time"
+                        value={officeEnd}
+                        onChange={(e) => setOfficeEnd(e.target.value)}
+                        disabled={disabled || !autoReplyEnabled}
+                        className="w-32"
+                      />
+                    </div>
+                    <p className="pb-2 text-xs text-muted-foreground">
+                      {t('officeTimezone')}
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="flex items-center justify-between gap-4">

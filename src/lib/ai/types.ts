@@ -1,3 +1,4 @@
+import type { OfficeHours } from './office-hours'
 // ============================================================
 // Shared types for the AI reply assistant (bring-your-own-key).
 //
@@ -31,6 +32,13 @@ export interface AiConfig {
    *  knowledge base is embedded and semantic retrieval turns on; when
    *  null, retrieval falls back to lexical full-text search. */
   embeddingsApiKey: string | null
+  /** When true the assistant may answer general questions in the
+   *  business's field from its own knowledge (never the business's own
+   *  prices or policies) instead of handing them off. */
+  generalKnowledge: boolean
+  /** When true, auto reply stays silent during `officeHours`. */
+  autoReplyOutsideHours: boolean
+  officeHours: OfficeHours
 }
 
 /** A single conversation turn in the shape both providers accept. */

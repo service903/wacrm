@@ -5,6 +5,7 @@ import { buildConversationContext } from './context'
 import { retrieveKnowledge } from './knowledge'
 import { generateReply } from './generate'
 import { buildSystemPrompt } from './defaults'
+import { isWithinOfficeHours } from './office-hours'
 import { buildHandoffSummary } from './handoff'
 import { logAiUsage } from './usage'
 import { latestUserMessage } from './query'
@@ -71,6 +72,8 @@ export async function dispatchInboundToAiReply(
 
     const config = await loadAiConfig(db, accountId)
     if (!config || !config.autoReplyEnabled) return
+    // Staff answer in person during office hours (migration 110).
+    if (config.autoReplyOutsideHours && isWithinOfficeHours(new Date(), config.officeHours)) return
     // Switched off for this customer's plan (migration 094).
     if (!(await isFeatureEnabled(db, accountId, 'ai_agent'))) return
 
@@ -150,6 +153,7 @@ export async function dispatchInboundToAiReply(
       userPrompt: config.systemPrompt,
       mode: 'auto_reply',
       knowledge,
+      generalKnowledge: config.generalKnowledge,
     })
 
     const { text, handoff, usage } = await generateReply({

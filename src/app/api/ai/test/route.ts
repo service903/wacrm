@@ -6,6 +6,7 @@ import { validateAiCredentials } from '@/lib/ai/validate'
 import { AiError, type AiProvider } from '@/lib/ai/types'
 import { normalizeOpenAiCompatibleBaseUrl } from '@/lib/ai/providers/openai-compatible'
 import { canReuseStoredAiKey } from '@/lib/ai/stored-key'
+import { DEFAULT_OFFICE_HOURS } from '@/lib/ai/office-hours'
 import { getT } from '@/lib/i18n/translate'
 
 const t = getT('Api')
@@ -101,6 +102,9 @@ export async function POST(request: Request) {
         autoReplyMaxPerConversation: 3,
         handoffAgentId: null,
         embeddingsApiKey: null,
+        generalKnowledge: false,
+        autoReplyOutsideHours: false,
+        officeHours: DEFAULT_OFFICE_HOURS,
       })
     } catch (err) {
       if (err instanceof AiError) {

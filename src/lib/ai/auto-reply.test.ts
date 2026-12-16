@@ -111,6 +111,9 @@ function aiConfig(overrides: Partial<AiConfig> = {}): AiConfig {
     autoReplyMaxPerConversation: 3,
     handoffAgentId: null,
     embeddingsApiKey: null,
+    generalKnowledge: false,
+    autoReplyOutsideHours: false,
+    officeHours: { days: [1, 2, 3, 4, 5, 6], start: '10:00', end: '17:30', timezone: 'Asia/Kolkata' },
     ...overrides,
   }
 }
@@ -235,6 +238,22 @@ describe('dispatchInboundToAiReply - eligibility gates', () => {
     h.loadAiConfig.mockResolvedValue(aiConfig({ autoReplyEnabled: false }))
     await dispatchInboundToAiReply(ARGS)
     expect(h.engineSendText).not.toHaveBeenCalled()
+  })
+
+  it('stays silent during office hours when set to reply only outside them', async () => {
+    // 24/7 office: always "inside", so the bot must not reply.
+    const allDay = { days: [1, 2, 3, 4, 5, 6, 7], start: '00:00', end: '23:59', timezone: 'Asia/Kolkata' }
+    h.loadAiConfig.mockResolvedValue(aiConfig({ autoReplyOutsideHours: true, officeHours: allDay }))
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).not.toHaveBeenCalled()
+    expect(h.sendTypingIndicator).not.toHaveBeenCalled()
+  })
+
+  it('still replies when no office day applies', async () => {
+    const noDays = { days: [], start: '00:00', end: '23:59', timezone: 'Asia/Kolkata' }
+    h.loadAiConfig.mockResolvedValue(aiConfig({ autoReplyOutsideHours: true, officeHours: noDays }))
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).toHaveBeenCalled()
   })
 
   it('skips when a human agent is assigned', async () => {

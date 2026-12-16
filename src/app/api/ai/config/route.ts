@@ -12,6 +12,12 @@ import { AiError, type AiProvider } from '@/lib/ai/types'
 import { normalizeOpenAiCompatibleBaseUrl } from '@/lib/ai/providers/openai-compatible'
 import { canReuseStoredAiKey } from '@/lib/ai/stored-key'
 import { getT } from '@/lib/i18n/translate'
+import {
+  cleanOfficeDays,
+  DEFAULT_OFFICE_HOURS,
+  shortTime,
+  timeToMinutes,
+} from '@/lib/ai/office-hours'
 
 const t = getT('Api')
 
@@ -35,7 +41,7 @@ export async function GET() {
       // `api_key` is selected only to derive `has_key` - it is stripped
       // out below and never returned to the client.
       .select(
-        'provider, model, base_url, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, api_key, embeddings_api_key',
+        'provider, model, base_url, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, api_key, embeddings_api_key, general_knowledge, auto_reply_outside_hours, office_days, office_start, office_end',
       )
       .eq('account_id', accountId)
       .maybeSingle()
@@ -57,6 +63,8 @@ export async function GET() {
       has_key: !!api_key,
       has_embeddings_key: !!embeddings_api_key,
       ...safe,
+      office_start: shortTime(safe.office_start, DEFAULT_OFFICE_HOURS.start),
+      office_end: shortTime(safe.office_end, DEFAULT_OFFICE_HOURS.end),
     })
   } catch (err) {
     return toErrorResponse(err)
@@ -98,6 +106,21 @@ export async function POST(request: Request) {
         : null
     const isActive = body.is_active === true
     const autoReplyEnabled = body.auto_reply_enabled === true
+    const generalKnowledge = body.general_knowledge === true
+
+    // Office hours (auto reply only outside them). Sent together by the
+    // form; checked only when present so other saves leave them alone.
+    const hoursProvided = 'auto_reply_outside_hours' in body
+    const outsideHours = body.auto_reply_outside_hours === true
+    const officeDays = cleanOfficeDays(body.office_days)
+    const officeStart = typeof body.office_start === 'string' ? body.office_start.trim() : ''
+    const officeEnd = typeof body.office_end === 'string' ? body.office_end.trim() : ''
+    if (hoursProvided) {
+      const s = timeToMinutes(officeStart)
+      const e = timeToMinutes(officeEnd)
+      if (s === null || e === null || e <= s) return bad(t('ai.officeHoursInvalid'))
+      if (outsideHours && officeDays.length === 0) return bad(t('ai.officeDaysEmpty'))
+    }
 
     let maxPer = Number(body.auto_reply_max_per_conversation)
     if (!Number.isFinite(maxPer)) maxPer = 3
@@ -192,6 +215,9 @@ export async function POST(request: Request) {
           autoReplyMaxPerConversation: maxPer,
           handoffAgentId: null,
           embeddingsApiKey: null,
+          generalKnowledge: false,
+          autoReplyOutsideHours: false,
+          officeHours: DEFAULT_OFFICE_HOURS,
         })
       } catch (err) {
         if (err instanceof AiError) {
@@ -231,6 +257,14 @@ export async function POST(request: Request) {
       is_active: isActive,
       auto_reply_enabled: autoReplyEnabled,
       auto_reply_max_per_conversation: maxPer,
+    }
+    // Like the handoff target: only touch it when the form sent it.
+    if ('general_knowledge' in body) shared.general_knowledge = generalKnowledge
+    if (hoursProvided) {
+      shared.auto_reply_outside_hours = outsideHours
+      shared.office_days = officeDays
+      shared.office_start = officeStart.slice(0, 5)
+      shared.office_end = officeEnd.slice(0, 5)
     }
     // Only touch the handoff target when the form actually sent the field,
     // so a partial save (e.g. flipping a toggle) doesn't wipe it.
