@@ -232,6 +232,23 @@ export function Step4ScheduleSend({
                 )}
               </DialogDescription>
             </DialogHeader>
+            {/* Check before sending: the message as customers will see it. */}
+            <div className="space-y-2 rounded-lg border border-border bg-muted/40 p-3">
+              {template.header_type === 'text' && template.header_content && (
+                <p className="text-sm font-semibold text-foreground">{template.header_content}</p>
+              )}
+              <p className="max-h-60 overflow-y-auto whitespace-pre-wrap break-words text-sm text-foreground">{template.body_text}</p>
+              {(template.buttons ?? []).length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {(template.buttons ?? []).map((b, i) => (
+                    <span key={i} className="rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-primary">
+                      {b.text}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <p className="text-xs text-muted-foreground">{t('scheduleSend.previewNote')}</p>
+            </div>
             <DialogFooter>
               <Button
                 variant="outline"

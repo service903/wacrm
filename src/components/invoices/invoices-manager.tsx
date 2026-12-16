@@ -26,6 +26,7 @@ import { NewInvoiceDialog, type DocumentPrefill } from "./new-invoice-dialog";
 import { EmailDialog } from "@/components/email/email-dialog";
 import { TallyExportDialog } from "./tally-export-dialog";
 import { EmailMark, showDelivery } from "@/components/documents/delivery-dialog";
+import { sendDocumentChecked } from "@/components/send-preview/confirm-send-dialog";
 
 interface Invoice {
   id: string;
@@ -160,6 +161,21 @@ export function InvoicesManager() {
 
   const act = async (inv: Invoice, action: "resend" | "cancel" | "mark_paid" | "review") => {
     if (action === "cancel" && !window.confirm(t("cancelConfirm", { number: inv.number }))) return;
+    if (action === "resend") {
+      setBusyId(inv.id);
+      try {
+        const result = await sendDocumentChecked("invoice", inv.id);
+        if (!result) return;
+        const { ok, data } = result;
+        if (data.invoice?.delivery) showDelivery("invoice", inv, data.invoice.delivery);
+        else if (!ok) toast.error(data.error ?? t("actionError"));
+        else toast.success(t("done.resend", { number: inv.number }));
+        if (data.invoice) setInvoices((list) => (list ?? []).map((i) => (i.id === inv.id ? { ...i, ...data.invoice } : i)));
+      } finally {
+        setBusyId(null);
+      }
+      return;
+    }
     setBusyId(inv.id);
     try {
       const res = await fetch(`/api/invoices/${inv.id}`, {
@@ -168,8 +184,7 @@ export function InvoicesManager() {
         body: JSON.stringify({ action }),
       });
       const data = await res.json().catch(() => ({}));
-      if (action === "resend" && data.invoice?.delivery) showDelivery("invoice", inv, data.invoice.delivery);
-      else if (!res.ok) toast.error(data.error ?? t("actionError"));
+      if (!res.ok) toast.error(data.error ?? t("actionError"));
       else toast.success(t(`done.${action}`, { number: inv.number }));
       if (data.invoice) setInvoices((list) => (list ?? []).map((i) => (i.id === inv.id ? { ...i, ...data.invoice } : i)));
     } finally {
@@ -223,12 +238,23 @@ export function InvoicesManager() {
   const collect = async (inv: Invoice, action: CollectAction, extra: Record<string, unknown> = {}) => {
     setBusyId(inv.id);
     try {
-      const res = await fetch(`/api/invoices/${inv.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, ...extra }),
-      });
-      const data = await res.json().catch(() => ({}));
+      let res: { ok: boolean };
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      let data: any;
+      if (action === "remind") {
+        const result = await sendDocumentChecked("reminder", inv.id);
+        if (!result) return;
+        res = result;
+        data = result.data;
+      } else {
+        const r = await fetch(`/api/invoices/${inv.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action, ...extra }),
+        });
+        res = r;
+        data = await r.json().catch(() => ({}));
+      }
       if (data.invoice) setInvoices((list) => (list ?? []).map((i) => (i.id === inv.id ? { ...i, ...data.invoice } : i)));
       if (action === "remind" && data.delivery) {
         showDelivery("reminder", inv, data.delivery);

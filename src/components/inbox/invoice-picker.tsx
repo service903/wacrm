@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { formatAmount } from "@/lib/invoices/gst";
+import { sendDocumentChecked } from "@/components/send-preview/confirm-send-dialog";
 import { cn } from "@/lib/utils";
 
 interface InvoiceSummary {
@@ -103,13 +104,10 @@ export function InvoicePicker({
     if (!selected) return;
     setSending(true);
     try {
-      const res = await fetch(`/api/invoices/${selected}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "resend", conversationId }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
+      const result = await sendDocumentChecked("invoice", selected, { conversationId });
+      if (!result) return;
+      const { data } = result;
+      if (!result.ok) {
         toast.error(data.error ?? t("error"));
         return;
       }

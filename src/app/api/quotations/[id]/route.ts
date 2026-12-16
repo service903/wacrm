@@ -65,7 +65,7 @@ export async function PATCH(request: Request, { params }: Ctx) {
     const now = new Date().toISOString()
 
     if (body.action === 'send') {
-      quote = await sendQuotation(db, accountId, quote, userId)
+      quote = await sendQuotation(db, accountId, quote, userId, body.whatsapp === false ? { whatsapp: false } : {})
       if (quote.delivery && !delivered(quote.delivery)) {
         return NextResponse.json({ error: deliveryError(quote.delivery), quotation: quote }, { status: 400 })
       }

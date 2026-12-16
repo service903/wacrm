@@ -1222,7 +1222,8 @@
         "estimatedReach": "예상 도달 수",
         "language": "언어",
         "confirmTitle": "브로드캐스트 확인",
-        "confirmDesc": "<b>{template}</b> 템플릿으로 연락처 <b>{count, number}</b>명에게 이 브로드캐스트를 보내려고 합니다. 이 작업은 되돌릴 수 없습니다."
+        "confirmDesc": "<b>{template}</b> 템플릿으로 연락처 <b>{count, number}</b>명에게 이 브로드캐스트를 보내려고 합니다. 이 작업은 되돌릴 수 없습니다.",
+        "previewNote": "번호가 매겨진 자리는 이전 단계에서 정한 대로 사람마다 채워집니다."
       },
       "cost": {
         "loading": "비용 계산 중...",
@@ -5651,6 +5652,25 @@
     "done": "완료",
     "emailed": "이메일 발송됨",
     "emailFailed": "이메일 실패"
+  },
+  "SendCheck": {
+    "title": "보내기 전에 확인",
+    "loading": "메시지를 준비하는 중",
+    "loadFailed": "미리보기를 불러오지 못했습니다.",
+    "to": "받는 사람",
+    "noName": "고객",
+    "people": "{count}명",
+    "onWhatsApp": "WhatsApp으로",
+    "byEmail": "이메일로",
+    "template": "WhatsApp 템플릿",
+    "subject": "제목",
+    "openFile": "열어서 확인",
+    "nothingToSend": "고객에게 아무것도 전달되지 않습니다. 위의 안내를 확인하세요.",
+    "cancel": "취소",
+    "confirm": "확인하고 보내기",
+    "notSentYet": "{number}이(가) 저장되었지만 보내지 않았습니다. 나중에 목록에서 보낼 수 있습니다.",
+    "mediaHeader": "이 템플릿은 {type} 헤더로 시작합니다.",
+    "attachments": "첨부: {files}"
   },
   "AskReview": {
     "button": "Google 리뷰 요청",

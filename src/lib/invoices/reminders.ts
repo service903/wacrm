@@ -384,7 +384,7 @@ export async function notifyPaidClaim(
 // ------------------------------------------------------------
 
 /** Highest {{n}} in a template text (0 when none). */
-function variableCount(text: string | null | undefined): number {
+export function variableCount(text: string | null | undefined): number {
   let max = 0
   for (const m of (text ?? '').matchAll(/\{\{(\d+)\}\}/g)) max = Math.max(max, Number(m[1]))
   return max
@@ -468,7 +468,7 @@ export async function sendPayButton(
   })
 }
 
-async function businessName(db: SupabaseClient, accountId: string): Promise<string> {
+export async function businessName(db: SupabaseClient, accountId: string): Promise<string> {
   const { data: s } = await db.from('invoice_settings').select('trade_name, legal_name').eq('account_id', accountId).maybeSingle()
   const fromInvoice = (s as { trade_name?: string | null; legal_name?: string | null } | null)
   if (fromInvoice?.trade_name || fromInvoice?.legal_name) return (fromInvoice.trade_name || fromInvoice.legal_name)!
@@ -476,7 +476,7 @@ async function businessName(db: SupabaseClient, accountId: string): Promise<stri
   return (data as { name?: string } | null)?.name ?? ''
 }
 
-interface TemplateRow {
+export interface TemplateRow {
   body_text: string
   header_type?: string | null
   header_content?: string | null

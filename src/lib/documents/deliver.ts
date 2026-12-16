@@ -109,40 +109,9 @@ export async function emailDocument(
 ): Promise<EmailResult> {
   const none = (r: ChannelResult, to: string | null = null): EmailResult => ({ ...r, to })
   try {
-    if (!args.force && !(await emailDocTypes(db, accountId)).has(args.kind)) return none(skipped('off'))
-    if (!emailConfigured() || !mailDomain()) return none(skipped('not_setup'))
-
-    const table = args.kind === 'quotation' ? 'quotations' : 'invoices'
-    const cols: string = args.kind === 'quotation' ? `${QUOTE_COLUMNS}, email_to` : `${INVOICE_COLUMNS}, due_date, pay_token, email_to`
-    const { data, error } = await db.from(table).select(cols).eq('id', args.id).eq('account_id', accountId).maybeSingle()
-    if (error || !data) return none(failed(error ? 'Run migration 109 in Supabase first.' : 'Document not found.'))
-    const row = data as unknown as DocRow
-
-    const to = cleanEmail(args.to) ?? (await recipient(db, accountId, row.contact_id, row.email_to ?? null))
-    if (!to) return none(skipped('no_email'))
-
-    const settings = await loadInvoiceSettings(db, accountId)
-    const seller = row.seller as { legalName?: string; tradeName?: string | null } | null
-    const business = seller?.tradeName || seller?.legalName || settings?.tradeName || settings?.legalName || ''
-    let payLink: string | null = null
-    if (args.kind !== 'quotation' && row.status === 'unpaid') {
-      payLink = await ensurePayToken(db, { id: row.id, pay_token: row.pay_token ?? null })
-        .then(payPageUrl)
-        .catch(() => null)
-    }
-    const mail = documentEmail({
-      kind: args.kind,
-      title: args.kind === 'quotation' ? 'Quotation' : docLabel(row.doc_type),
-      number: row.number,
-      date: (args.kind === 'quotation' ? row.quote_date : row.invoice_date) ?? '',
-      total: Number(row.total),
-      customerName: row.customer_name ?? '',
-      business,
-      status: row.status,
-      dueOrValid: args.kind === 'quotation' ? (row.valid_until ?? null) : (row.due_date ?? null),
-      payLink,
-      color: settings?.brandColor ?? null,
-    })
+    const prepared = await prepareDocumentEmail(db, accountId, args)
+    if ('skip' in prepared) return prepared.skip
+    const { row, to, mail, table } = prepared
 
     // Later emails about the same document go in the same conversation.
     const { data: prior } = await db
@@ -185,6 +154,57 @@ export async function emailDocument(
     if (!(err instanceof EmailError)) console.error('[documents] email failed:', err)
     return none(failed(err instanceof Error ? err.message : 'Email not sent.'))
   }
+}
+
+/**
+ * Works out the email a document would get: the address and the exact
+ * subject and text. Used by emailDocument and by the "Check before
+ * sending" preview, so both always show the same thing.
+ */
+export async function prepareDocumentEmail(
+  db: SupabaseClient,
+  accountId: string,
+  args: { kind: EmailDocKind; id: string; to?: string | null; force?: boolean },
+): Promise<
+  | { skip: EmailResult }
+  | { row: DocRow; to: string; mail: { subject: string; text: string; html: string }; table: 'quotations' | 'invoices' }
+> {
+  const none = (r: ChannelResult, to: string | null = null) => ({ skip: { ...r, to } })
+  if (!args.force && !(await emailDocTypes(db, accountId)).has(args.kind)) return none(skipped('off'))
+  if (!emailConfigured() || !mailDomain()) return none(skipped('not_setup'))
+
+  const table = args.kind === 'quotation' ? 'quotations' : 'invoices'
+  const cols: string = args.kind === 'quotation' ? `${QUOTE_COLUMNS}, email_to` : `${INVOICE_COLUMNS}, due_date, pay_token, email_to`
+  const { data, error } = await db.from(table).select(cols).eq('id', args.id).eq('account_id', accountId).maybeSingle()
+  if (error || !data) return none(failed(error ? 'Run migration 109 in Supabase first.' : 'Document not found.'))
+  const row = data as unknown as DocRow
+
+  const to = cleanEmail(args.to) ?? (await recipient(db, accountId, row.contact_id, row.email_to ?? null))
+  if (!to) return none(skipped('no_email'))
+
+  const settings = await loadInvoiceSettings(db, accountId)
+  const seller = row.seller as { legalName?: string; tradeName?: string | null } | null
+  const business = seller?.tradeName || seller?.legalName || settings?.tradeName || settings?.legalName || ''
+  let payLink: string | null = null
+  if (args.kind !== 'quotation' && row.status === 'unpaid') {
+    payLink = await ensurePayToken(db, { id: row.id, pay_token: row.pay_token ?? null })
+      .then(payPageUrl)
+      .catch(() => null)
+  }
+  const mail = documentEmail({
+    kind: args.kind,
+    title: args.kind === 'quotation' ? 'Quotation' : docLabel(row.doc_type),
+    number: row.number,
+    date: (args.kind === 'quotation' ? row.quote_date : row.invoice_date) ?? '',
+    total: Number(row.total),
+    customerName: row.customer_name ?? '',
+    business,
+    status: row.status,
+    dueOrValid: args.kind === 'quotation' ? (row.valid_until ?? null) : (row.due_date ?? null),
+    payLink,
+    color: settings?.brandColor ?? null,
+  })
+  return { row, to, mail, table }
 }
 
 /**

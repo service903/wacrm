@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Loader2, Paperclip, Send, X } from "lucide-react";
 import { toast } from "sonner";
+import { confirmSend } from "@/components/send-preview/confirm-send-dialog";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,6 +59,7 @@ export function EmailComposer({
   disabled?: boolean;
 }) {
   const t = useTranslations("Email");
+  const tc = useTranslations("SendCheck");
   const [to, setTo] = useState(initial.to ?? "");
   const [cc, setCc] = useState(initial.cc ?? "");
   const [bcc, setBcc] = useState("");
@@ -140,6 +142,14 @@ export function EmailComposer({
   }
 
   async function send() {
+    const files = uploads.filter((u) => u.path).map((u) => u.filename);
+    const ok = await confirmSend({
+      title: subject,
+      recipient: { name: null, whatsapp: null, email: [to, cc, bcc].map((s) => s.trim()).filter(Boolean).join(", ") },
+      parts: [{ channel: "email", kind: "text", subject, text: body }],
+      notes: files.length > 0 ? [tc("attachments", { files: files.join(", ") })] : [],
+    });
+    if (!ok) return;
     setSending(true);
     try {
       const res = await fetch("/api/email/send", {

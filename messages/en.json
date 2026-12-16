@@ -1222,7 +1222,8 @@
         "estimatedReach": "Estimated Reach",
         "language": "Language",
         "confirmTitle": "Confirm Broadcast",
-        "confirmDesc": "You are about to send this broadcast to <b>{count, number}</b> {count, plural, =1 {contact} other {contacts}} using the <b>{template}</b> template. This action cannot be undone."
+        "confirmDesc": "You are about to send this broadcast to <b>{count, number}</b> {count, plural, =1 {contact} other {contacts}} using the <b>{template}</b> template. This action cannot be undone.",
+        "previewNote": "The numbered spaces are filled in for each person, as set in the previous step."
       },
       "cost": {
         "loading": "Working out the cost...",
@@ -5651,6 +5652,25 @@
     "done": "Done",
     "emailed": "Emailed",
     "emailFailed": "Email failed"
+  },
+  "SendCheck": {
+    "title": "Check before sending",
+    "loading": "Getting the message ready",
+    "loadFailed": "Could not load the preview.",
+    "to": "To",
+    "noName": "Customer",
+    "people": "{count, plural, one {# person} other {# people}}",
+    "onWhatsApp": "On WhatsApp",
+    "byEmail": "By email",
+    "template": "WhatsApp template",
+    "subject": "Subject",
+    "openFile": "Open to check",
+    "nothingToSend": "Nothing would reach the customer. See the notes above.",
+    "cancel": "Cancel",
+    "confirm": "Confirm and send",
+    "notSentYet": "{number} is saved but not sent. You can send it later from the list.",
+    "mediaHeader": "This template starts with its {type} header.",
+    "attachments": "Attached: {files}"
   },
   "AskReview": {
     "button": "Ask for a Google review",

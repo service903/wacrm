@@ -6,6 +6,7 @@ import { format } from "date-fns";
 import Link from "next/link";
 import { Inbox, Loader2, Paperclip, Send } from "lucide-react";
 import { toast } from "sonner";
+import { confirmSend } from "@/components/send-preview/confirm-send-dialog";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -114,6 +115,13 @@ ${data.signature.trim()}` : "";
 
   async function send() {
     if (!target) return;
+    const ok = await confirmSend({
+      title: subject,
+      recipient: { name: null, whatsapp: null, email: to.trim() },
+      parts: [{ channel: "email", kind: "text", subject, text: body }],
+      notes: [],
+    });
+    if (!ok) return;
     setSending(true);
     try {
       const res = await fetch("/api/email", {

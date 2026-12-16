@@ -30,6 +30,8 @@ import {
 import { suggestVariableMappings } from "@/lib/whatsapp/template-variable-defaults";
 import { useTranslations } from "next-intl";
 import { CarouselStrip } from "@/components/templates/carousel-strip";
+import { confirmSend } from "@/components/send-preview/confirm-send-dialog";
+import type { SendPreview } from "@/lib/send-preview/types";
 
 export interface TemplateSendValues {
   body: string[];
@@ -51,6 +53,36 @@ function renderBodyPreview(body: string, params: string[]): string {
     const value = params[keys.indexOf(key)];
     return value && value.trim().length > 0 ? value : match;
   });
+}
+
+/** The "Check before sending" preview of a template with its values filled in. */
+function templatePreview(
+  template: MessageTemplate,
+  values: TemplateSendValues,
+  contact: TemplatePickerProps["contact"],
+  mediaNote: (type: string) => string,
+): SendPreview {
+  const notes: string[] = [];
+  let header: string | undefined;
+  if (template.header_type === "text" && template.header_content) {
+    header = template.header_content.replace(/\{\{[A-Za-z0-9_]+\}\}/, (m) => values.headerText || m);
+  } else if (template.header_type && template.header_type !== "text") {
+    notes.push(mediaNote(template.header_type));
+  }
+  return {
+    title: template.name,
+    recipient: { name: contact?.name ?? null, whatsapp: contact?.phone ?? null, email: null },
+    parts: [
+      {
+        channel: "whatsapp",
+        kind: "template",
+        header,
+        text: renderBodyPreview(template.body_text, values.body),
+        buttons: (template.buttons ?? []).map((b) => b.text).filter(Boolean),
+      },
+    ],
+    notes,
+  };
 }
 
 interface UrlButtonSlot {
@@ -93,6 +125,15 @@ export function TemplatePicker({
   contact,
 }: TemplatePickerProps) {
   const t = useTranslations("Inbox.templatePicker");
+  const tc = useTranslations("SendCheck");
+
+  /** Sends only after "Check before sending" is confirmed. */
+  async function checkThenSend(template: MessageTemplate, values: TemplateSendValues) {
+    const ok = await confirmSend(templatePreview(template, values, contact, (type) => tc("mediaHeader", { type })));
+    if (!ok) return;
+    onSelect(template, values);
+    handleOpenChange(false);
+  }
 
   const [templates, setTemplates] = useState<MessageTemplate[]>([]);
   const [loading, setLoading] = useState(true);
@@ -178,8 +219,7 @@ export function TemplatePicker({
       slots.headerVar === null &&
       slots.urlButtonSlots.length === 0;
     if (noInputsNeeded) {
-      onSelect(template, { body: [] });
-      handleOpenChange(false);
+      void checkThenSend(template, { body: [] });
       return;
     }
     setSelected(template);
@@ -209,8 +249,7 @@ export function TemplatePicker({
         Object.entries(buttonParams).map(([k, v]) => [Number(k), v.trim()]),
       );
     }
-    onSelect(selected, values);
-    handleOpenChange(false);
+    void checkThenSend(selected, values);
   }
 
   const slots = useMemo(

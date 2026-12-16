@@ -21,6 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { EXPORT_POS, formatAmount, isValidGstin, PLACES_OF_SUPPLY } from "@/lib/invoices/gst";
 import { rupeesToPaise } from "@/lib/payments/whatsapp-pay";
 import { showDelivery } from "@/components/documents/delivery-dialog";
+import { sendDocumentChecked } from "@/components/send-preview/confirm-send-dialog";
 
 const SELECT_CLASS =
   "h-9 w-full rounded-lg border border-input bg-transparent px-2 text-sm text-foreground outline-none focus-visible:border-ring dark:bg-input/30";
@@ -74,6 +75,7 @@ export function NewInvoiceDialog({
   const editing = Boolean(editInvoiceId) && mode === "invoice";
   const t = useTranslations("Invoices");
   const tq = useTranslations("Quotations");
+  const tc = useTranslations("SendCheck");
   const quote = mode === "quotation";
   const [validDays, setValidDays] = useState("15");
   const [name, setName] = useState(customerName);
@@ -209,7 +211,8 @@ export function NewInvoiceDialog({
           paid: quote ? false : paid,
           notes,
           validDays: quote ? days : undefined,
-          send,
+          // Sent below, only after "Check before sending" is confirmed.
+          send: false,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -218,6 +221,21 @@ export function NewInvoiceDialog({
         return;
       }
       const inv = quote ? data.quotation : data.invoice;
+      if (send && inv?.id) {
+        toast.success(quote ? tq("new.made", { number: inv.number }) : t("new.made", { number: inv.number }));
+        onOpenChange(false);
+        onCreated?.();
+        const kind = quote ? "quotation" : "invoice";
+        const result = await sendDocumentChecked(kind, inv.id, { emailOnly: !conversationId });
+        if (!result) toast.info(tc("notSentYet", { number: inv.number }));
+        else {
+          const sent = quote ? result.data.quotation : result.data.invoice;
+          if (sent?.delivery) showDelivery(kind, inv, sent.delivery);
+          else if (!result.ok) toast.error(result.data.error ?? t("new.error"));
+          onCreated?.();
+        }
+        return;
+      }
       if (inv?.delivery) {
         toast.success(quote ? tq("new.made", { number: inv.number }) : t("new.made", { number: inv.number }));
         showDelivery(quote ? "quotation" : "invoice", inv, inv.delivery);

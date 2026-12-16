@@ -23,6 +23,7 @@ import { formatAmount } from "@/lib/invoices/gst";
 import { cn } from "@/lib/utils";
 import { SignatureStatus, type SignatureListItem } from "@/components/pipelines/deal-agreements";
 import { EmailMark, showDelivery } from "@/components/documents/delivery-dialog";
+import { sendDocumentChecked } from "@/components/send-preview/confirm-send-dialog";
 
 interface QuoteLine {
   name: string;
@@ -135,20 +136,32 @@ export function QuotationsManager() {
     if (action === "invoice" && !window.confirm(t("invoiceConfirm", { number: q.number }))) return;
     setBusyId(q.id);
     try {
+      if (action === "send") {
+        const result = await sendDocumentChecked("quotation", q.id);
+        if (!result) return;
+        const { ok, data } = result;
+        if (data.quotation?.delivery) showDelivery("quotation", q, data.quotation.delivery);
+        else if (!ok) toast.error(data.error ?? t("actionError"));
+        else toast.success(t("done.send", { number: q.number }));
+        if (data.quotation) setQuotes((list) => (list ?? []).map((x) => (x.id === q.id ? { ...x, ...data.quotation } : x)));
+        return;
+      }
+      // The invoice is made first and sent only after "Check before sending".
       const res = await fetch(`/api/quotations/${q.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, send: action === "invoice" }),
+        body: JSON.stringify({ action, send: false }),
       });
       const data = await res.json().catch(() => ({}));
-      if (action === "send" && data.quotation?.delivery) showDelivery("quotation", q, data.quotation.delivery);
-      else if (!res.ok) toast.error(data.error ?? t("actionError"));
-      else if (action === "invoice") {
-        toast.success(t("done.invoice", { number: data.invoice?.number ?? "" }));
-        showDelivery("invoice", data.invoice, data.invoice?.delivery);
-      }
+      if (!res.ok) toast.error(data.error ?? t("actionError"));
+      else if (action === "invoice") toast.success(t("done.invoice", { number: data.invoice?.number ?? "" }));
       else toast.success(t(`done.${action}`, { number: q.number }));
       if (data.quotation) setQuotes((list) => (list ?? []).map((x) => (x.id === q.id ? { ...x, ...data.quotation } : x)));
+      if (res.ok && action === "invoice" && data.invoice?.id) {
+        const result = await sendDocumentChecked("invoice", data.invoice.id, { emailOnly: !data.invoice.conversation_id });
+        if (result?.data.invoice?.delivery) showDelivery("invoice", data.invoice, result.data.invoice.delivery);
+        else if (result && !result.ok) toast.error(result.data.error ?? t("actionError"));
+      }
     } finally {
       setBusyId(null);
     }

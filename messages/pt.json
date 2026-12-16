@@ -1222,7 +1222,8 @@
         "estimatedReach": "Alcance estimado",
         "language": "Idioma",
         "confirmTitle": "Confirmar disparo",
-        "confirmDesc": "Você está prestes a enviar este disparo para <b>{count, number}</b> {count, plural, =1 {contato} other {contatos}} usando o modelo <b>{template}</b>. Esta ação não pode ser desfeita."
+        "confirmDesc": "Você está prestes a enviar este disparo para <b>{count, number}</b> {count, plural, =1 {contato} other {contatos}} usando o modelo <b>{template}</b>. Esta ação não pode ser desfeita.",
+        "previewNote": "Os espaços numerados são preenchidos para cada pessoa, como definido na etapa anterior."
       },
       "cost": {
         "loading": "Calculando o custo...",
@@ -5651,6 +5652,25 @@
     "done": "Pronto",
     "emailed": "Enviado por e-mail",
     "emailFailed": "E-mail falhou"
+  },
+  "SendCheck": {
+    "title": "Verificar antes de enviar",
+    "loading": "Preparando a mensagem",
+    "loadFailed": "Não foi possível carregar a prévia.",
+    "to": "Para",
+    "noName": "Cliente",
+    "people": "{count, plural, one {# pessoa} other {# pessoas}}",
+    "onWhatsApp": "No WhatsApp",
+    "byEmail": "Por e-mail",
+    "template": "Modelo do WhatsApp",
+    "subject": "Assunto",
+    "openFile": "Abrir para conferir",
+    "nothingToSend": "Nada chegaria ao cliente. Veja as notas acima.",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar e enviar",
+    "notSentYet": "{number} foi salvo mas não enviado. Você pode enviá-lo depois pela lista.",
+    "mediaHeader": "Este modelo começa com o cabeçalho do tipo {type}.",
+    "attachments": "Anexos: {files}"
   },
   "AskReview": {
     "button": "Pedir avaliação no Google",

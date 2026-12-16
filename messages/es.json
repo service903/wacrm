@@ -1222,7 +1222,8 @@
         "estimatedReach": "Alcance estimado",
         "language": "Idioma",
         "confirmTitle": "Confirmar difusión",
-        "confirmDesc": "Estás a punto de enviar esta difusión a <b>{count, number}</b> {count, plural, =1 {contacto} other {contactos}} con la plantilla <b>{template}</b>. Esta acción no se puede deshacer."
+        "confirmDesc": "Estás a punto de enviar esta difusión a <b>{count, number}</b> {count, plural, =1 {contacto} other {contactos}} con la plantilla <b>{template}</b>. Esta acción no se puede deshacer.",
+        "previewNote": "Los espacios numerados se rellenan para cada persona, como se indicó en el paso anterior."
       },
       "cost": {
         "loading": "Calculando el costo...",
@@ -5651,6 +5652,25 @@
     "done": "Listo",
     "emailed": "Enviado por correo",
     "emailFailed": "Falló el correo"
+  },
+  "SendCheck": {
+    "title": "Revisar antes de enviar",
+    "loading": "Preparando el mensaje",
+    "loadFailed": "No se pudo cargar la vista previa.",
+    "to": "Para",
+    "noName": "Cliente",
+    "people": "{count, plural, one {# persona} other {# personas}}",
+    "onWhatsApp": "Por WhatsApp",
+    "byEmail": "Por correo",
+    "template": "Plantilla de WhatsApp",
+    "subject": "Asunto",
+    "openFile": "Abrir para revisar",
+    "nothingToSend": "Nada llegaría al cliente. Mira las notas de arriba.",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar y enviar",
+    "notSentYet": "{number} está guardado pero no enviado. Puedes enviarlo más tarde desde la lista.",
+    "mediaHeader": "Esta plantilla empieza con su encabezado de tipo {type}.",
+    "attachments": "Adjuntos: {files}"
   },
   "AskReview": {
     "button": "Pedir reseña en Google",

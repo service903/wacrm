@@ -93,7 +93,8 @@ export async function PATCH(request: Request, { params }: Ctx) {
           .single()
         if (moved) invoice = moved as InvoiceRow
       }
-      invoice = await sendInvoice(db, accountId, invoice, userId)
+      // whatsapp: false: a typed-in customer with no chat gets the email only.
+      invoice = await sendInvoice(db, accountId, invoice, userId, body.whatsapp === false ? { whatsapp: false } : {})
       if (invoice.delivery && !delivered(invoice.delivery)) {
         return NextResponse.json({ error: deliveryError(invoice.delivery), invoice }, { status: 400 })
       }
