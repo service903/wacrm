@@ -38,7 +38,7 @@ export async function POST(request: Request, { params }: Ctx) {
     }
     if (b.action === 'bill') {
       if (stage.status !== 'done') return NextResponse.json({ error: 'Mark the stage done first.' }, { status: 400 })
-      const bill = await billStage(db, accountId, userId, loaded.project, loaded.stages, stageId)
+      const bill = await billStage(db, accountId, userId, loaded.project, loaded.stages, stageId, { send: b.send_bill !== false })
       return NextResponse.json({ bill })
     }
     if (b.action === 'done') {
@@ -49,7 +49,7 @@ export async function POST(request: Request, { params }: Ctx) {
         if ('error' in photos) return NextResponse.json({ error: photos.error }, { status: 400 })
         update = { body: u.body.trim().slice(0, 1000), photos: photos.urls, send: u.send !== false }
       }
-      const res = await completeStage(db, accountId, userId, id, stageId, { bill: b.bill !== false, update })
+      const res = await completeStage(db, accountId, userId, id, stageId, { bill: b.bill !== false, sendBill: b.send_bill !== false, update })
       if ('error' in res) return NextResponse.json({ error: res.error }, { status: 404 })
       return NextResponse.json(res)
     }

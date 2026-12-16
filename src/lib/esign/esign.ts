@@ -20,6 +20,7 @@ import { PRIVATE_FILES_BUCKET, privateFileUrl } from '@/lib/storage/private-file
 import { cleanTemplateValue, normalizeStorePhone } from '@/lib/stores/orders'
 import { resolveConversationByPhone } from '@/lib/whatsapp/resolve-conversation'
 import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
+import { fillTemplate, type SendPreview } from '@/lib/send-preview/types'
 
 import { istStamp, renderAgreementPdf, stampSignedPdf } from './pdf'
 
@@ -268,6 +269,83 @@ export function signRequestText(name: string | null, business: string, title: st
     '',
     'Reply here if you have any questions.',
   ].join('\n')
+}
+
+export type SignaturePreviewInput =
+  | { kind: 'quotation'; quotationId: string }
+  | { kind: 'agreement'; dealId: string; title: string; body: string }
+  | { kind: 'resend'; requestId: string }
+
+/**
+ * The "Check before sending" preview of a signing request: the WhatsApp
+ * message with the same wording as sendSignatureRequest (the private link
+ * is made when it is sent). Sends nothing. Throws with the reason when it
+ * cannot be sent.
+ */
+export async function previewSignature(db: SupabaseClient, accountId: string, input: SignaturePreviewInput): Promise<SendPreview> {
+  let contactId: string | null = null
+  let title = ''
+  let typedName: string | null = null
+  let typedPhone: string | null = null
+  let fileUrl: string | undefined
+  if (input.kind === 'quotation') {
+    const { data } = await db.from('quotations').select(QUOTE_COLUMNS).eq('id', input.quotationId).eq('account_id', accountId).maybeSingle()
+    const q = data as QuotationRow | null
+    if (!q) throw new Error('Quotation not found.')
+    if (q.status !== 'open') throw new Error('Only an open quotation can be signed.')
+    if (isExpired(q)) throw new Error('This quotation has expired. Make a new one.')
+    contactId = q.contact_id
+    typedName = q.customer_name || null
+    typedPhone = q.customer_phone
+    title = `Quotation ${q.number}`
+    if (q.pdf_path) fileUrl = privateFileUrl(q.pdf_path)
+  } else if (input.kind === 'agreement') {
+    title = input.title.replace(/\s+/g, ' ').trim().slice(0, 150)
+    if (!title) throw new Error('Give the agreement a title.')
+    if (/\{[a-z_]+\}/.test(input.body)) throw new Error('Some blanks are not filled in yet, like {fee}. Fill them in before sending.')
+    const { data } = await db.from('deals').select('contact_id').eq('id', input.dealId).eq('account_id', accountId).maybeSingle()
+    if (!data) throw new Error('Deal not found.')
+    contactId = (data as { contact_id: string | null }).contact_id
+  } else {
+    const { data } = await db.from('signature_requests').select('contact_id, title, status').eq('id', input.requestId).eq('account_id', accountId).maybeSingle()
+    const r = data as { contact_id: string | null; title: string; status: string } | null
+    if (!r) throw new Error('Not found.')
+    if (r.status !== 'pending') throw new Error('This request is no longer open.')
+    contactId = r.contact_id
+    title = r.title
+  }
+  const { data: c } = contactId
+    ? await db.from('contacts').select('name, phone, whatsapp_phone').eq('id', contactId).eq('account_id', accountId).maybeSingle()
+    : { data: null }
+  const contact = c as { name: string | null; phone: string | null; whatsapp_phone: string | null } | null
+  const name = contact?.name ?? typedName
+  const phone = contact?.whatsapp_phone || contact?.phone || typedPhone
+  if (!phone) throw new Error('The customer has no WhatsApp number.')
+  const business = await businessName(db, accountId)
+  const link = '(private signing link)'
+  const { data: st } = await db.from('esign_settings').select('template_name, template_language').eq('account_id', accountId).maybeSingle()
+  const settings = st as { template_name: string | null; template_language: string | null } | null
+  const notes = ['The customer opens the document from the link, reads it and signs there.']
+  let part: SendPreview['parts'][number]
+  if (settings?.template_name) {
+    let tq = db.from('message_templates').select('body_text, buttons').eq('account_id', accountId).eq('name', settings.template_name).eq('status', 'APPROVED')
+    if (settings.template_language) tq = tq.eq('language', settings.template_language)
+    const { data: tpl } = await tq.limit(1).maybeSingle()
+    if (!tpl) throw new Error(`The template "${settings.template_name}" is not approved yet.`)
+    const t = tpl as { body_text: string; buttons: unknown }
+    const buttons = Array.isArray(t.buttons) ? (t.buttons as { text?: string }[]) : []
+    part = {
+      channel: 'whatsapp',
+      kind: 'template',
+      text: fillTemplate(t.body_text, [firstName(name), business, title]),
+      buttons: buttons.map((b) => b?.text ?? '').filter(Boolean),
+    }
+  } else {
+    part = { channel: 'whatsapp', kind: 'text', text: signRequestText(name, business, title, link) }
+    notes.push('No template is chosen, so this only reaches the customer if they wrote to you in the last 24 hours.')
+  }
+  if (fileUrl) part = { ...part, fileName: `${title}.pdf`, fileUrl }
+  return { title, recipient: { name, whatsapp: phone, email: null }, parts: [part], notes }
 }
 
 /** WhatsApps the link. Null when sent, else why not. Never throws. */

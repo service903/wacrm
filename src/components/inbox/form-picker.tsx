@@ -25,6 +25,7 @@ import {
   validateInteractivePayload,
   type InteractiveFlowPayload,
 } from '@/lib/whatsapp/interactive';
+import { confirmSend } from '@/components/send-preview/confirm-send-dialog';
 import { cn } from '@/lib/utils';
 
 interface FormSummary {
@@ -114,8 +115,16 @@ function FormPickerContent({
       toast.error(result.error);
       return;
     }
-    onSend(payload);
-    onOpenChange(false);
+    void confirmSend({
+      title: selected.name,
+      recipient: { name: null, whatsapp: null, email: null },
+      parts: [{ channel: 'whatsapp', kind: 'buttons', text: payload.body, buttons: [payload.cta] }],
+      notes: [],
+    }).then((ok) => {
+      if (!ok) return;
+      onSend(payload);
+      onOpenChange(false);
+    });
   };
 
   return (

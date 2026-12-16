@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Download, ExternalLink, Loader2, Plus, Send, Trash2, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { confirmSend } from "@/components/send-preview/confirm-send-dialog";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -56,7 +57,8 @@ interface Template {
   name: string;
   language: string;
   status: string;
-  buttons: { type?: string; url?: string }[] | null;
+  buttons: { type?: string; url?: string; text?: string }[] | null;
+  body_text?: string | null;
 }
 
 type Unmatched = { row: number; reason: string }[];
@@ -405,6 +407,7 @@ function ExamDetail({ id, onBack }: { id: string; onBack: () => void }) {
 
 function SendDialog({ open, onOpenChange, examId, count, onSent }: { open: boolean; onOpenChange: (v: boolean) => void; examId: string; count: number; onSent: () => void }) {
   const t = useTranslations("School");
+  const tc = useTranslations("SendCheck");
   const [templates, setTemplates] = useState<Template[]>([]);
   const [choice, setChoice] = useState("");
   const [email, setEmail] = useState(true);
@@ -416,7 +419,7 @@ function SendDialog({ open, onOpenChange, examId, count, onSent }: { open: boole
     let cancelled = false;
     createClient()
       .from("message_templates")
-      .select("name, language, status, buttons")
+      .select("name, language, status, buttons, body_text")
       .in("status", ["APPROVED", "PENDING", "IN_APPEAL"])
       .order("name")
       .then(({ data }) => {
@@ -454,6 +457,20 @@ function SendDialog({ open, onOpenChange, examId, count, onSent }: { open: boole
   }
 
   async function send() {
+    const tpl = templates.find((tp) => tp.name === choice);
+    if (tpl && !(await confirmSend({
+      title: tpl.name,
+      recipient: { name: null, whatsapp: null, email: null, count },
+      parts: [
+        {
+          channel: "whatsapp",
+          kind: "template",
+          text: tpl.body_text ?? "",
+          buttons: (tpl.buttons ?? []).map((b) => b.text ?? "").filter(Boolean),
+        },
+      ],
+      notes: [tc("schoolValuesNote")],
+    }))) return;
     setBusy(true);
     try {
       const res = await fetch(`/api/school/exams/${examId}/send`, {

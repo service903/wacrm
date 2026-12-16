@@ -23,7 +23,7 @@ import { formatAmount } from "@/lib/invoices/gst";
 import { cn } from "@/lib/utils";
 import { SignatureStatus, type SignatureListItem } from "@/components/pipelines/deal-agreements";
 import { EmailMark, showDelivery } from "@/components/documents/delivery-dialog";
-import { sendDocumentChecked } from "@/components/send-preview/confirm-send-dialog";
+import { confirmSend, previewFrom, sendDocumentChecked } from "@/components/send-preview/confirm-send-dialog";
 
 interface QuoteLine {
   name: string;
@@ -168,6 +168,7 @@ export function QuotationsManager() {
   };
 
   const sendForSignature = async (q: Quotation) => {
+    if (!(await confirmSend(previewFrom("/api/signatures", { kind: "quotation", quotation_id: q.id })))) return;
     setBusyId(q.id);
     try {
       const res = await fetch("/api/signatures", {

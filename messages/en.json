@@ -5670,7 +5670,13 @@
     "confirm": "Confirm and send",
     "notSentYet": "{number} is saved but not sent. You can send it later from the list.",
     "mediaHeader": "This template starts with its {type} header.",
-    "attachments": "Attached: {files}"
+    "attachments": "Attached: {files}",
+    "catalogTitle": "{count, plural, one {# catalogue item} other {# catalogue items}}",
+    "withPhoto": "With its photo",
+    "withVideo": "With its video",
+    "buyNowNote": "\"Buy now\" shows only when payments are set up.",
+    "galleryNote": "The extra photos of each item follow.",
+    "schoolValuesNote": "The numbered spaces are filled in for each parent, such as the student name and date."
   },
   "AskReview": {
     "button": "Ask for a Google review",

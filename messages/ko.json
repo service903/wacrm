@@ -5670,7 +5670,13 @@
     "confirm": "확인하고 보내기",
     "notSentYet": "{number}이(가) 저장되었지만 보내지 않았습니다. 나중에 목록에서 보낼 수 있습니다.",
     "mediaHeader": "이 템플릿은 {type} 헤더로 시작합니다.",
-    "attachments": "첨부: {files}"
+    "attachments": "첨부: {files}",
+    "catalogTitle": "카탈로그 항목 {count}개",
+    "withPhoto": "사진 포함",
+    "withVideo": "동영상 포함",
+    "buyNowNote": "\"Buy now\"는 결제가 설정된 경우에만 표시됩니다.",
+    "galleryNote": "각 항목의 추가 사진이 이어서 전송됩니다.",
+    "schoolValuesNote": "번호가 매겨진 자리는 학생 이름과 날짜처럼 학부모마다 채워집니다."
   },
   "AskReview": {
     "button": "Google 리뷰 요청",

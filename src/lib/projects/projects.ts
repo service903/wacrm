@@ -16,6 +16,7 @@ import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
 
 import { firstName, stageAmount, stageLineName, updateMessage, type ProjectInput, type StageStatus } from './plan'
 import type { Delivery } from '@/lib/documents/deliver'
+import type { SendPreview } from '@/lib/send-preview/types'
 
 export interface ProjectRow {
   id: string
@@ -169,6 +170,33 @@ async function ownerChat(db: SupabaseClient, accountId: string, contactId: strin
 }
 
 /**
+ * The "Check before sending" preview of an update: the message the owner
+ * gets, with the same wording as sendProjectUpdate. Sends nothing.
+ */
+export async function previewProjectUpdate(
+  db: SupabaseClient,
+  accountId: string,
+  project: Pick<ProjectRow, 'name' | 'contact_id'>,
+  update: { body: string; photos: string[] },
+): Promise<SendPreview> {
+  if (!project.contact_id) throw new Error('This project has no owner.')
+  const { data } = await db.from('contacts').select('name, phone, whatsapp_phone').eq('id', project.contact_id).eq('account_id', accountId).maybeSingle()
+  const c = data as { name: string | null; phone: string | null; whatsapp_phone: string | null } | null
+  const phone = c?.whatsapp_phone || c?.phone || null
+  const notes: string[] = []
+  if (!phone) notes.push('The owner has no WhatsApp number.')
+  if (update.photos.length > 0) notes.push(`${update.photos.length} photo${update.photos.length === 1 ? '' : 's'} follow the message.`)
+  notes.push('If the owner has not written in the last 24 hours, the update template from Settings goes instead.')
+  const business = await businessName(db, accountId)
+  return {
+    title: `Update on ${project.name}`,
+    recipient: { name: c?.name ?? null, whatsapp: phone, email: null },
+    parts: phone ? [{ channel: 'whatsapp', kind: 'text', text: updateMessage({ owner: c?.name ?? null, project: project.name, body: update.body, business }) }] : [],
+    notes,
+  }
+}
+
+/**
  * Sends one update to the owner. Inside the 24 hour window: the message,
  * then each photo. Outside it: the update template (photos then wait for
  * the owner to reply). Returns the outcome to store. Never throws.
@@ -270,6 +298,7 @@ export async function billStage(
   project: ProjectRow,
   stages: StageRow[],
   stageId: string,
+  opts: { send?: boolean } = {},
 ): Promise<{ invoiceId: string | null; number: string | null; sent: boolean; error: string | null; delivery?: Delivery | null }> {
   const index = stages.findIndex((s) => s.id === stageId)
   const stage = stages[index]
@@ -302,6 +331,8 @@ export async function billStage(
       dueDate: addDays(today, Number(project.due_days)),
     })
     await db.from('project_stages').update({ invoice_id: inv.id }).eq('id', stage.id)
+    // send: false: the screen sends it after "Check before sending".
+    if (opts.send === false) return { invoiceId: inv.id, number: inv.number, sent: false, error: null, delivery: null }
     const sent = await sendInvoice(db, accountId, inv, userId)
     const d = sent.delivery
     const reached = d ? d.whatsapp.status === 'sent' || d.email.status === 'sent' : Boolean(sent.sent_at)
@@ -321,7 +352,7 @@ export async function completeStage(
   userId: string,
   projectId: string,
   stageId: string,
-  opts: { bill: boolean; update: { body: string; photos: string[]; send: boolean } | null },
+  opts: { bill: boolean; sendBill?: boolean; update: { body: string; photos: string[]; send: boolean } | null },
 ) {
   const loaded = await loadProject(db, accountId, projectId)
   if (!loaded) return { error: 'Not found' as const }
@@ -341,6 +372,6 @@ export async function completeStage(
     }
   }
   const update = opts.update?.body ? await postUpdate(db, accountId, userId, project, { ...opts.update, stageId }) : null
-  const bill = opts.bill ? await billStage(db, accountId, userId, project, stages, stageId) : null
+  const bill = opts.bill ? await billStage(db, accountId, userId, project, stages, stageId, { send: opts.sendBill !== false }) : null
   return { update, bill }
 }

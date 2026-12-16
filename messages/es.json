@@ -5670,7 +5670,13 @@
     "confirm": "Confirmar y enviar",
     "notSentYet": "{number} está guardado pero no enviado. Puedes enviarlo más tarde desde la lista.",
     "mediaHeader": "Esta plantilla empieza con su encabezado de tipo {type}.",
-    "attachments": "Adjuntos: {files}"
+    "attachments": "Adjuntos: {files}",
+    "catalogTitle": "{count, plural, one {# artículo del catálogo} other {# artículos del catálogo}}",
+    "withPhoto": "Con su foto",
+    "withVideo": "Con su video",
+    "buyNowNote": "\"Buy now\" solo aparece si los pagos están configurados.",
+    "galleryNote": "Después van las demás fotos de cada artículo.",
+    "schoolValuesNote": "Los espacios numerados se rellenan para cada padre, como el nombre del alumno y la fecha."
   },
   "AskReview": {
     "button": "Pedir reseña en Google",

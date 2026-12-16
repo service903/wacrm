@@ -65,6 +65,20 @@ export function previewDocument(kind: DocumentKind, id: string, opts: DocumentSe
   };
 }
 
+/** Loads a preview from an API that answers { preview } when sent preview: true. */
+export function previewFrom(url: string, body: Record<string, unknown>): () => Promise<SendPreview> {
+  return async () => {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...body, preview: true }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.preview) throw new Error(data.error ?? "Could not load the preview.");
+    return data.preview as SendPreview;
+  };
+}
+
 /**
  * Shows the window for an invoice, quotation or payment reminder, and
  * sends it only after "Confirm and send". Returns null when cancelled,

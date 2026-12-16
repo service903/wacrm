@@ -17,7 +17,8 @@ import {
 } from "@/components/ui/dialog";
 import { SearchInput } from "@/components/ui/search-input";
 import { Switch } from "@/components/ui/switch";
-import { isInStock, priceLabel, type CatalogCategory, type CatalogItem } from "@/lib/catalog/catalog";
+import { isInStock, itemCardBody, itemCardFooter, priceLabel, type CatalogCategory, type CatalogItem } from "@/lib/catalog/catalog";
+import { confirmSend } from "@/components/send-preview/confirm-send-dialog";
 import { cn } from "@/lib/utils";
 
 /** Matches SEND_MAX_ITEMS in lib/catalog/send.ts. */
@@ -52,6 +53,7 @@ function PickerContent({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations("CatalogPicker");
+  const tc = useTranslations("SendCheck");
   const [items, setItems] = useState<CatalogItem[] | null>(null);
   const [categories, setCategories] = useState<CatalogCategory[]>([]);
   const [paymentsReady, setPaymentsReady] = useState(true);
@@ -100,6 +102,23 @@ function PickerContent({
   };
 
   const send = async () => {
+    const chosen = (items ?? []).filter((i) => picked.includes(i.id));
+    const ok = await confirmSend({
+      title: tc("catalogTitle", { count: chosen.length }),
+      recipient: { name: null, whatsapp: null, email: null },
+      parts: chosen.map((item) => {
+        const footer = itemCardFooter(item);
+        return {
+          channel: "whatsapp" as const,
+          kind: "buttons" as const,
+          text: footer ? `${itemCardBody(item)}\n\n${footer}` : itemCardBody(item),
+          buttons: [...(isInStock(item) ? ["Buy now"] : []), "Ask a question"],
+          ...(item.media[0] ? { fileName: item.media[0].type === "video" ? tc("withVideo") : tc("withPhoto") } : {}),
+        };
+      }),
+      notes: [tc("buyNowNote"), ...(withGallery ? [tc("galleryNote")] : [])],
+    });
+    if (!ok) return;
     setSending(true);
     try {
       const res = await fetch("/api/catalog/send", {

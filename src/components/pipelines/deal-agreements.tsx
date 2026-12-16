@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { confirmSend, previewFrom } from "@/components/send-preview/confirm-send-dialog";
 import { cn } from "@/lib/utils";
 
 export interface SignatureListItem {
@@ -101,6 +102,8 @@ export function DealAgreements({ dealId }: { dealId: string }) {
 
   async function send() {
     if (!draft) return;
+    const payload = { kind: "agreement", deal_id: dealId, title: draft.title, body: draft.body };
+    if (!(await confirmSend(previewFrom("/api/signatures", payload)))) return;
     setBusy("send");
     try {
       const res = await fetch("/api/signatures", {
@@ -123,6 +126,7 @@ export function DealAgreements({ dealId }: { dealId: string }) {
 
   async function act(id: string, action: "resend" | "cancel") {
     if (action === "cancel" && !window.confirm(t("cancelConfirm"))) return;
+    if (action === "resend" && !(await confirmSend(previewFrom("/api/signatures", { request_id: id })))) return;
     setBusy(id);
     try {
       const res = await fetch(`/api/signatures/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });

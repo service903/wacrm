@@ -73,8 +73,9 @@ async function emailPart(
   kind: EmailDocKind,
   id: string,
   notes: string[],
+  extra: { to?: string | null; force?: boolean } = {},
 ): Promise<{ part: PreviewPart | null; to: string | null }> {
-  const prepared = await prepareDocumentEmail(db, accountId, { kind, id })
+  const prepared = await prepareDocumentEmail(db, accountId, { kind, id, ...extra })
   if ('skip' in prepared) {
     const why = prepared.skip.detail
     if (why === 'no_email') notes.push('The customer has no email address, so no email goes.')
@@ -96,14 +97,16 @@ export async function previewDocumentSend(
   accountId: string,
   kind: PreviewKind,
   id: string,
-  opts: { conversationId?: string | null; emailOnly?: boolean } = {},
+  opts: { conversationId?: string | null; emailOnly?: boolean; emailNow?: { to: string | null } } = {},
 ): Promise<SendPreview> {
   const notes: string[] = []
   const parts: PreviewPart[] = []
-  const linked = await hasWhatsApp(db, accountId)
-  if (!linked) notes.push('WhatsApp is not connected, so nothing goes on WhatsApp.')
+  // emailNow: the "Email now" button after a send: only the email goes.
+  const linked = opts.emailNow ? false : await hasWhatsApp(db, accountId)
+  if (!linked && !opts.emailNow) notes.push('WhatsApp is not connected, so nothing goes on WhatsApp.')
   else if (opts.emailOnly) notes.push('There is no WhatsApp chat for this customer, so it goes by email only.')
   const connected = linked && !opts.emailOnly
+  const emailArgs = opts.emailNow ? { to: opts.emailNow.to, force: true } : {}
 
   if (kind === 'quotation') {
     const { data } = await db.from('quotations').select(QUOTE_COLUMNS).eq('id', id).eq('account_id', accountId).maybeSingle()
@@ -127,7 +130,7 @@ export async function previewDocumentSend(
         parts.push({ channel: 'whatsapp', kind: 'buttons', text: buttons.body, buttons: buttons.buttons.map((b) => b.title) })
       }
     }
-    const email = await emailPart(db, accountId, 'quotation', q.id, notes)
+    const email = await emailPart(db, accountId, 'quotation', q.id, notes, emailArgs)
     if (email.part) parts.push(email.part)
     return { title: `Quotation ${q.number}`, recipient: { ...target, email: email.to }, parts, notes }
   }
@@ -154,7 +157,7 @@ export async function previewDocumentSend(
         }
       }
     }
-    const email = await emailPart(db, accountId, 'invoice', inv.id, notes)
+    const email = await emailPart(db, accountId, 'invoice', inv.id, notes, emailArgs)
     if (email.part) parts.push(email.part)
     return { title: `Invoice ${inv.number}`, recipient: { ...target, email: email.to }, parts, notes }
   }
@@ -201,7 +204,7 @@ export async function previewDocumentSend(
       }
     }
   }
-  const email = await emailPart(db, accountId, 'reminder', inv.id, notes)
+  const email = await emailPart(db, accountId, 'reminder', inv.id, notes, emailArgs)
   if (email.part) parts.push(email.part)
   return { title: `Payment reminder for ${inv.number}`, recipient: { ...target, email: email.to }, parts, notes }
 }

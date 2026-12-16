@@ -2,11 +2,12 @@
 // payment reminder would send, for the "Check before sending" window.
 // Sends nothing.
 //
-// Body: { kind: "invoice" | "quotation" | "reminder", id, conversationId?, emailOnly? }
+// Body: { kind: "invoice" | "quotation" | "reminder", id, conversationId?, emailOnly?, emailNow?, email? }
 
 import { NextResponse } from 'next/server'
 
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
+import { cleanEmail } from '@/lib/documents/deliver'
 import { PreviewError, previewDocumentSend, type PreviewKind } from '@/lib/documents/preview'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 
@@ -24,7 +25,16 @@ export async function POST(request: Request) {
     }
     const conversationId =
       typeof body.conversationId === 'string' && UUID_RE.test(body.conversationId) ? body.conversationId : null
-    const preview = await previewDocumentSend(supabaseAdmin(), accountId, kind, id, { conversationId, emailOnly: body.emailOnly === true })
+    // emailNow: the "Email now" button; email (optional) is a typed address.
+    let emailNow: { to: string | null } | undefined
+    if (body.emailNow === true) {
+      const typed = typeof body.email === 'string' && body.email.trim() ? cleanEmail(body.email) : null
+      if (typeof body.email === 'string' && body.email.trim() && !typed) {
+        return NextResponse.json({ error: 'Enter a valid email address.' }, { status: 400 })
+      }
+      emailNow = { to: typed }
+    }
+    const preview = await previewDocumentSend(supabaseAdmin(), accountId, kind, id, { conversationId, emailOnly: body.emailOnly === true, emailNow })
     return NextResponse.json({ preview })
   } catch (err) {
     if (err instanceof PreviewError) return NextResponse.json({ error: err.message }, { status: err.status })

@@ -4,12 +4,13 @@
 //   POST  { kind: "quotation", quotation_id }
 //         { kind: "agreement", deal_id, title, body }
 //         creates the request and WhatsApps the link (agent+)
+//         With preview: true, only returns what would be sent.
 // ============================================================
 
 import { NextResponse } from 'next/server'
 
 import { getCurrentAccount, toErrorResponse } from '@/lib/auth/account'
-import { createAgreementSignature, createQuoteSignature, sendSignatureRequest } from '@/lib/esign/esign'
+import { createAgreementSignature, createQuoteSignature, previewSignature, sendSignatureRequest } from '@/lib/esign/esign'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 
 const LIST_COLUMNS = 'id, kind, quotation_id, deal_id, title, status, sent_at, send_error, viewed_at, signed_at, signer_name, signed_path, decline_reason, created_at'
@@ -38,6 +39,22 @@ export async function POST(request: Request) {
     if (role === 'viewer') return NextResponse.json({ error: 'You can only view this account.' }, { status: 403 })
     const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
     const db = supabaseAdmin()
+    if (body.preview === true) {
+      try {
+        const input =
+          body.kind === 'quotation' && typeof body.quotation_id === 'string'
+            ? { kind: 'quotation' as const, quotationId: body.quotation_id }
+            : body.kind === 'agreement' && typeof body.deal_id === 'string'
+              ? { kind: 'agreement' as const, dealId: body.deal_id, title: String(body.title ?? ''), body: String(body.body ?? '') }
+              : typeof body.request_id === 'string'
+                ? { kind: 'resend' as const, requestId: body.request_id }
+                : null
+        if (!input) return NextResponse.json({ error: 'Unknown document.' }, { status: 400 })
+        return NextResponse.json({ preview: await previewSignature(db, accountId, input) })
+      } catch (err) {
+        return NextResponse.json({ error: err instanceof Error ? err.message : 'Could not load the preview.' }, { status: 400 })
+      }
+    }
     let created: { id: string } | { error: string }
     if (body.kind === 'quotation' && typeof body.quotation_id === 'string') {
       created = await createQuoteSignature(db, accountId, body.quotation_id, userId)

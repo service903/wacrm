@@ -14,6 +14,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { confirmSend, previewFrom } from "@/components/send-preview/confirm-send-dialog";
 
 export type DeliveryKind = "invoice" | "quotation" | "reminder";
 type ChannelStatus = "sent" | "failed" | "skipped";
@@ -89,6 +90,8 @@ export function DeliveryDialog() {
         : reason(mail.detail);
 
   const sendEmail = async (address?: string) => {
+    const check = previewFrom("/api/documents/preview", { kind: shown.kind, id: shown.id, emailNow: true, ...(address ? { email: address.trim() } : {}) });
+    if (!(await confirmSend(check))) return;
     setBusy(true);
     setError(null);
     try {

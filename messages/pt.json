@@ -5670,7 +5670,13 @@
     "confirm": "Confirmar e enviar",
     "notSentYet": "{number} foi salvo mas não enviado. Você pode enviá-lo depois pela lista.",
     "mediaHeader": "Este modelo começa com o cabeçalho do tipo {type}.",
-    "attachments": "Anexos: {files}"
+    "attachments": "Anexos: {files}",
+    "catalogTitle": "{count, plural, one {# item do catálogo} other {# itens do catálogo}}",
+    "withPhoto": "Com a foto",
+    "withVideo": "Com o vídeo",
+    "buyNowNote": "\"Buy now\" só aparece quando os pagamentos estão configurados.",
+    "galleryNote": "Depois seguem as outras fotos de cada item.",
+    "schoolValuesNote": "Os espaços numerados são preenchidos para cada responsável, como o nome do aluno e a data."
   },
   "AskReview": {
     "button": "Pedir avaliação no Google",

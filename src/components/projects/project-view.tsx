@@ -16,6 +16,22 @@ import { ProjectDialog } from "./project-dialog";
 import { rupees, type OwnerContact, type Project, type Stage, type StageInvoice, type Update } from "./types";
 import { UpdateComposer, type UpdateDraft } from "./update-composer";
 import { showDelivery, type DeliveryResult } from "@/components/documents/delivery-dialog";
+import { confirmSend, sendDocumentChecked } from "@/components/send-preview/confirm-send-dialog";
+import type { SendPreview } from "@/lib/send-preview/types";
+
+/** Loads the "Check before sending" preview of a project update. */
+function updatePreview(projectId: string, body: string, photos: string[]): () => Promise<SendPreview> {
+  return async () => {
+    const r = await fetch(`/api/projects/${projectId}/updates`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ body, photos, preview: true }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.preview) throw new Error(j.error ?? "Could not load the preview.");
+    return j.preview as SendPreview;
+  };
+}
 
 type Bill = { invoiceId?: string | null; number: string | null; sent: boolean; error: string | null; delivery?: DeliveryResult | null };
 
@@ -32,6 +48,7 @@ const EMPTY: UpdateDraft = { body: "", photos: [] };
 /** One project: the stage payment plan, the bills, and the updates sent. */
 export function ProjectView({ id, onBack, onDeleted }: { id: string; onBack: () => void; onDeleted: () => void }) {
   const t = useTranslations("Projects");
+  const tc = useTranslations("SendCheck");
   const canDelete = useCan("edit-settings");
   const [d, setD] = useState<Detail | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -63,19 +80,28 @@ export function ProjectView({ id, onBack, onDeleted }: { id: string; onBack: () 
       const r = await fetch(`/api/projects/${id}/stages/${stage.id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action }),
+        body: JSON.stringify({ action, send_bill: false }),
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) toast.error(j.error ?? t("saveError"));
-      else if (action === "bill") billToast(j.bill);
+      else if (action === "bill") await billToast(j.bill);
       refresh();
     } finally {
       setBusy(false);
     }
   }
 
-  function billToast(bill: Bill | null) {
+  async function billToast(bill: Bill | null) {
     if (!bill) return;
+    // Made but held back: send it only after "Check before sending".
+    if (bill.invoiceId && bill.number && !bill.delivery && !bill.sent && !bill.error) {
+      const result = await sendDocumentChecked("invoice", bill.invoiceId);
+      if (!result) toast.info(tc("notSentYet", { number: bill.number }));
+      else if (result.data.invoice?.delivery) showDelivery("invoice", { id: bill.invoiceId, number: bill.number }, result.data.invoice.delivery);
+      else if (!result.ok) toast.error(result.data.error ?? t("saveError"));
+      refresh();
+      return;
+    }
     if (bill.invoiceId && bill.number && bill.delivery) {
       showDelivery("invoice", { id: bill.invoiceId, number: bill.number }, bill.delivery);
       return;
@@ -86,6 +112,8 @@ export function ProjectView({ id, onBack, onDeleted }: { id: string; onBack: () 
   }
 
   async function sendUpdate() {
+    const photos = draft.photos.map((p) => p.url);
+    if (!(await confirmSend(updatePreview(id, draft.body, photos)))) return;
     setBusy(true);
     try {
       const r = await fetch(`/api/projects/${id}/updates`, {
@@ -266,8 +294,8 @@ export function ProjectView({ id, onBack, onDeleted }: { id: string; onBack: () 
           onClose={() => setFinishing(null)}
           onDone={(bill) => {
             setFinishing(null);
-            billToast(bill);
             refresh();
+            void billToast(bill);
           }}
         />
       )}
@@ -295,6 +323,9 @@ function FinishDialog({
   const [busy, setBusy] = useState(false);
 
   async function finish() {
+    // The update goes only if its "Check before sending" is confirmed;
+    // otherwise it is saved without sending.
+    const tellNow = tell && draft.body.trim() ? await confirmSend(updatePreview(projectId, draft.body, draft.photos.map((p) => p.url))) : false;
     setBusy(true);
     try {
       const r = await fetch(`/api/projects/${projectId}/stages/${stage.id}`, {
@@ -303,7 +334,8 @@ function FinishDialog({
         body: JSON.stringify({
           action: "done",
           bill,
-          update: tell && draft.body.trim() ? { body: draft.body, photos: draft.photos.map((p) => p.url), send: true } : null,
+          send_bill: false,
+          update: tell && draft.body.trim() ? { body: draft.body, photos: draft.photos.map((p) => p.url), send: tellNow } : null,
         }),
       });
       const j = await r.json().catch(() => ({}));
@@ -311,7 +343,7 @@ function FinishDialog({
         toast.error(j.error ?? t("saveError"));
         return;
       }
-      if (j.update && j.update.send_status !== "sent") toast.warning(j.update.error ?? t("updateNotSent"));
+      if (j.update && tellNow && j.update.send_status !== "sent") toast.warning(j.update.error ?? t("updateNotSent"));
       onDone(j.bill ?? null);
     } finally {
       setBusy(false);

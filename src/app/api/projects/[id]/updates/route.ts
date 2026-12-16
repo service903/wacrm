@@ -1,12 +1,13 @@
 // /api/projects/[id]/updates - progress updates (migration 107).
 // POST { body, photos, stage_id?, send }: saves the update and sends it
-// to the owner on WhatsApp (agent+).
+// to the owner on WhatsApp (agent+). With preview: true it only returns
+// what would be sent, for the "Check before sending" window.
 
 import { NextResponse } from 'next/server'
 
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
-import { loadProject, postUpdate } from '@/lib/projects/projects'
+import { loadProject, postUpdate, previewProjectUpdate } from '@/lib/projects/projects'
 
 import { parsePhotos } from '@/lib/projects/photos'
 
@@ -24,6 +25,13 @@ export async function POST(request: Request, { params }: Ctx) {
     const db = supabaseAdmin()
     const loaded = await loadProject(db, accountId, id)
     if (!loaded) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    if (b.preview === true) {
+      try {
+        return NextResponse.json({ preview: await previewProjectUpdate(db, accountId, loaded.project, { body, photos: photos.urls }) })
+      } catch (err) {
+        return NextResponse.json({ error: err instanceof Error ? err.message : 'Could not load the preview.' }, { status: 400 })
+      }
+    }
     const stageId = typeof b.stage_id === 'string' && loaded.stages.some((s) => s.id === b.stage_id) ? b.stage_id : null
     const res = await postUpdate(db, accountId, userId, loaded.project, { body, photos: photos.urls, stageId, send: b.send !== false })
     return NextResponse.json(res)

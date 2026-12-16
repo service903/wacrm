@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, Send, Undo2, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { confirmSend } from "@/components/send-preview/confirm-send-dialog";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -27,6 +28,8 @@ interface Template {
   name: string;
   language: string;
   status: string;
+  body_text?: string | null;
+  buttons?: { text?: string }[] | null;
 }
 
 const daysBack = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) - n * 86_400_000).toISOString().slice(0, 10);
@@ -34,6 +37,7 @@ const daysBack = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:0
 /** School > Absence: tick who is absent; parents get a WhatsApp message. */
 export function AbsenceTab() {
   const t = useTranslations("School");
+  const tc = useTranslations("SendCheck");
   const readSheet = useReadSheet();
   const today = todayInIndia();
   const [date, setDate] = useState(today);
@@ -65,7 +69,7 @@ export function AbsenceTab() {
       .catch(() => {});
     createClient()
       .from("message_templates")
-      .select("name, language, status")
+      .select("name, language, status, body_text, buttons")
       .in("status", ["APPROVED", "PENDING", "IN_APPEAL"])
       .order("name")
       .then(({ data }) => {
@@ -122,6 +126,25 @@ export function AbsenceTab() {
     });
 
   async function send(body: Record<string, unknown>) {
+    const tpl = templates.find((tp) => tp.name === choice);
+    const count = Array.isArray(body.student_ids) ? body.student_ids.length : undefined;
+    if (tpl && !(await confirmSend({
+      title: tpl.name,
+      recipient: { name: null, whatsapp: null, email: null
+        , count },
+      parts: [
+        {
+          channel: "whatsapp",
+          kind: "template",
+          text: tpl.body_text ?? "",
+          buttons: (tpl.buttons ?? []).map((b) => b.text ?? "").filter(Boolean),
+        },
+      ],
+      notes: [tc("schoolValuesNote")],
+    }))) {
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
     setBusy(true);
     try {
       const res = await fetch("/api/school/absence", {
