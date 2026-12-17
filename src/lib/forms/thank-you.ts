@@ -12,34 +12,17 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
 import type { FormAnswer } from '@/lib/whatsapp/forms'
 
+import { fillFormText } from './placeholders'
+
 /** WhatsApp's text message limit. */
 const MAX_TEXT = 4096
 
-/**
- * Fill the placeholders:
- *   {{name}}       the contact's name, or "there"
- *   {{form}}       the form's name
- *   {{field_key}}  the customer's answer to that question (blank if none)
- * Unknown placeholders are left out, never sent as braces.
- */
+/** Fill the placeholders (see ./placeholders), keeping line breaks as typed. */
 export function fillThankYou(
   template: string,
   vars: { contactName: string | null; formName: string | null; answers: FormAnswer[] },
 ): string {
-  const answers = new Map(vars.answers.map((a) => [a.key.toLowerCase(), a.value]))
-  const name = vars.contactName?.trim() || 'there'
-  const form = vars.formName?.trim() || 'your form'
-  const text = template.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_m, raw: string) => {
-    const key = raw.toLowerCase()
-    if (key === 'name') return name
-    if (key === 'form') return form
-    return answers.get(key) ?? ''
-  })
-  return text
-    .replace(/[ \t]+([,.!?])/g, '$1')
-    .replace(/[ \t]{2,}/g, ' ')
-    .trim()
-    .slice(0, MAX_TEXT)
+  return fillFormText(template, vars).trim().slice(0, MAX_TEXT)
 }
 
 /** Send the thank-you message. Never throws: the submission is already saved. */

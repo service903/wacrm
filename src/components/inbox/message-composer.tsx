@@ -955,6 +955,8 @@ export function MessageComposer({
       <FormPicker
         open={formPickerOpen}
         onOpenChange={setFormPickerOpen}
+        customerName={customerName}
+        customerPhone={customerPhone}
         onSend={(payload) => {
           onSendInteractive(payload, replyTo?.id);
           onClearReply?.();

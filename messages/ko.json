@@ -3322,11 +3322,12 @@
     },
     "sendMessage": "Message sent with the form (optional)",
     "sendMessagePlaceholder": "Please fill in this short form so we can help you faster.",
+    "sendMessageHint": "줄바꿈과 WhatsApp *굵게*는 입력한 그대로 유지됩니다. 자리표시자: {{name}}, {{first_name}}, {{form}}. 이름을 모를 때를 위해 {{name|Sir/Madam}}처럼 기본값을 넣을 수 있습니다(없으면 Sir/Madam 사용). 채팅에 맞게 채워지며 보내기 전에 수정할 수 있습니다.",
     "sendButton": "Button that opens the form",
     "sendButtonPlaceholder": "Open form",
     "sendHint": "Filled in automatically when you send this form from a chat. You can still change it there.",
     "thankYouMessage": "제출 후 메시지 (선택)",
-    "thankYouHint": "고객이 양식을 제출하면 바로 자동으로 보내집니다. 이름은 {{name}}, 양식 이름은 {{form}}, 답변은 {{city}}처럼 질문 키를 사용하세요. 비워 두면 보내지 않습니다. 변경해도 다시 게시할 필요가 없습니다."
+    "thankYouHint": "고객이 양식을 제출하면 바로 자동으로 보내집니다. 줄바꿈과 WhatsApp *굵게*는 그대로 유지됩니다. 자리표시자: {{name}}, {{first_name}}, {{form}}, 또는 답변용 질문 키(예: {{city}}). {{name|Sir/Madam}}처럼 기본값을 넣을 수 있습니다. 비워 두면 보내지 않습니다. 변경해도 다시 게시할 필요가 없습니다."
   },
   "AdLeads": {
     "title": "Ad leads",

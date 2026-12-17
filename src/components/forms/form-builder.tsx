@@ -359,13 +359,14 @@ export function FormBuilder({ formId }: { formId: string }) {
             <div className="space-y-1 sm:col-span-2">
               <Label className="text-xs">{t("sendMessage")}</Label>
               <Textarea
-                rows={2}
+                rows={4}
                 value={def.sendMessage ?? ""}
                 maxLength={LIMITS.sendMessage}
                 disabled={readOnly}
                 placeholder={t("sendMessagePlaceholder")}
                 onChange={(e) => update({ ...def, sendMessage: e.target.value })}
               />
+              <p className="text-xs text-muted-foreground">{t.raw("sendMessageHint") as string}</p>
             </div>
             <div className="space-y-1">
               <Label className="text-xs">
@@ -391,7 +392,7 @@ export function FormBuilder({ formId }: { formId: string }) {
                 </span>
               </Label>
               <Textarea
-                rows={3}
+                rows={4}
                 value={def.thankYouMessage ?? ""}
                 maxLength={LIMITS.thankYouMessage}
                 disabled={readOnly}

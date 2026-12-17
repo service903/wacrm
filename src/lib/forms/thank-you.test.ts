@@ -15,9 +15,16 @@ describe('fillThankYou', () => {
     expect(fillThankYou('Hi {{name}}, thanks for {{form}} from {{ City }}.', { contactName: 'Anu', formName: 'GeM', answers }))
       .toBe('Hi Anu, thanks for GeM from Kochi.')
   })
-  it('falls back when the name is missing and drops unknown keys', () => {
-    expect(fillThankYou('Thank you {{name}} {{nope}}!', { contactName: null, formName: null, answers: [] }))
-      .toBe('Thank you there!')
+  it('uses a fallback for a missing or stand-in name', () => {
+    const v = (contactName: string | null) => ({ contactName, formName: null, answers: [] })
+    expect(fillThankYou('Dear {{name}},', v(null))).toBe('Dear Sir/Madam,')
+    expect(fillThankYou('Dear {{name|Friend}},', v('Customer'))).toBe('Dear Friend,')
+    expect(fillThankYou('Dear {{ name | Friend }},', v('+91 98765 43210'))).toBe('Dear Friend,')
+    expect(fillThankYou('Hi {{first_name}}', v('Anu Thomas'))).toBe('Hi Anu')
+  })
+  it('keeps line breaks and bold, and drops unknown keys', () => {
+    expect(fillThankYou('Dear {{name}},\n\n*Thanks*{{nope}}', { contactName: 'Anu', formName: null, answers: [] }))
+      .toBe('Dear Anu,\n\n*Thanks*')
   })
 })
 

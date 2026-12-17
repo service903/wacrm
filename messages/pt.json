@@ -3322,11 +3322,12 @@
     },
     "sendMessage": "Message sent with the form (optional)",
     "sendMessagePlaceholder": "Please fill in this short form so we can help you faster.",
+    "sendMessageHint": "Quebras de linha e o *negrito* do WhatsApp ficam como digitados. Marcadores: {{name}}, {{first_name}}, {{form}}. Adicione um valor padrão para nome desconhecido, como {{name|Sir/Madam}} (sem ele, usa-se Sir/Madam). O texto é preenchido para a conversa e ainda pode ser editado antes de enviar.",
     "sendButton": "Button that opens the form",
     "sendButtonPlaceholder": "Open form",
     "sendHint": "Filled in automatically when you send this form from a chat. You can still change it there.",
     "thankYouMessage": "Mensagem após o envio (opcional)",
-    "thankYouHint": "Enviada ao cliente automaticamente logo após ele enviar o formulário. Use {{name}} para o nome, {{form}} para o nome do formulário ou a chave de uma pergunta, como {{city}}, para a resposta. Deixe vazio para não enviar nada. Alterar não exige nova publicação."
+    "thankYouHint": "Enviada ao cliente automaticamente logo após ele enviar o formulário. Quebras de linha e o *negrito* do WhatsApp ficam como digitados. Marcadores: {{name}}, {{first_name}}, {{form}} ou a chave de uma pergunta, como {{city}}, para a resposta. Adicione um valor padrão como {{name|Sir/Madam}}. Deixe vazio para não enviar nada. Alterar não exige nova publicação."
   },
   "AdLeads": {
     "title": "Ad leads",

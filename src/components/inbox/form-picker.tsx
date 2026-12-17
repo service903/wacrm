@@ -26,6 +26,7 @@ import {
   type InteractiveFlowPayload,
 } from '@/lib/whatsapp/interactive';
 import { confirmSend } from '@/components/send-preview/confirm-send-dialog';
+import { fillFormText } from '@/lib/forms/placeholders';
 import { cn } from '@/lib/utils';
 
 interface FormSummary {
@@ -47,16 +48,25 @@ export function FormPicker({
   open,
   onOpenChange,
   onSend,
+  customerName,
+  customerPhone,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSend: (payload: InteractiveFlowPayload) => void;
+  customerName?: string | null;
+  customerPhone?: string | null;
 }) {
   // The content mounts fresh on every open, so its state starts clean.
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {open && (
-        <FormPickerContent onOpenChange={onOpenChange} onSend={onSend} />
+        <FormPickerContent
+          onOpenChange={onOpenChange}
+          onSend={onSend}
+          customerName={customerName ?? null}
+          customerPhone={customerPhone ?? null}
+        />
       )}
     </Dialog>
   );
@@ -65,9 +75,13 @@ export function FormPicker({
 function FormPickerContent({
   onOpenChange,
   onSend,
+  customerName,
+  customerPhone,
 }: {
   onOpenChange: (open: boolean) => void;
   onSend: (payload: InteractiveFlowPayload) => void;
+  customerName: string | null;
+  customerPhone: string | null;
 }) {
   const t = useTranslations('WhatsAppForms');
   const [forms, setForms] = useState<FormSummary[] | null>(null);
@@ -117,7 +131,7 @@ function FormPickerContent({
     }
     void confirmSend({
       title: selected.name,
-      recipient: { name: null, whatsapp: null, email: null },
+      recipient: { name: customerName || null, whatsapp: customerPhone || null, email: null },
       parts: [{ channel: 'whatsapp', kind: 'buttons', text: payload.body, buttons: [payload.cta] }],
       notes: [],
     }).then((ok) => {
@@ -164,7 +178,12 @@ function FormPickerContent({
                 type="button"
                 onClick={() => {
                   setSelected(f);
-                  setBody(f.message || t('defaultBody'));
+                  // {{name}}, {{form}} ... filled for this chat; still editable.
+                  setBody(
+                    f.message
+                      ? fillFormText(f.message, { contactName: customerName, formName: f.name })
+                      : t('defaultBody')
+                  );
                   setCta(f.button || t('defaultCta'));
                 }}
                 className={cn(

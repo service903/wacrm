@@ -66,7 +66,7 @@ export interface FormDefinition {
 
 /** Prefilled on new forms; the owner can edit or clear it. */
 export const DEFAULT_THANK_YOU =
-  "Thank you {{name}}, we have received your details for {{form}}. Our team will contact you shortly.";
+  "Dear {{name}},\n\nThank you, we have received your details for *{{form}}*. Our team will contact you shortly.";
 
 /** Shown under a phone question; WhatsApp requires a hint when the answer is checked. */
 export const PHONE_HINT = "10 digit mobile number, no spaces";
