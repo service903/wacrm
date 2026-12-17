@@ -2005,7 +2005,11 @@
         "Utility": "Utility",
         "Authentication": "Authentication"
       },
-      "searchPlaceholder": "Search templates by name, text or category…"
+      "searchPlaceholder": "Search templates by name, text or category…",
+      "btnForm": "Open form",
+      "formLoading": "Loading forms...",
+      "formChoose": "Choose a published form",
+      "formButtonHint": "The customer taps the button to open this WhatsApp form. Only published forms can be used; one form button per template."
     },
     "roles": {
       "admin": "Admin",
@@ -2974,7 +2978,9 @@
       "headerTextValueRequired": "Header text variable {var} requires a value - pass headerText.",
       "mediaHeaderSendSource": "{type} header requires a media link or id at send time - set header_media_url on the template or pass headerMediaUrl/headerMediaId.",
       "bodyValuesMissing": "Body has {count} variable(s) but only {got} value(s) were supplied.",
-      "urlButtonParamRequired": "URL button #{n} uses {var} - requires a buttonParams[{index}] value."
+      "urlButtonParamRequired": "URL button #{n} uses {var} - requires a buttonParams[{index}] value.",
+      "tooManyFlowButtons": "A template can have only one form button.",
+      "flowButtonMissingForm": "Button #{n}: choose the form it opens."
     },
     "interactive": {
       "buttonCount": "Interactive button message requires 1-{max} buttons (got {got}).",

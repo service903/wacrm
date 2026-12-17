@@ -34,6 +34,7 @@
  */
 
 import type { MessageTemplate, TemplateButton } from '@/types';
+import { formFlowToken } from '@/lib/whatsapp/forms';
 import {
   extractTemplateVariables,
   extractVariableIndices,
@@ -71,7 +72,7 @@ export type MetaSendComponent =
   | { type: 'body'; parameters: MetaSendParameter[] }
   | {
       type: 'button';
-      sub_type: 'url' | 'quick_reply' | 'copy_code';
+      sub_type: 'url' | 'quick_reply' | 'copy_code' | 'flow';
       index: string;
       parameters: MetaSendParameter[];
     };
@@ -82,7 +83,8 @@ type MetaSendParameter =
   | { type: 'video'; video: { link?: string; id?: string } }
   | { type: 'document'; document: { link?: string; id?: string } }
   | { type: 'coupon_code'; coupon_code: string }
-  | { type: 'payload'; payload: string };
+  | { type: 'payload'; payload: string }
+  | { type: 'action'; action: { flow_token: string } };
 
 function buildHeaderComponent(
   template: MessageTemplate,
@@ -174,6 +176,9 @@ function buttonNeedsSendParam(
   switch (button.type) {
     case 'URL':
       return extractVariableIndices(button.url).length > 0;
+    case 'FLOW':
+      // Always sent: the token ties the answers back to the CRM form.
+      return true;
     case 'COPY_CODE':
       // We always emit a button param for COPY_CODE so the customer
       // gets a real code (either the caller's override or the
@@ -227,6 +232,13 @@ function buildButtonComponent(
         parameters: [{ type: 'payload', payload: override! }],
       };
     }
+    case 'FLOW':
+      return {
+        type: 'button',
+        sub_type: 'flow',
+        index: String(index),
+        parameters: [{ type: 'action', action: { flow_token: formFlowToken(button.flow_id) } }],
+      };
     case 'PHONE_NUMBER':
       // PHONE_NUMBER buttons never accept send-time params per Meta -
       // return null even if an override snuck through.

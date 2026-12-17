@@ -136,6 +136,8 @@ function emptyButton(type: TemplateButton['type']): TemplateButton {
       return { type: 'PHONE_NUMBER', text: '', phone_number: '' };
     case 'COPY_CODE':
       return { type: 'COPY_CODE', text: '', example: '' };
+    case 'FLOW':
+      return { type: 'FLOW', text: 'Open form', flow_id: '' };
   }
 }
 
@@ -461,6 +463,8 @@ export function TemplateManager() {
     url?: string;
     phone_number?: string;
     example?: string;
+    flow_id?: string;
+    flow_name?: string;
   };
   function updateButton(index: number, patch: ButtonPatch) {
     setForm((prev) => {
@@ -500,6 +504,14 @@ export function TemplateManager() {
             ...(patch.example !== undefined && { example: patch.example }),
           };
           break;
+        case 'FLOW':
+          next[index] = {
+            ...current,
+            ...(patch.text !== undefined && { text: patch.text }),
+            ...(patch.flow_id !== undefined && { flow_id: patch.flow_id }),
+            ...(patch.flow_name !== undefined && { flow_name: patch.flow_name }),
+          };
+          break;
       }
       return { ...prev, buttons: next };
     });
@@ -519,6 +531,28 @@ export function TemplateManager() {
       buttons: prev.buttons.filter((_, i) => i !== index),
     }));
   }
+
+  // Published WhatsApp forms, for a "Form" button (loaded once a form button is added).
+  const [publishedForms, setPublishedForms] = useState<{ id: string; name: string }[] | null>(null);
+  const wantsForms = form.buttons.some((b) => b.type === 'FLOW');
+  useEffect(() => {
+    if (!wantsForms || publishedForms !== null) return;
+    let cancelled = false;
+    fetch('/api/whatsapp/forms', { cache: 'no-store' })
+      .then((res) => res.json().catch(() => ({})))
+      .then((data: { forms?: { id: string; name: string; status: string }[] }) => {
+        if (cancelled) return;
+        setPublishedForms(
+          (data.forms ?? []).filter((f) => f.status === 'PUBLISHED').map((f) => ({ id: f.id, name: f.name }))
+        );
+      })
+      .catch(() => {
+        if (!cancelled) setPublishedForms([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [wantsForms, publishedForms]);
 
   function addButton() {
     if (form.buttons.length >= TEMPLATE_LIMITS.maxButtonsTotal) return;
@@ -1182,6 +1216,12 @@ export function TemplateManager() {
                             >
                               {t('btnCopyCode')}
                             </SelectItem>
+                            <SelectItem
+                              value="FLOW"
+                              className="text-popover-foreground focus:bg-muted focus:text-popover-foreground"
+                            >
+                              {t('btnForm')}
+                            </SelectItem>
                           </SelectContent>
                         </Select>
                         <Input
@@ -1234,6 +1274,28 @@ export function TemplateManager() {
                           }
                           className="bg-muted border-border text-foreground placeholder:text-muted-foreground h-8 text-xs"
                         />
+                      )}
+                      {btn.type === 'FLOW' && (
+                        <div className="space-y-1 pl-1">
+                          <select
+                            value={btn.flow_id}
+                            onChange={(e) => {
+                              const f = publishedForms?.find((x) => x.id === e.target.value);
+                              updateButton(i, { flow_id: e.target.value, flow_name: f?.name ?? '' });
+                            }}
+                            className="h-8 w-full rounded-md border border-border bg-muted px-2 text-xs text-foreground"
+                          >
+                            <option value="">
+                              {publishedForms === null ? t('formLoading') : t('formChoose')}
+                            </option>
+                            {(publishedForms ?? []).map((f) => (
+                              <option key={f.id} value={f.id}>
+                                {f.name}
+                              </option>
+                            ))}
+                          </select>
+                          <p className="text-[11px] text-muted-foreground">{t('formButtonHint')}</p>
+                        </div>
                       )}
                       {btn.type === 'COPY_CODE' && (
                         <Input

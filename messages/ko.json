@@ -2005,7 +2005,11 @@
         "Utility": "유틸리티",
         "Authentication": "인증"
       },
-      "searchPlaceholder": "이름, 내용 또는 카테고리로 템플릿 검색…"
+      "searchPlaceholder": "이름, 내용 또는 카테고리로 템플릿 검색…",
+      "btnForm": "양식 열기",
+      "formLoading": "양식 불러오는 중...",
+      "formChoose": "게시된 양식 선택",
+      "formButtonHint": "고객이 버튼을 누르면 이 WhatsApp 양식이 열립니다. 게시된 양식만 사용할 수 있으며 템플릿당 양식 버튼은 하나입니다."
     },
     "roles": {
       "admin": "관리자",
@@ -2974,7 +2978,9 @@
       "headerTextValueRequired": "헤더 텍스트 변수 {var}에 값이 필요합니다 - headerText를 전달하세요.",
       "mediaHeaderSendSource": "{type} 헤더는 전송 시 미디어 링크나 id가 필요합니다 - 템플릿에 header_media_url을 설정하거나 headerMediaUrl/headerMediaId를 전달하세요.",
       "bodyValuesMissing": "본문에 변수가 {count}개 있지만 값은 {got}개만 제공되었습니다.",
-      "urlButtonParamRequired": "URL 버튼 #{n}이(가) {var}을(를) 사용합니다 - buttonParams[{index}] 값이 필요합니다."
+      "urlButtonParamRequired": "URL 버튼 #{n}이(가) {var}을(를) 사용합니다 - buttonParams[{index}] 값이 필요합니다.",
+      "tooManyFlowButtons": "템플릿에는 양식 버튼을 하나만 넣을 수 있습니다.",
+      "flowButtonMissingForm": "버튼 #{n}: 열릴 양식을 선택하세요."
     },
     "interactive": {
       "buttonCount": "인터랙티브 버튼 메시지에는 버튼이 1-{max}개 필요합니다(현재 {got}개).",

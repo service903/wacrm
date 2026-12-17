@@ -2005,7 +2005,11 @@
         "Utility": "Utilidad",
         "Authentication": "Autenticación"
       },
-      "searchPlaceholder": "Buscar plantillas por nombre, texto o categoría…"
+      "searchPlaceholder": "Buscar plantillas por nombre, texto o categoría…",
+      "btnForm": "Abrir formulario",
+      "formLoading": "Cargando formularios...",
+      "formChoose": "Elige un formulario publicado",
+      "formButtonHint": "El cliente toca el botón para abrir este formulario de WhatsApp. Solo se pueden usar formularios publicados; un botón de formulario por plantilla."
     },
     "roles": {
       "admin": "Administrador",
@@ -2974,7 +2978,9 @@
       "headerTextValueRequired": "La variable {var} del encabezado de texto requiere un valor; envía headerText.",
       "mediaHeaderSendSource": "El encabezado {type} requiere un enlace o id de medio al enviar; define header_media_url en la plantilla o envía headerMediaUrl/headerMediaId.",
       "bodyValuesMissing": "El cuerpo tiene {count} variable(s), pero solo se proporcionaron {got} valor(es).",
-      "urlButtonParamRequired": "El botón URL #{n} usa {var}; requiere un valor en buttonParams[{index}]."
+      "urlButtonParamRequired": "El botón URL #{n} usa {var}; requiere un valor en buttonParams[{index}].",
+      "tooManyFlowButtons": "Una plantilla solo puede tener un botón de formulario.",
+      "flowButtonMissingForm": "Botón #{n}: elige el formulario que abre."
     },
     "interactive": {
       "buttonCount": "El mensaje interactivo con botones requiere de 1 a {max} botones (tiene {got}).",

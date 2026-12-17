@@ -53,6 +53,7 @@ interface MetaButton {
   url?: string
   phone_number?: string
   example?: string[] | string
+  flow_id?: string | number
 }
 
 interface MetaTemplateComponent {
@@ -128,7 +129,12 @@ function parseButtons(metaButtons: MetaButton[] | undefined): TemplateButton[] {
           example: Array.isArray(b.example) ? b.example[0] ?? '' : b.example ?? '',
         })
         break
-      // OTP, FLOW, etc - out of scope for v1; drop silently.
+      case 'FLOW':
+        if (b.flow_id) {
+          out.push({ type: 'FLOW', text: b.text, flow_id: String(b.flow_id) })
+        }
+        break
+      // OTP etc - out of scope; drop silently.
     }
   }
   return out

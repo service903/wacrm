@@ -10,6 +10,7 @@
  *   https://developers.facebook.com/docs/whatsapp/business-management-api/message-templates/components
  */
 
+import { screenId } from '@/lib/forms/flow-json';
 import type { TemplatePayload } from './template-validators';
 import type { TemplateButton } from '@/types';
 import { buildMetaCarouselComponent, type MetaCarouselComponent } from './template-carousel';
@@ -30,8 +31,11 @@ export interface MetaComponent {
 }
 
 interface MetaButtonPayload {
-  type: 'QUICK_REPLY' | 'URL' | 'PHONE_NUMBER' | 'COPY_CODE';
+  type: 'QUICK_REPLY' | 'URL' | 'PHONE_NUMBER' | 'COPY_CODE' | 'FLOW';
   text: string;
+  flow_id?: string;
+  flow_action?: 'navigate';
+  navigate_screen?: string;
   url?: string;
   phone_number?: string;
   example?: string[];
@@ -106,6 +110,15 @@ function buildButtonPayload(b: TemplateButton): MetaButtonPayload {
       return { type: 'PHONE_NUMBER', text: b.text, phone_number: b.phone_number };
     case 'COPY_CODE':
       return { type: 'COPY_CODE', text: b.text, example: [b.example] };
+    case 'FLOW':
+      // CRM forms always start on their first screen (see forms/flow-json).
+      return {
+        type: 'FLOW',
+        text: b.text,
+        flow_id: b.flow_id,
+        flow_action: 'navigate',
+        navigate_screen: screenId(0),
+      };
   }
 }
 

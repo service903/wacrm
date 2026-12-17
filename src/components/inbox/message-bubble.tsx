@@ -19,6 +19,7 @@ import {
   Reply,
   ExternalLink,
   Phone,
+  ClipboardList,
   Copy,
   RotateCcw,
   type LucideIcon,
@@ -88,6 +89,7 @@ const TEMPLATE_BUTTON_ICONS: Record<TemplateButton["type"], LucideIcon> = {
   URL: ExternalLink,
   PHONE_NUMBER: Phone,
   COPY_CODE: Copy,
+  FLOW: ClipboardList,
 };
 
 function TemplateHeader({
