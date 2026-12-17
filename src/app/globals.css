@@ -347,14 +347,14 @@ html[data-theme="legalright"][data-mode="light"] .app-sidebar {
   scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent) transparent;
 }
 *::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 *::-webkit-scrollbar-track {
   background: transparent;
 }
 *::-webkit-scrollbar-thumb {
-  background-color: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
+  background-color: color-mix(in oklab, var(--muted-foreground) 40%, transparent);
   border-radius: 9999px;
   border: 2px solid transparent;
   background-clip: content-box;

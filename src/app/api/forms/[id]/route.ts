@@ -21,6 +21,17 @@ const COLUMNS =
 
 type Ctx = { params: Promise<{ id: string }> };
 
+/** True when two definitions differ at most in thankYouMessage. */
+function sameExceptThankYou(a: unknown, b: unknown): boolean {
+  const strip = (d: unknown) => {
+    if (!d || typeof d !== "object") return JSON.stringify(d);
+    const { thankYouMessage: _drop, ...rest } = d as Record<string, unknown>;
+    void _drop;
+    return JSON.stringify(rest);
+  };
+  return strip(a) === strip(b);
+}
+
 export async function GET(_request: Request, context: Ctx) {
   try {
     const { id } = await context.params;
@@ -64,6 +75,19 @@ export async function PATCH(request: Request, context: Ctx) {
       const definition = parseDefinitionShape(body.definition);
       if (!definition) return NextResponse.json({ error: "The form is invalid." }, { status: 400 });
       update.definition = definition;
+      // The message after submission is sent by the CRM, not the Meta
+      // Flow: changing only that text needs no republish.
+      if (body?.name === undefined && body?.category === undefined) {
+        const { data: current } = await supabase
+          .from("crm_forms")
+          .select("definition")
+          .eq("id", id)
+          .eq("account_id", accountId)
+          .maybeSingle();
+        if (current?.definition && sameExceptThankYou(current.definition, definition)) {
+          delete update.has_unpublished_changes;
+        }
+      }
     }
 
     const { data, error } = await supabase

@@ -37,6 +37,7 @@ import {
   FORM_CATEGORIES,
   HELPER_TYPES,
   LABEL_MAX,
+  DEFAULT_THANK_YOU,
   LIMITS,
   UPLOAD_TYPES,
   allFields,
@@ -382,6 +383,23 @@ export function FormBuilder({ formId }: { formId: string }) {
               />
             </div>
             <p className="self-end text-xs text-muted-foreground">{t("sendHint")}</p>
+            <div className="space-y-1 sm:col-span-2">
+              <Label className="text-xs">
+                {t("thankYouMessage")}{" "}
+                <span className="text-muted-foreground">
+                  ({(def.thankYouMessage ?? "").length}/{LIMITS.thankYouMessage})
+                </span>
+              </Label>
+              <Textarea
+                rows={3}
+                value={def.thankYouMessage ?? ""}
+                maxLength={LIMITS.thankYouMessage}
+                disabled={readOnly}
+                placeholder={DEFAULT_THANK_YOU}
+                onChange={(e) => update({ ...def, thankYouMessage: e.target.value })}
+              />
+              <p className="text-xs text-muted-foreground">{t.raw("thankYouHint") as string}</p>
+            </div>
           </div>
 
           {def.pages.map((page, pi) => (

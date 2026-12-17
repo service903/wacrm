@@ -56,7 +56,20 @@ export interface FormDefinition {
   sendMessage?: string;
   /** Button on that chat message that opens the form (optional). */
   sendButton?: string;
+  /**
+   * Sent by the CRM to the customer right after they submit (optional;
+   * empty sends nothing). Supports {{name}}, {{form}} and {{field_key}}.
+   * Not part of the Meta Flow, so changing it needs no republish.
+   */
+  thankYouMessage?: string;
 }
+
+/** Prefilled on new forms; the owner can edit or clear it. */
+export const DEFAULT_THANK_YOU =
+  "Thank you {{name}}, we have received your details for {{form}}. Our team will contact you shortly.";
+
+/** Shown under a phone question; WhatsApp requires a hint when the answer is checked. */
+export const PHONE_HINT = "10 digit mobile number, no spaces";
 
 export const FORM_CATEGORIES = [
   "LEAD_GENERATION",
@@ -97,6 +110,7 @@ export const LIMITS = {
   submitLabel: 35,
   sendMessage: 1024,
   sendButton: 30,
+  thankYouMessage: 1024,
   consentPerPage: 5,
 } as const;
 
@@ -156,6 +170,9 @@ export function validateDefinition(raw: unknown): ValidationResult {
 
   if (typeof def.sendMessage === "string" && def.sendMessage.length > LIMITS.sendMessage) {
     errors.push(`The message sent with the form can be at most ${LIMITS.sendMessage} characters.`);
+  }
+  if (typeof def.thankYouMessage === "string" && def.thankYouMessage.length > LIMITS.thankYouMessage) {
+    errors.push(`The message after submission can be at most ${LIMITS.thankYouMessage} characters.`);
   }
   if (typeof def.sendButton === "string" && def.sendButton.length > LIMITS.sendButton) {
     errors.push(`The button that opens the form can be at most ${LIMITS.sendButton} characters.`);
@@ -261,6 +278,7 @@ export function optionId(index: number, title: string): string {
 export function emptyDefinition(): FormDefinition {
   return {
     submitLabel: "Submit",
+    thankYouMessage: DEFAULT_THANK_YOU,
     pages: [{ title: "Your details", fields: [] }],
   };
 }
@@ -288,6 +306,7 @@ export function newField(type: FieldType, def: FormDefinition): FormField {
     type,
     label,
     required: type !== "paragraph" && type !== "consent",
+    ...(type === "phone" ? { helper: PHONE_HINT } : {}),
     ...(CHOICE_TYPES.has(type) ? { options: ["Option 1", "Option 2"] } : {}),
   };
 }

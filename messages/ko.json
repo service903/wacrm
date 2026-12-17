@@ -3324,7 +3324,9 @@
     "sendMessagePlaceholder": "Please fill in this short form so we can help you faster.",
     "sendButton": "Button that opens the form",
     "sendButtonPlaceholder": "Open form",
-    "sendHint": "Filled in automatically when you send this form from a chat. You can still change it there."
+    "sendHint": "Filled in automatically when you send this form from a chat. You can still change it there.",
+    "thankYouMessage": "제출 후 메시지 (선택)",
+    "thankYouHint": "고객이 양식을 제출하면 바로 자동으로 보내집니다. 이름은 {{name}}, 양식 이름은 {{form}}, 답변은 {{city}}처럼 질문 키를 사용하세요. 비워 두면 보내지 않습니다. 변경해도 다시 게시할 필요가 없습니다."
   },
   "AdLeads": {
     "title": "Ad leads",

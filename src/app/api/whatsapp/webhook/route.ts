@@ -44,6 +44,7 @@ import { dispatchInboundToFlows } from '@/lib/flows/engine'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import { buildFormUploads } from '@/lib/integrations/form-uploads'
+import { sendFormThankYou } from '@/lib/forms/thank-you'
 import { sheetRowLink } from '@/lib/integrations/google-sheets'
 import { sendInboundMessagePush, sendPushToAccount } from '@/lib/notifications/web-push'
 import { getAccountAccessState, isBlocked } from '@/lib/auth/account-access'
@@ -944,6 +945,16 @@ async function processMessage(
       messageId: insertedRows[0].id,
       form,
     })
+    // The form's "Message after submission". Runs once: a replayed
+    // delivery returned above, before anything here.
+    await sendFormThankYou(supabaseAdmin(), {
+      accountId,
+      conversationId: conversation.id,
+      template: form.thankYouMessage ?? null,
+      contactName: contactRecord.name ?? null,
+      formName: form.formName,
+      answers: form.answers,
+    })
   }
 
   // ============================================================
@@ -1452,6 +1463,7 @@ async function parseMessageContent(
             answers: parsed.answers,
             files,
             fieldLinks: crmForm?.fieldLinks,
+            thankYouMessage: crmForm?.thankYouMessage ?? null,
           },
         }
       }

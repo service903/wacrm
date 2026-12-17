@@ -57,7 +57,7 @@ describe("parseFormResponse", () => {
       { key: "screen_0_Age_1", label: "Age", value: "29" },
       { key: "screen_0_Occupation_2", label: "Occupation", value: "Software engineer" },
       { key: "screen_0_Countries_3", label: "Countries", value: "Australia, Canada" },
-      { key: "screen_0_Agree_4", label: "Agree", value: "true" },
+      { key: "screen_0_Agree_4", label: "Agree", value: "Yes" },
     ]);
     expect(parsed.files).toEqual([
       {

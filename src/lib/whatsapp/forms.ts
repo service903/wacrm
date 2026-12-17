@@ -110,7 +110,9 @@ function stringifyValue(v: unknown, options?: Map<string, string>): string | nul
     if (mapped) return mapped
     return humanizeOptionValue(t) || null
   }
-  if (typeof v === 'number' || typeof v === 'boolean') return String(v)
+  // A ticked consent box arrives as true.
+  if (typeof v === 'boolean') return v ? 'Yes' : 'No'
+  if (typeof v === 'number') return String(v)
   if (Array.isArray(v)) {
     const parts = v.map((x) => stringifyValue(x, options)).filter((p): p is string => !!p)
     return parts.length ? parts.join(', ') : null
@@ -169,6 +171,18 @@ export function parseFormResponse(responseJson: unknown, labels?: FormLabels | n
     const value = stringifyValue(raw, known?.options)
     if (value === null) continue
     answers.push({ key, label, value: value.slice(0, MAX_VALUE_CHARS) })
+  }
+
+  // Meta sends the answers in no fixed order. For a CRM-built form, put
+  // them back in the form's page and question order.
+  if (labels && labels.size > 0) {
+    const order = new Map<string, number>()
+    let i = 0
+    for (const k of labels.keys()) order.set(k, i++)
+    const rank = (key: string) => order.get(key) ?? Number.MAX_SAFE_INTEGER
+    // Array.prototype.sort is stable, so unknown keys keep their order.
+    answers.sort((a, b) => rank(a.key) - rank(b.key))
+    files.sort((a, b) => rank(a.key) - rank(b.key))
   }
 
   return { flowToken, flowId: flowIdFromToken(flowToken), answers, files }
@@ -263,6 +277,8 @@ export interface ParsedInboundForm {
   files: InboundFormFile[]
   /** CRM-built forms: field key > custom field the answer is saved to. */
   fieldLinks?: Record<string, string>
+  /** CRM-built forms: message sent to the customer after they submit. */
+  thankYouMessage?: string | null
 }
 
 /**
@@ -372,7 +388,12 @@ export async function lookupCrmForm(
   db: MinimalDb,
   accountId: string,
   flowId: string,
-): Promise<{ name: string; labels: FormLabels; fieldLinks: Record<string, string> } | null> {
+): Promise<{
+  name: string
+  labels: FormLabels
+  fieldLinks: Record<string, string>
+  thankYouMessage: string | null
+} | null> {
   try {
     const { data, error } = await db
       .from('crm_forms')
@@ -387,7 +408,13 @@ export async function lookupCrmForm(
     for (const f of allFields(def)) {
       if (f.customFieldId) fieldLinks[f.key] = f.customFieldId
     }
-    return { name: data.name as string, labels: responseLabels(def), fieldLinks }
+    const thankYou = typeof def.thankYouMessage === 'string' ? def.thankYouMessage.trim() : ''
+    return {
+      name: data.name as string,
+      labels: responseLabels(def),
+      fieldLinks,
+      thankYouMessage: thankYou || null,
+    }
   } catch {
     return null
   }

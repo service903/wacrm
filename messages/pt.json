@@ -3324,7 +3324,9 @@
     "sendMessagePlaceholder": "Please fill in this short form so we can help you faster.",
     "sendButton": "Button that opens the form",
     "sendButtonPlaceholder": "Open form",
-    "sendHint": "Filled in automatically when you send this form from a chat. You can still change it there."
+    "sendHint": "Filled in automatically when you send this form from a chat. You can still change it there.",
+    "thankYouMessage": "Mensagem após o envio (opcional)",
+    "thankYouHint": "Enviada ao cliente automaticamente logo após ele enviar o formulário. Use {{name}} para o nome, {{form}} para o nome do formulário ou a chave de uma pergunta, como {{city}}, para a resposta. Deixe vazio para não enviar nada. Alterar não exige nova publicação."
   },
   "AdLeads": {
     "title": "Ad leads",

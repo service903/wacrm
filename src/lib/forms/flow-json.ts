@@ -17,6 +17,7 @@
 import {
   type FormDefinition,
   type FormField,
+  PHONE_HINT,
   UPLOAD_TYPES,
   allFields,
   cleanOptions,
@@ -55,6 +56,12 @@ export function screenId(index: number): string {
 
 type Json = Record<string, unknown>;
 
+/**
+ * Indian mobile: 10 digits starting 6 to 9, optionally after +91 or 0.
+ * Other countries: + then 8 to 15 digits (not +91, which must be 10 digits).
+ */
+export const PHONE_PATTERN = "^((\\+91|0)?[6-9][0-9]{9}|\\+([1-8][0-9]{7,14}|9[02-9][0-9]{6,13}))$";
+
 function dataSource(options: string[] | undefined): Json[] {
   return cleanOptions(options).map((title, i) => ({ id: optionId(i, title), title }));
 }
@@ -62,9 +69,21 @@ function dataSource(options: string[] | undefined): Json[] {
 function component(f: FormField, filesPerUpload: number, fileKb: number): Json {
   const helper = f.helper?.trim() ? { "helper-text": f.helper.trim() } : {};
   switch (f.type) {
+    case "phone":
+      // WhatsApp can't check a "phone" input, so ask for text that must
+      // be a 10 digit Indian mobile (optionally +91 or 0 first), or a
+      // full international number starting with +. A pattern needs a hint.
+      return {
+        type: "TextInput",
+        name: f.key,
+        label: f.label,
+        "input-type": "text",
+        pattern: PHONE_PATTERN,
+        required: f.required,
+        "helper-text": f.helper?.trim() || PHONE_HINT,
+      };
     case "short_text":
     case "email":
-    case "phone":
     case "number":
       return {
         type: "TextInput",
