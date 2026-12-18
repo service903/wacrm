@@ -256,7 +256,7 @@ export function MediaDocumentBubble({
   const { downloading, download } = useMediaDownload(message, t);
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex min-w-0 max-w-full items-center gap-2">
       <a
         href={message.media_url}
         target="_blank"

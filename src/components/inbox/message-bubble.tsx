@@ -42,6 +42,7 @@ import {
   type TemplateMessageHeader,
 } from "@/lib/whatsapp/template-message-view";
 import { useTranslations } from "next-intl";
+import { mediaFileLabel } from "@/lib/whatsapp/media-file-label";
 
 interface MessageBubbleProps {
   message: Message;
@@ -119,7 +120,12 @@ function TemplateHeader({
       </div>
     );
   }
-  const media = { ...message, media_url: header.url };
+  // Label the header file by its own name, not the message body text.
+  const media = {
+    ...message,
+    media_url: header.url,
+    content_text: mediaFileLabel(header.url) || undefined,
+  };
   return (
     <div className="mt-1">
       {header.type === "image" ? (
@@ -427,7 +433,7 @@ export function MessageBubble({
     >
       <div
         className={cn(
-          "relative rounded-2xl px-3 py-2",
+          "relative max-w-full rounded-2xl px-3 py-2",
           isAgent
             ? "rounded-br-md bg-bubble-out text-bubble-out-foreground"
             : "rounded-bl-md bg-muted text-foreground",
