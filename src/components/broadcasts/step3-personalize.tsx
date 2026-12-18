@@ -488,9 +488,9 @@ export function Step3Personalize({
             <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
           )}
         </div>
-        <div className="rounded-lg bg-[#0e1a12] p-3">
-          <div className="ml-auto max-w-[85%] rounded-lg bg-primary/30 px-3 py-2 shadow-sm">
-            <p className="whitespace-pre-wrap text-sm text-primary">
+        <div className="rounded-lg bg-[#efeae2] p-3 dark:bg-[#0b141a]">
+          <div className="ml-auto max-w-[85%] rounded-lg bg-[#d9fdd3] px-3 py-2 shadow-sm dark:bg-[#005c4b]">
+            <p className="whitespace-pre-wrap text-sm text-[#111b21] dark:text-[#e9edef]">
               {previewText}
             </p>
           </div>
