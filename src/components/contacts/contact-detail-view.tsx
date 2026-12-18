@@ -416,7 +416,7 @@ export function ContactDetailView({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="bg-popover border-border text-popover-foreground sm:max-w-lg w-full p-0"
+        className="bg-popover border-border text-popover-foreground w-full p-0 sm:max-w-xl data-[side=right]:sm:max-w-xl data-[side=right]:lg:max-w-2xl"
       >
         {loading || !contact ? (
           <div className="flex items-center justify-center h-full">
@@ -513,46 +513,46 @@ export function ContactDetailView({
 
             {/* Tabs */}
             <Tabs defaultValue="details" className="flex-1 flex flex-col min-h-0">
-              <TabsList className="bg-muted/50 border-b border-border mx-4 mt-3 max-w-[calc(100%-2rem)] justify-start overflow-x-auto">
+              <TabsList className="mx-4 mt-3 flex w-auto flex-wrap justify-start gap-1 rounded-lg bg-muted/50 p-1 group-data-horizontal/tabs:h-auto">
                 <TabsTrigger
                   value="details"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
+                  className="h-7 flex-none px-3 text-muted-foreground data-active:bg-background data-active:text-primary"
                 >
                   {t('tabs.details')}
                 </TabsTrigger>
                 <TabsTrigger
                   value="tags"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
+                  className="h-7 flex-none px-3 text-muted-foreground data-active:bg-background data-active:text-primary"
                 >
                   {t('tabs.tags')}
                 </TabsTrigger>
                 <TabsTrigger
                   value="notes"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
+                  className="h-7 flex-none px-3 text-muted-foreground data-active:bg-background data-active:text-primary"
                 >
                   {t('tabs.notes')}
                 </TabsTrigger>
                 <TabsTrigger
                   value="custom"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
+                  className="h-7 flex-none px-3 text-muted-foreground data-active:bg-background data-active:text-primary"
                 >
                   {t('tabs.custom')}
                 </TabsTrigger>
                 <TabsTrigger
                   value="deals"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
+                  className="h-7 flex-none px-3 text-muted-foreground data-active:bg-background data-active:text-primary"
                 >
                   {t('tabs.deals')}
                 </TabsTrigger>
                 <TabsTrigger
                   value="tasks"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
+                  className="h-7 flex-none px-3 text-muted-foreground data-active:bg-background data-active:text-primary"
                 >
                   {t('tabs.tasks')}
                 </TabsTrigger>
                 <TabsTrigger
                   value="appointments"
-                  className="data-active:bg-muted data-active:text-primary text-muted-foreground"
+                  className="h-7 flex-none px-3 text-muted-foreground data-active:bg-background data-active:text-primary"
                 >
                   {t('tabs.appointments')}
                 </TabsTrigger>
