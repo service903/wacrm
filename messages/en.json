@@ -598,7 +598,12 @@
       "headerVarLabel": "Header {var}",
       "bodyVarLabel": "Body {var}",
       "urlButtonVarLabel": "URL button \"{text}\" - value for {var}",
-      "searchPlaceholder": "Search templates…"
+      "searchPlaceholder": "Search templates…",
+      "headerFile": "File sent with this template",
+      "headerFileHint": "The saved file goes out unless you upload a new one.",
+      "noHeaderFile": "This template has no saved file. Upload one to send.",
+      "changeFile": "Change file",
+      "currentFile": "File: {name}"
     },
     "sidebar": {
       "contactInfo": "Contact info",
@@ -1197,7 +1202,16 @@
           "email": "Email"
         },
         "sampleName": "John Doe",
-        "sampleCompany": "Acme Corp"
+        "sampleCompany": "Acme Corp",
+        "headerVideo": "Header video",
+        "headerVideoDesc": "This template sends a video at the top. Upload a new one or paste a link.",
+        "videoUrl": "Video URL",
+        "videoUrlPlaceholder": "https://example.com/video.mp4",
+        "headerDocument": "Header document",
+        "headerDocumentDesc": "This template sends a document at the top. Upload a new one or paste a link.",
+        "documentUrl": "Document URL",
+        "documentUrlPlaceholder": "https://example.com/brochure.pdf",
+        "currentFile": "File: {name}"
       },
       "scheduleSend": {
         "title": "Review & Send",

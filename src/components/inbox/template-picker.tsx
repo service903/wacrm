@@ -28,6 +28,13 @@ import {
   extractVariableIndices,
 } from "@/lib/whatsapp/template-validators";
 import { suggestVariableMappings } from "@/lib/whatsapp/template-variable-defaults";
+import { HeaderMediaUpload, mediaFileLabel } from "@/components/templates/header-media-upload";
+import type { MediaHeaderKind } from "@/lib/whatsapp/media-header-types";
+
+function mediaHeaderKind(template: MessageTemplate | null): MediaHeaderKind | null {
+  const v = template?.header_type;
+  return v === "image" || v === "video" || v === "document" ? v : null;
+}
 import { useTranslations } from "next-intl";
 import { CarouselStrip } from "@/components/templates/carousel-strip";
 import { confirmSend } from "@/components/send-preview/confirm-send-dialog";
@@ -37,6 +44,8 @@ export interface TemplateSendValues {
   body: string[];
   headerText?: string;
   buttonParams?: Record<number, string>;
+  /** A new header file (IMAGE/VIDEO/DOCUMENT) to send instead of the saved one. */
+  headerMediaUrl?: string;
 }
 
 interface TemplatePickerProps {
@@ -151,6 +160,7 @@ export function TemplatePicker({
   );
   const [params, setParams] = useState<string[]>([]);
   const [headerText, setHeaderText] = useState<string>("");
+  const [headerMediaUrl, setHeaderMediaUrl] = useState<string>("");
   const [buttonParams, setButtonParams] = useState<Record<number, string>>({});
 
   useEffect(() => {
@@ -201,6 +211,7 @@ export function TemplatePicker({
     setSelected(null);
     setParams([]);
     setHeaderText("");
+    setHeaderMediaUrl("");
     setButtonParams({});
   }
 
@@ -217,7 +228,9 @@ export function TemplatePicker({
     const noInputsNeeded =
       slots.bodyVars.length === 0 &&
       slots.headerVar === null &&
-      slots.urlButtonSlots.length === 0;
+      slots.urlButtonSlots.length === 0 &&
+      // A media header shows the form, so the file can be changed.
+      mediaHeaderKind(template) === null;
     if (noInputsNeeded) {
       void checkThenSend(template, { body: [] });
       return;
@@ -237,6 +250,7 @@ export function TemplatePicker({
       }),
     );
     setHeaderText("");
+    setHeaderMediaUrl("");
     setButtonParams({});
   }
 
@@ -244,6 +258,7 @@ export function TemplatePicker({
     if (!selected) return;
     const values: TemplateSendValues = { body: params };
     if (headerText.trim()) values.headerText = headerText.trim();
+    if (headerMediaUrl.trim()) values.headerMediaUrl = headerMediaUrl.trim();
     if (Object.keys(buttonParams).length > 0) {
       values.buttonParams = Object.fromEntries(
         Object.entries(buttonParams).map(([k, v]) => [Number(k), v.trim()]),
@@ -261,6 +276,9 @@ export function TemplatePicker({
     !!slots &&
     slots.bodyVars.every((_, i) => (params[i] ?? "").trim().length > 0) &&
     (slots.headerVar === null || headerText.trim().length > 0) &&
+    (mediaHeaderKind(selected) === null ||
+      !!headerMediaUrl.trim() ||
+      !!selected.header_media_url) &&
     slots.urlButtonSlots.every(
       (s) => (buttonParams[s.index] ?? "").trim().length > 0,
     );
@@ -353,6 +371,29 @@ export function TemplatePicker({
               )}
               {selected.carousel_cards?.length ? <CarouselStrip cards={selected.carousel_cards} /> : null}
             </div>
+            {(() => {
+              const kind = mediaHeaderKind(selected);
+              if (!kind) return null;
+              const fileUrl = headerMediaUrl.trim() || selected.header_media_url || "";
+              return (
+                <div className="space-y-1.5 rounded-md border border-border bg-background/50 p-3">
+                  <Label className="text-xs text-popover-foreground">{t("headerFile")}</Label>
+                  {fileUrl ? (
+                    <p className="truncate text-sm text-popover-foreground">
+                      {t("currentFile", { name: mediaFileLabel(fileUrl) })}
+                    </p>
+                  ) : (
+                    <p className="text-xs text-amber-500">{t("noHeaderFile")}</p>
+                  )}
+                  <HeaderMediaUpload
+                    kind={kind}
+                    label={t("changeFile")}
+                    onUploaded={(url) => setHeaderMediaUrl(url)}
+                  />
+                  <p className="text-[11px] text-muted-foreground">{t("headerFileHint")}</p>
+                </div>
+              );
+            })()}
             {slots?.headerVar && (
               <div className="space-y-1">
                 <Label className="text-xs text-popover-foreground">

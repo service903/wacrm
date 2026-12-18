@@ -598,7 +598,12 @@
       "headerVarLabel": "Cabeçalho {var}",
       "bodyVarLabel": "Corpo {var}",
       "urlButtonVarLabel": "Botão de URL \"{text}\" - valor para {var}",
-      "searchPlaceholder": "Pesquisar modelos…"
+      "searchPlaceholder": "Pesquisar modelos…",
+      "headerFile": "Arquivo enviado com este modelo",
+      "headerFileHint": "O arquivo salvo é enviado, a menos que você envie um novo.",
+      "noHeaderFile": "Este modelo não tem arquivo salvo. Envie um para continuar.",
+      "changeFile": "Trocar arquivo",
+      "currentFile": "Arquivo: {name}"
     },
     "sidebar": {
       "contactInfo": "Informações do contato",
@@ -1197,7 +1202,16 @@
           "email": "E-mail"
         },
         "sampleName": "João Silva",
-        "sampleCompany": "Empresa Exemplo Ltda."
+        "sampleCompany": "Empresa Exemplo Ltda.",
+        "headerVideo": "Vídeo do cabeçalho",
+        "headerVideoDesc": "Este modelo envia um vídeo no topo. Envie um novo ou cole um link.",
+        "videoUrl": "URL do vídeo",
+        "videoUrlPlaceholder": "https://example.com/video.mp4",
+        "headerDocument": "Documento do cabeçalho",
+        "headerDocumentDesc": "Este modelo envia um documento no topo. Envie um novo ou cole um link.",
+        "documentUrl": "URL do documento",
+        "documentUrlPlaceholder": "https://example.com/folheto.pdf",
+        "currentFile": "Arquivo: {name}"
       },
       "scheduleSend": {
         "title": "Revisar e enviar",

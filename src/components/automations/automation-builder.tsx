@@ -787,6 +787,12 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
               config={state.trigger_config}
               onTypeChange={(tVal) => patchTop("trigger_type", tVal)}
               onConfigChange={(c) => patchTop("trigger_config", c)}
+              onConfigPatch={(p) =>
+                setState((s) => ({
+                  ...s,
+                  trigger_config: { ...s.trigger_config, ...p },
+                }))
+              }
               t={t}
             />
             <StepList
@@ -816,12 +822,15 @@ function TriggerCard({
   config,
   onTypeChange,
   onConfigChange,
+  onConfigPatch,
   t,
 }: {
   type: AutomationTriggerType
   config: Record<string, unknown>
   onTypeChange: (t: AutomationTriggerType) => void
   onConfigChange: (c: Record<string, unknown>) => void
+  /** Merges into the latest saved config, so two quick edits never undo each other. */
+  onConfigPatch: (p: Record<string, unknown>) => void
   t: ReturnType<typeof useTranslations>
 }) {
   const [open, setOpen] = useState(false)
@@ -872,7 +881,7 @@ function TriggerCard({
             {type === "keyword_match" && (
               <KeywordMatchConfig
                 config={config as unknown as KeywordMatchTriggerConfig}
-                onChange={onConfigChange}
+                onPatch={onConfigPatch}
                 t={t}
               />
             )}
@@ -916,13 +925,21 @@ function TriggerCard({
   )
 }
 
+function parseKeywords(draft: string): string[] {
+  return draft
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean)
+}
+
 function KeywordMatchConfig({
   config,
-  onChange,
+  onPatch,
   t,
 }: {
   config: KeywordMatchTriggerConfig
-  onChange: (c: Record<string, unknown>) => void
+  /** Partial update merged into the latest config (never a stale copy). */
+  onPatch: (p: Record<string, unknown>) => void
   t: ReturnType<typeof useTranslations>
 }) {
   const keywords = config?.keywords ?? []
@@ -941,18 +958,15 @@ function KeywordMatchConfig({
   // remounts when the trigger type changes, matching the keywords draft.
   useEffect(() => {
     if (config?.match_type == null) {
-      onChange({ ...config, match_type: "contains" })
+      onPatch({ match_type: "contains" })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   function commit() {
-    const parsed = draft
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean)
+    const parsed = parseKeywords(draft)
     setDraft(parsed.join(", "))
-    onChange({ ...config, keywords: parsed })
+    onPatch({ keywords: parsed })
   }
 
   return (
@@ -963,7 +977,13 @@ function KeywordMatchConfig({
         </label>
         <Input
           value={draft}
-          onChange={(e) => setDraft(e.target.value)}
+          onChange={(e) => {
+            // Keep the saved keywords in step with what is typed, so
+            // changing Match type or saving before the field loses focus
+            // never drops them. The draft text itself is left as typed.
+            setDraft(e.target.value)
+            onPatch({ keywords: parseKeywords(e.target.value) })
+          }}
           onBlur={commit}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
@@ -982,8 +1002,7 @@ function KeywordMatchConfig({
         <select
           value={config?.match_type ?? "contains"}
           onChange={(e) =>
-            onChange({
-              ...config,
+            onPatch({
               match_type: e.target.value as "exact" | "contains" | "word",
             })
           }

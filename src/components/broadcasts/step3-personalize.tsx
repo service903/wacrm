@@ -12,7 +12,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { ArrowLeft, ArrowRight, Eye, ImageIcon, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, FileText, ImageIcon, Loader2, Video } from 'lucide-react';
+import { HeaderMediaUpload, mediaFileLabel } from '@/components/templates/header-media-upload';
 import { useTranslations } from 'next-intl';
 import { extractTemplateVariables } from '@/lib/whatsapp/template-validators';
 import { suggestVariableMappings } from '@/lib/whatsapp/template-variable-defaults';
@@ -41,6 +42,28 @@ type MediaHeaderType = (typeof MEDIA_HEADER_TYPES)[number];
 function isMediaHeaderType(value: unknown): value is MediaHeaderType {
   return MEDIA_HEADER_TYPES.includes(value as MediaHeaderType);
 }
+
+// Per-kind copy, as explicit key maps so the catalogue scanner sees every key.
+const mediaCopy = {
+  image: {
+    title: 'personalize.headerImage',
+    url: 'personalize.imageUrl',
+    placeholder: 'personalize.imageUrlPlaceholder',
+    desc: 'personalize.headerImageDesc',
+  },
+  video: {
+    title: 'personalize.headerVideo',
+    url: 'personalize.videoUrl',
+    placeholder: 'personalize.videoUrlPlaceholder',
+    desc: 'personalize.headerVideoDesc',
+  },
+  document: {
+    title: 'personalize.headerDocument',
+    url: 'personalize.documentUrl',
+    placeholder: 'personalize.documentUrlPlaceholder',
+    desc: 'personalize.headerDocumentDesc',
+  },
+} as const;
 
 function isValidHttpUrl(value: string): boolean {
   try {
@@ -277,24 +300,46 @@ export function Step3Personalize({
       {mediaHeaderType && (
         <div className="rounded-xl border border-border bg-card/50 p-4">
           <div className="mb-3 flex items-center gap-2">
-            <ImageIcon className="h-4 w-4 text-primary" />
-            <p className="text-sm font-medium text-foreground">{t('personalize.headerImage')}</p>
+            {mediaHeaderType === 'document' ? (
+              <FileText className="h-4 w-4 text-primary" />
+            ) : mediaHeaderType === 'video' ? (
+              <Video className="h-4 w-4 text-primary" />
+            ) : (
+              <ImageIcon className="h-4 w-4 text-primary" />
+            )}
+            <p className="text-sm font-medium text-foreground">
+              {t(mediaCopy[mediaHeaderType].title)}
+            </p>
             <span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium uppercase text-primary">
               {mediaHeaderType}
             </span>
           </div>
+          <div className="mb-3">
+            <HeaderMediaUpload
+              kind={mediaHeaderType}
+              onUploaded={(url) => onHeaderMediaUrlChange(url)}
+            />
+          </div>
+          {headerMediaError === null && headerMediaUrl.trim() && (
+            <p className="mb-3 flex items-center gap-1.5 text-sm text-foreground">
+              <FileText className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+              <span className="truncate">
+                {t('personalize.currentFile', { name: mediaFileLabel(headerMediaUrl) })}
+              </span>
+            </p>
+          )}
           <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-            {t('personalize.imageUrl')}
+            {t(mediaCopy[mediaHeaderType].url)}
           </label>
           <Input
             type="url"
             value={headerMediaUrl}
             onChange={(e) => onHeaderMediaUrlChange(e.target.value)}
-            placeholder={t('personalize.imageUrlPlaceholder')}
+            placeholder={t(mediaCopy[mediaHeaderType].placeholder)}
             className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
           />
           <p className="mt-1.5 text-xs text-muted-foreground">
-            {t('personalize.headerImageDesc')}
+            {t(mediaCopy[mediaHeaderType].desc)}
           </p>
           {mediaHeaderType === 'image' &&
             headerMediaError === null &&

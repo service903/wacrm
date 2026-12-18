@@ -598,7 +598,12 @@
       "headerVarLabel": "Encabezado {var}",
       "bodyVarLabel": "Cuerpo {var}",
       "urlButtonVarLabel": "Botón de URL \"{text}\": valor para {var}",
-      "searchPlaceholder": "Buscar plantillas…"
+      "searchPlaceholder": "Buscar plantillas…",
+      "headerFile": "Archivo enviado con esta plantilla",
+      "headerFileHint": "Se envía el archivo guardado, salvo que subas uno nuevo.",
+      "noHeaderFile": "Esta plantilla no tiene archivo guardado. Sube uno para enviar.",
+      "changeFile": "Cambiar archivo",
+      "currentFile": "Archivo: {name}"
     },
     "sidebar": {
       "contactInfo": "Información del contacto",
@@ -1197,7 +1202,16 @@
           "email": "Correo"
         },
         "sampleName": "Juan Pérez",
-        "sampleCompany": "Empresa Ejemplo S.A."
+        "sampleCompany": "Empresa Ejemplo S.A.",
+        "headerVideo": "Video de encabezado",
+        "headerVideoDesc": "Esta plantilla envía un video arriba. Sube uno nuevo o pega un enlace.",
+        "videoUrl": "URL del video",
+        "videoUrlPlaceholder": "https://example.com/video.mp4",
+        "headerDocument": "Documento de encabezado",
+        "headerDocumentDesc": "Esta plantilla envía un documento arriba. Sube uno nuevo o pega un enlace.",
+        "documentUrl": "URL del documento",
+        "documentUrlPlaceholder": "https://example.com/folleto.pdf",
+        "currentFile": "Archivo: {name}"
       },
       "scheduleSend": {
         "title": "Revisar y enviar",

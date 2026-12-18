@@ -598,7 +598,12 @@
       "headerVarLabel": "헤더 {var}",
       "bodyVarLabel": "본문 {var}",
       "urlButtonVarLabel": "URL 버튼 \"{text}\" - {var} 값",
-      "searchPlaceholder": "템플릿 검색…"
+      "searchPlaceholder": "템플릿 검색…",
+      "headerFile": "이 템플릿과 함께 보내는 파일",
+      "headerFileHint": "새 파일을 올리지 않으면 저장된 파일이 전송됩니다.",
+      "noHeaderFile": "이 템플릿에 저장된 파일이 없습니다. 보내려면 파일을 올리세요.",
+      "changeFile": "파일 변경",
+      "currentFile": "파일: {name}"
     },
     "sidebar": {
       "contactInfo": "연락처 정보",
@@ -1197,7 +1202,16 @@
           "email": "이메일"
         },
         "sampleName": "홍길동",
-        "sampleCompany": "예시 주식회사"
+        "sampleCompany": "예시 주식회사",
+        "headerVideo": "헤더 동영상",
+        "headerVideoDesc": "이 템플릿은 상단에 동영상을 보냅니다. 새 파일을 올리거나 링크를 붙여 넣으세요.",
+        "videoUrl": "동영상 URL",
+        "videoUrlPlaceholder": "https://example.com/video.mp4",
+        "headerDocument": "헤더 문서",
+        "headerDocumentDesc": "이 템플릿은 상단에 문서를 보냅니다. 새 파일을 올리거나 링크를 붙여 넣으세요.",
+        "documentUrl": "문서 URL",
+        "documentUrlPlaceholder": "https://example.com/brochure.pdf",
+        "currentFile": "파일: {name}"
       },
       "scheduleSend": {
         "title": "검토 및 전송",

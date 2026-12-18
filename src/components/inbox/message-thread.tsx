@@ -815,6 +815,7 @@ export function MessageThread({
         body: string[];
         headerText?: string;
         buttonParams?: Record<number, string>;
+        headerMediaUrl?: string;
       },
     ) => {
       if (!conversation) return;
@@ -828,7 +829,8 @@ export function MessageThread({
         sender_type: "agent",
         content_type: "template",
         content_text: renderedBody,
-        media_url: templateHeaderMediaUrl(template) ?? undefined,
+        media_url:
+          templateHeaderMediaUrl(template, { headerMediaUrl: values.headerMediaUrl }) ?? undefined,
         template_name: template.name,
         status: "sending",
         created_at: new Date().toISOString(),
@@ -850,6 +852,7 @@ export function MessageThread({
             body: values.body,
             headerText: values.headerText,
             buttonParams: values.buttonParams,
+            headerMediaUrl: values.headerMediaUrl,
           },
           template_params: values.body,
           content_text: renderedBody,
