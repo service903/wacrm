@@ -22,6 +22,7 @@ import { filterBySearch } from '@/lib/search/match';
 import type { PlatformAccountRow } from '@/app/api/platform/accounts/route';
 import { SignupControls } from '@/components/platform/signup-controls';
 import { BillingControls } from '@/components/platform/billing-controls';
+import { DemoModeControl } from '@/components/platform/demo-mode-control';
 import { AccessBadge, AccountAccessControls } from '@/components/platform/account-access-controls';
 import { AccountFeatureControls, PlanFeaturesControls } from '@/components/platform/plan-features-controls';
 import { NewsLibraryControls } from '@/components/platform/news-library-controls';
@@ -144,9 +145,13 @@ export default function PlatformPage() {
                       {a.name}
                       {a.isYours && <Badge variant="secondary">Your account</Badge>}
                       {!a.isYours && <AccessBadge state={a.access} accessUntil={a.accessUntil} />}
-                      <Badge variant={a.whatsappConnected ? 'default' : 'outline'}>
-                        {a.whatsappConnected ? 'WhatsApp connected' : 'WhatsApp not connected'}
-                      </Badge>
+                      {a.demoMode ? (
+                        <Badge variant="secondary">Demo mode</Badge>
+                      ) : (
+                        <Badge variant={a.whatsappConnected ? 'default' : 'outline'}>
+                          {a.whatsappConnected ? 'WhatsApp connected' : 'WhatsApp not connected'}
+                        </Badge>
+                      )}
                     </p>
                     <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
                       Owner: {a.ownerName || '-'} · {a.ownerEmail || '-'} · {a.members}{' '}
@@ -160,6 +165,15 @@ export default function PlatformPage() {
                         state={a.access}
                         accessUntil={a.accessUntil}
                         billingPlan={a.billingPlan}
+                        onChanged={load}
+                      />
+                    )}
+                    {!a.isYours && (
+                      <DemoModeControl
+                        accountId={a.id}
+                        accountName={a.name}
+                        demoMode={a.demoMode}
+                        whatsappConnected={a.whatsappConnected}
                         onChanged={load}
                       />
                     )}

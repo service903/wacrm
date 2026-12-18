@@ -10,6 +10,7 @@ import {
 import { supabaseServiceRole } from '@/lib/supabase/admin';
 import { parseAccessUntil } from '@/lib/auth/account-access';
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit';
+import { DemoModeError, disableDemoWhatsApp, enableDemoWhatsApp } from '@/lib/whatsapp/demo-connection';
 
 /**
  * DELETE /api/platform/accounts/:id - the operator permanently deletes a
@@ -105,6 +106,26 @@ export async function PATCH(
       accessUntil?: unknown;
       plan?: unknown;
     } | null;
+
+    // { demo: true | false } - pretend WhatsApp for sales demos. Nothing
+    // sent from a demo account ever reaches Meta.
+    if (body && 'demo' in body) {
+      const on = (body as { demo?: unknown }).demo;
+      if (on !== true && on !== false) {
+        return NextResponse.json({ error: 'Unknown demo setting.' }, { status: 400 });
+      }
+      try {
+        if (on) await enableDemoWhatsApp(db, account.id);
+        else await disableDemoWhatsApp(db, account.id);
+      } catch (err) {
+        if (err instanceof DemoModeError) {
+          return NextResponse.json({ error: err.message }, { status: 400 });
+        }
+        throw err;
+      }
+      console.info('[platform/accounts] demo mode', { by: me.email, account: account.name, on });
+      return NextResponse.json({ success: true });
+    }
 
     let update: Record<string, unknown>;
     if (body?.action === 'pause') {

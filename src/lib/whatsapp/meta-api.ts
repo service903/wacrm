@@ -11,6 +11,11 @@
 
 import { isBusinessScopedUserId } from './wa-identity'
 import { getT } from '@/lib/i18n/translate'
+import { demoAwareFetch } from './demo-whatsapp'
+
+// Every Meta call in this file goes through the demo guard: a demo
+// account's pretend connection is answered locally and never reaches Meta.
+const fetch = demoAwareFetch
 
 const ti = getT('Validation.interactive')
 

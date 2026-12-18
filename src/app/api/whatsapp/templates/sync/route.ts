@@ -14,6 +14,7 @@ import { createClient } from '@supabase/supabase-js'
 import { parseMetaCarousel } from '@/lib/whatsapp/template-carousel'
 import { mirrorTemplateHeaderSample } from '@/lib/whatsapp/template-header-mirror'
 import type { MirrorStorage } from '@/lib/whatsapp/mirror-inbound-media'
+import { isDemoPhoneNumberId } from '@/lib/whatsapp/demo-whatsapp'
 
 // Service-role storage for the header-media copy: the chat-media bucket's
 // INSERT policy is written for browser uploads, and the inbound webhook
@@ -180,6 +181,20 @@ export async function POST() {
         },
         { status: 400 },
       )
+    }
+
+    // Demo company: nothing to fetch from Meta, and the demo templates
+    // must stay as they are.
+    if (isDemoPhoneNumberId(config.phone_number_id)) {
+      return NextResponse.json({
+        success: true,
+        total: 0,
+        inserted: 0,
+        updated: 0,
+        headersSaved: 0,
+        errors: [],
+        truncated: false,
+      })
     }
 
     if (!config.waba_id) {

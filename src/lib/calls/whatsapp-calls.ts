@@ -16,6 +16,10 @@
 // ============================================================
 
 import { META_API_BASE, recipientFields, throwMetaError } from '@/lib/whatsapp/meta-api'
+import { demoAwareFetch } from '@/lib/whatsapp/demo-whatsapp'
+
+// Demo companies: answered locally, never sent to Meta.
+const fetch = demoAwareFetch
 
 /** Columns the browser needs for a call row. */
 export const CALL_COLUMNS =

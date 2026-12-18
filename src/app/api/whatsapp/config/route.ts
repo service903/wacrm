@@ -10,6 +10,11 @@ import { getSubscribedApps, verifyPhoneNumber } from '@/lib/whatsapp/meta-api'
 import { explainMetaError, metaErrorPayload } from '@/lib/whatsapp/meta-error-explain'
 import { appSubscriptionState } from '@/lib/whatsapp/waba-pairing'
 import { decrypt } from '@/lib/whatsapp/encryption'
+import {
+  DEMO_DISPLAY_NUMBER,
+  DEMO_VERIFIED_NAME,
+  isDemoPhoneNumberId,
+} from '@/lib/whatsapp/demo-whatsapp'
 import { resolveAppIdForToken } from '@/lib/whatsapp/meta-apps'
 import { saveWhatsAppConnection } from '@/lib/whatsapp/save-connection'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
@@ -103,6 +108,20 @@ export async function GET() {
         },
         { status: 200 }
       )
+    }
+
+    // Demo company: a pretend connection that never talks to Meta.
+    if (isDemoPhoneNumberId(config.phone_number_id)) {
+      return NextResponse.json({
+        connected: true,
+        phone_info: {
+          id: config.phone_number_id,
+          display_phone_number: DEMO_DISPLAY_NUMBER,
+          verified_name: DEMO_VERIFIED_NAME,
+          quality_rating: 'GREEN',
+        },
+        waba_subscription: { checked: true, subscribed: true, app_id_match: true },
+      })
     }
 
     // Try to decrypt the stored token with the current ENCRYPTION_KEY.

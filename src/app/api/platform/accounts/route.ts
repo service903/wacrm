@@ -4,6 +4,7 @@ import { cleanSwitches } from '@/lib/features/features';
 import { NotPlatformAdminError, requirePlatformAdmin } from '@/lib/auth/platform';
 import { supabaseServiceRole } from '@/lib/supabase/admin';
 import { accessStateOf, type AccessState } from '@/lib/auth/account-access';
+import { isDemoPhoneNumberId } from '@/lib/whatsapp/demo-whatsapp';
 
 export interface PlatformAccountRow {
   id: string;
@@ -13,6 +14,8 @@ export interface PlatformAccountRow {
   ownerEmail: string | null;
   members: number;
   whatsappConnected: boolean;
+  /** Pretend WhatsApp for sales demos: sends never reach Meta. */
+  demoMode: boolean;
   isYours: boolean;
   /** Pause / end date (migration 064). */
   access: AccessState;
@@ -38,7 +41,7 @@ export async function GET() {
       // `*` so the list still loads before migration 064 adds the access columns.
       db.from('accounts').select('*').order('created_at'),
       db.from('profiles').select('account_id, user_id, full_name, email'),
-      db.from('whatsapp_config').select('account_id, status'),
+      db.from('whatsapp_config').select('account_id, status, phone_number_id'),
     ]);
     const failed = accountsRes.error || profilesRes.error || waRes.error;
     if (failed) throw new Error(failed.message);
@@ -47,6 +50,12 @@ export async function GET() {
     const myAccountId = profiles.find((p) => p.user_id === me.userId)?.account_id ?? null;
     const connected = new Set(
       (waRes.data ?? []).filter((w) => w.status === 'connected').map((w) => w.account_id),
+    );
+
+    const demo = new Set(
+      (waRes.data ?? [])
+        .filter((w) => isDemoPhoneNumberId(w.phone_number_id as string))
+        .map((w) => w.account_id),
     );
 
     const rows: PlatformAccountRow[] = (accountsRes.data ?? []).map((a) => {
@@ -60,6 +69,7 @@ export async function GET() {
         ownerEmail: owner?.email || null,
         members: members.length,
         whatsappConnected: connected.has(a.id),
+        demoMode: demo.has(a.id),
         isYours: a.id === myAccountId,
         access: accessStateOf(a),
         accessUntil: a.access_until ?? null,
