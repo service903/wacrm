@@ -34,6 +34,7 @@
  */
 
 import type { MessageTemplate, TemplateButton } from '@/types';
+import { mediaFileLabel } from '@/lib/whatsapp/media-file-label';
 import { formFlowToken } from '@/lib/whatsapp/forms';
 import {
   extractTemplateVariables,
@@ -81,7 +82,7 @@ type MetaSendParameter =
   | { type: 'text'; text: string; parameter_name?: string }
   | { type: 'image'; image: { link?: string; id?: string } }
   | { type: 'video'; video: { link?: string; id?: string } }
-  | { type: 'document'; document: { link?: string; id?: string } }
+  | { type: 'document'; document: { link?: string; id?: string; filename?: string } }
   | { type: 'coupon_code'; coupon_code: string }
   | { type: 'payload'; payload: string }
   | { type: 'action'; action: { flow_token: string } };
@@ -135,9 +136,29 @@ function buildHeaderComponent(
         ? { type: 'image', image: mediaPayload }
         : headerType === 'video'
           ? { type: 'video', video: mediaPayload }
-          : { type: 'document', document: mediaPayload },
+          : { type: 'document', document: withDocumentFilename(mediaPayload, link) },
     ],
   };
+}
+
+/**
+ * WhatsApp shows a document header as "Untitled" unless the send names
+ * the file. Use the link's own file name, with upload underscores turned
+ * back into spaces ("Legalright_CRM_Partner_Program.pdf" becomes
+ * "Legalright CRM Partner Program.pdf").
+ */
+export function documentFilename(link: string | null | undefined): string | undefined {
+  const name = mediaFileLabel(link).replace(/_+/g, ' ').trim();
+  return name ? name.slice(0, 240) : undefined;
+}
+
+function withDocumentFilename(
+  payload: { link?: string; id?: string },
+  link: string | null | undefined,
+): { link?: string; id?: string; filename?: string } {
+  if (!payload.link) return payload;
+  const filename = documentFilename(link);
+  return filename ? { ...payload, filename } : payload;
 }
 
 function buildBodyComponent(

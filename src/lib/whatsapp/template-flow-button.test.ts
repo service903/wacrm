@@ -30,3 +30,16 @@ describe('form button in templates', () => {
     expect(payload).toContain('"navigate_screen"')
   })
 })
+
+import { documentFilename } from './template-send-builder'
+
+describe('document header file name', () => {
+  it('names the PDF from its link so WhatsApp does not show "Untitled"', () => {
+    expect(
+      documentFilename(
+        'https://x.supabase.co/storage/v1/object/public/chat-media/account-1/1734500000000-Legalright_CRM_Partner_Program.pdf',
+      ),
+    ).toBe('Legalright CRM Partner Program.pdf')
+    expect(documentFilename('')).toBeUndefined()
+  })
+})
