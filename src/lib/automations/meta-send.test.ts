@@ -122,7 +122,11 @@ describe('engineSendTemplate - header component', () => {
             parameters: [
               {
                 type: headerType,
-                [headerType]: { link: `https://cdn.example.com/header.${headerType}` },
+                [headerType]: {
+                  link: `https://cdn.example.com/header.${headerType}`,
+                  // Documents also carry their file name (WhatsApp shows it).
+                  ...(headerType === 'document' ? { filename: 'header.document' } : {}),
+                },
               },
             ],
           },

@@ -36,6 +36,23 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
     }
   }, [user, loading, router]);
 
+  // The shell is exactly one window tall and scrolls inside <main>, so the
+  // page itself must never scroll. If something nudges it (a focused
+  // element below the fold, browser zoom in an installed app window), the
+  // whole app slid up and left a blank band at the bottom. Snap it back.
+  useEffect(() => {
+    const reset = () => {
+      if (window.scrollY !== 0 || window.scrollX !== 0) window.scrollTo(0, 0);
+    };
+    reset();
+    window.addEventListener("scroll", reset, { passive: true });
+    window.addEventListener("resize", reset);
+    return () => {
+      window.removeEventListener("scroll", reset);
+      window.removeEventListener("resize", reset);
+    };
+  }, []);
+
   if (loading) {
     return (
       <div className="flex h-dvh items-center justify-center bg-background">
@@ -53,7 +70,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
     // Quick chat: the WhatsApp side panel any page can open (Contacts,
     // Pipelines, Invoices, Quotations, Ad leads).
     <QuickChatProvider>
-    <div className="flex h-dvh overflow-hidden bg-background">
+    <div className="app-shell flex h-dvh overflow-hidden bg-background">
       {/* Reports this tab's online/away presence once we know a user is
           signed in. Headless - renders nothing. */}
       <PresenceHeartbeat />

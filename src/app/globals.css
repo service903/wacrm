@@ -319,6 +319,16 @@ html[data-theme="legalright"][data-mode="light"] .app-sidebar {
   html {
     @apply font-sans;
   }
+  /* Signed-in app: the shell scrolls inside <main>; the page itself never
+     scrolls, so the app can't slide up and leave a blank band. */
+  @media screen {
+    html:has(.app-shell),
+    html:has(.app-shell) body {
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+  }
 }
 /*
  * Phones: iOS Safari zooms the whole page in when you tap a text field
