@@ -691,7 +691,8 @@
       "exportBtn": "Export",
       "exportFailed": "Could not export contacts: {reason}",
       "sameAsPhone": "Same as phone",
-      "samePhoneShort": "Same"
+      "samePhoneShort": "Same",
+      "sendBroadcast": "Send broadcast"
     },
     "form": {
       "addTitle": "Add Contact",
@@ -1134,7 +1135,8 @@
           "all": "All Contacts",
           "tags": "Filter by Tags",
           "customField": "Custom Field",
-          "csv": "Upload Excel or CSV"
+          "csv": "Upload Excel or CSV",
+          "selected": "Selected contacts"
         },
         "allDesc": "Send to all {count} contacts in your database.",
         "allDescLoading": "Send to all contacts in your database.",
@@ -1166,7 +1168,8 @@
         "calculating": "Calculating…",
         "estimatedRecipients": "estimated recipients",
         "selectTypeForEstimate": "Select an audience type to see the estimate.",
-        "optOutExcluded": "Contacts tagged {tags} are left out automatically, because they asked not to get messages. Sending to them can lower your number's quality rating."
+        "optOutExcluded": "Contacts tagged {tags} are left out automatically, because they asked not to get messages. Sending to them can lower your number's quality rating.",
+        "selectedDesc": "The {count} contacts you ticked on the Contacts page."
       },
       "personalize": {
         "title": "Personalize Variables",
@@ -1237,7 +1240,8 @@
         "language": "Language",
         "confirmTitle": "Confirm Broadcast",
         "confirmDesc": "You are about to send this broadcast to <b>{count, number}</b> {count, plural, =1 {contact} other {contacts}} using the <b>{template}</b> template. This action cannot be undone.",
-        "previewNote": "The numbered spaces are filled in for each person, as set in the previous step."
+        "previewNote": "The numbered spaces are filled in for each person, as set in the previous step.",
+        "audienceSelected": "Selected contacts"
       },
       "cost": {
         "loading": "Working out the cost...",

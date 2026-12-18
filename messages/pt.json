@@ -691,7 +691,8 @@
       "exportBtn": "Exportar",
       "exportFailed": "Não foi possível exportar os contatos: {reason}",
       "sameAsPhone": "Igual ao telefone",
-      "samePhoneShort": "Igual"
+      "samePhoneShort": "Igual",
+      "sendBroadcast": "Enviar transmissão"
     },
     "form": {
       "addTitle": "Adicionar contato",
@@ -1134,7 +1135,8 @@
           "all": "Todos os contatos",
           "tags": "Filtrar por tags",
           "customField": "Campo personalizado",
-          "csv": "Enviar Excel/CSV"
+          "csv": "Enviar Excel/CSV",
+          "selected": "Contatos selecionados"
         },
         "allDesc": "Enviar para todos os {count} contatos do seu banco de dados.",
         "allDescLoading": "Enviar para todos os contatos do seu banco de dados.",
@@ -1166,7 +1168,8 @@
         "calculating": "Calculando…",
         "estimatedRecipients": "destinatários estimados",
         "selectTypeForEstimate": "Selecione um tipo de público para ver a estimativa.",
-        "optOutExcluded": "Os contatos com a etiqueta {tags} ficam de fora automaticamente, porque pediram para não receber mensagens. Enviar para eles pode baixar a classificação de qualidade do seu número."
+        "optOutExcluded": "Os contatos com a etiqueta {tags} ficam de fora automaticamente, porque pediram para não receber mensagens. Enviar para eles pode baixar a classificação de qualidade do seu número.",
+        "selectedDesc": "Os {count} contatos que você marcou na página de Contatos."
       },
       "personalize": {
         "title": "Personalizar variáveis",
@@ -1237,7 +1240,8 @@
         "language": "Idioma",
         "confirmTitle": "Confirmar disparo",
         "confirmDesc": "Você está prestes a enviar este disparo para <b>{count, number}</b> {count, plural, =1 {contato} other {contatos}} usando o modelo <b>{template}</b>. Esta ação não pode ser desfeita.",
-        "previewNote": "Os espaços numerados são preenchidos para cada pessoa, como definido na etapa anterior."
+        "previewNote": "Os espaços numerados são preenchidos para cada pessoa, como definido na etapa anterior.",
+        "audienceSelected": "Contatos selecionados"
       },
       "cost": {
         "loading": "Calculando o custo...",

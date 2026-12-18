@@ -98,7 +98,9 @@ export function Step4ScheduleSend({
         ? t('scheduleSend.audienceTags')
         : audience.type === 'csv'
           ? t('scheduleSend.audienceCsv')
-          : t('scheduleSend.audienceField');
+          : audience.type === 'contacts'
+            ? t('scheduleSend.audienceSelected')
+            : t('scheduleSend.audienceField');
 
   return (
     <div className="space-y-6">

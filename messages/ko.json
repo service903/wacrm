@@ -691,7 +691,8 @@
       "exportBtn": "내보내기",
       "exportFailed": "연락처를 내보낼 수 없습니다: {reason}",
       "sameAsPhone": "전화번호와 같음",
-      "samePhoneShort": "같음"
+      "samePhoneShort": "같음",
+      "sendBroadcast": "브로드캐스트 보내기"
     },
     "form": {
       "addTitle": "연락처 추가",
@@ -1134,7 +1135,8 @@
           "all": "전체 연락처",
           "tags": "태그로 필터링",
           "customField": "커스텀 필드",
-          "csv": "Excel/CSV 업로드"
+          "csv": "Excel/CSV 업로드",
+          "selected": "선택한 연락처"
         },
         "allDesc": "데이터베이스의 전체 연락처 {count}명에게 보냅니다.",
         "allDescLoading": "데이터베이스의 전체 연락처에게 보냅니다.",
@@ -1166,7 +1168,8 @@
         "calculating": "계산 중…",
         "estimatedRecipients": "예상 수신자",
         "selectTypeForEstimate": "예상치를 보려면 대상 유형을 선택하세요.",
-        "optOutExcluded": "{tags} 태그가 있는 연락처는 메시지를 받지 않겠다고 요청했으므로 자동으로 제외됩니다. 이들에게 보내면 번호의 품질 등급이 낮아질 수 있습니다."
+        "optOutExcluded": "{tags} 태그가 있는 연락처는 메시지를 받지 않겠다고 요청했으므로 자동으로 제외됩니다. 이들에게 보내면 번호의 품질 등급이 낮아질 수 있습니다.",
+        "selectedDesc": "연락처 페이지에서 선택한 {count}명의 연락처입니다."
       },
       "personalize": {
         "title": "변수 개인화",
@@ -1237,7 +1240,8 @@
         "language": "언어",
         "confirmTitle": "브로드캐스트 확인",
         "confirmDesc": "<b>{template}</b> 템플릿으로 연락처 <b>{count, number}</b>명에게 이 브로드캐스트를 보내려고 합니다. 이 작업은 되돌릴 수 없습니다.",
-        "previewNote": "번호가 매겨진 자리는 이전 단계에서 정한 대로 사람마다 채워집니다."
+        "previewNote": "번호가 매겨진 자리는 이전 단계에서 정한 대로 사람마다 채워집니다.",
+        "audienceSelected": "선택한 연락처"
       },
       "cost": {
         "loading": "비용 계산 중...",

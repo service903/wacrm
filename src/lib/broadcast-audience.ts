@@ -11,7 +11,7 @@ export interface CustomFieldFilter {
   value: string;
 }
 
-export type AudienceType = 'all' | 'tags' | 'custom_field' | 'csv';
+export type AudienceType = 'all' | 'tags' | 'custom_field' | 'csv' | 'contacts';
 
 export interface CsvAudienceRow {
   phone: string;
@@ -23,6 +23,8 @@ export interface AudienceConfig {
   tagIds?: string[];
   customField?: CustomFieldFilter;
   csvContacts?: CsvAudienceRow[];
+  /** Contacts ticked on the Contacts page (type 'contacts'). */
+  contactIds?: string[];
   excludeTagIds?: string[];
 }
 
@@ -141,6 +143,9 @@ async function fetchAudienceContactIds(
   }
   if (audience.type === 'custom_field' && hasCustomFieldFilter(audience)) {
     return fetchCustomFieldContactIds(db, audience.customField);
+  }
+  if (audience.type === 'contacts' && audience.contactIds && audience.contactIds.length > 0) {
+    return new Set(audience.contactIds);
   }
   return null;
 }

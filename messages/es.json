@@ -691,7 +691,8 @@
       "exportBtn": "Exportar",
       "exportFailed": "No se pudieron exportar los contactos: {reason}",
       "sameAsPhone": "Igual que el teléfono",
-      "samePhoneShort": "Igual"
+      "samePhoneShort": "Igual",
+      "sendBroadcast": "Enviar difusión"
     },
     "form": {
       "addTitle": "Agregar contacto",
@@ -1134,7 +1135,8 @@
           "all": "Todos los contactos",
           "tags": "Filtrar por etiquetas",
           "customField": "Campo personalizado",
-          "csv": "Subir Excel/CSV"
+          "csv": "Subir Excel/CSV",
+          "selected": "Contactos seleccionados"
         },
         "allDesc": "Enviar a los {count} contactos de tu base de datos.",
         "allDescLoading": "Enviar a todos los contactos de tu base de datos.",
@@ -1166,7 +1168,8 @@
         "calculating": "Calculando…",
         "estimatedRecipients": "destinatarios estimados",
         "selectTypeForEstimate": "Selecciona un tipo de audiencia para ver la estimación.",
-        "optOutExcluded": "Los contactos con la etiqueta {tags} se dejan fuera automáticamente, porque pidieron no recibir mensajes. Enviarles puede bajar la calificación de calidad de tu número."
+        "optOutExcluded": "Los contactos con la etiqueta {tags} se dejan fuera automáticamente, porque pidieron no recibir mensajes. Enviarles puede bajar la calificación de calidad de tu número.",
+        "selectedDesc": "Los {count} contactos que marcaste en la página de Contactos."
       },
       "personalize": {
         "title": "Personalizar variables",
@@ -1237,7 +1240,8 @@
         "language": "Idioma",
         "confirmTitle": "Confirmar difusión",
         "confirmDesc": "Estás a punto de enviar esta difusión a <b>{count, number}</b> {count, plural, =1 {contacto} other {contactos}} con la plantilla <b>{template}</b>. Esta acción no se puede deshacer.",
-        "previewNote": "Los espacios numerados se rellenan para cada persona, como se indicó en el paso anterior."
+        "previewNote": "Los espacios numerados se rellenan para cada persona, como se indicó en el paso anterior.",
+        "audienceSelected": "Contactos seleccionados"
       },
       "cost": {
         "loading": "Calculando el costo...",

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import {
   Users,
+  UserCheck,
   Tags,
   Filter,
   Upload,
@@ -22,7 +23,7 @@ import { useTranslations } from 'next-intl';
 import { useReadSheet } from '@/hooks/use-read-sheet';
 import { SHEET_ACCEPT } from '@/lib/sheets';
 
-type AudienceType = 'all' | 'tags' | 'custom_field' | 'csv';
+type AudienceType = 'all' | 'tags' | 'custom_field' | 'csv' | 'contacts';
 type CustomFieldOperator = 'is' | 'is_not' | 'contains';
 
 interface CustomFieldFilter {
@@ -36,6 +37,7 @@ interface AudienceConfig {
   tagIds?: string[];
   customField?: CustomFieldFilter;
   csvContacts?: { phone: string; name?: string }[];
+  contactIds?: string[];
   excludeTagIds?: string[];
 }
 
@@ -67,6 +69,17 @@ export function Step2SelectAudience({
     description: string;
     icon: typeof Users;
   }[]>(() => [
+    // Only offered when contacts were ticked on the Contacts page.
+    ...(audience.contactIds && audience.contactIds.length > 0
+      ? [
+          {
+            type: 'contacts' as AudienceType,
+            label: t('selectAudience.method.selected'),
+            description: t('selectAudience.selectedDesc', { count: audience.contactIds.length }),
+            icon: UserCheck,
+          },
+        ]
+      : []),
     {
       type: 'all',
       label: t('selectAudience.method.all'),
@@ -91,7 +104,7 @@ export function Step2SelectAudience({
       description: t('selectAudience.csvDesc'),
       icon: Upload,
     },
-  ], [t]);
+  ], [t, audience.contactIds]);
   const [tags, setTags] = useState<Tag[]>([]);
   const [customFields, setCustomFields] = useState<CustomField[]>([]);
   const [loadingTags, setLoadingTags] = useState(false);
@@ -168,6 +181,7 @@ export function Step2SelectAudience({
         tagIds: audience.tagIds,
         customField: audience.customField,
         csvContacts: audience.csvContacts,
+        contactIds: audience.contactIds,
         excludeTagIds: audience.excludeTagIds,
       });
     } catch {
@@ -181,6 +195,7 @@ export function Step2SelectAudience({
     audience.tagIds,
     audience.customField,
     audience.csvContacts,
+    audience.contactIds,
     audience.excludeTagIds,
   ]);
 
@@ -259,7 +274,10 @@ export function Step2SelectAudience({
       audience.customField.value.length > 0) ||
     (audience.type === 'csv' &&
       audience.csvContacts &&
-      audience.csvContacts.length > 0);
+      audience.csvContacts.length > 0) ||
+    (audience.type === 'contacts' &&
+      !!audience.contactIds &&
+      audience.contactIds.length > 0);
 
   return (
     <div className="space-y-6">

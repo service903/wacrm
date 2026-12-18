@@ -2,7 +2,8 @@
 
 import { QuickChatButton } from '@/components/quick-chat/quick-chat';
 import { Suspense, useState, useEffect, useCallback, useRef } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { saveBroadcastSelection } from '@/lib/broadcast-selection';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 import type { Contact, Tag, ContactTag } from '@/types';
@@ -53,6 +54,7 @@ import {
   Filter,
   X,
   Tag as TagIcon,
+  Megaphone,
 } from 'lucide-react';
 import { ContactForm } from '@/components/contacts/contact-form';
 import { ContactDetailView } from '@/components/contacts/contact-detail-view';
@@ -78,6 +80,7 @@ interface ContactWithTags extends Contact {
 
 export default function ContactsPage() {
   const t = useTranslations('Contacts.page');
+  const router = useRouter();
   const tGate = useTranslations('GatedButton');
   const supabase = createClient();
   const canEdit = useCan('send-messages');
@@ -631,6 +634,20 @@ export default function ContactsPage() {
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {/* Opens New Broadcast with exactly these contacts as the audience. */}
+            <Button
+              size="sm"
+              disabled={bulkTagging}
+              onClick={() => {
+                saveBroadcastSelection([...selected]);
+                router.push('/broadcasts/new?audience=selected');
+              }}
+              className="gap-1.5"
+            >
+              <Megaphone className="size-4" />
+              {t('sendBroadcast')}
+            </Button>
+
             {/* Bulk Tag button */}
             <DropdownMenu>
               <DropdownMenuTrigger

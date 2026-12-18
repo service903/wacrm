@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { takeBroadcastSelection } from '@/lib/broadcast-selection';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
@@ -30,7 +31,7 @@ export default function NewBroadcastPage() {
   const [currentStep, setCurrentStep] = useState(0);
   const [template, setTemplate] = useState<MessageTemplate | null>(null);
   const [audience, setAudience] = useState<{
-    type: 'all' | 'tags' | 'custom_field' | 'csv';
+    type: 'all' | 'tags' | 'custom_field' | 'csv' | 'contacts';
     tagIds?: string[];
     customField?: {
       fieldId: string;
@@ -38,8 +39,18 @@ export default function NewBroadcastPage() {
       value: string;
     };
     csvContacts?: { phone: string; name?: string }[];
+    contactIds?: string[];
     excludeTagIds?: string[];
   }>({ type: 'all' });
+
+  // Opened from Contacts > "Send broadcast": start with the ticked contacts.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('audience') !== 'selected') return;
+    const ids = takeBroadcastSelection();
+    // One-time read of a browser-only handoff, so it must run after mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (ids.length > 0) setAudience((a) => ({ ...a, type: 'contacts', contactIds: ids }));
+  }, []);
   const [variables, setVariables] = useState<
     Record<string, { type: 'static' | 'field' | 'custom_field'; value: string }>
   >({});
@@ -58,6 +69,7 @@ export default function NewBroadcastPage() {
           tagIds: audience.tagIds,
           customField: audience.customField,
           csvContacts: audience.csvContacts,
+          contactIds: audience.contactIds,
           excludeTagIds: audience.excludeTagIds,
         },
         variables,
