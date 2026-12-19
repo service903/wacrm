@@ -46,7 +46,7 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
         meta_status: outcome.metaStatus,
         last_errors: outcome.ok ? null : outcome.errors,
         ...(outcome.ok
-          ? { has_unpublished_changes: false, published_at: new Date().toISOString() }
+          ? { has_unpublished_changes: false, published_at: new Date().toISOString(), updated_at: new Date().toISOString() }
           : {}),
       })
       .eq("id", id)
