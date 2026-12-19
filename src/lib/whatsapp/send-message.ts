@@ -41,6 +41,7 @@ import { formFlowToken } from '@/lib/whatsapp/forms';
 import { sendOrderDetails } from '@/lib/payments/whatsapp-pay';
 import { sendCallPermissionRequest } from '@/lib/calls/whatsapp-calls';
 import { supabaseAdmin } from '@/lib/flows/admin-client';
+import { formShowsHeader, publicFormBannerUrl } from '@/lib/forms/banner';
 import {
   phoneVariants,
   isRecipientNotAllowedError,
@@ -207,9 +208,9 @@ export async function sendMessageToConversation(
     senderId,
     templateParams,
     templateMessageParams,
-    interactivePayload,
     replyToMessageId,
   } = params;
+  let { interactivePayload } = params;
 
   if (!conversationId) {
     throw new SendMessageError(
@@ -228,6 +229,26 @@ export async function sendMessageToConversation(
   });
 
   const isMediaKind = (MEDIA_KINDS as readonly string[]).includes(messageType);
+
+  // A form message gets the account's banner on top (unless it has a
+  // text header, or the form's header is switched off).
+  if (
+    messageType === 'interactive' &&
+    interactivePayload?.kind === 'flow' &&
+    !interactivePayload.header &&
+    !interactivePayload.header_media
+  ) {
+    const flow = interactivePayload;
+    try {
+      const admin = supabaseAdmin();
+      if (await formShowsHeader(admin, accountId, flow.flow_id)) {
+        const link = await publicFormBannerUrl(admin, accountId);
+        if (link) interactivePayload = { ...flow, header_media: { type: 'image', link } };
+      }
+    } catch (err) {
+      console.error('[send] form banner skipped:', err);
+    }
+  }
 
   // Conversation + contact, account-scoped.
   const { data: conversation, error: convError } = await db
@@ -413,7 +434,7 @@ export async function sendMessageToConversation(
         return result.messageId;
       }
       if (p.kind === 'flow') {
-        const result = await sendInteractiveFlow({
+        const flowArgs = {
           phoneNumberId: config.phone_number_id,
           accessToken,
           to: phone,
@@ -425,7 +446,20 @@ export async function sendMessageToConversation(
           flowToken: formFlowToken(p.flow_id),
           mode: p.mode,
           contextMessageId,
-        });
+        };
+        if (p.header_media?.type === 'image') {
+          try {
+            const withBanner = await sendInteractiveFlow({
+              ...flowArgs,
+              headerMedia: { type: 'image', link: p.header_media.link },
+            });
+            return withBanner.messageId;
+          } catch (err) {
+            // Never lose the form over the picture: send it plain.
+            console.error('[send] form with banner failed, sending without:', err);
+          }
+        }
+        const result = await sendInteractiveFlow(flowArgs);
         return result.messageId;
       }
       if (p.kind === 'buttons') {

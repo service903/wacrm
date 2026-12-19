@@ -73,3 +73,39 @@ export async function loadFormImage(db: SupabaseClient, accountId: string): Prom
   if (banner) return banner
   return toFlowImage(await loadLogo(db, accountId))
 }
+
+/**
+ * A public https link to the account's form picture, for the chat
+ * message that carries a form (Meta fetches it at send time). The
+ * private banner is copied into the public chat-media bucket under a
+ * name made from its content, so a new banner gets a new link and old
+ * chat messages keep showing the picture they were sent with.
+ */
+export async function publicFormBannerUrl(db: SupabaseClient, accountId: string): Promise<string | null> {
+  const bytes = (await loadBanner(db, accountId)) ?? (await loadLogo(db, accountId))
+  const type = bytes ? imageType(bytes) : null
+  if (!bytes || !type || bytes.length > 5 * 1024 * 1024) return null
+  const { createHash } = await import('node:crypto')
+  const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 16)
+  const path = `account-${accountId}/form-banner/${hash}.${type === 'image/png' ? 'png' : 'jpg'}`
+  const bucket = db.storage.from('chat-media')
+  const { error } = await bucket.upload(path, bytes, { contentType: type, upsert: false, cacheControl: '86400' })
+  // "already exists" is fine: same picture, same link.
+  if (error && !/exist|duplicate/i.test(error.message)) {
+    console.error('[forms] banner copy failed:', error.message)
+    return null
+  }
+  return bucket.getPublicUrl(path).data.publicUrl
+}
+
+/** False when the form behind this Meta Flow has its header switched off. */
+export async function formShowsHeader(db: SupabaseClient, accountId: string, flowId: string): Promise<boolean> {
+  const { data } = await db
+    .from('crm_forms')
+    .select('definition')
+    .eq('account_id', accountId)
+    .contains('flow_ids', [flowId])
+    .limit(1)
+    .maybeSingle()
+  return (data?.definition as { showHeader?: boolean } | undefined)?.showHeader !== false
+}

@@ -102,6 +102,11 @@ export interface InteractiveFlowPayload {
   cta: string
   /** 'draft' sends an unpublished form, for testing. */
   mode?: 'draft' | 'published'
+  /**
+   * The account's form banner, added by the server when it sends the
+   * form (public https link Meta fetches).
+   */
+  header_media?: InteractiveHeaderMedia
 }
 
 /**

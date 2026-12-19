@@ -350,11 +350,12 @@ function MessageContent({
       //    it is our own message, NOT a customer tap.
       if (message.interactive_payload) {
         const headerMedia =
-          message.interactive_payload.kind === "buttons"
+          message.interactive_payload.kind === "buttons" ||
+          message.interactive_payload.kind === "flow"
             ? message.interactive_payload.header_media
             : undefined;
         if (headerMedia) {
-          // Catalog item: its photo or video sits above the buttons.
+          // Catalog item or form banner: the picture sits above the text.
           const media = { ...message, media_url: headerMedia.link };
           return (
             <div className="flex flex-col gap-1">

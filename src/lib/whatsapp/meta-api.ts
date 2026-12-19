@@ -1444,6 +1444,8 @@ export interface SendInteractiveFlowArgs {
   flowToken?: string
   /** 'draft' lets you test a form before publishing it. */
   mode?: 'draft' | 'published'
+  /** Picture above the text instead of a text header. */
+  headerMedia?: { type: 'image'; link: string }
   contextMessageId?: string
 }
 
@@ -1458,7 +1460,7 @@ export async function sendInteractiveFlow(
 ): Promise<MetaSendResult> {
   const {
     phoneNumberId, accessToken, to, bodyText, headerText, footerText,
-    flowId, cta, flowToken, mode, contextMessageId,
+    flowId, cta, flowToken, mode, headerMedia, contextMessageId,
   } = args
   validateInteractiveBody(bodyText)
   validateInteractiveHeaderFooter(headerText, footerText)
@@ -1477,7 +1479,8 @@ export async function sendInteractiveFlow(
     body: { text: bodyText },
     action: { name: 'flow', parameters },
   }
-  if (headerText) interactive.header = { type: 'text', text: headerText }
+  if (headerMedia) interactive.header = { type: 'image', image: { link: headerMedia.link } }
+  else if (headerText) interactive.header = { type: 'text', text: headerText }
   if (footerText) interactive.footer = { text: footerText }
 
   const body: Record<string, unknown> = {
