@@ -89,6 +89,13 @@ const THEME_BOOT_SCRIPT = `
     d.dataset.theme = ${JSON.stringify(DEFAULT_THEME)};
     d.dataset.mode = ${JSON.stringify(DEFAULT_MODE)};
   }
+  // Opened from the Mac Dock (Safari "Add to Dock"): Safari draws its
+  // title bar over the top of the page, so the shell leaves room for it
+  // (globals.css, data-mac-app). iPads also say "Macintosh" but have touch.
+  try {
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (standalone && /Macintosh/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1)) d.dataset.macApp = '1';
+  } catch (_e) {}
 })();
 `;
 
