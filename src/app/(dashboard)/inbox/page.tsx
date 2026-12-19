@@ -26,7 +26,8 @@ import {
 
 // Remembers the agent's show/hide choice for the desktop contact panel
 // across reloads and sessions (device-scoped, like the theme prefs).
-const CONTACT_PANEL_STORAGE_KEY = "wacrm:inbox:contact-panel-open";
+// v2: the panel now starts hidden, so older stored choices are ignored once.
+const CONTACT_PANEL_STORAGE_KEY = "wacrm:inbox:contact-panel-open:v2";
 
 // `useSearchParams` (the `?c=<id>` deep link below) requires a Suspense
 // boundary or the production build bails to CSR and errors out. Thin
@@ -69,13 +70,14 @@ function InboxPageInner() {
 
   /**
    * Whether the desktop contact sidebar (tags / deals / notes) is shown.
-   * Defaults to `true` (the historical behaviour) and is restored from
+   * Starts hidden so the chat has room; the toggle in the chat header
+   * shows it, and the choice is restored from
    * localStorage after mount. We deliberately do NOT read localStorage in
-   * the initializer: the server renders with `true`, so reading a stored
-   * `false` synchronously would produce a hydration mismatch. The effect
+   * the initializer: the server renders with `false`, so reading a stored
+   * `true` synchronously would produce a hydration mismatch. The effect
    * below reconciles to the stored value right after mount instead.
    */
-  const [contactPanelOpen, setContactPanelOpen] = useState(true);
+  const [contactPanelOpen, setContactPanelOpen] = useState(false);
   useEffect(() => {
     try {
       const stored = localStorage.getItem(CONTACT_PANEL_STORAGE_KEY);
