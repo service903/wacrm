@@ -132,7 +132,7 @@ function outcome(r: Recipient): { key: string; tone: "good" | "bad" | "plain" } 
   if (r.delivered_at) return { key: "delivered", tone: "plain" };
   return { key: r.status, tone: "plain" };
 }
-const COLORS = ["#0b3954", "#1d4ed8", "#047857", "#7c3aed", "#b91c1c", "#c2410c", "#111827"];
+const COLORS = ["#033249", "#ff8038", "#1d4ed8", "#047857", "#7c3aed", "#b91c1c", "#c2410c", "#111827"];
 const SAMPLE = { name: "Ravi Kumar", email: "ravi@example.com", company: "Kumar Traders" };
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {

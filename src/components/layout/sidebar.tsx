@@ -291,7 +291,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                 className="h-full w-full object-cover"
               />
             </div>
-            <span className="text-sm font-bold tracking-tight text-foreground">
+            <span className="font-brand text-[15px] font-black tracking-tight text-foreground">
               {t("title")}
             </span>
           </Link>

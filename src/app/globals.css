@@ -10,6 +10,7 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
+  --font-brand: var(--font-brand), var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -269,6 +270,35 @@ html[data-theme="legalright"][data-mode="light"] {
   --sidebar-primary: #033249;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-ring: #ff8038;
+}
+
+/* Legalright dark: deep navy page, brand navy #033249 cards, text in the
+   logo's warm white #EFEDE8 (logo colour guide). */
+html[data-theme="legalright"]:not([data-mode="light"]) {
+  --background: #021c29;
+  --foreground: #efede8;
+  --card: #033249;
+  --card-2: #063c58;
+  --card-foreground: #efede8;
+  --popover: #033249;
+  --popover-foreground: #efede8;
+  --secondary: #0a4363;
+  --secondary-foreground: #efede8;
+  --muted: #0a4363;
+  --muted-foreground: #b4c6d1;
+  --accent: #0a4363;
+  --accent-foreground: #efede8;
+  --border: #11506f;
+  --input: #11506f;
+  --sidebar: #022638;
+  --sidebar-foreground: #efede8;
+  --sidebar-accent: #0a4363;
+  --sidebar-accent-foreground: #efede8;
+  --sidebar-border: #0e4a6b;
+}
+html[data-theme="legalright"]:not([data-mode="light"]) .app-sidebar {
+  --card: #022638;
+  --border: #0e4a6b;
 }
 
 /* Legalright light: brochure cream surfaces, white cards, navy sidebar. */

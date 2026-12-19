@@ -29,8 +29,8 @@ describe('safeUrl / safeColor', () => {
 
   it('falls back to the default colour', () => {
     expect(safeColor('#ABCDEF')).toBe('#ABCDEF')
-    expect(safeColor('red')).toBe('#0b3954')
-    expect(safeColor('#123;background:url(x)')).toBe('#0b3954')
+    expect(safeColor('red')).toBe('#033249')
+    expect(safeColor('#123;background:url(x)')).toBe('#033249')
   })
 })
 
@@ -83,7 +83,7 @@ describe('renderCampaignEmail', () => {
     subject: 'Offer for {first_name|you}',
     previewText: 'Only this week',
     body: 'Hello {first_name|there},\n\nWelcome.',
-    accentColor: '#0b3954',
+    accentColor: '#033249',
     sender: { name: 'Legalright <CRM>', address: 'Kochi\nIndia' },
     recipient: { name: 'Priya <Nair>', email: 'p@x.co' },
     unsubscribeUrl: 'https://crm.example.com/unsubscribe/abc.def',
@@ -115,7 +115,7 @@ describe('renderCampaignEmail with pasted HTML', () => {
     subject: 'Hi {first_name|there}',
     previewText: 'Inside: our offer',
     bodyFormat: 'html' as const,
-    accentColor: '#0b3954',
+    accentColor: '#033249',
     sender: { name: 'Legalright', address: 'Kochi\nIndia' },
     recipient: { name: 'Priya <Nair>', email: 'p@x.co' },
     unsubscribeUrl: 'https://crm.example.com/unsubscribe/a.b?x=1&y=2',

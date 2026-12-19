@@ -56,7 +56,7 @@ export interface RenderedEmail {
   text: string
 }
 
-export const DEFAULT_ACCENT = '#0b3954'
+export const DEFAULT_ACCENT = '#033249'
 
 /** Where a pasted HTML design wants the unsubscribe link. */
 export const UNSUBSCRIBE_PLACEHOLDER = '{unsubscribe_url}'

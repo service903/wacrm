@@ -141,7 +141,7 @@ export function parseCampaignInput(body: Record<string, unknown>): CampaignInput
   }
   if ('accent_color' in body) {
     const c = text(body.accent_color, 7, 'Colour')
-    if (!/^#[0-9a-fA-F]{6}$/.test(c)) throw new CampaignError('Colour must look like #0b3954.')
+    if (!/^#[0-9a-fA-F]{6}$/.test(c)) throw new CampaignError('Colour must look like #033249.')
     out.accent_color = c
   }
   if ('audience' in body) out.audience = parseAudience(body.audience)
