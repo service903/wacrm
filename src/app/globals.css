@@ -381,5 +381,5 @@ html[data-theme="legalright"][data-mode="light"] .app-sidebar {
    (env() reads 0), so leave about one title bar of room. Set by the boot
    script in app/layout.tsx; normal browsers and phones are not affected. */
 html[data-mac-app] .app-shell {
-  padding-top: max(env(safe-area-inset-top, 0px), 28px);
+  padding-top: max(env(safe-area-inset-top, 0px), 36px);
 }
