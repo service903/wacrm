@@ -3351,7 +3351,25 @@
     "sendButtonPlaceholder": "Open form",
     "sendHint": "Filled in automatically when you send this form from a chat. You can still change it there.",
     "thankYouMessage": "Mensaje después del envío (opcional)",
-    "thankYouHint": "Se envía al cliente automáticamente justo después de enviar el formulario. Los saltos de línea y la *negrita* de WhatsApp se mantienen. Marcadores: {{name}}, {{first_name}}, {{form}} o la clave de una pregunta, como {{city}}, para su respuesta. Añade un valor por defecto como {{name|Sir/Madam}}. Déjalo vacío para no enviar nada. Cambiarlo no requiere volver a publicar."
+    "thankYouHint": "Se envía al cliente automáticamente justo después de enviar el formulario. Los saltos de línea y la *negrita* de WhatsApp se mantienen. Marcadores: {{name}}, {{first_name}}, {{form}} o la clave de una pregunta, como {{city}}, para su respuesta. Añade un valor por defecto como {{name|Sir/Madam}}. Déjalo vacío para no enviar nada. Cambiarlo no requiere volver a publicar.",
+    "header": {
+      "title": "Encabezado del formulario",
+      "desc": "Tu banner, el nombre del formulario y una línea sobre él, al inicio de la primera página.",
+      "banner": "Imagen de banner (todos los formularios)",
+      "uploadBanner": "Subir banner",
+      "changeBanner": "Cambiar banner",
+      "removeBanner": "Quitar",
+      "noBanner": "Aún no hay banner ni logo",
+      "bannerHint": "Una imagen para todos los formularios, por ejemplo tu logo sobre tu color de marca. Una imagen ancha funciona mejor. Se reduce automáticamente.",
+      "usingLogo": "Se usa el logo de tus facturas. Sube un banner para usar otra imagen.",
+      "bannerSaved": "Banner guardado. Publica cada formulario de nuevo para mostrarlo.",
+      "bannerRemoved": "Banner quitado. Publica cada formulario de nuevo para actualizarlo.",
+      "bannerError": "No se pudo guardar el banner.",
+      "bannerUnreadable": "No se pudo leer esta imagen. Usa PNG o JPG.",
+      "intro": "Sobre este formulario (opcional)",
+      "introPlaceholder": "Registra tu empresa. Toma unos 3 minutos.",
+      "introHint": "Se muestra bajo el nombre del formulario. Los cambios aparecen al publicar de nuevo."
+    }
   },
   "AdLeads": {
     "title": "Ad leads",

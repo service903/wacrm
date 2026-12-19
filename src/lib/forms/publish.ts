@@ -17,6 +17,7 @@ import {
 } from "@/lib/whatsapp/meta-api";
 
 import { type FormDefinition, validateDefinition } from "./definition";
+import type { FlowImage } from "./banner";
 import { buildFlowJson } from "./flow-json";
 
 export interface WabaContext {
@@ -83,7 +84,11 @@ function errorText(err: unknown): string {
  *   (an older Flow), a new Flow is created and published and the old
  *   one is retired, so customers only ever get the latest version.
  */
-export async function publishForm(form: FormRow, ctx: WabaContext): Promise<PublishOutcome> {
+export async function publishForm(
+  form: FormRow,
+  ctx: WabaContext,
+  image: FlowImage | null = null,
+): Promise<PublishOutcome> {
   const base = {
     metaFlowId: form.meta_flow_id,
     metaStatus: form.meta_status,
@@ -93,7 +98,7 @@ export async function publishForm(form: FormRow, ctx: WabaContext): Promise<Publ
   const valid = validateDefinition(form.definition);
   if (!valid.ok) return { ok: false, errors: valid.errors, ...base };
 
-  const flowJson = JSON.stringify(buildFlowJson(form.definition));
+  const flowJson = JSON.stringify(buildFlowJson(form.definition, { name: form.name, image }));
   const categories = [form.category];
 
   const createAndPublish = async (previous: string | null): Promise<PublishOutcome> => {

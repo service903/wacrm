@@ -14,14 +14,19 @@ export function FormPreview({
   definition,
   pageIndex,
   formName,
+  bannerUrl = null,
 }: {
   definition: FormDefinition;
   pageIndex: number;
   formName: string;
+  /** Banner (or logo) shown at the top of the first page. */
+  bannerUrl?: string | null;
 }) {
   const t = useTranslations("FormBuilder.preview");
   const page = definition.pages[pageIndex];
   const isLast = pageIndex === definition.pages.length - 1;
+  const showHeader = pageIndex === 0 && definition.showHeader !== false;
+  const intro = definition.intro?.trim();
 
   return (
     <div className="mx-auto w-full max-w-[320px] overflow-hidden rounded-[28px] border-[6px] border-zinc-800 bg-white text-zinc-900 shadow-xl">
@@ -31,6 +36,16 @@ export function FormPreview({
         <span className="text-lg leading-none text-zinc-500">⋮</span>
       </div>
       <div className="max-h-[460px] min-h-[300px] space-y-4 overflow-y-auto px-4 py-4">
+        {showHeader && (
+          <div className="space-y-2">
+            {bannerUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={bannerUrl} alt="" className="mx-auto max-h-28 w-full object-contain" />
+            )}
+            {formName.trim() && <p className="text-lg font-bold leading-snug">{formName}</p>}
+            {intro && <p className="whitespace-pre-wrap text-sm">{intro}</p>}
+          </div>
+        )}
         {page?.fields.length ? (
           page.fields.map((f, i) => <PreviewField key={`${f.key}-${i}`} field={f} />)
         ) : (

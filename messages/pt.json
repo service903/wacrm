@@ -3351,7 +3351,25 @@
     "sendButtonPlaceholder": "Open form",
     "sendHint": "Filled in automatically when you send this form from a chat. You can still change it there.",
     "thankYouMessage": "Mensagem após o envio (opcional)",
-    "thankYouHint": "Enviada ao cliente automaticamente logo após ele enviar o formulário. Quebras de linha e o *negrito* do WhatsApp ficam como digitados. Marcadores: {{name}}, {{first_name}}, {{form}} ou a chave de uma pergunta, como {{city}}, para a resposta. Adicione um valor padrão como {{name|Sir/Madam}}. Deixe vazio para não enviar nada. Alterar não exige nova publicação."
+    "thankYouHint": "Enviada ao cliente automaticamente logo após ele enviar o formulário. Quebras de linha e o *negrito* do WhatsApp ficam como digitados. Marcadores: {{name}}, {{first_name}}, {{form}} ou a chave de uma pergunta, como {{city}}, para a resposta. Adicione um valor padrão como {{name|Sir/Madam}}. Deixe vazio para não enviar nada. Alterar não exige nova publicação.",
+    "header": {
+      "title": "Cabeçalho do formulário",
+      "desc": "Seu banner, o nome do formulário e uma linha sobre ele, no topo da primeira página.",
+      "banner": "Imagem de banner (todos os formulários)",
+      "uploadBanner": "Enviar banner",
+      "changeBanner": "Trocar banner",
+      "removeBanner": "Remover",
+      "noBanner": "Ainda sem banner ou logo",
+      "bannerHint": "Uma imagem para todos os formulários, por exemplo seu logo na cor da marca. Uma imagem larga funciona melhor. É reduzida automaticamente.",
+      "usingLogo": "Usando o logo das faturas. Envie um banner para usar outra imagem.",
+      "bannerSaved": "Banner salvo. Publique cada formulário de novo para exibi-lo.",
+      "bannerRemoved": "Banner removido. Publique cada formulário de novo para atualizar.",
+      "bannerError": "Não foi possível salvar o banner.",
+      "bannerUnreadable": "Não foi possível ler esta imagem. Use PNG ou JPG.",
+      "intro": "Sobre este formulário (opcional)",
+      "introPlaceholder": "Cadastre sua empresa. Leva cerca de 3 minutos.",
+      "introHint": "Mostrado abaixo do nome do formulário. As mudanças aparecem após publicar de novo."
+    }
   },
   "AdLeads": {
     "title": "Ad leads",

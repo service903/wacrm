@@ -13,6 +13,8 @@ import { NextResponse } from "next/server";
 import { requireRole, toErrorResponse } from "@/lib/auth/account";
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit";
 import { getWabaContext, publishForm, type FormRow } from "@/lib/forms/publish";
+import { loadFormImage } from "@/lib/forms/banner";
+import { supabaseAdmin } from "@/lib/flows/admin-client";
 
 export async function POST(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
@@ -33,7 +35,8 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
     const waba = await getWabaContext(accountId);
     if (!waba.ok) return NextResponse.json({ ok: false, errors: [waba.error] }, { status: 400 });
 
-    const outcome = await publishForm(form as FormRow, waba.ctx);
+    const image = await loadFormImage(supabaseAdmin(), accountId).catch(() => null);
+    const outcome = await publishForm(form as FormRow, waba.ctx, image);
 
     const { error } = await supabase
       .from("crm_forms")

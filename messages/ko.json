@@ -3351,7 +3351,25 @@
     "sendButtonPlaceholder": "Open form",
     "sendHint": "Filled in automatically when you send this form from a chat. You can still change it there.",
     "thankYouMessage": "제출 후 메시지 (선택)",
-    "thankYouHint": "고객이 양식을 제출하면 바로 자동으로 보내집니다. 줄바꿈과 WhatsApp *굵게*는 그대로 유지됩니다. 자리표시자: {{name}}, {{first_name}}, {{form}}, 또는 답변용 질문 키(예: {{city}}). {{name|Sir/Madam}}처럼 기본값을 넣을 수 있습니다. 비워 두면 보내지 않습니다. 변경해도 다시 게시할 필요가 없습니다."
+    "thankYouHint": "고객이 양식을 제출하면 바로 자동으로 보내집니다. 줄바꿈과 WhatsApp *굵게*는 그대로 유지됩니다. 자리표시자: {{name}}, {{first_name}}, {{form}}, 또는 답변용 질문 키(예: {{city}}). {{name|Sir/Madam}}처럼 기본값을 넣을 수 있습니다. 비워 두면 보내지 않습니다. 변경해도 다시 게시할 필요가 없습니다.",
+    "header": {
+      "title": "양식 머리글",
+      "desc": "첫 페이지 상단에 배너, 양식 이름, 양식 소개 한 줄을 표시합니다.",
+      "banner": "배너 이미지 (모든 양식)",
+      "uploadBanner": "배너 업로드",
+      "changeBanner": "배너 변경",
+      "removeBanner": "삭제",
+      "noBanner": "배너나 로고가 아직 없습니다",
+      "bannerHint": "모든 양식에 쓰이는 이미지 하나입니다. 예: 브랜드 색상 위의 로고. 가로로 긴 이미지가 좋습니다. 자동으로 줄여집니다.",
+      "usingLogo": "송장 로고를 사용 중입니다. 다른 이미지를 쓰려면 배너를 업로드하세요.",
+      "bannerSaved": "배너를 저장했습니다. 표시하려면 각 양식을 다시 게시하세요.",
+      "bannerRemoved": "배너를 삭제했습니다. 반영하려면 각 양식을 다시 게시하세요.",
+      "bannerError": "배너를 저장할 수 없습니다.",
+      "bannerUnreadable": "이미지를 읽을 수 없습니다. PNG 또는 JPG를 사용하세요.",
+      "intro": "양식 소개 (선택)",
+      "introPlaceholder": "사업자를 등록하세요. 약 3분 걸립니다.",
+      "introHint": "양식 이름 아래에 표시됩니다. 다시 게시하면 반영됩니다."
+    }
   },
   "AdLeads": {
     "title": "Ad leads",

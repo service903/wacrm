@@ -52,6 +52,7 @@ import { STATUS_CLASSES, formStatus } from "@/lib/forms/status";
 import { cn } from "@/lib/utils";
 
 import { FormPreview } from "./form-preview";
+import { FormHeaderEditor } from "./form-header-editor";
 
 interface LoadedForm {
   id: string;
@@ -81,6 +82,8 @@ export function FormBuilder({ formId }: { formId: string }) {
   const [publishing, setPublishing] = useState(false);
   const [publishErrors, setPublishErrors] = useState<string[]>([]);
   const [previewPage, setPreviewPage] = useState(0);
+  // Banner (or logo) for the preview, loaded by the header editor.
+  const [bannerUrl, setBannerUrl] = useState<string | null>(null);
   const [customFields, setCustomFields] = useState<Array<{ id: string; field_name: string }>>([]);
   // Keys already sent to Meta stay fixed so old answers keep their labels.
   const lockedKeys = useRef<Set<string>>(new Set());
@@ -403,6 +406,14 @@ export function FormBuilder({ formId }: { formId: string }) {
             </div>
           </div>
 
+          <FormHeaderEditor
+            def={def}
+            readOnly={readOnly}
+            canEditBanner={canEdit}
+            onChange={update}
+            onImage={setBannerUrl}
+          />
+
           {def.pages.map((page, pi) => (
             <section
               key={pi}
@@ -522,7 +533,7 @@ export function FormBuilder({ formId }: { formId: string }) {
               </button>
             ))}
           </div>
-          <FormPreview definition={def} pageIndex={safePreview} formName={name} />
+          <FormPreview definition={def} pageIndex={safePreview} formName={name} bannerUrl={bannerUrl} />
           <p className="text-center text-[11px] text-muted-foreground">{t("previewHint")}</p>
         </aside>
       </div>

@@ -3351,7 +3351,25 @@
     "sendButtonPlaceholder": "Open form",
     "sendHint": "Filled in automatically when you send this form from a chat. You can still change it there.",
     "thankYouMessage": "Message after submission (optional)",
-    "thankYouHint": "Sent to the customer automatically right after they submit. Line breaks and WhatsApp *bold* stay as typed. Placeholders: {{name}}, {{first_name}}, {{form}}, or a question key such as {{city}} for their answer. Add a fallback like {{name|Sir/Madam}}. Leave empty to send nothing. Changing it needs no republish."
+    "thankYouHint": "Sent to the customer automatically right after they submit. Line breaks and WhatsApp *bold* stay as typed. Placeholders: {{name}}, {{first_name}}, {{form}}, or a question key such as {{city}} for their answer. Add a fallback like {{name|Sir/Madam}}. Leave empty to send nothing. Changing it needs no republish.",
+    "header": {
+      "title": "Form header",
+      "desc": "Your banner, the form name and a line about the form, at the top of the first page.",
+      "banner": "Banner picture (all forms)",
+      "uploadBanner": "Upload banner",
+      "changeBanner": "Change banner",
+      "removeBanner": "Remove",
+      "noBanner": "No banner or logo yet",
+      "bannerHint": "One picture for every form, for example your logo on your brand colour. A wide picture works best. It is shrunk automatically.",
+      "usingLogo": "Using your invoice logo. Upload a banner to use a different picture.",
+      "bannerSaved": "Banner saved. Publish each form again to show it.",
+      "bannerRemoved": "Banner removed. Publish each form again to update it.",
+      "bannerError": "Could not save the banner.",
+      "bannerUnreadable": "Could not read this picture. Use a PNG or JPG.",
+      "intro": "About this form (optional)",
+      "introPlaceholder": "Register your business on the Government e-Marketplace. It takes about 3 minutes.",
+      "introHint": "Shown under the form name. Changes show after you publish again."
+    }
   },
   "AdLeads": {
     "title": "Ad leads",

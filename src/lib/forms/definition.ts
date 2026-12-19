@@ -62,6 +62,13 @@ export interface FormDefinition {
    * Not part of the Meta Flow, so changing it needs no republish.
    */
   thankYouMessage?: string;
+  /**
+   * Top of the first page: the account's banner picture, the form name
+   * and `intro`. On unless set to false.
+   */
+  showHeader?: boolean;
+  /** One or two lines about the form, under its name (optional). */
+  intro?: string;
 }
 
 /** Prefilled on new forms; the owner can edit or clear it. */
@@ -111,6 +118,7 @@ export const LIMITS = {
   sendMessage: 1024,
   sendButton: 30,
   thankYouMessage: 1024,
+  intro: 300,
   consentPerPage: 5,
 } as const;
 
@@ -173,6 +181,9 @@ export function validateDefinition(raw: unknown): ValidationResult {
   }
   if (typeof def.thankYouMessage === "string" && def.thankYouMessage.length > LIMITS.thankYouMessage) {
     errors.push(`The message after submission can be at most ${LIMITS.thankYouMessage} characters.`);
+  }
+  if (typeof def.intro === "string" && def.intro.length > LIMITS.intro) {
+    errors.push(`The text about the form can be at most ${LIMITS.intro} characters.`);
   }
   if (typeof def.sendButton === "string" && def.sendButton.length > LIMITS.sendButton) {
     errors.push(`The button that opens the form can be at most ${LIMITS.sendButton} characters.`);

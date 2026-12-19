@@ -23,6 +23,35 @@ import {
   cleanOptions,
   optionId,
 } from "./definition";
+import type { FlowImage } from "./banner";
+
+/** What goes above the questions on the first page. */
+export interface FormHeader {
+  /** The form's name, shown large. */
+  name: string;
+  /** The account's banner (or logo); none shows text only. */
+  image?: FlowImage | null;
+}
+
+/** Meta: TextHeading at most 80 characters. */
+const HEADING_MAX = 80;
+/** Shown about this wide (dp) inside the form. */
+const IMAGE_WIDTH = 300;
+
+export function headerComponents(def: FormDefinition, header: FormHeader | undefined): Json[] {
+  if (!header || def.showHeader === false) return [];
+  const out: Json[] = [];
+  const img = header.image;
+  if (img) {
+    const height = Math.max(48, Math.min(180, Math.round((IMAGE_WIDTH * img.height) / img.width)));
+    out.push({ type: "Image", src: img.src, width: IMAGE_WIDTH, height, "scale-type": "contain", "alt-text": header.name.slice(0, 100) });
+  }
+  const name = header.name.trim();
+  if (name) out.push({ type: "TextHeading", text: name.slice(0, HEADING_MAX) });
+  const intro = def.intro?.trim();
+  if (intro) out.push({ type: "TextBody", text: intro });
+  return out;
+}
 
 export const FLOW_JSON_VERSION = "7.3";
 
@@ -132,7 +161,7 @@ function component(f: FormField, filesPerUpload: number, fileKb: number): Json {
 }
 
 /** Build the Flow JSON object. Validate the definition first. */
-export function buildFlowJson(def: FormDefinition): Json {
+export function buildFlowJson(def: FormDefinition, header?: FormHeader): Json {
   const uploadCount = allFields(def).filter((f) => UPLOAD_TYPES.has(f.type)).length;
   const filesPerUpload = Math.max(1, Math.floor(MAX_FILES_PER_RESPONSE / Math.max(1, uploadCount)));
   const fileKb = maxFileSizeKb(filesPerUpload * uploadCount);
@@ -140,7 +169,10 @@ export function buildFlowJson(def: FormDefinition): Json {
 
   const screens = def.pages.map((page, pi) => {
     const isLast = pi === lastIndex;
-    const children: Json[] = page.fields.map((f) => component(f, filesPerUpload, fileKb));
+    const children: Json[] = [
+      ...(pi === 0 ? headerComponents(def, header) : []),
+      ...page.fields.map((f) => component(f, filesPerUpload, fileKb)),
+    ];
 
     if (isLast) {
       const payload: Record<string, string> = {};
