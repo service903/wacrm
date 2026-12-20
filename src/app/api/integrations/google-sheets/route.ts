@@ -37,7 +37,7 @@ const APPS_SCRIPT_PREFIX = "https://script.google.com/macros/s/";
 const TEST_ROW = {
   contact_name: "Test contact",
   contact_phone: "+91 00000 00000",
-  note: "Legalright CRM is connected to this sheet.",
+  note: "Chatzi is connected to this sheet.",
 };
 
 function parseEvents(raw: unknown): string[] | null {

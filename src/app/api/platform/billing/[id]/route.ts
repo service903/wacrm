@@ -78,7 +78,7 @@ export async function PATCH(
       accountId: account.id as string,
       payload: {
         title: 'Payment received, thank you',
-        body: `Your Legalright CRM plan is paid until ${until}.`,
+        body: `Your Chatzi plan is paid until ${until}.`,
         url: '/settings?tab=billing',
         conversationId: '',
       },

@@ -65,8 +65,8 @@ export function daysLeft(accessUntil: string | null | undefined, now = Date.now(
 /** Customer-facing explanation for a blocked account. */
 export function blockedMessage(state: AccessState): string {
   return state === "expired"
-    ? "Your Legalright CRM plan has ended. Please pay on the Billing page or contact Legalright to renew."
-    : "Your Legalright CRM account is paused. Please contact Legalright to continue.";
+    ? "Your Chatzi plan has ended. Please pay on the Billing page or contact Legalright to renew."
+    : "Your Chatzi account is paused. Please contact Legalright to continue.";
 }
 
 /**

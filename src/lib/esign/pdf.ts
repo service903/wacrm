@@ -51,7 +51,7 @@ export async function renderAgreementPdf(input: {
   const { font, bold } = await fonts(doc)
   doc.setTitle(cleanText(input.title, font))
   doc.setAuthor(cleanText(input.business, font))
-  doc.setCreator('Legalright CRM')
+  doc.setCreator('Chatzi')
 
   let page: PDFPage = doc.addPage([A4.w, A4.h])
   let y = A4.h - M
@@ -105,7 +105,7 @@ export async function stampSignedPdf(original: Uint8Array, signaturePng: Uint8Ar
   const doc = await PDFDocument.create()
   const { font, bold } = await fonts(doc)
   doc.setTitle(cleanText(`${f.title} (signed)`, font))
-  doc.setCreator('Legalright CRM')
+  doc.setCreator('Chatzi')
 
   const footer = cleanText(`Signed electronically by ${f.signerName} on ${istStamp(f.signedAt)} · ID ${f.requestId}`, font)
   const pages = await doc.copyPages(src, src.getPageIndices())

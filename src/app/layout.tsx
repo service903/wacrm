@@ -37,8 +37,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const metadata: Metadata = {
   title: {
-    default: "Legalright CRM",
-    template: "%s - Legalright CRM",
+    default: "Chatzi",
+    template: "%s - Chatzi",
   },
   robots: {
     index: false,
@@ -46,13 +46,13 @@ const metadata: Metadata = {
   },
   icons: {
     icon: [{ url: "/icon.png" }],
-    apple: [{ url: "/icon-192.png" }],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180" }],
   },
   // iPhone "Add to Home Screen": open full screen with our name, not
   // as a Safari bookmark. Required for Web Push on iOS.
   appleWebApp: {
     capable: true,
-    title: "Legalright",
+    title: "Chatzi",
     statusBarStyle: "default",
   },
   formatDetection: {

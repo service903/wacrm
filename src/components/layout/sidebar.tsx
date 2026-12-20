@@ -286,13 +286,16 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
           <Link href="/dashboard" className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#033249] shadow-sm">
               <img
-                src="/logo-emblem.png"
-                alt="Legalright CRM"
+                src="/chatzi-icon.png"
+                alt=""
                 className="h-full w-full object-cover"
               />
             </div>
-            <span className="font-brand text-[15px] font-black tracking-tight text-foreground">
-              {t("title")}
+            <span className="flex flex-col leading-none">
+              <span className="font-brand text-[16px] font-black tracking-tight text-foreground">
+                {t("title")}
+              </span>
+              <span className="mt-0.5 text-[10px] text-muted-foreground">by Legalright</span>
             </span>
           </Link>
           <button

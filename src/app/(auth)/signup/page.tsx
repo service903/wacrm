@@ -162,12 +162,13 @@ function SignupPageInner() {
             <>
             <div className="mx-auto mb-1 flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-[#033249] shadow-md ring-1 ring-white/10">
               <img
-                src="/logo-emblem.png"
-                alt="Legalright CRM"
+                src="/chatzi-icon.png"
+                alt="Chatzi"
                 className="h-full w-full object-cover"
               />
             </div>
-            <p className="mb-2 text-sm font-semibold tracking-wide text-foreground/80">Legalright CRM</p>
+            <p className="font-brand text-lg font-black leading-tight tracking-tight text-foreground">Chatzi</p>
+            <p className="mb-2 text-xs text-muted-foreground">by Legalright</p>
             </>
           )}
           <CardTitle className="text-xl text-foreground">

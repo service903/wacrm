@@ -108,7 +108,7 @@ export default function PlatformPage() {
           Customer accounts
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Every company using this Legalright CRM. Only platform operators can see this page.
+          Every company using Chatzi. Only platform operators can see this page.
         </p>
       </div>
 

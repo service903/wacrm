@@ -228,7 +228,7 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
   const bold = await doc.embedFont(boldBytes, { subset: false })
   doc.setTitle(`${inv.kind === 'quotation' ? 'Quotation' : 'Invoice'} ${inv.number}`)
   doc.setAuthor(cleanText(inv.seller.legalName, font))
-  doc.setCreator('Legalright CRM')
+  doc.setCreator('Chatzi')
 
   let page: PDFPage = doc.addPage([A4.w, A4.h])
   let y = A4.h - M

@@ -26,7 +26,7 @@ function UpgradeInner() {
           {t("back")}
         </Link>
         <a
-          href="https://wa.me/919074511603?text=I%20would%20like%20to%20upgrade%20my%20Legalright%20CRM%20plan"
+          href="https://wa.me/919074511603?text=I%20would%20like%20to%20upgrade%20my%20Chatzi%20plan"
           target="_blank"
           rel="noopener noreferrer"
           className={buttonVariants()}
