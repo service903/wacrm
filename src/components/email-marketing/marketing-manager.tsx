@@ -7,12 +7,13 @@ import { cn } from "@/lib/utils";
 
 import { CampaignList } from "./campaign-list";
 import { MailingLists } from "./mailing-lists";
+import { SeriesList } from "./series-list";
 import { UnsubscribedList } from "./unsubscribed-list";
 
-const TABS = ["campaigns", "lists", "unsubscribed"] as const;
+const TABS = ["campaigns", "series", "lists", "unsubscribed"] as const;
 type Tab = (typeof TABS)[number];
 
-/** The Email Marketing page: campaigns, mailing lists, unsubscribed addresses. */
+/** The Email Marketing page: campaigns, series, mailing lists, unsubscribed addresses. */
 export function MarketingManager() {
   const t = useTranslations("EmailMarketing");
   const [tab, setTab] = useState<Tab>("campaigns");
@@ -57,6 +58,7 @@ export function MarketingManager() {
       </div>
 
       {tab === "campaigns" && <CampaignList />}
+      {tab === "series" && <SeriesList />}
       {tab === "lists" && <MailingLists />}
       {tab === "unsubscribed" && <UnsubscribedList />}
     </div>

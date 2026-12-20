@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 
-export type CampaignStatus = "draft" | "scheduled" | "sending" | "sent" | "cancelled" | "failed";
+export type CampaignStatus = "draft" | "scheduled" | "sending" | "sent" | "cancelled" | "failed" | "series";
 
 const STYLES: Record<CampaignStatus, string> = {
   draft: "bg-muted text-muted-foreground",
@@ -13,6 +13,7 @@ const STYLES: Record<CampaignStatus, string> = {
   sent: "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300",
   cancelled: "bg-muted text-muted-foreground",
   failed: "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300",
+  series: "bg-violet-100 text-violet-800 dark:bg-violet-500/15 dark:text-violet-300",
 };
 
 export function CampaignStatusBadge({ status }: { status: CampaignStatus }) {

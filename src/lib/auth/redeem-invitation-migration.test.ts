@@ -86,6 +86,10 @@ const tablesWithoutDomainData = new Set([
   // AI replies held for approval (111): drafts in a chat, which belongs
   // to a contact; server-written, members read only.
   "ai_reply_drafts",
+  // Email series (112): a series' emails are email_campaigns rows and its
+  // people come from email_list_members, both already checked.
+  "email_series",
+  "email_series_enrollments",
 ]);
 
 function accountScopedTables(): Set<string> {

@@ -72,6 +72,9 @@ interface Campaign {
   bounced_count: number;
   complained_count: number;
   error: string | null;
+  /** Set when this email is part of a series (migration 112). */
+  series_id: string | null;
+  series_position: number | null;
 }
 
 interface Sender {
@@ -105,7 +108,7 @@ interface AudienceInfo {
   lists: { id: string; name: string }[];
 }
 
-const EDITABLE: CampaignStatus[] = ["draft", "scheduled"];
+const EDITABLE: CampaignStatus[] = ["draft", "scheduled", "series"];
 const RECIPIENT_FILTERS = ["", "opened", "clicked", "not_opened", "bounced", "failed", "skipped", "pending"] as const;
 type RecipientFilter = (typeof RECIPIENT_FILTERS)[number];
 
@@ -241,7 +244,7 @@ export function CampaignEditor({ id }: { id: string }) {
   // Audience count, refreshed when the choice changes.
   const audienceKey = draft ? JSON.stringify(draft.audience) : "";
   useEffect(() => {
-    if (!draft || !EDITABLE.includes(draft.status)) return;
+    if (!draft || !EDITABLE.includes(draft.status) || draft.status === "series") return;
     const timer = setTimeout(() => {
       call<AudienceInfo>("/api/email/campaigns/audience", { method: "POST", body: JSON.stringify({ audience: draft.audience }) })
         .then(setAudienceInfo)
@@ -413,6 +416,9 @@ export function CampaignEditor({ id }: { id: string }) {
   }
 
   const c = editable ? draft : campaign;
+  // An email in a series: no audience or send buttons; it goes out from its series.
+  const isStep = campaign.status === "series" && Boolean(campaign.series_id);
+  const backHref = isStep ? `/email-marketing/series/${campaign.series_id}` : "/email-marketing";
   const done = campaign.sent_count + campaign.failed_count;
   const progress = campaign.total_count ? Math.round((done / campaign.total_count) * 100) : 0;
   const audience = draft.audience;
@@ -423,18 +429,20 @@ export function CampaignEditor({ id }: { id: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <Link
-            href="/email-marketing"
-            aria-label={t("backToCampaigns")}
+            href={backHref}
+            aria-label={isStep ? t("seriesStep.back") : t("backToCampaigns")}
             className={buttonVariants({ variant: "ghost", size: "icon" })}
           >
             <ArrowLeft className="size-4" />
           </Link>
           <div className="min-w-0">
-            <p className="text-xs text-muted-foreground">{t("pageTitle")}</p>
+            <p className="text-xs text-muted-foreground">
+              {isStep ? t("seriesStep.label", { position: campaign.series_position ?? 1 }) : t("pageTitle")}
+            </p>
             <p className="truncate font-semibold text-foreground">{c.name || c.subject || t("untitled")}</p>
           </div>
         </div>
-        <CampaignStatusBar status={campaign.status} />
+        {isStep ? <CampaignStatusBadge status="series" /> : <CampaignStatusBar status={campaign.status} />}
       </div>
 
       {/* Actions */}
@@ -454,6 +462,7 @@ export function CampaignEditor({ id }: { id: string }) {
             >
               {t("sendTest")}
             </Button>
+            {!isStep && (
             <Button
               onClick={() => {
                 setLater(campaign.status === "scheduled");
@@ -469,6 +478,7 @@ export function CampaignEditor({ id }: { id: string }) {
               <Send className="size-4" />
               {campaign.status === "scheduled" ? t("changeSchedule") : t("send")}
             </Button>
+            )}
             {campaign.status === "scheduled" && (
               <Button variant="outline" onClick={() => simple("unschedule", "unschedule", t("unscheduledToast"))} disabled={busy !== null}>
                 {t("unschedule")}
@@ -482,13 +492,13 @@ export function CampaignEditor({ id }: { id: string }) {
             {t("stop")}
           </Button>
         )}
-        {canEdit && (
+        {canEdit && !isStep && (
           <Button variant="outline" onClick={duplicate} disabled={busy !== null}>
             <Copy className="size-4" />
             {t("duplicate")}
           </Button>
         )}
-        {canEdit && campaign.status !== "sending" && (
+        {canEdit && campaign.status !== "sending" && !isStep && (
           <Button variant="ghost" onClick={remove} disabled={busy !== null} className="text-muted-foreground">
             <Trash2 className="size-4" />
             {t("delete")}
@@ -496,6 +506,14 @@ export function CampaignEditor({ id }: { id: string }) {
         )}
       </div>
 
+      {isStep && (
+        <p className="rounded-lg bg-violet-50 px-4 py-2.5 text-sm text-violet-900 dark:bg-violet-500/10 dark:text-violet-200">
+          {t("seriesStep.note")}{" "}
+          <Link href={backHref} className="font-medium underline">
+            {t("seriesStep.open")}
+          </Link>
+        </p>
+      )}
       {setupProblem && editable && (
         <p className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
           {setupProblem}
@@ -640,7 +658,8 @@ export function CampaignEditor({ id }: { id: string }) {
               <p className="text-xs text-muted-foreground">{t("field.previewHint")}</p>
             </div>
 
-            {/* Audience */}
+            {/* Audience (not for an email in a series: the series has its list) */}
+            {!isStep && (
             <div className="space-y-2">
               <Label>{t("audience.title")}</Label>
               <div className="flex flex-wrap gap-1 rounded-lg bg-muted p-1">
@@ -730,6 +749,7 @@ export function CampaignEditor({ id }: { id: string }) {
                 </p>
               )}
             </div>
+            )}
 
             {/* Format */}
             <div className="space-y-2">

@@ -37,7 +37,7 @@ export interface FeatureDef {
 
 export const FEATURES: readonly FeatureDef[] = [
   { key: 'email', label: 'Email inbox', pages: ['/email'], apis: ['/api/email'] },
-  { key: 'email_marketing', label: 'Email marketing', pages: ['/email-marketing'], apis: ['/api/email/campaigns', '/api/email/lists'] },
+  { key: 'email_marketing', label: 'Email marketing', pages: ['/email-marketing'], apis: ['/api/email/campaigns', '/api/email/lists', '/api/email/series'] },
   { key: 'tasks', label: 'Tasks and reminders', pages: ['/tasks'], apis: ['/api/tasks'] },
   { key: 'calendar', label: 'Calendar and online booking', pages: ['/calendar'], apis: ['/api/appointments', '/api/booking-settings'] },
   { key: 'pipelines', label: 'Pipelines (deals)', pages: ['/pipelines'], apis: ['/api/deals', '/api/deal-checklists'] },

@@ -4581,6 +4581,7 @@
     "pageDesc": "연락처와 메일링 리스트에 뉴스레터와 특가 소식을 이메일로 보내세요.",
     "tabs": {
       "campaigns": "캠페인",
+      "series": "시리즈",
       "lists": "메일링 리스트",
       "unsubscribed": "수신 거부"
     },
@@ -4605,7 +4606,8 @@
       "sending": "발송 중",
       "sent": "발송됨",
       "cancelled": "중지됨",
-      "failed": "실패"
+      "failed": "실패",
+      "series": "시리즈 이메일"
     },
     "cancel": "취소",
     "back": "뒤로",
@@ -4789,6 +4791,128 @@
       "peopleCol": "사람",
       "opens": "{count}번 열람",
       "clicksCount": "클릭 {count}번"
+    },
+    "seriesStep": {
+      "label": "시리즈 이메일 {position}",
+      "back": "시리즈로 돌아가기",
+      "note": "이 이메일은 시리즈의 일부입니다. 시리즈 메일링 리스트의 각 사람에게 알맞은 때에 자동으로 발송됩니다. 결과는 시리즈 페이지에서 볼 수 있습니다.",
+      "open": "시리즈 열기"
+    },
+    "series": {
+      "loadFailed": "시리즈를 불러오지 못했습니다.",
+      "saveFailed": "저장하지 못했습니다. 다시 시도해 주세요.",
+      "intro": "시리즈는 메일링 리스트에 들어온 모든 사람에게 이메일 여러 통을 차례로 보냅니다. 각 사람은 들어온 날 이메일 1부터 시작합니다.",
+      "new": "새 시리즈",
+      "emptyTitle": "아직 시리즈가 없습니다",
+      "emptyDesc": "시리즈를 만들고 메일링 리스트를 고른 뒤 이메일을 추가하세요. 나중에 리스트에 추가되는 사람은 순서대로 받습니다.",
+      "col": {
+        "series": "시리즈",
+        "status": "상태",
+        "emails": "이메일",
+        "waiting": "받는 중",
+        "finished": "완료"
+      },
+      "untitled": "이름 없는 시리즈",
+      "untitledEmail": "제목 없는 이메일",
+      "startsWith": "{list}에 들어오면 시작",
+      "noList": "아직 메일링 리스트를 고르지 않음",
+      "newTitle": "새 시리즈",
+      "cancel": "취소",
+      "create": "시리즈 만들기",
+      "status": {
+        "draft": "초안",
+        "active": "켜짐",
+        "paused": "일시 중지"
+      },
+      "field": {
+        "name": "이름",
+        "namePlaceholder": "병원용 Chatzi, 8주",
+        "list": "메일링 리스트",
+        "listPick": "메일링 리스트 선택",
+        "listOption": "{name} ({count}개 주소)",
+        "listHint": "이 리스트에 추가되는 모든 사람이 아래 이메일을 차례로 받습니다.",
+        "window": "발송 요일",
+        "time": "발송 시간",
+        "timeZone": "시간대",
+        "hourOption": "{from}부터 {to}까지",
+        "windowHint": "이메일은 이 요일, 이 시간에만 나가므로 밤에 도착하지 않습니다.",
+        "noDays": "하루 이상 고르세요.",
+        "existing": "이미 리스트에 있는 {count}개 주소에도 보내기",
+        "existingHint": "끄면: 시리즈를 켠 뒤 리스트에 추가된 사람만 받습니다. 켜면: 시리즈를 켤 때 리스트의 모든 사람이 이메일 1부터 시작합니다."
+      },
+      "save": "설정 저장",
+      "savedState": "저장됨",
+      "savedToast": "시리즈를 저장했습니다",
+      "pageLabel": "이메일 시리즈",
+      "back": "시리즈 목록으로",
+      "notFound": "이 시리즈를 찾을 수 없습니다.",
+      "switchOn": "켜기",
+      "pause": "일시 중지",
+      "resume": "다시 시작",
+      "delete": "삭제",
+      "deleteConfirm": "이 시리즈를 삭제할까요? 이메일과 결과도 함께 삭제되고, 더 이상 아무에게도 발송되지 않습니다.",
+      "switchOnConfirm": "시리즈를 켤까요? 지금부터 리스트에 추가되는 사람은 다음 발송 시간부터 이메일을 받습니다.",
+      "switchOnConfirmExisting": "시리즈를 켤까요? 이미 리스트에 있는 {count}개 주소는 다음 발송 시간에 이메일 1부터 시작하고, 나중에 추가되는 사람도 받습니다.",
+      "onToast": "시리즈를 켰습니다",
+      "pausedToast": "시리즈를 일시 중지했습니다",
+      "notReady": "켜기 전에: {problem}",
+      "onNote": "시리즈가 켜져 있습니다. 다음 발송 시간: {when}.",
+      "pausedNote": "시리즈가 일시 중지되었습니다. 다시 시작할 때까지 아무도 이메일을 받지 않으며, 그동안 리스트에 추가된 사람은 다시 시작할 때 시작합니다.",
+      "addedToast": "이메일 {count}통을 추가했습니다",
+      "delayInvalid": "대기 일수는 0부터 365 사이의 정수여야 합니다.",
+      "removeStepConfirm": "이 이메일을 시리즈에서 뺄까요?",
+      "removeStepConfirmSent": "이 이메일을 시리즈에서 뺄까요? {count}명에게 발송되었으며 결과가 삭제됩니다. 이 이메일을 기다리던 사람은 다음 이메일로 넘어갑니다.",
+      "emails": {
+        "title": "이메일",
+        "hint": "순서대로 발송됩니다. 각 이메일은 이전 이메일 뒤 지정한 일수만큼 기다린 다음, 다음 발송 시간에 나갑니다.",
+        "fromCampaigns": "캠페인에서 추가",
+        "blank": "빈 이메일 추가",
+        "empty": "아직 이메일이 없습니다. 1주차부터 8주차처럼 캠페인을 추가하세요.",
+        "waitLabel": "대기 일수",
+        "daysAfterJoining": "일 후 (리스트에 들어온 날부터)",
+        "daysAfterPrevious": "일 후 (이전 이메일부터)",
+        "waitFirst": "{days, plural, =0 {리스트에 들어오면 바로} other {들어온 지 #일 후}}",
+        "waitNext": "{days, plural, =0 {이전 이메일 바로 다음} other {이전 이메일 #일 후}}",
+        "notReady": "제목과 내용이 필요합니다.",
+        "stats": "발송 {sent} · 열람 {opened} · 클릭 {clicked} · 대기 {waiting}",
+        "edit": "편집",
+        "up": "위로",
+        "down": "아래로",
+        "remove": "빼기"
+      },
+      "add": {
+        "title": "캠페인에서 이메일 추가",
+        "hint": "복사할 캠페인을 선택하세요. 표시된 순서대로 마지막 이메일 뒤에 추가됩니다. 원래 캠페인은 그대로 남습니다.",
+        "search": "캠페인 검색",
+        "none": "캠페인이 없습니다.",
+        "button": "{count, plural, =0 {추가} other {이메일 #통 추가}}"
+      },
+      "people": {
+        "title": "사람",
+        "active": "받는 중",
+        "completed": "완료",
+        "stopped": "중지됨",
+        "person": "사람",
+        "had": "받은 이메일",
+        "next": "다음 이메일",
+        "hadValue": "{total}통 중 {had}통",
+        "waitingPaused": "대기 중 (시리즈 일시 중지)",
+        "finishedOn": "{when} 완료",
+        "stop": "중지",
+        "resume": "계속",
+        "more": "더 보기",
+        "empty": {
+          "active": "지금 이 시리즈를 받는 사람이 없습니다.",
+          "completed": "아직 시리즈를 마친 사람이 없습니다.",
+          "stopped": "중지된 사람이 없습니다."
+        },
+        "reason": {
+          "removed": "리스트에서 제거됨",
+          "unsubscribed": "수신 거부",
+          "failed": "전달할 수 없음",
+          "manual": "팀에서 중지함"
+        }
+      }
     }
   },
   "Unsubscribe": {

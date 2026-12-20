@@ -12,6 +12,7 @@ describe('featureForPath', () => {
   })
   it('lets the longest match win', () => {
     expect(featureForPath('/api/email/campaigns/1')).toBe('email_marketing')
+    expect(featureForPath('/api/email/series/1/steps')).toBe('email_marketing')
     expect(featureForPath('/api/email/send')).toBe('email')
     expect(featureForPath('/email-marketing')).toBe('email_marketing')
   })

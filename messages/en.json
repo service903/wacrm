@@ -4581,6 +4581,7 @@
     "pageDesc": "Send newsletters and offers by email to your contacts and mailing lists.",
     "tabs": {
       "campaigns": "Campaigns",
+      "series": "Series",
       "lists": "Mailing lists",
       "unsubscribed": "Unsubscribed"
     },
@@ -4605,7 +4606,8 @@
       "sending": "Sending",
       "sent": "Sent",
       "cancelled": "Stopped",
-      "failed": "Failed"
+      "failed": "Failed",
+      "series": "In a series"
     },
     "cancel": "Cancel",
     "back": "Back",
@@ -4789,6 +4791,128 @@
       "peopleCol": "People",
       "opens": "{count, plural, one {opened once} other {opened # times}}",
       "clicksCount": "{count, plural, one {# click} other {# clicks}}"
+    },
+    "seriesStep": {
+      "label": "Series email {position}",
+      "back": "Back to the series",
+      "note": "This email is part of a series. It goes out by itself to each person on the series mailing list, at the right time for them. Its results are on the series page.",
+      "open": "Open the series"
+    },
+    "series": {
+      "loadFailed": "Could not load the series.",
+      "saveFailed": "Could not save. Please try again.",
+      "intro": "A series sends a set of emails one after another to everyone who joins a mailing list. Each person starts at email 1 on the day they join.",
+      "new": "New series",
+      "emptyTitle": "No series yet",
+      "emptyDesc": "Create a series, pick its mailing list and add your emails. Everyone added to the list later gets them in order.",
+      "col": {
+        "series": "Series",
+        "status": "Status",
+        "emails": "Emails",
+        "waiting": "Receiving",
+        "finished": "Finished"
+      },
+      "untitled": "Untitled series",
+      "untitledEmail": "Untitled email",
+      "startsWith": "Starts when someone joins {list}",
+      "noList": "No mailing list picked yet",
+      "newTitle": "New series",
+      "cancel": "Cancel",
+      "create": "Create series",
+      "status": {
+        "draft": "Draft",
+        "active": "On",
+        "paused": "Paused"
+      },
+      "field": {
+        "name": "Name",
+        "namePlaceholder": "Chatzi for Clinics, 8 weeks",
+        "list": "Mailing list",
+        "listPick": "Pick a mailing list",
+        "listOption": "{name} ({count, plural, one {# address} other {# addresses}})",
+        "listHint": "Everyone added to this list gets the emails below, one after another.",
+        "window": "Send on",
+        "time": "Send time",
+        "timeZone": "Time zone",
+        "hourOption": "Between {from} and {to}",
+        "windowHint": "Emails only go out on these days and in this hour, so they never land at night.",
+        "noDays": "Pick at least one day.",
+        "existing": "Also send to the {count, plural, one {# address} other {# addresses}} already on the list",
+        "existingHint": "Off: only people added to the list after you switch the series on get it. On: everyone on the list starts at email 1 when you switch it on."
+      },
+      "save": "Save settings",
+      "savedState": "Saved",
+      "savedToast": "Series saved",
+      "pageLabel": "Email series",
+      "back": "Back to series",
+      "notFound": "This series was not found.",
+      "switchOn": "Switch on",
+      "pause": "Pause",
+      "resume": "Resume",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this series? Its emails and their results are deleted too. Nobody gets any more emails from it.",
+      "switchOnConfirm": "Switch the series on? Everyone added to the list from now on gets the emails, starting at the next send time.",
+      "switchOnConfirmExisting": "Switch the series on? The {count, plural, one {# address} other {# addresses}} already on the list start at email 1 at the next send time, and everyone added later gets it too.",
+      "onToast": "Series switched on",
+      "pausedToast": "Series paused",
+      "notReady": "Before switching on: {problem}",
+      "onNote": "The series is on. Next send time: {when}.",
+      "pausedNote": "The series is paused. Nobody gets an email until you resume it; people added to the list in the meantime are kept and start when you resume.",
+      "addedToast": "{count, plural, one {# email added} other {# emails added}}",
+      "delayInvalid": "The wait must be a whole number of days from 0 to 365.",
+      "removeStepConfirm": "Remove this email from the series?",
+      "removeStepConfirmSent": "Remove this email from the series? It was sent to {count, plural, one {# person} other {# people}} and its results are deleted. People waiting for it move on to the next email.",
+      "emails": {
+        "title": "Emails",
+        "hint": "In order. Each one waits the given number of days after the one before, then goes out at the next send time.",
+        "fromCampaigns": "Add from campaigns",
+        "blank": "Add a blank email",
+        "empty": "No emails yet. Add your campaigns, for example week 1 to week 8.",
+        "waitLabel": "Days to wait",
+        "daysAfterJoining": "days after joining the list",
+        "daysAfterPrevious": "days after the email before",
+        "waitFirst": "{days, plural, =0 {On joining the list} one {# day after joining} other {# days after joining}}",
+        "waitNext": "{days, plural, =0 {Straight after the email before} one {# day after the email before} other {# days after the email before}}",
+        "notReady": "Needs a subject and a message.",
+        "stats": "Sent {sent} · Opened {opened} · Clicked {clicked} · Waiting for it {waiting}",
+        "edit": "Edit",
+        "up": "Move up",
+        "down": "Move down",
+        "remove": "Remove"
+      },
+      "add": {
+        "title": "Add emails from campaigns",
+        "hint": "Tick the campaigns to copy in. They are added in the order shown, after the last email. The campaigns themselves stay as they are.",
+        "search": "Search campaigns",
+        "none": "No campaigns found.",
+        "button": "{count, plural, =0 {Add} one {Add # email} other {Add # emails}}"
+      },
+      "people": {
+        "title": "People",
+        "active": "Receiving",
+        "completed": "Finished",
+        "stopped": "Stopped",
+        "person": "Person",
+        "had": "Emails had",
+        "next": "Next email",
+        "hadValue": "{had} of {total}",
+        "waitingPaused": "Waiting (series paused)",
+        "finishedOn": "Finished {when}",
+        "stop": "Stop",
+        "resume": "Carry on",
+        "more": "Show more",
+        "empty": {
+          "active": "Nobody is receiving this series right now.",
+          "completed": "Nobody has finished the series yet.",
+          "stopped": "Nobody has stopped."
+        },
+        "reason": {
+          "removed": "Removed from the list",
+          "unsubscribed": "Unsubscribed",
+          "failed": "Could not be delivered",
+          "manual": "Stopped by your team"
+        }
+      }
     }
   },
   "Unsubscribe": {

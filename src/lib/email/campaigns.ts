@@ -42,11 +42,11 @@ export class CampaignError extends Error {
   }
 }
 
-export const CAMPAIGN_STATUSES = ['draft', 'scheduled', 'sending', 'sent', 'cancelled', 'failed'] as const
+export const CAMPAIGN_STATUSES = ['draft', 'scheduled', 'sending', 'sent', 'cancelled', 'failed', 'series'] as const
 export type CampaignStatus = (typeof CAMPAIGN_STATUSES)[number]
 
 export const CAMPAIGN_COLUMNS =
-  'id, name, subject, preview_text, body, body_format, accent_color, audience, status, scheduled_at, started_at, finished_at, total_count, sent_count, failed_count, skipped_count, delivered_count, opened_count, clicked_count, bounced_count, complained_count, error, created_by, sent_by, created_at, updated_at'
+  'id, name, subject, preview_text, body, body_format, accent_color, audience, status, scheduled_at, started_at, finished_at, total_count, sent_count, failed_count, skipped_count, delivered_count, opened_count, clicked_count, bounced_count, complained_count, error, series_id, series_position, series_delay_days, created_by, sent_by, created_at, updated_at'
 
 export interface Audience {
   type: 'all' | 'tags' | 'lists'
@@ -77,6 +77,10 @@ export interface CampaignRow {
   bounced_count: number
   complained_count: number
   error: string | null
+  /** Set on a series step (status 'series', migration 112). */
+  series_id: string | null
+  series_position: number | null
+  series_delay_days: number | null
   created_by: string | null
   sent_by: string | null
   created_at: string
@@ -89,7 +93,7 @@ export const MAX_RECIPIENTS = 50_000
 export const MAX_TEST_RECIPIENTS = 5
 const LEASE_SECONDS = 90
 /** Resend allows about 2 calls a second by default. */
-const PAUSE_BETWEEN_BATCHES_MS = 600
+export const PAUSE_BETWEEN_BATCHES_MS = 600
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export const uuidOrNull = (v: unknown): string | null => (typeof v === 'string' && UUID_RE.test(v) ? v : null)
@@ -502,7 +506,7 @@ interface RecipientRow {
   contact_id: string | null
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 async function takeLease(db: Db, id: string): Promise<CampaignRow & { account_id: string } | null> {
   const now = new Date()
@@ -531,7 +535,7 @@ async function renewLease(db: Db, id: string): Promise<boolean> {
   return Boolean(data)
 }
 
-function batchKey(campaignId: string, ids: string[]): string {
+export function batchKey(campaignId: string, ids: string[]): string {
   return `campaign-${campaignId}-${createHash('sha256').update(ids.join(',')).digest('hex').slice(0, 32)}`
 }
 
@@ -678,14 +682,14 @@ export async function processCampaign(db: Db, campaignId: string, budgetMs = 40_
   }
 }
 
-type Outcome = { id: string | null; error: string | null }
+export type Outcome = { id: string | null; error: string | null }
 
 /**
  * One batch call; if Resend refuses the batch as a whole (a bad address
  * fails all 100), each email is tried alone so one bad address doesn't
  * cost the others. Busy or down: 'retry_later', nothing marked.
  */
-async function sendBatchWithFallback(mails: OutgoingEmail[], key: string): Promise<Outcome[] | 'retry_later'> {
+export async function sendBatchWithFallback(mails: OutgoingEmail[], key: string): Promise<Outcome[] | 'retry_later'> {
   if (mails.length === 0) return []
   try {
     const ids = await sendEmailBatch(mails, key)

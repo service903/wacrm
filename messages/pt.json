@@ -4581,6 +4581,7 @@
     "pageDesc": "Envie newsletters e ofertas por e-mail para seus contatos e listas de e-mail.",
     "tabs": {
       "campaigns": "Campanhas",
+      "series": "Séries",
       "lists": "Listas de e-mail",
       "unsubscribed": "Descadastrados"
     },
@@ -4605,7 +4606,8 @@
       "sending": "Enviando",
       "sent": "Enviada",
       "cancelled": "Interrompida",
-      "failed": "Falhou"
+      "failed": "Falhou",
+      "series": "Em uma série"
     },
     "cancel": "Cancelar",
     "back": "Voltar",
@@ -4789,6 +4791,128 @@
       "peopleCol": "Pessoas",
       "opens": "{count, plural, one {aberto uma vez} other {aberto # vezes}}",
       "clicksCount": "{count, plural, one {# clique} other {# cliques}}"
+    },
+    "seriesStep": {
+      "label": "E-mail {position} da série",
+      "back": "Voltar para a série",
+      "note": "Este e-mail faz parte de uma série. Ele é enviado sozinho para cada pessoa da lista da série, no momento certo para ela. Os resultados ficam na página da série.",
+      "open": "Abrir a série"
+    },
+    "series": {
+      "loadFailed": "Não foi possível carregar as séries.",
+      "saveFailed": "Não foi possível salvar. Tente de novo.",
+      "intro": "Uma série envia vários e-mails, um depois do outro, para todos que entram em uma lista. Cada pessoa começa pelo e-mail 1 no dia em que entra.",
+      "new": "Nova série",
+      "emptyTitle": "Nenhuma série ainda",
+      "emptyDesc": "Crie uma série, escolha a lista de e-mail e adicione seus e-mails. Quem entrar na lista depois recebe todos em ordem.",
+      "col": {
+        "series": "Série",
+        "status": "Status",
+        "emails": "E-mails",
+        "waiting": "Recebendo",
+        "finished": "Concluídos"
+      },
+      "untitled": "Série sem nome",
+      "untitledEmail": "E-mail sem título",
+      "startsWith": "Começa quando alguém entra em {list}",
+      "noList": "Nenhuma lista escolhida ainda",
+      "newTitle": "Nova série",
+      "cancel": "Cancelar",
+      "create": "Criar série",
+      "status": {
+        "draft": "Rascunho",
+        "active": "Ligada",
+        "paused": "Pausada"
+      },
+      "field": {
+        "name": "Nome",
+        "namePlaceholder": "Chatzi para clínicas, 8 semanas",
+        "list": "Lista de e-mail",
+        "listPick": "Escolha uma lista de e-mail",
+        "listOption": "{name} ({count, plural, one {# endereço} other {# endereços}})",
+        "listHint": "Todos que entrarem nesta lista recebem os e-mails abaixo, um depois do outro.",
+        "window": "Enviar nos dias",
+        "time": "Horário de envio",
+        "timeZone": "Fuso horário",
+        "hourOption": "Entre {from} e {to}",
+        "windowHint": "Os e-mails só saem nesses dias e nesse horário, então nunca chegam de madrugada.",
+        "noDays": "Escolha pelo menos um dia.",
+        "existing": "Enviar também para {count, plural, one {o # endereço} other {os # endereços}} que já estão na lista",
+        "existingHint": "Desligado: só recebe quem entrar na lista depois de ligar a série. Ligado: todos da lista começam pelo e-mail 1 quando você ligar a série."
+      },
+      "save": "Salvar ajustes",
+      "savedState": "Salvo",
+      "savedToast": "Série salva",
+      "pageLabel": "Série de e-mails",
+      "back": "Voltar para as séries",
+      "notFound": "Esta série não foi encontrada.",
+      "switchOn": "Ligar",
+      "pause": "Pausar",
+      "resume": "Retomar",
+      "delete": "Excluir",
+      "deleteConfirm": "Excluir esta série? Os e-mails e os resultados também são excluídos. Ninguém recebe mais e-mails dela.",
+      "switchOnConfirm": "Ligar a série? Quem entrar na lista a partir de agora recebe os e-mails, começando no próximo horário de envio.",
+      "switchOnConfirmExisting": "Ligar a série? {count, plural, one {O # endereço} other {Os # endereços}} que já estão na lista começam pelo e-mail 1 no próximo horário de envio, e quem entrar depois também recebe.",
+      "onToast": "Série ligada",
+      "pausedToast": "Série pausada",
+      "notReady": "Antes de ligar: {problem}",
+      "onNote": "A série está ligada. Próximo horário de envio: {when}.",
+      "pausedNote": "A série está pausada. Ninguém recebe e-mails até você retomar; quem entrar na lista enquanto isso fica guardado e começa quando você retomar.",
+      "addedToast": "{count, plural, one {# e-mail adicionado} other {# e-mails adicionados}}",
+      "delayInvalid": "A espera deve ser um número inteiro de dias entre 0 e 365.",
+      "removeStepConfirm": "Remover este e-mail da série?",
+      "removeStepConfirmSent": "Remover este e-mail da série? Ele foi enviado para {count, plural, one {# pessoa} other {# pessoas}} e os resultados são excluídos. Quem estava esperando por ele passa para o próximo e-mail.",
+      "emails": {
+        "title": "E-mails",
+        "hint": "Em ordem. Cada um espera os dias indicados depois do anterior e sai no próximo horário de envio.",
+        "fromCampaigns": "Adicionar de campanhas",
+        "blank": "Adicionar e-mail em branco",
+        "empty": "Nenhum e-mail ainda. Adicione suas campanhas, por exemplo da semana 1 à 8.",
+        "waitLabel": "Dias de espera",
+        "daysAfterJoining": "dias depois de entrar na lista",
+        "daysAfterPrevious": "dias depois do e-mail anterior",
+        "waitFirst": "{days, plural, =0 {Ao entrar na lista} one {# dia depois de entrar} other {# dias depois de entrar}}",
+        "waitNext": "{days, plural, =0 {Logo depois do e-mail anterior} one {# dia depois do e-mail anterior} other {# dias depois do e-mail anterior}}",
+        "notReady": "Precisa de assunto e mensagem.",
+        "stats": "Enviados {sent} · Abertos {opened} · Cliques {clicked} · Aguardando {waiting}",
+        "edit": "Editar",
+        "up": "Subir",
+        "down": "Descer",
+        "remove": "Remover"
+      },
+      "add": {
+        "title": "Adicionar e-mails de campanhas",
+        "hint": "Marque as campanhas que quer copiar. Elas entram na ordem mostrada, depois do último e-mail. As campanhas continuam como estão.",
+        "search": "Buscar campanhas",
+        "none": "Nenhuma campanha encontrada.",
+        "button": "{count, plural, =0 {Adicionar} one {Adicionar # e-mail} other {Adicionar # e-mails}}"
+      },
+      "people": {
+        "title": "Pessoas",
+        "active": "Recebendo",
+        "completed": "Concluídos",
+        "stopped": "Parados",
+        "person": "Pessoa",
+        "had": "E-mails recebidos",
+        "next": "Próximo e-mail",
+        "hadValue": "{had} de {total}",
+        "waitingPaused": "Aguardando (série pausada)",
+        "finishedOn": "Concluiu {when}",
+        "stop": "Parar",
+        "resume": "Continuar",
+        "more": "Ver mais",
+        "empty": {
+          "active": "Ninguém está recebendo esta série agora.",
+          "completed": "Ninguém concluiu a série ainda.",
+          "stopped": "Ninguém parou."
+        },
+        "reason": {
+          "removed": "Removido da lista",
+          "unsubscribed": "Descadastrado",
+          "failed": "Não foi possível entregar",
+          "manual": "Parado pela sua equipe"
+        }
+      }
     }
   },
   "Unsubscribe": {

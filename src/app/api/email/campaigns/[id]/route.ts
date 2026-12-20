@@ -4,8 +4,10 @@
 //           recipients (?status=sent|failed|skipped|pending|opened|
 //           clicked|not_opened|bounced, 200 at a time from ?offset=),
 //           clicks per link and unsubscribes it caused  (any member)
-//   PATCH   edit a draft or scheduled campaign            (agent+)
-//   DELETE  any campaign that isn't sending right now     (agent+)
+//   PATCH   edit a draft or scheduled campaign, or a series
+//           step (migration 112)                         (agent+)
+//   DELETE  any campaign that isn't sending right now; series
+//           steps are removed from their series instead  (agent+)
 // ============================================================
 
 import { NextResponse } from 'next/server'
@@ -102,7 +104,7 @@ export async function PATCH(request: Request, { params }: Ctx) {
       .update({ ...input, updated_at: new Date().toISOString() })
       .eq('id', id)
       .eq('account_id', accountId)
-      .in('status', ['draft', 'scheduled'])
+      .in('status', ['draft', 'scheduled', 'series'])
       .select(CAMPAIGN_COLUMNS)
       .maybeSingle()
     if (error) throw error
@@ -121,11 +123,11 @@ export async function DELETE(_request: Request, { params }: Ctx) {
       .delete()
       .eq('id', id)
       .eq('account_id', accountId)
-      .neq('status', 'sending')
+      .not('status', 'in', '(sending,series)')
       .select('id')
       .maybeSingle()
     if (error) throw error
-    if (!data) throw new CampaignError('Stop the campaign before deleting it.', 409)
+    if (!data) throw new CampaignError('Stop the campaign before deleting it. An email in a series is removed from the series page.', 409)
     return NextResponse.json({ ok: true })
   })
 }

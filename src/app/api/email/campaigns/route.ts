@@ -29,12 +29,18 @@ export async function GET(request: Request) {
     const status = new URL(request.url).searchParams.get('status') ?? ''
     const db = supabaseAdmin()
 
-    let query = db.from('email_campaigns').select(LIST_COLUMNS).eq('account_id', accountId)
+    // Series steps (migration 112) live on their series, not in this list.
+    let query = db.from('email_campaigns').select(LIST_COLUMNS).eq('account_id', accountId).neq('status', 'series')
     if ((CAMPAIGN_STATUSES as readonly string[]).includes(status)) query = query.eq('status', status as CampaignStatus)
     const { data, error } = await query.order('created_at', { ascending: false }).limit(300)
     if (error) throw error
 
-    const { data: all } = await db.from('email_campaigns').select('status').eq('account_id', accountId).limit(5000)
+    const { data: all } = await db
+      .from('email_campaigns')
+      .select('status')
+      .eq('account_id', accountId)
+      .neq('status', 'series')
+      .limit(5000)
     const counts: Record<string, number> = {}
     for (const row of (all as { status: string }[] | null) ?? []) counts[row.status] = (counts[row.status] ?? 0) + 1
 
