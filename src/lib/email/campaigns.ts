@@ -229,7 +229,9 @@ export async function loadSender(db: Db, accountId: string): Promise<CampaignSen
     address: settings?.address ?? null,
     fromName: name,
     fromAddress: mailbox.from_address || address,
-    replyTo: address,
+    // Bulk sends have no thread to come back to, so replies go to the
+    // business's own From address (its real inbox) when one is set.
+    replyTo: mailbox.from_address || address,
   }
 }
 
