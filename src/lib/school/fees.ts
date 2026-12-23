@@ -217,6 +217,7 @@ export async function billTerm(db: SupabaseClient, plan: FeePlanRow, term: FeeTe
       const inv = await issueInvoice(db, plan.account_id, settings, {
         contactId: s.contact_id,
         customer: { name: parent.name || s.name, phone: parent.whatsapp_phone || parent.phone },
+        fillFromContact: true,
         lines: lines.map((l) => ({ name: l.name, hsnSac: l.hsn || null, quantity: 1, unitPrice: l.amount, gstRate: l.gst_rate })),
         paid: null,
         notes: `${term.label} fees for ${s.name}, ${classLabel(s)}.`,

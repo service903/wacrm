@@ -696,7 +696,7 @@
     },
     "form": {
       "addTitle": "Agregar contacto",
-      "addDesc": "Crea un nuevo contacto. El nombre es obligatorio.",
+      "addDesc": "Crea un nuevo contacto. Solo el número de teléfono es obligatorio.",
       "editTitle": "Editar contacto",
       "editDesc": "Actualiza los datos y las etiquetas del contacto.",
       "nameLabel": "Nombre",
@@ -3908,7 +3908,8 @@
       "exportIgst": "Con IGST",
       "exportLutHint": "No se añade GST: el precio es el importe total. Añade tu referencia LUT en Ajustes, Facturas.",
       "exportIgstHint": "El IGST está incluido en el precio y puedes recuperarlo como reembolso.",
-      "sendByEmail": "Enviarla al cliente por correo"
+      "sendByEmail": "Enviarla al cliente por correo",
+      "fromContact": "Datos tomados del contacto guardado. Revísalos."
     },
     "chatWith": "Chatear con {name} por WhatsApp",
     "tally": {
@@ -4055,7 +4056,14 @@
     "chatWith": "Chatear con {name} por WhatsApp",
     "email": "Correo",
     "sendForSignature": "Enviar para firma electrónica",
-    "openSigned": "Abrir PDF firmado"
+    "openSigned": "Abrir PDF firmado",
+    "editQuotation": "Editar cotización",
+    "edit": {
+      "title": "Editar cotización",
+      "description": "Corrige los datos del cliente, los artículos, los importes o la validez. La cotización conserva su número y el PDF se genera de nuevo. El cliente no puede aceptar la copia anterior, así que envíala otra vez después.",
+      "saved": "Cotización {number} actualizada. Envíala de nuevo para que el cliente reciba la nueva copia.",
+      "validDays": "Válida por (días desde la fecha de la cotización)"
+    }
   },
   "InvoiceSettings": {
     "title": "Invoices",
@@ -5962,5 +5970,23 @@
     "movedTitle": "Las reseñas de Google se han movido",
     "movedHint": "El enlace, el interruptor y la plantilla están ahora en Reseñas, en el menú de la izquierda.",
     "notCustomers": "{count, plural, one {Se dejó fuera # contacto de esta etiqueta: no tiene factura pagada ni trato ganado en el CRM.} other {Se dejaron fuera # contactos de esta etiqueta: sin factura pagada ni trato ganado en el CRM.}}"
+  },
+  "ContactAddress": {
+    "title": "Dirección y GST (opcional)",
+    "hint": "Se usa en las cotizaciones y facturas de este cliente.",
+    "address": "Dirección",
+    "addressPlaceholder": "Edificio, calle, zona",
+    "city": "Ciudad",
+    "postalCode": "Código postal",
+    "state": "Estado",
+    "stateNone": "Elige un estado",
+    "outsideIndia": "Fuera de la India",
+    "country": "País",
+    "gstin": "GSTIN",
+    "problem": {
+      "gstin": "El GSTIN no es válido. Revísalo o déjalo vacío.",
+      "pincode": "El código postal debe tener 6 dígitos.",
+      "country": "Escribe el país."
+    }
   }
 }

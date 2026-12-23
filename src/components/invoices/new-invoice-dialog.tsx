@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -19,6 +19,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { EXPORT_POS, formatAmount, isValidGstin, PLACES_OF_SUPPLY } from "@/lib/invoices/gst";
+import { useAuth } from "@/hooks/use-auth";
+import { billingFromContact, type ContactAddressRow } from "@/lib/contacts/address";
+import { findExistingContact } from "@/lib/contacts/dedupe";
+import { createClient } from "@/lib/supabase/client";
 import { rupeesToPaise } from "@/lib/payments/whatsapp-pay";
 import { showDelivery } from "@/components/documents/delivery-dialog";
 import { sendDocumentChecked } from "@/components/send-preview/confirm-send-dialog";
@@ -44,6 +48,8 @@ export interface DocumentPrefill {
   exportType?: "lut" | "igst" | null;
   lines: { name: string; hsnSac: string; quantity: number; unitPrice: number; gstRate: number }[];
   notes: string;
+  /** Quotations being edited: days from the quotation date to the last valid day. */
+  validDays?: number;
 }
 
 export interface NewInvoiceDialogProps {
@@ -59,6 +65,8 @@ export interface NewInvoiceDialogProps {
   prefill?: DocumentPrefill | null;
   /** Edit this unpaid invoice (filled from prefill) instead of making one. */
   editInvoiceId?: string | null;
+  /** Edit this open quotation (filled from prefill) instead of making one. */
+  editQuotationId?: string | null;
 }
 
 export function NewInvoiceDialog({
@@ -71,8 +79,9 @@ export function NewInvoiceDialog({
   mode = "invoice",
   prefill = null,
   editInvoiceId = null,
+  editQuotationId = null,
 }: NewInvoiceDialogProps) {
-  const editing = Boolean(editInvoiceId) && mode === "invoice";
+  const editing = Boolean(mode === "quotation" ? editQuotationId : editInvoiceId);
   const t = useTranslations("Invoices");
   const tq = useTranslations("Quotations");
   const tc = useTranslations("SendCheck");
@@ -90,7 +99,44 @@ export function NewInvoiceDialog({
   const [notes, setNotes] = useState("");
   const [send, setSend] = useState(true);
   const [saving, setSaving] = useState(false);
+  const { accountId } = useAuth();
+  const [fromContact, setFromContact] = useState(false);
+  // The form as it is now, for a contact lookup that finishes later.
+  const current = useRef({ name, address, gstin, pos, country });
+  current.current = { name, address, gstin, pos, country };
+  const lookup = useRef(0);
   const [defaults, setDefaults] = useState<{ rate: string; hsn: string; registered: boolean } | null>(null);
+
+  const startPos = prefill?.placeOfSupply ?? "";
+  // Fills address, GSTIN and state from a saved contact, only when all of
+  // them are still empty, so nothing typed is ever replaced or mixed.
+  const fillFrom = useCallback((contact: ContactAddressRow | null, title: string) => {
+    const now = current.current;
+    if (now.address.trim() || now.gstin.trim() || now.country.trim()) return;
+    const saved = billingFromContact(contact, title);
+    if (!saved) return;
+    setAddress(saved.address);
+    setGstin(saved.gstin);
+    setCountry(saved.country);
+    // A state picked by hand stays.
+    if (saved.placeOfSupply && now.pos === startPos) setPos(saved.placeOfSupply);
+    setFromContact(true);
+  }, [startPos]);
+
+  const fillFromPhone = useCallback(
+    async (value: string, title: string) => {
+      if (!accountId || value.replace(/\D/g, "").length < 10) return;
+      const mine = ++lookup.current;
+      const digits = value.replace(/\D/g, "");
+      const db = createClient();
+      // A ten digit number is an Indian one typed without +91.
+      const found =
+        (await findExistingContact(db, accountId, value)) ??
+        (digits.length === 10 ? await findExistingContact(db, accountId, `+91${digits}`) : null);
+      if (mine === lookup.current && found) fillFrom(found as ContactAddressRow, title);
+    },
+    [accountId, fillFrom],
+  );
 
   // Fresh form each time it opens, with the business's default GST.
   useEffect(() => {
@@ -103,7 +149,10 @@ export function NewInvoiceDialog({
     setCountry(prefill?.customer.country ?? "");
     setExportType(prefill?.exportType === "igst" ? "igst" : "lut");
     setPaid(!quote);
+    setFromContact(false);
+    lookup.current++;
     setNotes(prefill?.notes ?? "");
+    if (prefill?.validDays) setValidDays(String(prefill.validDays));
     setSend(Boolean(conversationId));
     setLines(
       prefill && prefill.lines.length > 0
@@ -124,7 +173,7 @@ export function NewInvoiceDialog({
         const s = d.settings;
         const rate = String(s.defaultGstRate ?? 18);
         setDefaults({ rate, hsn: s.defaultHsnSac ?? "", registered: s.gstRegistered !== false });
-        if (s.quoteValidDays) setValidDays(String(s.quoteValidDays));
+        if (s.quoteValidDays && !prefill?.validDays) setValidDays(String(s.quoteValidDays));
         if (!prefill) setLines([{ ...blankLine(rate), hsnSac: s.defaultHsnSac ?? "" }]);
       })
       .catch(() => undefined);
@@ -132,6 +181,26 @@ export function NewInvoiceDialog({
       cancelled = true;
     };
   }, [open, customerName, customerPhone, conversationId, prefill, quote]);
+
+  // The contact's saved address, once the form above has been reset.
+  useEffect(() => {
+    if (!open) return;
+    const mine = ++lookup.current;
+    if (conversationId) {
+      void createClient()
+        .from("conversations")
+        .select("contact:contacts(*)")
+        .eq("id", conversationId)
+        .maybeSingle()
+        .then(({ data }) => {
+          if (mine !== lookup.current) return;
+          const c = (data as { contact: ContactAddressRow | ContactAddressRow[] | null } | null)?.contact ?? null;
+          fillFrom(Array.isArray(c) ? (c[0] ?? null) : c, customerName);
+        });
+    } else if (prefill?.customer.phone) {
+      void fillFromPhone(prefill.customer.phone, prefill.customer.name);
+    }
+  }, [open, conversationId, customerName, prefill, fillFrom, fillFromPhone]);
 
   const setLine = (i: number, patch: Partial<Line>) =>
     setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)));
@@ -177,7 +246,7 @@ export function NewInvoiceDialog({
         return;
       }
       if (editing) {
-        const res = await fetch(`/api/invoices/${editInvoiceId}`, {
+        const res = await fetch(quote ? `/api/quotations/${editQuotationId}` : `/api/invoices/${editInvoiceId}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -187,6 +256,7 @@ export function NewInvoiceDialog({
             exportType: abroad ? exportType : null,
             lines: payloadLines,
             notes,
+            validDays: quote ? days : undefined,
           }),
         });
         const data = await res.json().catch(() => ({}));
@@ -194,7 +264,11 @@ export function NewInvoiceDialog({
           toast.error(data.error ?? t("new.error"));
           return;
         }
-        toast.success(t("edit.saved", { number: data.invoice?.number ?? "" }));
+        toast.success(
+          quote
+            ? tq("edit.saved", { number: data.quotation?.number ?? "" })
+            : t("edit.saved", { number: data.invoice?.number ?? "" }),
+        );
         onOpenChange(false);
         onCreated?.();
         return;
@@ -257,8 +331,8 @@ export function NewInvoiceDialog({
     <Dialog open={open} onOpenChange={onOpenChange} disablePointerDismissal>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{editing ? t("edit.title") : quote ? tq("new.title") : t("new.title")}</DialogTitle>
-          <DialogDescription>{editing ? t("edit.description") : quote ? tq("new.description") : t("new.description")}</DialogDescription>
+          <DialogTitle>{editing ? (quote ? tq("edit.title") : t("edit.title")) : quote ? tq("new.title") : t("new.title")}</DialogTitle>
+          <DialogDescription>{editing ? (quote ? tq("edit.description") : t("edit.description")) : quote ? tq("new.description") : t("new.description")}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -269,7 +343,7 @@ export function NewInvoiceDialog({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="ni-phone" className="text-xs">{t("new.phone")}</Label>
-              <Input id="ni-phone" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />
+              <Input id="ni-phone" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} onBlur={() => void fillFromPhone(phone, name)} />
             </div>
             {abroad ? (
               <div className="space-y-1.5">
@@ -323,7 +397,8 @@ export function NewInvoiceDialog({
           )}
           <div className="space-y-1.5">
             <Label htmlFor="ni-address" className="text-xs">{t("new.address")}</Label>
-            <Textarea id="ni-address" rows={2} maxLength={400} value={address} onChange={(e) => setAddress(e.target.value)} />
+            <Textarea id="ni-address" rows={3} maxLength={400} value={address} onChange={(e) => setAddress(e.target.value)} />
+            {fromContact && <p className="text-xs text-muted-foreground">{t("new.fromContact")}</p>}
           </div>
 
           <div className="space-y-2">
@@ -410,7 +485,7 @@ export function NewInvoiceDialog({
 
           {quote ? (
             <div className="flex items-center gap-2 text-sm">
-              <Label htmlFor="ni-days" className="text-sm font-normal">{tq("new.validDays")}</Label>
+              <Label htmlFor="ni-days" className="text-sm font-normal">{editing ? tq("edit.validDays") : tq("new.validDays")}</Label>
               <Input
                 id="ni-days"
                 inputMode="numeric"

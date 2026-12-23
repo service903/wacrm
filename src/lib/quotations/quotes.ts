@@ -256,6 +256,113 @@ export async function issueQuotation(
   }
 }
 
+/** What can change on an open quotation. */
+export interface QuoteEdit {
+  customer: { name: string; phone: string | null; gstin: string | null; address: string; country?: string | null }
+  placeOfSupply: string | null
+  exportType?: ExportType | null
+  lines: InvoiceLineInput[]
+  notes: string
+  /** Counted from the quotation's own date. Null keeps the last valid day. */
+  validDays: number | null
+}
+
+/**
+ * Edits an open quotation in place: same number and date, totals worked
+ * out again under the current settings, PDF redone. It then counts as
+ * not sent, so the Accept button on an older copy no longer works (see
+ * dispatchQuotationTap), and a waiting e-signature link is withdrawn.
+ * Nothing is sent to the customer from here.
+ */
+export async function editQuotation(
+  db: SupabaseClient,
+  accountId: string,
+  settings: InvoiceSettings,
+  quote: QuotationRow,
+  edit: QuoteEdit,
+): Promise<QuotationRow> {
+  if (quote.status !== 'open' || quote.invoice_id) throw new InvoiceError('Only an open quotation can be edited.')
+  if (edit.lines.length === 0) throw new InvoiceError('Add at least one line.')
+  const validUntil = edit.validDays ? addDays(quote.quote_date, edit.validDays) : quote.valid_until
+  if (validUntil < indiaDate()) {
+    throw new InvoiceError(
+      `The last valid day would be ${fmtDate(validUntil)}, which has passed. Increase the valid days (counted from ${fmtDate(quote.quote_date)}).`,
+    )
+  }
+  const billOfSupply = !settings.gstRegistered
+  const pos =
+    edit.placeOfSupply && isPlaceOfSupply(edit.placeOfSupply)
+      ? edit.placeOfSupply
+      : defaultPlaceOfSupply(settings.stateCode, edit.customer.gstin)
+  const exportType = exportTypeFor(pos, settings.gstRegistered, edit.exportType)
+  const totals = computeInvoice(edit.lines, {
+    sellerState: settings.stateCode,
+    placeOfSupply: pos,
+    billOfSupply,
+    zeroRated: exportType === 'lut',
+  })
+  if (totals.total <= 0) throw new InvoiceError('The total must be more than zero.')
+
+  const digits = (p: string | null) => (p ?? '').replace(/\D/g, '').slice(-10)
+  const phoneChanged = digits(edit.customer.phone) !== digits(quote.customer_phone)
+  const gstin = pos === EXPORT_POS ? null : edit.customer.gstin?.trim().toUpperCase() || null
+  const now = new Date().toISOString()
+  const { data, error } = await db
+    .from('quotations')
+    .update({
+      valid_until: validUntil,
+      doc_type: billOfSupply ? 'bill_of_supply' : 'tax_invoice',
+      seller: { ...sellerSnapshot(settings), terms: quoteTermsFor(settings) },
+      customer_name: edit.customer.name.trim().slice(0, 120),
+      customer_phone: edit.customer.phone,
+      customer_gstin: gstin && isValidGstin(gstin) ? gstin : null,
+      customer_address: edit.customer.address.trim().slice(0, 400),
+      customer_country: pos === EXPORT_POS ? edit.customer.country?.trim().slice(0, 60) || null : null,
+      place_of_supply: pos,
+      export_type: exportType,
+      items: totals.lines,
+      taxable: totals.taxable,
+      cgst: totals.cgst,
+      sgst: totals.sgst,
+      igst: totals.igst,
+      total: totals.total,
+      notes: edit.notes.trim().slice(0, 600),
+      // Drawn again below, or the next time it is opened if that fails.
+      pdf_path: null,
+      sent_at: null,
+      send_error: null,
+      emailed_at: null,
+      email_error: null,
+      updated_at: now,
+      // A new number belongs to another chat; the next send finds it.
+      ...(phoneChanged ? { conversation_id: null, contact_id: null } : {}),
+    })
+    .eq('id', quote.id)
+    .eq('account_id', accountId)
+    .eq('status', 'open')
+    .is('invoice_id', null)
+    .select(QUOTE_COLUMNS)
+    .maybeSingle()
+  if (error) {
+    console.error('[quotations] edit failed:', error)
+    throw new InvoiceError('Could not save the changes.', 500)
+  }
+  if (!data) throw new InvoiceError('Only an open quotation can be edited.')
+  // The signing link shows the old PDF; it has to be sent again.
+  await db
+    .from('signature_requests')
+    .update({ status: 'cancelled', updated_at: now })
+    .eq('quotation_id', quote.id)
+    .eq('status', 'pending')
+  const saved = data as QuotationRow
+  try {
+    return await ensureQuotePdf(db, accountId, saved, true)
+  } catch (err) {
+    console.error('[quotations] PDF failed:', err)
+    return saved
+  }
+}
+
 export function quotePdfPath(accountId: string, q: Pick<QuotationRow, 'fy' | 'number'>): string {
   return `account-${accountId}/quotations/${q.fy}/${q.number.replace(/\//g, '-')}.pdf`
 }
@@ -490,12 +597,19 @@ export async function dispatchQuotationTap(args: {
       return true
     }
 
+    // Edited since it was sent: the customer has not seen these amounts.
+    if (!q.sent_at) {
+      await sendText(accountId, conversationId, `Quotation *${q.number}* has been updated. Our team will send you the new copy.`)
+      return true
+    }
+
     const now = new Date().toISOString()
     const { data: claimed } = await db
       .from('quotations')
       .update({ status: 'accepted', accepted_at: now, updated_at: now })
       .eq('id', q.id)
       .eq('status', 'open')
+      .not('sent_at', 'is', null)
       .select('id')
     if (!claimed || claimed.length === 0) return true // a double tap: the first one answers
 

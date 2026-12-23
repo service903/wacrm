@@ -696,7 +696,7 @@
     },
     "form": {
       "addTitle": "Adicionar contato",
-      "addDesc": "Crie um novo contato. O nome é obrigatório.",
+      "addDesc": "Crie um novo contato. Apenas o número de telefone é obrigatório.",
       "editTitle": "Editar contato",
       "editDesc": "Atualize os dados e as tags do contato.",
       "nameLabel": "Nome",
@@ -3908,7 +3908,8 @@
       "exportIgst": "Com IGST",
       "exportLutHint": "Nenhum GST é adicionado: o preço é o valor total. Adicione sua referência LUT em Configurações, Faturas.",
       "exportIgstHint": "O IGST está incluído no preço e você pode recuperá-lo como reembolso.",
-      "sendByEmail": "Enviar ao cliente por e-mail"
+      "sendByEmail": "Enviar ao cliente por e-mail",
+      "fromContact": "Preenchido a partir do contato salvo. Confira os dados."
     },
     "chatWith": "Conversar com {name} no WhatsApp",
     "tally": {
@@ -4055,7 +4056,14 @@
     "chatWith": "Conversar com {name} no WhatsApp",
     "email": "E-mail",
     "sendForSignature": "Enviar para assinatura eletrônica",
-    "openSigned": "Abrir PDF assinado"
+    "openSigned": "Abrir PDF assinado",
+    "editQuotation": "Editar cotação",
+    "edit": {
+      "title": "Editar cotação",
+      "description": "Corrija os dados do cliente, os itens, os valores ou a validade. A cotação mantém o número e o PDF é gerado de novo. O cliente não pode aceitar a cópia antiga, então envie novamente depois.",
+      "saved": "Cotação {number} atualizada. Envie de novo para que o cliente receba a nova cópia.",
+      "validDays": "Válida por (dias a partir da data da cotação)"
+    }
   },
   "InvoiceSettings": {
     "title": "Invoices",
@@ -5962,5 +5970,23 @@
     "movedTitle": "As avaliações do Google mudaram de lugar",
     "movedHint": "O link, a chave e o modelo agora ficam em Avaliações, no menu à esquerda.",
     "notCustomers": "{count, plural, one {# contato desta etiqueta ficou de fora: sem fatura paga ou negócio ganho no CRM.} other {# contatos desta etiqueta ficaram de fora: sem fatura paga ou negócio ganho no CRM.}}"
+  },
+  "ContactAddress": {
+    "title": "Endereço e GST (opcional)",
+    "hint": "Usado nas cotações e faturas deste cliente.",
+    "address": "Endereço",
+    "addressPlaceholder": "Prédio, rua, bairro",
+    "city": "Cidade",
+    "postalCode": "Código postal",
+    "state": "Estado",
+    "stateNone": "Escolha um estado",
+    "outsideIndia": "Fora da Índia",
+    "country": "País",
+    "gstin": "GSTIN",
+    "problem": {
+      "gstin": "O GSTIN não é válido. Confira ou deixe em branco.",
+      "pincode": "O código postal deve ter 6 dígitos.",
+      "country": "Informe o país."
+    }
   }
 }

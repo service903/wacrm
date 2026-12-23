@@ -696,7 +696,7 @@
     },
     "form": {
       "addTitle": "연락처 추가",
-      "addDesc": "새 연락처를 만듭니다. 이름은 필수입니다.",
+      "addDesc": "새 연락처를 만듭니다. 전화번호만 필수입니다.",
       "editTitle": "연락처 수정",
       "editDesc": "연락처 정보와 태그를 업데이트합니다.",
       "nameLabel": "이름",
@@ -3908,7 +3908,8 @@
       "exportIgst": "IGST 포함",
       "exportLutHint": "GST가 추가되지 않으며 가격이 전체 금액입니다. 설정의 인보이스에서 LUT 번호를 추가하세요.",
       "exportIgstHint": "IGST가 가격에 포함되며 환급으로 돌려받을 수 있습니다.",
-      "sendByEmail": "고객에게 이메일로 보내기"
+      "sendByEmail": "고객에게 이메일로 보내기",
+      "fromContact": "저장된 연락처에서 채웠습니다. 확인해 주세요."
     },
     "chatWith": "WhatsApp으로 {name}님과 채팅",
     "tally": {
@@ -4055,7 +4056,14 @@
     "chatWith": "WhatsApp으로 {name}님과 채팅",
     "email": "이메일",
     "sendForSignature": "전자 서명 요청 보내기",
-    "openSigned": "서명된 PDF 열기"
+    "openSigned": "서명된 PDF 열기",
+    "editQuotation": "견적서 수정",
+    "edit": {
+      "title": "견적서 수정",
+      "description": "고객 정보, 항목, 금액 또는 유효 기간을 수정합니다. 견적서 번호는 그대로이고 PDF가 다시 만들어집니다. 고객은 이전 사본을 수락할 수 없으므로 수정 후 다시 보내세요.",
+      "saved": "견적서 {number}이(가) 수정되었습니다. 고객이 새 사본을 받도록 다시 보내세요.",
+      "validDays": "유효 기간(견적일로부터 일수)"
+    }
   },
   "InvoiceSettings": {
     "title": "Invoices",
@@ -5962,5 +5970,23 @@
     "movedTitle": "Google 리뷰가 이동했습니다",
     "movedHint": "리뷰 링크, 스위치, 템플릿은 이제 왼쪽 메뉴의 리뷰에 있습니다.",
     "notCustomers": "{count, plural, other {이 태그의 #명은 제외되었습니다: CRM에 결제된 인보이스나 성사된 거래가 없습니다.}}"
+  },
+  "ContactAddress": {
+    "title": "주소 및 GST (선택 사항)",
+    "hint": "이 고객의 견적서와 청구서에 사용됩니다.",
+    "address": "주소",
+    "addressPlaceholder": "건물, 거리, 지역",
+    "city": "도시",
+    "postalCode": "우편번호",
+    "state": "주",
+    "stateNone": "주 선택",
+    "outsideIndia": "인도 외 지역",
+    "country": "국가",
+    "gstin": "GSTIN",
+    "problem": {
+      "gstin": "GSTIN이 올바르지 않습니다. 확인하거나 비워 두세요.",
+      "pincode": "우편번호는 6자리여야 합니다.",
+      "country": "국가를 입력하세요."
+    }
   }
 }

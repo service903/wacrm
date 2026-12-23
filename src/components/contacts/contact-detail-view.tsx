@@ -49,6 +49,14 @@ import {
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { planCustomValueWrites } from '@/lib/contacts/custom-value-writes';
+import {
+  addressChanges,
+  addressFormFrom,
+  addressProblem,
+  EMPTY_ADDRESS,
+  type ContactAddressForm,
+} from '@/lib/contacts/address';
+import { ContactAddressFields } from './contact-address-fields';
 import { contactHandle } from '@/lib/whatsapp/wa-identity';
 import { parseInternationalPhone } from '@/lib/whatsapp/phone-utils';
 
@@ -71,6 +79,8 @@ export function ContactDetailView({
   onUpdated,
 }: ContactDetailViewProps) {
   const t = useTranslations('Contacts.detailView');
+  const tAddress = useTranslations('ContactAddress');
+  const [editAddress, setEditAddress] = useState<ContactAddressForm>(EMPTY_ADDRESS);
   const supabase = createClient();
   const { accountId } = useAuth();
 
@@ -131,6 +141,7 @@ export function ContactDetailView({
       setEditWa(data.whatsapp_phone ?? '');
       setEditEmail(data.email ?? '');
       setEditCompany(data.company ?? '');
+      setEditAddress(addressFormFrom(data));
     }
     setLoading(false);
   }, [contactId, supabase]);
@@ -236,6 +247,12 @@ export function ContactDetailView({
       return;
     }
 
+    const problem = addressProblem(editAddress);
+    if (problem) {
+      toast.error(tAddress(`problem.${problem}`));
+      return;
+    }
+
     setSavingDetails(true);
     const { error } = await supabase
       .from('contacts')
@@ -245,6 +262,7 @@ export function ContactDetailView({
         ...(waChanged ? { whatsapp_phone: editWa.trim() || null } : {}),
         email: editEmail.trim() || null,
         company: editCompany.trim() || null,
+        ...addressChanges(contact, editAddress),
         updated_at: new Date().toISOString(),
       })
       .eq('id', contactId);
@@ -604,6 +622,7 @@ export function ContactDetailView({
                       className="bg-muted border-border text-foreground h-8 text-sm"
                     />
                   </div>
+                  <ContactAddressFields idPrefix="cd" value={editAddress} onChange={setEditAddress} />
                   <Button
                     onClick={saveDetails}
                     disabled={savingDetails}

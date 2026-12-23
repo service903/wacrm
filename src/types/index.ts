@@ -121,6 +121,14 @@ export interface Contact {
   name?: string;
   email?: string;
   company?: string;
+  /** Address and GST details (migration 113), used on documents. */
+  address_line?: string | null;
+  city?: string | null;
+  /** Two digit GST state code, or "96" outside India. */
+  state_code?: string | null;
+  postal_code?: string | null;
+  country?: string | null;
+  gstin?: string | null;
   avatar_url?: string;
   created_at: string;
   updated_at: string;

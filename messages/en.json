@@ -696,7 +696,7 @@
     },
     "form": {
       "addTitle": "Add Contact",
-      "addDesc": "Create a new contact. Name is required.",
+      "addDesc": "Create a new contact. Only the phone number is required.",
       "editTitle": "Edit Contact",
       "editDesc": "Update contact details and tags.",
       "nameLabel": "Name",
@@ -3908,7 +3908,8 @@
       "exportIgst": "With IGST",
       "exportLutHint": "No GST is added: the price is the full amount. Add your LUT reference in Settings, Invoices.",
       "exportIgstHint": "IGST is included in the price, and you can claim it back as a refund.",
-      "sendByEmail": "Send it to the customer by email"
+      "sendByEmail": "Send it to the customer by email",
+      "fromContact": "Filled in from the saved contact. Please check it."
     },
     "chatWith": "Chat with {name} on WhatsApp",
     "tally": {
@@ -4055,7 +4056,14 @@
     "chatWith": "Chat with {name} on WhatsApp",
     "email": "Email",
     "sendForSignature": "Send for e-signature",
-    "openSigned": "Open signed PDF"
+    "openSigned": "Open signed PDF",
+    "editQuotation": "Edit quotation",
+    "edit": {
+      "title": "Edit quotation",
+      "description": "Fix the customer's details, items, amounts or validity. The quotation keeps its number and the PDF is made again. The customer cannot accept the old copy, so send it again afterwards.",
+      "saved": "Quotation {number} updated. Send it again so the customer gets the new copy.",
+      "validDays": "Valid for (days from the quotation date)"
+    }
   },
   "InvoiceSettings": {
     "title": "Invoices",
@@ -5962,5 +5970,23 @@
     "movedTitle": "Google reviews have moved",
     "movedHint": "Find the review link, switch and template under Reviews in the left menu.",
     "notCustomers": "{count, plural, one {# contact with this tag was left out: no paid invoice or won deal in the CRM.} other {# contacts with this tag were left out: no paid invoice or won deal in the CRM.}}"
+  },
+  "ContactAddress": {
+    "title": "Address and GST (optional)",
+    "hint": "Used on this customer's quotations and invoices.",
+    "address": "Address",
+    "addressPlaceholder": "Building, street, area",
+    "city": "City",
+    "postalCode": "PIN code",
+    "state": "State",
+    "stateNone": "Choose a state",
+    "outsideIndia": "Outside India",
+    "country": "Country",
+    "gstin": "GSTIN",
+    "problem": {
+      "gstin": "The GSTIN is not valid. Check it, or leave it empty.",
+      "pincode": "The PIN code should be 6 digits.",
+      "country": "Enter the country."
+    }
   }
 }

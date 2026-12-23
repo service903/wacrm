@@ -4,6 +4,14 @@ import { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { addContactTag, deleteContactTag } from '@/lib/contacts/tag-api';
+import {
+  addressChanges,
+  addressFormFrom,
+  addressProblem,
+  EMPTY_ADDRESS,
+  type ContactAddressForm,
+} from '@/lib/contacts/address';
+import { ContactAddressFields } from './contact-address-fields';
 import { NewTagInput } from './new-tag-input';
 import { toast } from 'sonner';
 import type { Contact, Tag, ContactTag } from '@/types';
@@ -49,6 +57,7 @@ export function ContactForm({
   onViewExisting,
 }: ContactFormProps) {
   const t = useTranslations('Contacts.form');
+  const tAddress = useTranslations('ContactAddress');
   const supabase = createClient();
   const { accountId } = useAuth();
   const isEdit = !!contact;
@@ -58,6 +67,7 @@ export function ContactForm({
   const [waPhone, setWaPhone] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
+  const [address, setAddress] = useState<ContactAddressForm>(EMPTY_ADDRESS);
   const [saving, setSaving] = useState(false);
 
   // Duplicate-phone detection for NEW contacts. `exact` (same digits)
@@ -80,6 +90,7 @@ export function ContactForm({
       setWaPhone(contact?.whatsapp_phone ?? '');
       setEmail(contact?.email ?? '');
       setCompany(contact?.company ?? '');
+      setAddress(addressFormFrom(contact));
       setSelectedTagIds(contactTags.map((ct) => ct.tag_id));
       setDupMatch(null);
       fetchTags();
@@ -152,6 +163,12 @@ export function ContactForm({
       return;
     }
 
+    const problem = addressProblem(address);
+    if (problem) {
+      toast.error(tAddress(`problem.${problem}`));
+      return;
+    }
+
     // Hard-block an exact duplicate on create (the DB unique index is
     // the real backstop; this avoids a round-trip + a raw error toast).
     if (!isEdit && dupMatch?.exact) {
@@ -180,6 +197,7 @@ export function ContactForm({
             ...(waChanged ? { whatsapp_phone: waPhone.trim() || null } : {}),
             email: email.trim() || null,
             company: company.trim() || null,
+            ...addressChanges(contact, address),
             updated_at: new Date().toISOString(),
           })
           .eq('id', contactId);
@@ -195,6 +213,7 @@ export function ContactForm({
             ...(waPhone.trim() ? { whatsapp_phone: waPhone.trim() } : {}),
             email: email.trim() || null,
             company: company.trim() || null,
+            ...addressChanges(contact, address),
           })
           .select('id')
           .single();
@@ -360,6 +379,8 @@ export function ContactForm({
               className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
             />
           </div>
+
+          <ContactAddressFields idPrefix="cf" value={address} onChange={setAddress} />
 
           <div className="space-y-2">
             <Label className="text-muted-foreground">{t('tagsLabel')}</Label>

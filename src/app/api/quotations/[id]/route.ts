@@ -3,6 +3,8 @@
 //   GET                                          open the PDF (any member)
 //   PATCH { action: "send" | "cancel" | "decline" | "invoice" }   (agent+)
 //     invoice: makes an unpaid invoice from it (for bank transfers)
+//   PATCH { action: "edit", customer, placeOfSupply, lines, notes, validDays }
+//            open quotations only; same number, never sent from here (agent+)
 //   DELETE   removes a quotation that has no invoice, and its PDF (agent+).
 //            Quotations are not GST documents, so gaps in their numbers
 //            are fine; numbers are never reused.
@@ -14,7 +16,9 @@ import { getCurrentAccount, requireRole, toErrorResponse } from '@/lib/auth/acco
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { syncDeletedQuotationLater, syncLater } from '@/lib/integrations/document-sync'
 import { InvoiceError, loadInvoiceSettings, sendInvoice } from '@/lib/invoices/issue'
+import { parseManualInvoice } from '@/lib/invoices/manual'
 import {
+  editQuotation,
   ensureQuotePdf,
   invoiceFromQuote,
   QUOTE_COLUMNS,
@@ -82,6 +86,26 @@ export async function PATCH(request: Request, { params }: Ctx) {
         .select(QUOTE_COLUMNS)
         .single()
       quote = await ensureQuotePdf(db, accountId, data as QuotationRow, status === 'cancelled')
+    } else if (body.action === 'edit') {
+      const parsed = parseManualInvoice(body)
+      if ('error' in parsed) return NextResponse.json({ error: parsed.error }, { status: 400 })
+      const validDays = typeof body.validDays === 'number' && Number.isInteger(body.validDays) ? body.validDays : null
+      if (validDays !== null && (validDays < 1 || validDays > 365)) {
+        return NextResponse.json({ error: 'Valid days must be from 1 to 365.' }, { status: 400 })
+      }
+      const settings = await loadInvoiceSettings(db, accountId)
+      if (!settings) {
+        return NextResponse.json({ error: 'Fill in your business details in Settings, Invoices first.' }, { status: 400 })
+      }
+      const p = parsed.invoice
+      quote = await editQuotation(db, accountId, settings, quote, {
+        customer: p.customer,
+        placeOfSupply: p.placeOfSupply,
+        exportType: p.exportType,
+        lines: p.lines,
+        notes: p.notes,
+        validDays,
+      })
     } else if (body.action === 'invoice') {
       if (quote.invoice_id) return NextResponse.json({ error: 'This quotation already has an invoice.' }, { status: 400 })
       if (quote.status === 'cancelled' || quote.status === 'declined') {

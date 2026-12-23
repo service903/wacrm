@@ -323,6 +323,7 @@ export async function billStage(
     const inv = await issueInvoice(db, accountId, settings, {
       contactId: project.contact_id,
       customer: { name: owner.name || project.name, phone: owner.whatsapp_phone || owner.phone },
+      fillFromContact: true,
       lines: [{ name: stageLineName(stage, project), hsnSac: project.hsn || null, quantity: 1, unitPrice: amount, gstRate: Number(project.gst_rate) }],
       paid: null,
       notes: `Stage bill for ${project.name}${project.site ? `, ${project.site}` : ''}: ${stage.name}.`,

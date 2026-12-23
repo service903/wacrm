@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest'
+
+import { addressChanges, addressFormFrom, addressProblem, billingFromContact, EMPTY_ADDRESS, loadContactBilling } from './address'
+
+const GSTIN = '29ABCDE1234F1ZW'
+const saved = { company: 'Acme Traders', address_line: '12 MG Road', city: 'Kochi', state_code: '32', postal_code: '682016' }
+
+describe('billingFromContact', () => {
+  it('builds the bill to block', () => {
+    expect(billingFromContact(saved, 'Tino Jose')).toEqual({
+      address: 'Acme Traders\n12 MG Road\nKochi, Kerala 682016',
+      gstin: '',
+      placeOfSupply: '32',
+      country: '',
+    })
+  })
+  it('does not repeat the company when it is the customer name', () => {
+    expect(billingFromContact(saved, 'acme traders')?.address).toBe('12 MG Road\nKochi, Kerala 682016')
+  })
+  it('gives nothing for a contact without address or GST details', () => {
+    expect(billingFromContact({ company: 'Acme Traders' })).toBeNull()
+    expect(billingFromContact(null)).toBeNull()
+  })
+  it('takes the state from the GSTIN, and ignores a bad one', () => {
+    expect(billingFromContact({ ...saved, gstin: GSTIN })?.placeOfSupply).toBe('29')
+    expect(billingFromContact({ ...saved, gstin: 'NOTAGSTIN' })?.gstin).toBe('')
+  })
+  it('keeps the country and drops the GSTIN outside India', () => {
+    const b = billingFromContact({ address_line: 'Al Quoz 3', city: 'Dubai', state_code: '96', country: 'United Arab Emirates', gstin: GSTIN })
+    expect(b).toEqual({ address: 'Al Quoz 3\nDubai', gstin: '', placeOfSupply: '96', country: 'United Arab Emirates' })
+  })
+})
+
+describe('the form', () => {
+  it('sends nothing when the address was not touched', () => {
+    expect(addressChanges(saved, addressFormFrom(saved))).toEqual({})
+    expect(addressChanges(null, EMPTY_ADDRESS)).toEqual({})
+  })
+  it('sends only what changed, and clears with null', () => {
+    expect(addressChanges(saved, { ...addressFormFrom(saved), city: '', addressLine: ' 14 MG Road ' })).toEqual({
+      address_line: '14 MG Road',
+      city: null,
+    })
+  })
+  it('checks GSTIN, PIN code and country', () => {
+    expect(addressProblem(EMPTY_ADDRESS)).toBeNull()
+    expect(addressProblem({ ...EMPTY_ADDRESS, gstin: 'X' })).toBe('gstin')
+    expect(addressProblem({ ...EMPTY_ADDRESS, postalCode: '1234' })).toBe('pincode')
+    expect(addressProblem({ ...EMPTY_ADDRESS, postalCode: '682 016' })).toBeNull()
+    expect(addressProblem({ ...EMPTY_ADDRESS, stateCode: '96' })).toBe('country')
+    expect(addressProblem({ ...EMPTY_ADDRESS, stateCode: '96', country: 'Oman', postalCode: '112' })).toBeNull()
+  })
+})
+
+describe('loadContactBilling', () => {
+  const db = (result: unknown) => {
+    const q: Record<string, unknown> = {}
+    for (const k of ['from', 'select', 'eq']) q[k] = () => q
+    q.maybeSingle = async () => result
+    return q as never
+  }
+  it('is empty before the migration instead of failing', async () => {
+    expect(await loadContactBilling(db({ data: null, error: { message: 'column does not exist' } }), 'a', 'c')).toBeNull()
+  })
+  it('reads the contact', async () => {
+    expect((await loadContactBilling(db({ data: saved, error: null }), 'a', 'c'))?.placeOfSupply).toBe('32')
+  })
+})

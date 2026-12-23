@@ -86,6 +86,7 @@ export function QuotationsManager() {
   const [newOpen, setNewOpen] = useState(false);
   const [emailQuoteId, setEmailQuoteId] = useState<string | null>(null);
   const [prefill, setPrefill] = useState<DocumentPrefill | null>(null);
+  const [editing, setEditing] = useState<{ id: string; prefill: DocumentPrefill } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [signs, setSigns] = useState<Record<string, SignatureListItem & { quotation_id: string }>>({});
 
@@ -202,8 +203,7 @@ export function QuotationsManager() {
     }
   };
 
-  const duplicate = (q: Quotation) => {
-    setPrefill({
+  const filled = (q: Quotation): DocumentPrefill => ({
       customer: { name: q.customer_name, phone: q.customer_phone, gstin: q.customer_gstin, address: q.customer_address, country: q.customer_country ?? null },
       placeOfSupply: q.place_of_supply,
       exportType: q.export_type ?? null,
@@ -215,8 +215,16 @@ export function QuotationsManager() {
         gstRate: l.gstRate,
       })),
       notes: q.notes,
-    });
+  });
+
+  const duplicate = (q: Quotation) => {
+    setPrefill(filled(q));
     setNewOpen(true);
+  };
+
+  const startEdit = (q: Quotation) => {
+    const days = Math.round((Date.parse(q.valid_until) - Date.parse(q.quote_date)) / 86_400_000);
+    setEditing({ id: q.id, prefill: { ...filled(q), validDays: Math.max(1, days) } });
   };
 
   const badge = (s: Shown) => (
@@ -367,6 +375,9 @@ export function QuotationsManager() {
                             <DropdownMenuItem onClick={() => window.open(`/api/quotations/${q.id}`, "_blank", "noopener")}>
                               {t("openPdf")}
                             </DropdownMenuItem>
+                            {canAct && !q.invoice_id && q.status === "open" && (
+                              <DropdownMenuItem onClick={() => startEdit(q)}>{t("editQuotation")}</DropdownMenuItem>
+                            )}
                             {canAct && live && (
                               <DropdownMenuItem onClick={() => setEmailQuoteId(q.id)}>{t("email")}</DropdownMenuItem>
                             )}
@@ -416,6 +427,14 @@ export function QuotationsManager() {
       )}
 
       <NewInvoiceDialog mode="quotation" open={newOpen} onOpenChange={setNewOpen} prefill={prefill} onCreated={load} />
+      <NewInvoiceDialog
+        mode="quotation"
+        open={editing !== null}
+        onOpenChange={(o) => !o && setEditing(null)}
+        editQuotationId={editing?.id ?? null}
+        prefill={editing?.prefill ?? null}
+        onCreated={load}
+      />
       <EmailDialog
         open={emailQuoteId !== null}
         onOpenChange={(o) => !o && setEmailQuoteId(null)}

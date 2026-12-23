@@ -33,6 +33,7 @@ import {
 import { renderInvoicePdf, type InvoicePdfInput, type SellerSnapshot } from '@/lib/invoices/pdf'
 import { dueDateFor, ensurePayToken, payPageUrl, sendInvoicePayRequest, sendPayButton } from '@/lib/invoices/reminders'
 import type { PaymentItem } from '@/lib/payments/whatsapp-pay'
+import { loadContactBilling } from '@/lib/contacts/address'
 import { PRIVATE_FILES_BUCKET, privateFileUrl } from '@/lib/storage/private-files'
 import { normalizeStorePhone } from '@/lib/stores/orders'
 import { resolveConversationByPhone } from '@/lib/whatsapp/resolve-conversation'
@@ -206,6 +207,12 @@ export interface IssueInput {
   conversationId?: string | null
   contactId?: string | null
   customer: { name: string; phone?: string | null; gstin?: string | null; address?: string | null; country?: string | null }
+  /**
+   * For invoices the CRM makes by itself: address, GSTIN and state left
+   * empty here are taken from the contact. Not used for typed invoices,
+   * where the form already shows them and an empty field is a choice.
+   */
+  fillFromContact?: boolean
   /** Two digit state code, or "96" outside India. Defaults to the customer's GSTIN state, else the seller's. */
   placeOfSupply?: string | null
   /** Exports only: "lut" (default) or "igst". */
@@ -268,6 +275,29 @@ async function findByPayment(db: SupabaseClient, accountId: string, paymentId: s
   return (data as InvoiceRow | null) ?? null
 }
 
+/** Fills the customer details that were left empty from the contact. */
+async function withContactBilling(
+  db: SupabaseClient,
+  accountId: string,
+  settings: InvoiceSettings,
+  input: IssueInput,
+): Promise<IssueInput> {
+  const saved = await loadContactBilling(db, accountId, input.contactId, input.customer.name)
+  if (!saved) return input
+  return {
+    ...input,
+    customer: {
+      ...input.customer,
+      address: input.customer.address?.trim() || saved.address,
+      gstin: input.customer.gstin?.trim() || saved.gstin || null,
+      country: input.customer.country?.trim() || saved.country || null,
+    },
+    placeOfSupply: input.placeOfSupply || saved.placeOfSupply || null,
+    // Without a LUT on file, an export made automatically keeps its IGST.
+    exportType: input.exportType ?? (settings.lutArn ? 'lut' : 'igst'),
+  }
+}
+
 /**
  * Makes an invoice and its PDF. For a payment it is made once: a second
  * call returns the first invoice.
@@ -283,6 +313,7 @@ export async function issueInvoice(
     if (existing) return existing
   }
   if (input.lines.length === 0) throw new InvoiceError('Add at least one line.')
+  if (input.fillFromContact) input = await withContactBilling(db, accountId, settings, input)
 
   const billOfSupply = !settings.gstRegistered
   const pos =
@@ -807,6 +838,7 @@ export async function onPaymentPaid(accountId: string, paymentId: string): Promi
       conversationId: payment.conversation_id,
       contactId: payment.contact_id,
       customer: { name: contact?.name?.trim() || contact?.phone || 'Customer', phone: contact?.phone ?? null },
+      fillFromContact: true,
       lines: linesFromPayment(
         { items: payment.items, amount: payment.amount as number, description: payment.description },
         settings,
