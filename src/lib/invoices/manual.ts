@@ -8,6 +8,8 @@ const MAX_PAISE = 50_000_000_00 // Rs 5 crore a line
 
 export interface ManualInvoice {
   conversationId: string | null
+  /** A saved contact chosen in the form, when there is no chat. */
+  contactId: string | null
   customer: { name: string; phone: string | null; gstin: string | null; address: string; country: string | null }
   placeOfSupply: string | null
   /** Customers outside India only. */
@@ -19,6 +21,7 @@ export interface ManualInvoice {
   send: boolean
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 
 export function parseManualInvoice(body: Record<string, unknown>): { invoice: ManualInvoice } | { error: string } {
@@ -57,6 +60,7 @@ export function parseManualInvoice(body: Record<string, unknown>): { invoice: Ma
   return {
     invoice: {
       conversationId: typeof body.conversationId === 'string' && body.conversationId ? body.conversationId : null,
+      contactId: typeof body.contactId === 'string' && UUID_RE.test(body.contactId) ? body.contactId : null,
       customer: { name, phone: str(c.phone, 30) || null, gstin: gstin || null, address: str(c.address, 400), country: country || null },
       placeOfSupply: pos || null,
       exportType: abroad ? (body.exportType === 'igst' ? 'igst' : 'lut') : null,

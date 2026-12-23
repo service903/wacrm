@@ -3909,7 +3909,10 @@
       "exportLutHint": "No se añade GST: el precio es el importe total. Añade tu referencia LUT en Ajustes, Facturas.",
       "exportIgstHint": "El IGST está incluido en el precio y puedes recuperarlo como reembolso.",
       "sendByEmail": "Enviarla al cliente por correo",
-      "fromContact": "Datos tomados del contacto guardado. Revísalos."
+      "fromContact": "Datos tomados del contacto guardado. Revísalos.",
+      "savedContact": "Busca un contacto guardado (opcional)",
+      "saveAddress": "Guardar también esta dirección en el contacto",
+      "saveAddressError": "No se pudo guardar la dirección en el contacto."
     },
     "chatWith": "Chatear con {name} por WhatsApp",
     "tally": {
@@ -4138,7 +4141,9 @@
       "invoice": "Facturas (también cobros por etapas y cuotas)",
       "quotation": "Presupuestos",
       "reminder": "Recordatorios de pago"
-    }
+    },
+    "quoteFollowupDays": "Recordar a mi equipo el seguimiento después de (días)",
+    "quoteFollowupHint": "Si el cliente no ha aceptado, quien hizo la cotización recibe un recordatorio estos días después del envío y otro el día antes de que venza. No se envía nada al cliente. Usa 0 para desactivarlo."
   },
   "QuickChat": {
     "title": "Chat de WhatsApp",
@@ -5988,5 +5993,9 @@
       "pincode": "El código postal debe tener 6 dígitos.",
       "country": "Escribe el país."
     }
+  },
+  "ContactSearch": {
+    "placeholder": "Escribe un nombre o teléfono",
+    "none": "No se encontró ningún contacto. Completa los datos abajo."
   }
 }

@@ -221,7 +221,8 @@ export type NotificationType =
   | 'payment_claimed'
   | 'documents_complete'
   | 'review_feedback'
-  | 'document_signed';
+  | 'document_signed'
+  | 'quotation_followup';
 
 export interface Notification {
   id: string;

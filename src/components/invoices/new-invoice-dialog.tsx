@@ -20,7 +20,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { EXPORT_POS, formatAmount, isValidGstin, PLACES_OF_SUPPLY } from "@/lib/invoices/gst";
 import { useAuth } from "@/hooks/use-auth";
-import { billingFromContact, type ContactAddressRow } from "@/lib/contacts/address";
+import { ContactSearchBox } from "@/components/contacts/contact-search-box";
+import { addressFromDocument, billingFromContact, type ContactAddressRow } from "@/lib/contacts/address";
 import { findExistingContact } from "@/lib/contacts/dedupe";
 import { createClient } from "@/lib/supabase/client";
 import { rupeesToPaise } from "@/lib/payments/whatsapp-pay";
@@ -40,6 +41,10 @@ interface Line {
 }
 
 const blankLine = (rate = "18"): Line => ({ name: "", hsnSac: "", quantity: "1", price: "", gstRate: rate });
+
+type LinkedContact = ContactAddressRow & { id: string; name?: string | null; phone?: string | null; whatsapp_phone?: string | null; chatId?: string | null };
+
+const lastTen = (p: string | null | undefined) => (p ?? "").replace(/\D/g, "").slice(-10);
 
 /** A filled form, e.g. when duplicating a quotation. Prices are in paise. */
 export interface DocumentPrefill {
@@ -105,12 +110,16 @@ export function NewInvoiceDialog({
   const current = useRef({ name, address, gstin, pos, country });
   current.current = { name, address, gstin, pos, country };
   const lookup = useRef(0);
+  // The saved contact this document is for, and their chat if they have one.
+  const [linked, setLinked] = useState<LinkedContact | null>(null);
+  const [saveAddress, setSaveAddress] = useState(false);
   const [defaults, setDefaults] = useState<{ rate: string; hsn: string; registered: boolean } | null>(null);
 
   const startPos = prefill?.placeOfSupply ?? "";
   // Fills address, GSTIN and state from a saved contact, only when all of
   // them are still empty, so nothing typed is ever replaced or mixed.
-  const fillFrom = useCallback((contact: ContactAddressRow | null, title: string) => {
+  const fillFrom = useCallback((contact: LinkedContact | null, title: string) => {
+    setLinked(contact);
     const now = current.current;
     if (now.address.trim() || now.gstin.trim() || now.country.trim()) return;
     const saved = billingFromContact(contact, title);
@@ -133,7 +142,7 @@ export function NewInvoiceDialog({
       const found =
         (await findExistingContact(db, accountId, value)) ??
         (digits.length === 10 ? await findExistingContact(db, accountId, `+91${digits}`) : null);
-      if (mine === lookup.current && found) fillFrom(found as ContactAddressRow, title);
+      if (mine === lookup.current) fillFrom(found as LinkedContact | null, title);
     },
     [accountId, fillFrom],
   );
@@ -150,6 +159,8 @@ export function NewInvoiceDialog({
     setExportType(prefill?.exportType === "igst" ? "igst" : "lut");
     setPaid(!quote);
     setFromContact(false);
+    setLinked(null);
+    setSaveAddress(false);
     lookup.current++;
     setNotes(prefill?.notes ?? "");
     if (prefill?.validDays) setValidDays(String(prefill.validDays));
@@ -194,13 +205,44 @@ export function NewInvoiceDialog({
         .maybeSingle()
         .then(({ data }) => {
           if (mine !== lookup.current) return;
-          const c = (data as { contact: ContactAddressRow | ContactAddressRow[] | null } | null)?.contact ?? null;
+          const c = (data as { contact: LinkedContact | LinkedContact[] | null } | null)?.contact ?? null;
           fillFrom(Array.isArray(c) ? (c[0] ?? null) : c, customerName);
         });
     } else if (prefill?.customer.phone) {
       void fillFromPhone(prefill.customer.phone, prefill.customer.name);
     }
   }, [open, conversationId, customerName, prefill, fillFrom, fillFromPhone]);
+
+  // Choosing a contact is a clear choice, so it replaces the customer's details.
+  const pickContact = async (c: LinkedContact) => {
+    const mine = ++lookup.current;
+    const title = c.name || c.company || "";
+    const saved = billingFromContact(c, title);
+    setName(title || c.phone || "");
+    setPhone(c.whatsapp_phone || c.phone || "");
+    setAddress(saved?.address ?? "");
+    setGstin(saved?.gstin ?? "");
+    setCountry(saved?.country ?? "");
+    setPos(saved?.placeOfSupply ?? "");
+    setFromContact(Boolean(saved));
+    setSaveAddress(false);
+    setLinked(c);
+    const { data } = await createClient()
+      .from("conversations")
+      .select("id")
+      .eq("contact_id", c.id)
+      .order("last_message_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const chatId = (data as { id: string } | null)?.id ?? null;
+    if (mine === lookup.current && chatId) setLinked({ ...c, chatId });
+  };
+
+  // A different number typed afterwards is a different customer.
+  const digits = lastTen(phone);
+  const linkedNow =
+    linked && (conversationId || digits === lastTen(linked.phone) || digits === lastTen(linked.whatsapp_phone)) ? linked : null;
+  const chatId = conversationId ?? linkedNow?.chatId ?? null;
 
   const setLine = (i: number, patch: Partial<Line>) =>
     setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)));
@@ -221,6 +263,19 @@ export function NewInvoiceDialog({
   // An export under LUT carries no GST, so the price is the full amount.
   const noGst = !registered || (abroad && exportType === "lut");
   const customer = { name, phone, gstin: abroad ? "" : gstin, address, country: abroad ? country : "" };
+
+  // Offered only when the contact has nothing saved, so it never overwrites.
+  const canSaveAddress =
+    linkedNow !== null && !gstinBad && !billingFromContact(linkedNow) && Boolean(address.trim() || gstin.trim()) && !(abroad && !country.trim());
+  const keepAddress = async () => {
+    if (!saveAddress || !canSaveAddress || !linkedNow) return;
+    const { data, error } = await createClient()
+      .from("contacts")
+      .update({ ...addressFromDocument({ address, gstin, placeOfSupply: pos, country }), updated_at: new Date().toISOString() })
+      .eq("id", linkedNow.id)
+      .select("id");
+    if (error || !data?.length) toast.error(t("new.saveAddressError"));
+  };
 
   const submit = async () => {
     const payloadLines = [];
@@ -264,6 +319,7 @@ export function NewInvoiceDialog({
           toast.error(data.error ?? t("new.error"));
           return;
         }
+        await keepAddress();
         toast.success(
           quote
             ? tq("edit.saved", { number: data.quotation?.number ?? "" })
@@ -277,7 +333,8 @@ export function NewInvoiceDialog({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          conversationId,
+          conversationId: chatId,
+          contactId: linkedNow?.id ?? null,
           customer,
           placeOfSupply: pos || null,
           exportType: abroad ? exportType : null,
@@ -294,13 +351,14 @@ export function NewInvoiceDialog({
         toast.error(data.error ?? t("new.error"));
         return;
       }
+      await keepAddress();
       const inv = quote ? data.quotation : data.invoice;
       if (send && inv?.id) {
         toast.success(quote ? tq("new.made", { number: inv.number }) : t("new.made", { number: inv.number }));
         onOpenChange(false);
         onCreated?.();
         const kind = quote ? "quotation" : "invoice";
-        const result = await sendDocumentChecked(kind, inv.id, { emailOnly: !conversationId });
+        const result = await sendDocumentChecked(kind, inv.id, { emailOnly: !chatId });
         if (!result) toast.info(tc("notSentYet", { number: inv.number }));
         else {
           const sent = quote ? result.data.quotation : result.data.invoice;
@@ -336,6 +394,12 @@ export function NewInvoiceDialog({
         </DialogHeader>
 
         <div className="space-y-4">
+          {!conversationId && !editing && (
+            <div className="space-y-1.5">
+              <Label htmlFor="ni-contact" className="text-xs">{t("new.savedContact")}</Label>
+              <ContactSearchBox id="ni-contact" onPick={(c) => void pickContact(c)} />
+            </div>
+          )}
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="ni-name" className="text-xs">{t("new.customer")}</Label>
@@ -343,7 +407,10 @@ export function NewInvoiceDialog({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="ni-phone" className="text-xs">{t("new.phone")}</Label>
-              <Input id="ni-phone" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} onBlur={() => void fillFromPhone(phone, name)} />
+              <Input id="ni-phone" maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} onBlur={() => {
+                // Already linked to the contact with this number.
+                if (!linkedNow) void fillFromPhone(phone, name);
+              }} />
             </div>
             {abroad ? (
               <div className="space-y-1.5">
@@ -399,6 +466,12 @@ export function NewInvoiceDialog({
             <Label htmlFor="ni-address" className="text-xs">{t("new.address")}</Label>
             <Textarea id="ni-address" rows={3} maxLength={400} value={address} onChange={(e) => setAddress(e.target.value)} />
             {fromContact && <p className="text-xs text-muted-foreground">{t("new.fromContact")}</p>}
+            {canSaveAddress && (
+              <label className="flex items-center gap-2 text-sm">
+                <Checkbox checked={saveAddress} onCheckedChange={(v) => setSaveAddress(v === true)} />
+                {t("new.saveAddress")}
+              </label>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -503,7 +576,7 @@ export function NewInvoiceDialog({
           {!editing && (
             <label className="flex items-center gap-2 text-sm">
               <Checkbox checked={send} onCheckedChange={(v) => setSend(v === true)} />
-              {conversationId ? (quote ? tq("new.sendInChat") : t("new.sendInChat")) : quote ? tq("new.sendByEmail") : t("new.sendByEmail")}
+              {chatId ? (quote ? tq("new.sendInChat") : t("new.sendInChat")) : quote ? tq("new.sendByEmail") : t("new.sendByEmail")}
             </label>
           )}
         </div>

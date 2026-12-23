@@ -7,6 +7,7 @@
 import { NextResponse } from 'next/server'
 
 import { getCurrentAccount, requireRole, toErrorResponse } from '@/lib/auth/account'
+import { documentContact } from '@/lib/documents/customer-link'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { indiaDate } from '@/lib/invoices/gst'
 import { InvoiceError, loadInvoiceSettings } from '@/lib/invoices/issue'
@@ -70,17 +71,9 @@ export async function POST(request: Request) {
       )
     }
 
-    let contactId: string | null = null
-    if (input.conversationId) {
-      const { data: conv } = await db
-        .from('conversations')
-        .select('id, contact_id')
-        .eq('id', input.conversationId)
-        .eq('account_id', accountId)
-        .maybeSingle()
-      if (!conv) return NextResponse.json({ error: 'Chat not found.' }, { status: 404 })
-      contactId = (conv.contact_id as string | null) ?? null
-    }
+    const link = await documentContact(db, accountId, input)
+    if ('missing' in link) return NextResponse.json({ error: link.missing }, { status: 404 })
+    const contactId = link.contactId
 
     let quote = await issueQuotation(db, accountId, settings, {
       conversationId: input.conversationId,

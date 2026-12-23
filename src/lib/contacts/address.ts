@@ -97,7 +97,10 @@ export function billingFromContact(c: ContactAddressRow | null | undefined, cust
   if (!line && !city && !pin && !state && !gstin) return null
 
   const company = c.company?.trim() ?? ''
-  const place = [city, abroad ? '' : stateName(state)].filter(Boolean).join(', ')
+  // An address saved in one piece may already name the state.
+  const state_ = abroad ? '' : stateName(state)
+  const named = !city && !pin && state_ !== '' && line.toLowerCase().includes(state_.toLowerCase())
+  const place = [city, named ? '' : state_].filter(Boolean).join(', ')
   const address = [
     company && company.toLowerCase() !== customerName.trim().toLowerCase() ? company : '',
     line,
@@ -112,6 +115,17 @@ export function billingFromContact(c: ContactAddressRow | null | undefined, cust
     placeOfSupply: gstin ? gstin.slice(0, 2) : state,
     country: abroad ? (c.country?.trim() ?? '') : '',
   }
+}
+
+/** The contact columns for an address typed on a document in one piece. */
+export function addressFromDocument(d: { address: string; gstin: string; placeOfSupply: string; country: string }): Record<string, string> {
+  const abroad = d.placeOfSupply === EXPORT_POS
+  const out: Record<string, string> = {}
+  if (d.address.trim()) out.address_line = d.address.trim().slice(0, 200)
+  if (d.placeOfSupply) out.state_code = d.placeOfSupply
+  if (abroad && d.country.trim()) out.country = d.country.trim().slice(0, 60)
+  if (!abroad && isValidGstin(d.gstin)) out.gstin = d.gstin.trim().toUpperCase()
+  return out
 }
 
 /** A contact's billing details, for documents the CRM makes by itself. */

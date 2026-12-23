@@ -9,6 +9,7 @@ import { getCurrentAccount, requireRole, toErrorResponse } from '@/lib/auth/acco
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { forgetStoredPdfs, rowToSettings, SETTINGS_COLUMNS } from '@/lib/invoices/issue'
 import { parseSettings } from '@/lib/invoices/settings'
+import { DEFAULT_FOLLOWUP_DAYS, parseFollowupDays } from '@/lib/quotations/followup'
 
 export async function GET() {
   try {
@@ -24,7 +25,15 @@ export async function GET() {
         { status: 500 },
       )
     }
-    return NextResponse.json({ settings: data ? rowToSettings(data) : null })
+    if (!data) return NextResponse.json({ settings: null })
+    // Read on its own, so invoices keep working before migration 114.
+    const { data: extra } = await supabase
+      .from('invoice_settings')
+      .select('quote_followup_days')
+      .eq('account_id', accountId)
+      .maybeSingle()
+    const quoteFollowupDays = (extra as { quote_followup_days?: number } | null)?.quote_followup_days ?? DEFAULT_FOLLOWUP_DAYS
+    return NextResponse.json({ settings: { ...rowToSettings(data), quoteFollowupDays } })
   } catch (err) {
     return toErrorResponse(err)
   }
@@ -36,6 +45,8 @@ export async function PUT(request: Request) {
     const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
     const parsed = parseSettings(body)
     if ('error' in parsed) return NextResponse.json({ error: parsed.error }, { status: 400 })
+    const followupDays = body.quoteFollowupDays === undefined ? undefined : parseFollowupDays(body.quoteFollowupDays)
+    if (followupDays === null) return NextResponse.json({ error: 'Follow-up days must be from 0 to 60.' }, { status: 400 })
     const { data: before } = await supabase.from('invoice_settings').select('*').eq('account_id', accountId).maybeSingle()
     const { error } = await supabase
       .from('invoice_settings')
@@ -43,6 +54,16 @@ export async function PUT(request: Request) {
     if (error) {
       console.error('[invoices] saving settings failed:', error)
       return NextResponse.json({ error: 'Could not save invoice settings.' }, { status: 500 })
+    }
+    if (followupDays !== undefined) {
+      const { error: followupError } = await supabase
+        .from('invoice_settings')
+        .update({ quote_followup_days: followupDays })
+        .eq('account_id', accountId)
+      if (followupError) {
+        console.error('[invoices] saving follow-up days failed:', followupError)
+        return NextResponse.json({ error: 'Saved, except the follow-up days. Has migration 114 been run in Supabase?' }, { status: 500 })
+      }
     }
     // A new title: stored PDFs are drawn again the next time they are opened.
     const old = (before as { gst_title?: string; brand_color?: string | null } | null) ?? null

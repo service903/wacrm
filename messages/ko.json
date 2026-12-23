@@ -3909,7 +3909,10 @@
       "exportLutHint": "GST가 추가되지 않으며 가격이 전체 금액입니다. 설정의 인보이스에서 LUT 번호를 추가하세요.",
       "exportIgstHint": "IGST가 가격에 포함되며 환급으로 돌려받을 수 있습니다.",
       "sendByEmail": "고객에게 이메일로 보내기",
-      "fromContact": "저장된 연락처에서 채웠습니다. 확인해 주세요."
+      "fromContact": "저장된 연락처에서 채웠습니다. 확인해 주세요.",
+      "savedContact": "저장된 연락처 찾기(선택 사항)",
+      "saveAddress": "이 주소를 연락처에도 저장",
+      "saveAddressError": "연락처에 주소를 저장하지 못했습니다."
     },
     "chatWith": "WhatsApp으로 {name}님과 채팅",
     "tally": {
@@ -4138,7 +4141,9 @@
       "invoice": "인보이스 (단계별·수업료 청구 포함)",
       "quotation": "견적서",
       "reminder": "결제 알림"
-    }
+    },
+    "quoteFollowupDays": "팀에 후속 연락 알림(일 후)",
+    "quoteFollowupHint": "고객이 수락하지 않으면 견적서를 만든 사람이 발송 후 이 일수가 지났을 때와 만료 전날에 알림을 받습니다. 고객에게는 아무것도 보내지 않습니다. 0이면 꺼집니다."
   },
   "QuickChat": {
     "title": "WhatsApp 채팅",
@@ -5988,5 +5993,9 @@
       "pincode": "우편번호는 6자리여야 합니다.",
       "country": "국가를 입력하세요."
     }
+  },
+  "ContactSearch": {
+    "placeholder": "이름 또는 전화번호 입력",
+    "none": "연락처를 찾지 못했습니다. 아래에 정보를 입력하세요."
   }
 }

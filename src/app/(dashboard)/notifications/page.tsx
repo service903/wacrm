@@ -25,6 +25,7 @@ const TYPE_ICON: Record<Notification["type"], typeof Bell> = {
   documents_complete: FileCheck2,
   review_feedback: MessageSquareWarning,
   document_signed: FileSignature,
+  quotation_followup: CalendarClock,
 };
 
 export default function NotificationsPage() {

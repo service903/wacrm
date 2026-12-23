@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { addressChanges, addressFormFrom, addressProblem, billingFromContact, EMPTY_ADDRESS, loadContactBilling } from './address'
+import { addressChanges, addressFormFrom, addressFromDocument, addressProblem, billingFromContact, EMPTY_ADDRESS, loadContactBilling } from './address'
 
 const GSTIN = '29ABCDE1234F1ZW'
 const saved = { company: 'Acme Traders', address_line: '12 MG Road', city: 'Kochi', state_code: '32', postal_code: '682016' }
@@ -64,5 +64,22 @@ describe('loadContactBilling', () => {
   })
   it('reads the contact', async () => {
     expect((await loadContactBilling(db({ data: saved, error: null }), 'a', 'c'))?.placeOfSupply).toBe('32')
+  })
+})
+
+describe('an address typed on a document', () => {
+  it('comes back the same when saved to the contact', () => {
+    const typed = { address: '12 MG Road\nKochi, Kerala 682016', gstin: '', placeOfSupply: '32', country: '' }
+    const row = addressFromDocument(typed)
+    expect(row).toEqual({ address_line: typed.address, state_code: '32' })
+    expect(billingFromContact(row)).toEqual(typed)
+  })
+  it('keeps a good GSTIN, and only the country outside India', () => {
+    expect(addressFromDocument({ address: '', gstin: GSTIN, placeOfSupply: '29', country: '' })).toEqual({ state_code: '29', gstin: GSTIN })
+    expect(addressFromDocument({ address: 'Al Quoz', gstin: GSTIN, placeOfSupply: '96', country: 'UAE' })).toEqual({
+      address_line: 'Al Quoz',
+      state_code: '96',
+      country: 'UAE',
+    })
   })
 })

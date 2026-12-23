@@ -3909,7 +3909,10 @@
       "exportLutHint": "No GST is added: the price is the full amount. Add your LUT reference in Settings, Invoices.",
       "exportIgstHint": "IGST is included in the price, and you can claim it back as a refund.",
       "sendByEmail": "Send it to the customer by email",
-      "fromContact": "Filled in from the saved contact. Please check it."
+      "fromContact": "Filled in from the saved contact. Please check it.",
+      "savedContact": "Find a saved contact (optional)",
+      "saveAddress": "Save this address to the contact too",
+      "saveAddressError": "The address could not be saved to the contact."
     },
     "chatWith": "Chat with {name} on WhatsApp",
     "tally": {
@@ -4138,7 +4141,9 @@
       "invoice": "Invoices (also stage and fee bills)",
       "quotation": "Quotations",
       "reminder": "Payment reminders"
-    }
+    },
+    "quoteFollowupDays": "Remind my team to follow up after (days)",
+    "quoteFollowupHint": "If the customer has not accepted, the person who made the quotation gets a reminder this many days after sending, and again the day before it expires. Nothing is sent to the customer. Use 0 to switch it off."
   },
   "QuickChat": {
     "title": "WhatsApp chat",
@@ -5988,5 +5993,9 @@
       "pincode": "The PIN code should be 6 digits.",
       "country": "Enter the country."
     }
+  },
+  "ContactSearch": {
+    "placeholder": "Type a name or phone number",
+    "none": "No contact found. Fill in the details below."
   }
 }

@@ -38,6 +38,7 @@ interface Form {
   autoSend: boolean;
   quotePrefix: string;
   quoteValidDays: string;
+  quoteFollowupDays: string;
   untaxedTitle: "invoice" | "bill_of_supply";
   gstTitle: "tax_invoice" | "invoice";
   brandColor: string | null;
@@ -63,6 +64,7 @@ const EMPTY: Form = {
   autoSend: true,
   quotePrefix: "QT",
   quoteValidDays: "15",
+  quoteFollowupDays: "3",
   untaxedTitle: "invoice",
   gstTitle: "tax_invoice",
   brandColor: null,
@@ -110,6 +112,7 @@ export function InvoiceSettings() {
             autoSend: s.autoSend !== false,
             quotePrefix: s.quotePrefix ?? "QT",
             quoteValidDays: String(s.quoteValidDays ?? 15),
+            quoteFollowupDays: String(s.quoteFollowupDays ?? 3),
             untaxedTitle: s.untaxedTitle === "bill_of_supply" ? "bill_of_supply" : "invoice",
             gstTitle: s.gstTitle === "invoice" ? "invoice" : "tax_invoice",
             brandColor: s.brandColor ?? null,
@@ -138,6 +141,7 @@ export function InvoiceSettings() {
           ...form,
           defaultGstRate: Number(form.defaultGstRate || 0),
           quoteValidDays: Number(form.quoteValidDays || 15),
+          quoteFollowupDays: Number(form.quoteFollowupDays || 0),
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -352,6 +356,18 @@ export function InvoiceSettings() {
                   value={form.quoteValidDays}
                   onChange={(e) => set("quoteValidDays", e.target.value.replace(/\D/g, ""))}
                 />
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="inv-qfollow" className="text-xs">{t("quoteFollowupDays")}</Label>
+                <Input
+                  id="inv-qfollow"
+                  inputMode="numeric"
+                  maxLength={2}
+                  className="sm:w-32"
+                  value={form.quoteFollowupDays}
+                  onChange={(e) => set("quoteFollowupDays", e.target.value.replace(/\D/g, ""))}
+                />
+                <p className="text-xs text-muted-foreground">{t("quoteFollowupHint")}</p>
               </div>
             </div>
             <div className="space-y-1.5">
