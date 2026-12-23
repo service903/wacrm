@@ -27,6 +27,7 @@ import {
   verifyMetaWebhookSignature,
   verifyTokenMatches,
 } from '@/lib/whatsapp/webhook-signature'
+import { describeRejectedWebhook } from '@/lib/whatsapp/rejected-webhook'
 import { readCappedBody } from '@/lib/whatsapp/webhook-body'
 import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations/engine'
 import { CATALOG_REPLY_PREFIX } from '@/lib/catalog/reply-prefix'
@@ -316,7 +317,10 @@ export async function POST(request: Request) {
     // 401 (not 200) - we want Meta's delivery dashboard to show failures
     // loudly if a misconfiguration causes signatures to stop matching,
     // rather than silently eating events.
-    console.warn('[webhook] rejected request with invalid signature')
+    console.warn(
+      '[webhook] rejected request with invalid signature',
+      JSON.stringify(describeRejectedWebhook(rawBody, request.headers)),
+    )
     return NextResponse.json({ error: 'Invalid signature' }, { status: 401 })
   }
 
