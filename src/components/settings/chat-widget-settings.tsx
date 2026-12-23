@@ -283,7 +283,7 @@ export function ChatWidgetSettings() {
                   {t("copyCode")}
                 </Button>
               </div>
-              <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-md border border-border bg-muted/40 p-3 text-[11px] leading-snug text-foreground">
+              <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-md border border-border bg-muted/40 p-3 text-xs leading-snug text-foreground">
                 {snippet}
               </pre>
               <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">

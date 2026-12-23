@@ -138,7 +138,7 @@ export function Step1ChooseTemplate({ selectedTemplate, onSelect, onNext, onBack
                     {template.name}
                   </h3>
                   <span
-                    className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[10px] font-medium ${catColor}`}
+                    className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-xs font-medium ${catColor}`}
                   >
                     {template.category}
                   </span>
@@ -146,7 +146,7 @@ export function Step1ChooseTemplate({ selectedTemplate, onSelect, onNext, onBack
                 <p className="line-clamp-3 text-xs text-muted-foreground [overflow-wrap:anywhere]">
                   {template.body_text}
                 </p>
-                <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <span>{template.language ?? 'en_US'}</span>
                   {template.carousel_cards?.length ? (
                     <span className="rounded-full bg-primary/10 px-1.5 py-0.5 font-medium text-primary">

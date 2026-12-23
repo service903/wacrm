@@ -114,7 +114,7 @@ export function HeaderMediaUpload({
         {label ?? t(labelKey[kind])}
       </Button>
       {showHint && (
-        <span className="text-[11px] text-muted-foreground">{t(hintKey[kind])}</span>
+        <span className="text-xs text-muted-foreground">{t(hintKey[kind])}</span>
       )}
     </div>
   );

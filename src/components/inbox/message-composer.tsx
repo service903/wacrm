@@ -870,7 +870,7 @@ export function MessageComposer({
           `items-end` buttons below the textarea. Indented to line up
           under the textarea left edge. */}
       {!draft && !recording && (
-        <p className="mt-1 pl-1 text-[10px] text-muted-foreground">
+        <p className="mt-1 pl-1 text-xs text-muted-foreground">
           {t("draftHint")}
         </p>
       )}

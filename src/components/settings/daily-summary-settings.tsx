@@ -251,7 +251,7 @@ export function DailySummarySettings() {
                   </div>
                 </div>
               </div>
-              <p className="text-[11px] text-muted-foreground">{t("previewHint")}</p>
+              <p className="text-xs text-muted-foreground">{t("previewHint")}</p>
             </div>
           </div>
         )}

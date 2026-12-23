@@ -163,7 +163,7 @@ export function InvoicePicker({
                   <span className="block font-medium text-foreground">{formatAmount(inv.total)}</span>
                   <span
                     className={cn(
-                      "text-[10px] font-medium uppercase",
+                      "text-xs font-medium uppercase",
                       inv.status === "paid" ? "text-emerald-600" : "text-amber-600",
                     )}
                   >

@@ -39,7 +39,7 @@ export function NewsLibrary({ onUse, canEdit }: { onUse: (item: { title: string;
         {items.slice(0, 6).map((it) => (
           <div key={it.id} className="flex flex-col rounded-xl border border-primary/30 bg-primary/5 p-4">
             {it.published_at && (
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {new Date(it.published_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
               </p>
             )}

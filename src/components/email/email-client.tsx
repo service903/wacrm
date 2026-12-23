@@ -497,7 +497,7 @@ export function EmailClient() {
             <f.icon className="size-4" />
             <span className="flex-1 text-left">{t(`folders.${f.id}`)}</span>
             {f.id === "inbox" && unreadInbox > 0 && (
-              <span className="rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">
+              <span className="rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
                 {unreadInbox}
               </span>
             )}

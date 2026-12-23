@@ -108,7 +108,7 @@ export function ContactDocuments({ contactId }: { contactId: string }) {
                 {deal && (
                   <Link
                     href={`/pipelines?pipeline=${deal.pipeline_id}&deal=${deal.id}`}
-                    className="block truncate text-[11px] text-muted-foreground hover:underline"
+                    className="block truncate text-xs text-muted-foreground hover:underline"
                   >
                     {deal.title}
                   </Link>
@@ -146,7 +146,7 @@ export function ContactDocuments({ contactId }: { contactId: string }) {
                         <p className="text-muted-foreground">{t("missing")}</p>
                       ) : null}
                       {i.status === "received" && i.received_at && (
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-xs text-muted-foreground">
                           {t(`via_${i.received_via ?? "manual"}`)} · {new Date(i.received_at).toLocaleDateString()}
                         </p>
                       )}

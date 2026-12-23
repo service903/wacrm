@@ -296,7 +296,7 @@ function EditorContent({
                   <Video className="absolute left-1.5 top-1.5 h-4 w-4 text-white drop-shadow" />
                 )}
                 {i === 0 && (
-                  <span className="absolute bottom-1 left-1 rounded bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground">
+                  <span className="absolute bottom-1 left-1 rounded bg-primary px-1.5 py-0.5 text-xs font-semibold text-primary-foreground">
                     {t("editor.cover")}
                   </span>
                 )}

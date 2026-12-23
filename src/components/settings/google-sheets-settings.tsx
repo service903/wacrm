@@ -213,7 +213,7 @@ export function GoogleSheetsSettings() {
               </Button>
               <span className="text-xs text-muted-foreground">{t("scriptKeyNote")}</span>
             </div>
-            <pre className="max-h-40 overflow-auto rounded-md border border-border bg-muted/40 p-2 text-[11px] leading-snug text-muted-foreground">
+            <pre className="max-h-40 overflow-auto rounded-md border border-border bg-muted/40 p-2 text-xs leading-snug text-muted-foreground">
               {script.split("\n").slice(0, 14).join("\n")}
               {"\n…"}
             </pre>

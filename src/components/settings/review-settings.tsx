@@ -181,11 +181,11 @@ export function ReviewSettings({ activity = true }: { activity?: boolean } = {})
               ].map((x) => (
                 <div key={x.label} className="rounded-lg border border-border p-3 text-center">
                   <p className="text-xl font-semibold text-foreground">{x.value}</p>
-                  <p className="text-[11px] text-muted-foreground">{x.label}</p>
+                  <p className="text-xs text-muted-foreground">{x.label}</p>
                 </div>
               ))}
             </div>
-            <p className="-mt-3 text-[11px] text-muted-foreground">{t("statsHint")}</p>
+            <p className="-mt-3 text-xs text-muted-foreground">{t("statsHint")}</p>
             </>)}
 
             <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-3">

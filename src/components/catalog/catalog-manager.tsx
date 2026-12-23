@@ -283,7 +283,7 @@ export function CatalogManager() {
                     <Video className="absolute left-2 top-2 h-5 w-5 text-white drop-shadow" />
                   )}
                   {item.media.length > 1 && (
-                    <span className="absolute bottom-2 right-2 rounded bg-black/60 px-1.5 py-0.5 text-[11px] text-white">
+                    <span className="absolute bottom-2 right-2 rounded bg-black/60 px-1.5 py-0.5 text-xs text-white">
                       {t("mediaCount", { count: item.media.length })}
                     </span>
                   )}

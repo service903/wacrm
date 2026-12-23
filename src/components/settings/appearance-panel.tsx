@@ -115,7 +115,7 @@ function ModeCard({
       {isActive && (
         // On a phone the two cards are narrow: show only the tick there,
         // the ring around the card already marks it as chosen.
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/15 px-1.5 py-0.5 text-[11px] font-medium text-primary sm:px-2">
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/15 px-1.5 py-0.5 text-xs font-medium text-primary sm:px-2">
           <Check className="h-3 w-3" />
           <span className="sr-only sm:not-sr-only">{t("active")}</span>
         </span>
@@ -163,7 +163,7 @@ function ThemeCard({
           }}
         />
         {isActive && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-medium text-primary">
+          <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary">
             <Check className="h-3 w-3" />
             {t("active")}
           </span>

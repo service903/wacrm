@@ -197,7 +197,7 @@ function FormPickerContent({
                   {f.name}
                 </span>
                 {f.status !== 'PUBLISHED' && (
-                  <span className="shrink-0 rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 uppercase dark:text-amber-300">
+                  <span className="shrink-0 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs font-medium text-amber-700 uppercase dark:text-amber-300">
                     {f.status === 'DRAFT' ? t('draftBadge') : f.status}
                   </span>
                 )}

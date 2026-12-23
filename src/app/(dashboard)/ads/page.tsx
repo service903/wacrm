@@ -164,7 +164,7 @@ export default function AdLeadsPage() {
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="text-lg font-semibold text-foreground">{ad.leads}</p>
-                      <p className="text-[11px] text-muted-foreground">{t("leads", { count: ad.leads })}</p>
+                      <p className="text-xs text-muted-foreground">{t("leads", { count: ad.leads })}</p>
                     </div>
                     {href && (
                       <a

@@ -160,7 +160,7 @@ export function AgreementSettings() {
                       <button
                         key={b}
                         type="button"
-                        className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-foreground hover:bg-muted/70"
+                        className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground hover:bg-muted/70"
                         onClick={() => setEdit({ ...edit, body: `${edit.body}{${b}}` })}
                       >
                         {`{${b}}`}

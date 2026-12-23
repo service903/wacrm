@@ -487,7 +487,7 @@ export function FormBuilder({ formId }: { formId: string }) {
                       return (
                         <DropdownMenuItem key={type} disabled={blocked} onClick={() => addField(pi, type)}>
                           {t(`types.${type}`)}
-                          {blocked && <span className="ml-2 text-[10px] text-muted-foreground">{t("oneUploadPerPage")}</span>}
+                          {blocked && <span className="ml-2 text-xs text-muted-foreground">{t("oneUploadPerPage")}</span>}
                         </DropdownMenuItem>
                       );
                     })}
@@ -534,7 +534,7 @@ export function FormBuilder({ formId }: { formId: string }) {
             ))}
           </div>
           <FormPreview definition={def} pageIndex={safePreview} formName={name} bannerUrl={bannerUrl} />
-          <p className="text-center text-[11px] text-muted-foreground">{t("previewHint")}</p>
+          <p className="text-center text-xs text-muted-foreground">{t("previewHint")}</p>
         </aside>
       </div>
     </div>
@@ -594,7 +594,7 @@ function FieldEditor({
   return (
     <div className="space-y-2 rounded-lg border border-border bg-background/50 p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-primary">
+        <span className="rounded bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary">
           {t(`types.${f.type}`)}
         </span>
         {!isParagraph && (
@@ -640,7 +640,7 @@ function FieldEditor({
             aria-invalid={tooLong}
           />
         )}
-        {tooLong && <p className="text-[11px] text-destructive">{t("labelTooLong", { max })}</p>}
+        {tooLong && <p className="text-xs text-destructive">{t("labelTooLong", { max })}</p>}
       </div>
 
       {HELPER_TYPES.has(f.type) && (
@@ -665,7 +665,7 @@ function FieldEditor({
             rows={Math.min(8, Math.max(3, (f.options ?? []).length + 1))}
             onChange={(e) => onChange({ options: e.target.value.split("\n") })}
           />
-          <p className="text-[11px] text-muted-foreground">{t("optionsHint")}</p>
+          <p className="text-xs text-muted-foreground">{t("optionsHint")}</p>
         </div>
       )}
 

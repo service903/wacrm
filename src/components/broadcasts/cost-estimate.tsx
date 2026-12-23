@@ -107,7 +107,7 @@ export function CostEstimateCard({
         </tbody>
       </table>
 
-      <p className="text-[11px] leading-relaxed text-muted-foreground">{t('footnote', { date: ratesDate })}</p>
+      <p className="text-xs leading-relaxed text-muted-foreground">{t('footnote', { date: ratesDate })}</p>
     </div>
   );
 }

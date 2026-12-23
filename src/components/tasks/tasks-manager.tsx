@@ -81,7 +81,7 @@ export function TasksManager() {
               {badge(v) > 0 && (
                 <span
                   className={cn(
-                    "rounded-full px-1.5 text-[10px] font-semibold",
+                    "rounded-full px-1.5 text-xs font-semibold",
                     v === "overdue" ? "bg-red-600 text-white" : "bg-primary text-primary-foreground",
                   )}
                 >

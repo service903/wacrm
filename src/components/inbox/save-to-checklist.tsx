@@ -98,7 +98,7 @@ export function SaveToChecklist({ messageId, conversationId, onOpenChange }: { m
           <div className="max-h-64 overflow-y-auto">
             {groups.map((g) => (
               <div key={g} className="py-1">
-                <p className="truncate px-2 pb-0.5 text-[11px] uppercase tracking-wide text-muted-foreground">{g}</p>
+                <p className="truncate px-2 pb-0.5 text-xs uppercase tracking-wide text-muted-foreground">{g}</p>
                 {options
                   .filter((o) => o.group === g)
                   .map((o) => (

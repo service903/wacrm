@@ -341,7 +341,7 @@ function ShopCard({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <CardTitle className="flex items-center gap-2 text-base">
-              <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
+              <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-semibold text-muted-foreground">
                 {PLATFORM_NAMES[shop.platform]}
               </span>
               <span className="truncate">{shop.name}</span>
@@ -476,7 +476,7 @@ function ShopCard({
           <div className="space-y-1.5">
             <Label className="text-xs">{t("countryCode")}</Label>
             <Input value={countryCode} inputMode="numeric" maxLength={4} onChange={(e) => setCountryCode(e.target.value)} />
-            <p className="text-[11px] text-muted-foreground">{t("countryCodeHint")}</p>
+            <p className="text-xs text-muted-foreground">{t("countryCodeHint")}</p>
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs">{t("tagName")}</Label>
@@ -716,7 +716,7 @@ function EventLog({ events, shops }: { events: StoreEventRow[]; shops: Shop[] })
                   <div className="text-xs text-muted-foreground">{e.customerName ?? ""}</div>
                 </td>
                 <td className="px-3 py-2">
-                  <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", badge[e.status])}>
+                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", badge[e.status])}>
                     {t(`status_${e.status}`)}
                   </span>
                   {e.status === "pending" && e.runAt && (

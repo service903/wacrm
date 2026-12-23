@@ -268,7 +268,7 @@ export function CarouselCardsEditor({
           </button>
         )}
       </div>
-      <p className="text-[11px] text-muted-foreground">{t("hint")}</p>
+      <p className="text-xs text-muted-foreground">{t("hint")}</p>
     </div>
   );
 }

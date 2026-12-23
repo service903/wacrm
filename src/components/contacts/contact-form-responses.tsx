@@ -65,7 +65,7 @@ export function ContactFormResponses({ contactId }: { contactId: string }) {
             <span className="min-w-0 truncate font-medium text-foreground">
               {r.form_name || t("responsesTitle")}
             </span>
-            <span className="shrink-0 text-[11px] text-muted-foreground">
+            <span className="shrink-0 text-xs text-muted-foreground">
               {new Date(r.created_at).toLocaleString()}
             </span>
           </div>

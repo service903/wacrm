@@ -133,7 +133,7 @@ export function ContactDeals({
                 <p className="text-sm font-medium text-foreground">{deal.title}</p>
                 {deal.stage && (
                   <span
-                    className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium"
+                    className="shrink-0 rounded-full px-1.5 py-0.5 text-xs font-medium"
                     style={{ backgroundColor: `${deal.stage.color}20`, color: deal.stage.color }}
                   >
                     {deal.stage.name}
@@ -149,7 +149,7 @@ export function ContactDeals({
                   <span className={deal.status === "won" ? "text-primary" : "text-red-400"}>{deal.status}</span>
                 )}
               </div>
-              <p className="mt-1 text-[11px] text-muted-foreground">{t("openDealHint")}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{t("openDealHint")}</p>
             </button>
           ))}
         </div>

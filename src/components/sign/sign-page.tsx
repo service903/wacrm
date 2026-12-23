@@ -85,7 +85,7 @@ function SignaturePad({ onChange }: { onChange: (dataUrl: string | null) => void
           onPointerCancel={finish}
           onPointerLeave={finish}
         />
-        <span className="pointer-events-none absolute bottom-2 left-3 right-3 border-t border-slate-300 pt-0.5 text-[10px] text-slate-400">
+        <span className="pointer-events-none absolute bottom-2 left-3 right-3 border-t border-slate-300 pt-0.5 text-xs text-slate-400">
           {t("signAbove")}
         </span>
       </div>
