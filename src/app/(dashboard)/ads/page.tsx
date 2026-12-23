@@ -108,7 +108,7 @@ export default function AdLeadsPage() {
                 setDays(d);
               }}
               className={cn(
-                "rounded-md px-3 py-1.5 text-sm",
+                "rounded-md px-2 py-1.5 text-sm sm:px-3",
                 days === d ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >

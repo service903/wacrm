@@ -641,7 +641,7 @@ export function AiConfig() {
                 }
                 disabled={disabled || !autoReplyEnabled}
               >
-                <SelectTrigger id="ai-handoff">
+                <SelectTrigger id="ai-handoff" className="max-w-full whitespace-normal">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
