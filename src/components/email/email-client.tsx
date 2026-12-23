@@ -469,7 +469,7 @@ export function EmailClient() {
   const showReader = Boolean(selectedId);
 
   return (
-    <div className="-m-4 flex h-[calc(100dvh-3.5rem)] overflow-hidden sm:-m-6">
+    <div className="-m-4 flex h-[calc(var(--app-height,100dvh)-3.5rem)] overflow-hidden sm:-m-6">
       {/* Folders */}
       <aside className="hidden w-52 shrink-0 flex-col gap-1 border-r border-border p-3 md:flex">
         <Button

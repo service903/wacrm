@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
+import { useKeyboardViewport } from "@/hooks/use-keyboard-viewport";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { AccountAccessAlert } from "@/components/layout/account-access-alert";
@@ -40,18 +41,8 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
   // page itself must never scroll. If something nudges it (a focused
   // element below the fold, browser zoom in an installed app window), the
   // whole app slid up and left a blank band at the bottom. Snap it back.
-  useEffect(() => {
-    const reset = () => {
-      if (window.scrollY !== 0 || window.scrollX !== 0) window.scrollTo(0, 0);
-    };
-    reset();
-    window.addEventListener("scroll", reset, { passive: true });
-    window.addEventListener("resize", reset);
-    return () => {
-      window.removeEventListener("scroll", reset);
-      window.removeEventListener("resize", reset);
-    };
-  }, []);
+  // The same hook shrinks the shell while a phone keyboard is open.
+  useKeyboardViewport();
 
   if (loading) {
     return (
@@ -70,7 +61,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
     // Quick chat: the WhatsApp side panel any page can open (Contacts,
     // Pipelines, Invoices, Quotations, Ad leads).
     <QuickChatProvider>
-    <div className="app-shell flex h-dvh overflow-hidden bg-background">
+    <div className="app-shell flex h-[var(--app-height,100dvh)] overflow-hidden bg-background">
       {/* Reports this tab's online/away presence once we know a user is
           signed in. Headless - renders nothing. */}
       <PresenceHeartbeat />

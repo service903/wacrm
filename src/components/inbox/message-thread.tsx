@@ -583,6 +583,22 @@ export function MessageThread({
     el.scrollTop = el.scrollHeight;
   }, [messages]);
 
+  const threadReady = Boolean(conversation && contact);
+  // When the message area gets shorter (phone keyboard, a growing reply
+  // box), keep the same last message in view above the reply box.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    let height = el.clientHeight;
+    const observer = new ResizeObserver(() => {
+      const shrunkBy = height - el.clientHeight;
+      height = el.clientHeight;
+      if (shrunkBy > 0) el.scrollTop += shrunkBy;
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [conversationId, threadReady]);
+
   // Failed optimistic sends that can be resent as-is, keyed by temp id.
   // Media is not retryable: its upload is deleted when the send fails.
   const [retryable, setRetryable] = useState<
