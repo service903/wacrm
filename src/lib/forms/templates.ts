@@ -81,7 +81,7 @@ export const FORM_TEMPLATES: FormTemplate[] = [
     name: "ITR details for GeM",
     description: "Last 3 years' returns, with acknowledgement and computation uploads.",
     category: "OTHER",
-    definition: itrGemDefinition(new Date()),
+    definition: itrGemDefinition(),
   },
   {
     id: "pr_eligibility",

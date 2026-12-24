@@ -2,54 +2,59 @@
  * "ITR details for GeM" starter form: the last three income tax returns,
  * as GeM's Tax Assessment section asks for them, with proof for each year.
  *
- * WhatsApp allows one upload per page, so each year takes two pages: the
- * figures with the acknowledgement, then the computation.
+ * The customer picks each assessment year, so one published form keeps
+ * working year after year. WhatsApp allows one upload per page, so each
+ * year takes two pages: the figures with the acknowledgement, then the
+ * computation.
  */
 
 import type { FormDefinition, FormField, FormPage } from "./definition";
 
-/** The last three assessment years (as their first year), newest first. */
-export function itrAssessmentYears(now: Date): number[] {
-  // Returns with an audit are due on 31 October, so a new year counts from November.
-  const latest = now.getMonth() >= 10 ? now.getFullYear() : now.getFullYear() - 1;
-  return [latest, latest - 1, latest - 2];
-}
+const FIRST_YEAR = 2023;
+const LAST_YEAR = 2035;
 
-/** 2026 > "2026-27" */
-function span(year: number): string {
-  return `${year}-${String((year + 1) % 100).padStart(2, "0")}`;
-}
+/** "2023-24" to "2035-36". */
+export const ASSESSMENT_YEARS: string[] = Array.from({ length: LAST_YEAR - FIRST_YEAR + 1 }, (_, i) => {
+  const y = FIRST_YEAR + i;
+  return `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
+});
 
-function yearPages(year: number, isLast: boolean): FormPage[] {
-  const ay = span(year);
-  const k = `ay_${year}`;
-  const last: FormField[] = isLast
+const YEARS = [
+  { title: "Year 1 (latest)", note: "Start with the latest income tax return you have filed." },
+  { title: "Year 2 (previous year)", note: "Now the return for the year before Year 1." },
+  { title: "Year 3 (oldest)", note: "Last one: the return for the year before Year 2." },
+];
+
+function yearPages(index: number): FormPage[] {
+  const n = index + 1;
+  const k = `year${n}`;
+  const last: FormField[] = n === YEARS.length
     ? [{ key: "declaration", type: "consent", label: "I confirm these details match my filed returns and may be used for my GeM registration", required: true }]
     : [];
   return [
     {
-      title: `Assessment year ${ay}`,
+      title: YEARS[index].title,
       fields: [
-        { key: `${k}_note`, type: "paragraph", label: `Return for income earned in ${span(year - 1)}. GeM checks these against your ITR, so please copy them exactly as in the filed return.`, required: false },
-        { key: `${k}_itr_type`, type: "dropdown", label: `ITR type ${ay}`, required: true, options: ["ITR-1", "ITR-2", "ITR-3", "ITR-4", "ITR-5", "ITR-6", "ITR-7"] },
-        { key: `${k}_ack_no`, type: "short_text", label: `Ack. no. ${ay}`, required: true, check: "itr_ack", helper: "15 digit acknowledgement number for ITR" },
-        { key: `${k}_profit`, type: "short_text", label: `Profit ${ay}`, required: true, check: "amount", helper: "Profit and gain from business, in rupees. For a loss, put a minus sign first" },
-        { key: `${k}_sales`, type: "short_text", label: `Sales ${ay}`, required: true, check: "amount", helper: "Sale or gross receipts of business, in rupees, without returns and taxes" },
-        { key: `${k}_ack_file`, type: "document", label: `ITR acknowledgement ${ay} (PDF only)`, required: true, pdfOnly: true, helper: "Upload the filed ITR acknowledgement as a PDF file. No photos." },
+        { key: `${k}_note`, type: "paragraph", label: `${YEARS[index].note} GeM checks these against your ITR, so please copy them exactly as in the filed return.`, required: false },
+        { key: `${k}_assessment_year`, type: "dropdown", label: `Assessment year ${n}`, required: true, options: [...ASSESSMENT_YEARS] },
+        { key: `${k}_itr_type`, type: "dropdown", label: `Year ${n} ITR type`, required: true, options: ["ITR-1", "ITR-2", "ITR-3", "ITR-4", "ITR-5", "ITR-6", "ITR-7"] },
+        { key: `${k}_ack_no`, type: "short_text", label: `Year ${n} ITR ack. no.`, required: true, check: "itr_ack", helper: "15 digit acknowledgement number for ITR" },
+        { key: `${k}_profit`, type: "short_text", label: `Year ${n} profit`, required: true, check: "amount", helper: "Profit and gain from business, in rupees. For a loss, put a minus sign first" },
+        { key: `${k}_sales`, type: "short_text", label: `Year ${n} sales`, required: true, check: "amount", helper: "Sale or gross receipts of business, in rupees, without returns and taxes" },
+        { key: `${k}_ack_file`, type: "document", label: `Year ${n} ITR acknowledgement (PDF only)`, required: true, pdfOnly: true, helper: "Upload the filed ITR acknowledgement as a PDF file. No photos." },
       ],
     },
     {
-      title: `Computation ${ay}`,
+      title: `Year ${n} computation`,
       fields: [
-        { key: `${k}_computation_file`, type: "document", label: `Computation of income ${ay} (PDF only)`, required: true, pdfOnly: true, helper: "Upload the computation of income as a PDF file. No photos." },
+        { key: `${k}_computation_file`, type: "document", label: `Year ${n} computation of income (PDF only)`, required: true, pdfOnly: true, helper: "Upload the computation of income as a PDF file. No photos." },
         ...last,
       ],
     },
   ];
 }
 
-export function itrGemDefinition(now: Date): FormDefinition {
-  const years = itrAssessmentYears(now);
+export function itrGemDefinition(): FormDefinition {
   return {
     submitLabel: "Submit ITR details",
     intro: "GeM asks for your income tax returns of the last 3 years. Please keep the ITR acknowledgement and computation of each year ready. All uploads must be PDF files.",
@@ -73,7 +78,7 @@ export function itrGemDefinition(now: Date): FormDefinition {
           { key: "business_pan", type: "short_text", label: "Business PAN", required: true, check: "pan", helper: "10 characters, for example ABCDE1234F" },
         ],
       },
-      ...years.flatMap((y, i) => yearPages(y, i === years.length - 1)),
+      ...YEARS.flatMap((_, i) => yearPages(i)),
     ],
   };
 }

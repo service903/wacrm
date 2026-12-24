@@ -2,17 +2,21 @@ import { describe, expect, it } from "vitest";
 
 import { TEXT_CHECKS, UPLOAD_TYPES, allFields, validateDefinition } from "./definition";
 import { buildFlowJson } from "./flow-json";
-import { itrAssessmentYears, itrGemDefinition } from "./itr-template";
+import { ASSESSMENT_YEARS, itrGemDefinition } from "./itr-template";
 
-const def = itrGemDefinition(new Date(2026, 11, 24));
+const def = itrGemDefinition();
 type Child = Record<string, unknown>;
 const screens = (buildFlowJson(def, { name: "ITR details for GeM" }) as { screens: { layout: { children: Child[] } }[] }).screens;
 
 describe("ITR details for GeM", () => {
-  it("picks the last three assessment years", () => {
-    expect(itrAssessmentYears(new Date(2026, 11, 24))).toEqual([2026, 2025, 2024]);
-    expect(itrAssessmentYears(new Date(2027, 5, 1))).toEqual([2026, 2025, 2024]);
-    expect(itrAssessmentYears(new Date(2027, 10, 1))).toEqual([2027, 2026, 2025]);
+  it("lets the customer pick each assessment year, so the form never goes out of date", () => {
+    expect(ASSESSMENT_YEARS[0]).toBe("2023-24");
+    expect(ASSESSMENT_YEARS.at(-1)).toBe("2035-36");
+    const years = allFields(def).filter((f) => f.key.endsWith("_assessment_year"));
+    expect(years.map((f) => f.key)).toEqual(["year1_assessment_year", "year2_assessment_year", "year3_assessment_year"]);
+    for (const f of years) expect(f).toMatchObject({ type: "dropdown", required: true, options: ASSESSMENT_YEARS });
+    // No year is written anywhere else in the form.
+    expect(JSON.stringify(allFields(def).map((f) => [f.label, f.helper]))).not.toMatch(/20\d\d/);
   });
 
   it("is valid for WhatsApp", () => {
@@ -24,9 +28,9 @@ describe("ITR details for GeM", () => {
     expect(inputs.every((f) => f.required)).toBe(true);
     const uploads = inputs.filter((f) => UPLOAD_TYPES.has(f.type));
     expect(uploads.map((f) => f.key)).toEqual([
-      "ay_2026_ack_file", "ay_2026_computation_file",
-      "ay_2025_ack_file", "ay_2025_computation_file",
-      "ay_2024_ack_file", "ay_2024_computation_file",
+      "year1_ack_file", "year1_computation_file",
+      "year2_ack_file", "year2_computation_file",
+      "year3_ack_file", "year3_computation_file",
     ]);
     const pickers = screens.flatMap((s) => s.layout.children).filter((c) => c.type === "DocumentPicker");
     expect(pickers).toHaveLength(6);
@@ -35,14 +39,14 @@ describe("ITR details for GeM", () => {
     }
   });
 
-  it("names the year in every label, so answers are clear on their own", () => {
-    for (const f of allFields(def).filter((x) => x.key.startsWith("ay_") && x.type !== "paragraph")) {
-      expect(f.label).toMatch(/20\d\d-\d\d( \(PDF only\))?$/);
+  it("numbers the year in every label, so answers are clear on their own", () => {
+    for (const f of allFields(def).filter((x) => x.key.startsWith("year") && x.type !== "paragraph")) {
+      expect(f.label).toMatch(/^(Year [123] |Assessment year [123]$)/);
     }
   });
 
   it("checks the acknowledgement number, PAN and profit", () => {
-    const ack = screens[1].layout.children.find((c) => c.name === "ay_2026_ack_no");
+    const ack = screens[1].layout.children.find((c) => c.name === "year1_ack_no");
     expect(ack).toMatchObject({ pattern: "^[0-9]{15}$", "helper-text": expect.any(String) });
     const ok = (k: keyof typeof TEXT_CHECKS, v: string) => new RegExp(TEXT_CHECKS[k].pattern).test(v);
     expect(ok("itr_ack", "123456789012345")).toBe(true);
