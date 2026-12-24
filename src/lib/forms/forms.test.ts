@@ -153,8 +153,8 @@ describe("buildFlowJson", () => {
   it("keeps every upload within Meta's 100 MB total", () => {
     expect(maxFileSizeKb(10)).toBe(10240);
     expect(maxFileSizeKb(9)).toBe(11377);
-    expect(maxFileSizeKb(4)).toBe(25600);
-    expect(maxFileSizeKb(1)).toBe(25600);
+    expect(maxFileSizeKb(4)).toBe(16384);
+    expect(maxFileSizeKb(1)).toBe(16384);
     // Every starter form with uploads stays under the limit.
     for (const tpl of FORM_TEMPLATES) {
       let total = 0;

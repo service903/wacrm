@@ -28,6 +28,16 @@ export const FIELD_TYPES = [
 
 export type FieldType = (typeof FIELD_TYPES)[number];
 
+/** Answer formats WhatsApp checks as the customer types. */
+export const TEXT_CHECKS = {
+  /** Income tax acknowledgement number. */
+  itr_ack: { pattern: "^[0-9]{15}$", hint: "15 digits, no spaces" },
+  pan: { pattern: "^[A-Za-z]{5}[0-9]{4}[A-Za-z]$", hint: "10 characters, for example ABCDE1234F" },
+  /** Rupees, commas allowed, minus for a loss. */
+  amount: { pattern: "^-?[0-9][0-9,]{0,17}([.][0-9]{1,2})?$", hint: "Numbers only" },
+} as const;
+export type TextCheck = keyof typeof TEXT_CHECKS;
+
 export interface FormField {
   /** Stable key: the answer's name in the response (`company_name`). */
   key: string;
@@ -39,6 +49,10 @@ export interface FormField {
   helper?: string;
   /** Choice options (dropdown / single_choice / multi_choice). */
   options?: string[];
+  /** Short text only: WhatsApp refuses an answer that doesn't fit (see TEXT_CHECKS). */
+  check?: TextCheck;
+  /** Document uploads only: the customer can pick PDF files and nothing else. */
+  pdfOnly?: boolean;
   /** Save the answer into this CRM custom field. */
   customFieldId?: string | null;
 }

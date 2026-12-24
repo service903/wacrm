@@ -4,6 +4,7 @@
  */
 
 import type { FormCategory, FormDefinition } from "./definition";
+import { itrGemDefinition } from "./itr-template";
 
 export interface FormTemplate {
   id: string;
@@ -74,6 +75,13 @@ export const FORM_TEMPLATES: FormTemplate[] = [
         },
       ],
     },
+  },
+  {
+    id: "itr_gem",
+    name: "ITR details for GeM",
+    description: "Last 3 years' returns, with acknowledgement and computation uploads.",
+    category: "OTHER",
+    definition: itrGemDefinition(new Date()),
   },
   {
     id: "pr_eligibility",

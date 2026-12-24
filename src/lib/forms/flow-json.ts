@@ -18,6 +18,7 @@ import {
   type FormDefinition,
   type FormField,
   PHONE_HINT,
+  TEXT_CHECKS,
   UPLOAD_TYPES,
   allFields,
   cleanOptions,
@@ -63,10 +64,11 @@ const MAX_FILES_PER_RESPONSE = 10;
  * completion payload at 100 MB (102400 KB), counting each file at its
  * `max-file-size-kb` (25600 KB when unset). So each file's limit is that
  * total shared by the most files a customer can attach, never above
- * Meta's own 25 MB per file.
+ * what our own storage accepts per file.
  */
 const MAX_TOTAL_UPLOAD_KB = 102400;
-const MAX_FILE_KB = 25600;
+/** Our storage keeps files up to 16 MB, so WhatsApp must not accept larger ones. */
+const MAX_FILE_KB = 16384;
 
 export function maxFileSizeKb(totalFiles: number): number {
   return Math.min(MAX_FILE_KB, Math.floor(MAX_TOTAL_UPLOAD_KB / Math.max(1, totalFiles)));
@@ -97,6 +99,7 @@ function dataSource(options: string[] | undefined): Json[] {
 
 function component(f: FormField, filesPerUpload: number, fileKb: number): Json {
   const helper = f.helper?.trim() ? { "helper-text": f.helper.trim() } : {};
+  const check = f.type === "short_text" && f.check ? TEXT_CHECKS[f.check] : undefined;
   switch (f.type) {
     case "phone":
       // WhatsApp can't check a "phone" input, so ask for text that must
@@ -121,6 +124,8 @@ function component(f: FormField, filesPerUpload: number, fileKb: number): Json {
         "input-type": f.type === "short_text" ? "text" : f.type,
         required: f.required,
         ...helper,
+        // A pattern needs a hint, so there is always one.
+        ...(check ? { pattern: check.pattern, "helper-text": f.helper?.trim() || check.hint } : {}),
       };
     case "long_text":
       return { type: "TextArea", name: f.key, label: f.label, required: f.required, ...helper };
@@ -143,6 +148,7 @@ function component(f: FormField, filesPerUpload: number, fileKb: number): Json {
         "min-uploaded-documents": f.required ? 1 : 0,
         "max-uploaded-documents": filesPerUpload,
         "max-file-size-kb": fileKb,
+        ...(f.pdfOnly ? { "allowed-mime-types": ["application/pdf"] } : {}),
       };
     case "photo":
       return {
