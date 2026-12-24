@@ -524,6 +524,7 @@
       "callPermissionError": "Could not send the call permission request.",
       "sendFromCatalog": "Send from catalog",
       "createQuotation": "Create quotation",
+      "sendQuotation": "Send quotation",
       "sendInvoice": "Send invoice"
     },
     "bubble": {
@@ -623,6 +624,18 @@
       "resumed": "AI resumed.",
       "updateError": "Couldn’t update the AI assistant.",
       "networkError": "Couldn’t reach the server."
+    },
+    "quotationPicker": {
+      "title": "Send a quotation",
+      "description": "Pick a quotation to send in this chat. This customer's open quotations are listed; search to find any other.",
+      "search": "Search by number, name or phone",
+      "none": "No open quotations yet. Accepted, expired and cancelled ones are not listed.",
+      "noMatch": "No open quotation matches.",
+      "cancel": "Cancel",
+      "send": "Send",
+      "sent": "Quotation {number} sent",
+      "error": "Could not send the quotation.",
+      "recent": "No open quotation is linked to this customer. Latest open quotations:"
     },
     "invoicePicker": {
       "title": "Send an invoice",

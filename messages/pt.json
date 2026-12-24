@@ -524,6 +524,7 @@
       "callPermissionError": "Could not send the call permission request.",
       "sendFromCatalog": "Send from catalog",
       "createQuotation": "Create quotation",
+      "sendQuotation": "Enviar cotação",
       "sendInvoice": "Enviar fatura"
     },
     "bubble": {
@@ -623,6 +624,18 @@
       "resumed": "IA retomada.",
       "updateError": "Não foi possível atualizar o assistente de IA.",
       "networkError": "Não foi possível conectar ao servidor."
+    },
+    "quotationPicker": {
+      "title": "Enviar uma cotação",
+      "description": "Escolha uma cotação para enviar neste chat. As abertas deste cliente aparecem; pesquise para achar outra.",
+      "search": "Pesquisar por número, nome ou telefone",
+      "none": "Ainda não há cotações abertas. As aceitas, vencidas e canceladas não aparecem.",
+      "noMatch": "Nenhuma cotação aberta encontrada.",
+      "cancel": "Cancelar",
+      "send": "Enviar",
+      "sent": "Cotação {number} enviada",
+      "error": "Não foi possível enviar a cotação.",
+      "recent": "Não há cotações abertas ligadas a este cliente. Últimas cotações abertas:"
     },
     "invoicePicker": {
       "title": "Enviar uma fatura",

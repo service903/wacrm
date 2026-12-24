@@ -70,6 +70,24 @@ export async function PATCH(request: Request, { params }: Ctx) {
     const now = new Date().toISOString()
 
     if (body.action === 'send') {
+      // Sent from a chat's "Send quotation": that chat becomes the quotation's.
+      const target = typeof body.conversationId === 'string' ? body.conversationId : ''
+      if (target && UUID_RE.test(target) && target !== quote.conversation_id) {
+        const { data: conv } = await db
+          .from('conversations')
+          .select('id, contact_id')
+          .eq('id', target)
+          .eq('account_id', accountId)
+          .maybeSingle()
+        if (!conv) return NextResponse.json({ error: 'Chat not found.' }, { status: 404 })
+        const c = conv as { id: string; contact_id: string | null }
+        const chat = { conversation_id: c.id, contact_id: c.contact_id ?? quote.contact_id, updated_at: now }
+        const { data: moved, error } = await db.from('quotations').update(chat).eq('id', quote.id).select(QUOTE_COLUMNS).single()
+        if (error || !moved) return NextResponse.json({ error: 'Could not use this chat for the quotation.' }, { status: 500 })
+        quote = moved as QuotationRow
+        // An unsigned signing link moves too, so the signed copy comes back to this chat.
+        await db.from('signature_requests').update(chat).eq('quotation_id', quote.id).eq('status', 'pending')
+      }
       quote = await sendQuotation(db, accountId, quote, userId, {
         ...(body.whatsapp === false ? { whatsapp: false } : {}),
         askPayment: body.askPayment === true,

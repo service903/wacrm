@@ -64,7 +64,7 @@ import { QuickReplyPicker } from "./quick-reply-picker";
 import { FormPicker } from "./form-picker";
 import { PaymentRequestDialog } from "./payment-request-dialog";
 import { NewInvoiceDialog } from "@/components/invoices/new-invoice-dialog";
-import { InvoicePicker } from "@/components/inbox/invoice-picker";
+import { DocumentPicker } from "@/components/inbox/document-picker";
 import { useFeature } from "@/hooks/use-features";
 
 import { CatalogPicker } from "./catalog-picker";
@@ -187,6 +187,7 @@ export function MessageComposer({
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [invoiceOpen, setInvoiceOpen] = useState(false);
   const [invoicePickOpen, setInvoicePickOpen] = useState(false);
+  const [quotePickOpen, setQuotePickOpen] = useState(false);
   const hasFeature = useFeature();
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [catalogOpen, setCatalogOpen] = useState(false);
@@ -769,7 +770,7 @@ export function MessageComposer({
                 >
                   <Plus className="h-4 w-4" />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="border-border bg-popover">
+                <DropdownMenuContent align="start" className="w-auto min-w-56 border-border bg-popover">
                   <DropdownMenuItem onClick={() => openInteractiveBuilder()}>
                     <MessageSquareDashed className="mr-2 h-4 w-4" />
                     {t("interactiveMessage")}
@@ -796,6 +797,12 @@ export function MessageComposer({
                   <DropdownMenuItem onClick={() => setQuoteOpen(true)}>
                     <FileSignature className="mr-2 h-4 w-4" />
                     {t("createQuotation")}
+                  </DropdownMenuItem>
+                  )}
+                  {hasFeature("quotations") && (
+                  <DropdownMenuItem onClick={() => setQuotePickOpen(true)}>
+                    <Send className="mr-2 h-4 w-4" />
+                    {t("sendQuotation")}
                   </DropdownMenuItem>
                   )}
                   {hasFeature("invoices") && (
@@ -939,7 +946,10 @@ export function MessageComposer({
       />
 
       {/* Send an invoice already made. */}
-      <InvoicePicker open={invoicePickOpen} onOpenChange={setInvoicePickOpen} conversationId={conversationId} />
+      <DocumentPicker kind="invoice" open={invoicePickOpen} onOpenChange={setInvoicePickOpen} conversationId={conversationId} />
+
+      {/* Send a quotation already made. */}
+      <DocumentPicker kind="quotation" open={quotePickOpen} onOpenChange={setQuotePickOpen} conversationId={conversationId} />
 
       {/* Quotation with Accept / Ask a question buttons, sent in this chat. */}
       <NewInvoiceDialog

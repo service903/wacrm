@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, ReceiptText, Search } from "lucide-react";
+import { FileSignature, Loader2, ReceiptText, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -19,35 +19,40 @@ import { formatAmount } from "@/lib/invoices/gst";
 import { sendDocumentChecked } from "@/components/send-preview/confirm-send-dialog";
 import { cn } from "@/lib/utils";
 
-interface InvoiceSummary {
+interface DocumentSummary {
   id: string;
   number: string;
-  invoice_date: string;
+  invoice_date?: string;
+  quote_date?: string;
   customer_name: string;
   customer_phone: string | null;
   total: number;
-  status: "unpaid" | "paid" | "cancelled";
+  status: string;
 }
 
 /**
- * "Send invoice" in the chat's + menu: pick an invoice already made and
- * send its PDF (and, when unpaid, the pay message) in this chat. This
- * customer's invoices come first; the search finds any other one, e.g.
- * an invoice made with a wrong number.
+ * "Send invoice" and "Send quotation" in the chat's + menu: pick one
+ * already made and send it in this chat. This customer's come first; the
+ * search finds any other one, e.g. one made with a wrong number. Only
+ * quotations that are open and not expired are listed, as only those can
+ * be sent.
  */
-export function InvoicePicker({
+export function DocumentPicker({
+  kind,
   open,
   onOpenChange,
   conversationId,
 }: {
+  kind: "invoice" | "quotation";
   open: boolean;
   onOpenChange: (open: boolean) => void;
   conversationId: string;
 }) {
-  const t = useTranslations("Inbox.invoicePicker");
+  const quote = kind === "quotation";
+  const t = useTranslations(quote ? "Inbox.quotationPicker" : "Inbox.invoicePicker");
   const [q, setQ] = useState("");
-  const [list, setList] = useState<InvoiceSummary[] | null>(null);
-  // No invoice for this customer: show the latest ones instead.
+  const [list, setList] = useState<DocumentSummary[] | null>(null);
+  // None for this customer: show the latest ones instead.
   const [recent, setRecent] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -58,10 +63,13 @@ export function InvoicePicker({
     setList(null);
     let cancelled = false;
     const timer = setTimeout(() => {
-      const get = (params: URLSearchParams) =>
-        fetch(`/api/invoices?${params}`, { cache: "no-store" })
+      const get = (params: URLSearchParams) => {
+        if (quote) params.set("status", "open");
+        return fetch(`/api/${quote ? "quotations" : "invoices"}?${params}`, { cache: "no-store" })
           .then((r) => r.json())
-          .then((d) => ((d.invoices ?? []) as InvoiceSummary[]).slice(0, 50));
+          .then((d) => ((quote ? d.quotations : d.invoices) ?? []) as DocumentSummary[])
+          .then((l) => l.slice(0, 50));
+      };
       void (async () => {
         try {
           if (q.trim()) {
@@ -94,7 +102,7 @@ export function InvoicePicker({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [open, q, conversationId]);
+  }, [open, q, conversationId, quote]);
 
   useEffect(() => {
     if (!open) setQ("");
@@ -104,14 +112,14 @@ export function InvoicePicker({
     if (!selected) return;
     setSending(true);
     try {
-      const result = await sendDocumentChecked("invoice", selected, { conversationId });
+      const result = await sendDocumentChecked(kind, selected, { conversationId });
       if (!result) return;
       const { data } = result;
       if (!result.ok) {
         toast.error(data.error ?? t("error"));
         return;
       }
-      toast.success(t("sent", { number: data.invoice?.number ?? "" }));
+      toast.success(t("sent", { number: (quote ? data.quotation : data.invoice)?.number ?? "" }));
       onOpenChange(false);
     } finally {
       setSending(false);
@@ -123,7 +131,7 @@ export function InvoicePicker({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <ReceiptText className="h-4 w-4 text-primary" />
+            {quote ? <FileSignature className="h-4 w-4 text-primary" /> : <ReceiptText className="h-4 w-4 text-primary" />}
             {t("title")}
           </DialogTitle>
           <DialogDescription>{t("description")}</DialogDescription>
@@ -156,19 +164,21 @@ export function InvoicePicker({
                 <span className="min-w-0">
                   <span className="block truncate font-medium text-foreground">{inv.number}</span>
                   <span className="block truncate text-xs text-muted-foreground">
-                    {inv.customer_name} · {inv.invoice_date}
+                    {inv.customer_name} · {quote ? inv.quote_date : inv.invoice_date}
                   </span>
                 </span>
                 <span className="shrink-0 text-right">
                   <span className="block font-medium text-foreground">{formatAmount(inv.total)}</span>
-                  <span
-                    className={cn(
-                      "text-xs font-medium uppercase",
-                      inv.status === "paid" ? "text-emerald-600" : "text-amber-600",
-                    )}
-                  >
-                    {inv.status === "paid" ? t("paid") : t("unpaid")}
-                  </span>
+                  {!quote && (
+                    <span
+                      className={cn(
+                        "text-xs font-medium uppercase",
+                        inv.status === "paid" ? "text-emerald-600" : "text-amber-600",
+                      )}
+                    >
+                      {inv.status === "paid" ? t("paid") : t("unpaid")}
+                    </span>
+                  )}
                 </span>
               </button>
             ))}

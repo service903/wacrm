@@ -1,12 +1,13 @@
 // ============================================================
 // /api/quotations (migration 071)
-//   GET  ?status=&q=   list (any member)
+//   GET  ?status=&q=&conversation=   list (any member)
 //   POST               make one, and send it in the chat if asked (agent+)
 // ============================================================
 
 import { NextResponse } from 'next/server'
 
 import { getCurrentAccount, requireRole, toErrorResponse } from '@/lib/auth/account'
+import { chatDocumentsFilter } from '@/lib/documents/chat-filter'
 import { documentContact } from '@/lib/documents/customer-link'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { indiaDate } from '@/lib/invoices/gst'
@@ -21,6 +22,13 @@ export async function GET(request: Request) {
     const url = new URL(request.url)
     const status = url.searchParams.get('status')
     const q = (url.searchParams.get('q') ?? '').trim().slice(0, 60)
+    // From a chat's "Send quotation": that customer's quotations only.
+    const conversation = url.searchParams.get('conversation') ?? ''
+    let chatFilter: string | null = null
+    if (/^[0-9a-f-]{36}$/i.test(conversation) && !q) {
+      chatFilter = await chatDocumentsFilter(supabase, accountId, conversation)
+      if (!chatFilter) return NextResponse.json({ quotations: [], today: indiaDate() })
+    }
 
     let query = supabase
       .from('quotations')
@@ -33,6 +41,7 @@ export async function GET(request: Request) {
     if (status === 'open') query = query.eq('status', 'open').gte('valid_until', today)
     else if (status === 'expired') query = query.eq('status', 'open').lt('valid_until', today)
     else if (status === 'accepted' || status === 'declined' || status === 'cancelled') query = query.eq('status', status)
+    if (chatFilter) query = query.or(chatFilter)
     if (q) {
       const safe = q.replace(/[,()*%\\]/g, ' ')
       query = query.or(`number.ilike.%${safe}%,customer_name.ilike.%${safe}%,customer_phone.ilike.%${safe}%`)

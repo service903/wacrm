@@ -9,6 +9,7 @@
 import { NextResponse } from 'next/server'
 
 import { getCurrentAccount, requireRole, toErrorResponse } from '@/lib/auth/account'
+import { chatDocumentsFilter } from '@/lib/documents/chat-filter'
 import { documentContact } from '@/lib/documents/customer-link'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { indiaDate } from '@/lib/invoices/gst'
@@ -32,28 +33,8 @@ export async function GET(request: Request) {
     const conversation = url.searchParams.get('conversation') ?? ''
     let chatFilter: string | null = null
     if (/^[0-9a-f-]{36}$/i.test(conversation) && !q) {
-      const { data: conv } = await supabase
-        .from('conversations')
-        .select('id, contact_id')
-        .eq('id', conversation)
-        .eq('account_id', accountId)
-        .maybeSingle()
-      if (!conv) return NextResponse.json({ invoices: [], outstanding: null })
-      const c = conv as { id: string; contact_id: string | null }
-      const parts = [`conversation_id.eq.${c.id}`]
-      if (c.contact_id) {
-        parts.push(`contact_id.eq.${c.contact_id}`)
-        // Invoices typed in by number are not linked to the chat yet:
-        // match the last 10 digits of the contact's numbers, whatever
-        // spaces or + they were typed with.
-        const { data: contact } = await supabase.from('contacts').select('*').eq('id', c.contact_id).maybeSingle()
-        const row = (contact ?? {}) as { phone?: string | null; whatsapp_phone?: string | null }
-        for (const p of [row.phone, row.whatsapp_phone]) {
-          const d = (p ?? '').replace(/\D/g, '').slice(-10)
-          if (d.length === 10) parts.push(`customer_phone.ilike.*${d.split('').join('*')}`)
-        }
-      }
-      chatFilter = parts.join(',')
+      chatFilter = await chatDocumentsFilter(supabase, accountId, conversation)
+      if (!chatFilter) return NextResponse.json({ invoices: [], outstanding: null })
     }
 
     const today = indiaDate()
