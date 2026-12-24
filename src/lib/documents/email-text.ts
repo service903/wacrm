@@ -21,6 +21,8 @@ export interface DocumentEmailInput {
   /** YYYY-MM-DD: invoice due date, or the date a quotation is valid until. */
   dueOrValid?: string | null
   payLink?: string | null
+  /** Quotations that have to be signed: the private signing page. */
+  signLink?: string | null
   /** Hex brand colour for the link. */
   color?: string | null
 }
@@ -71,8 +73,12 @@ export function documentEmail(d: DocumentEmailInput): { subject: string; text: s
       lines.push(`The prices in this quotation are valid until ${emailDate(d.dueOrValid)}.`)
       facts.push(['Valid until', emailDate(d.dueOrValid)])
     }
-    lines.push('To go ahead, or if you have any questions, simply reply to this email.')
-    linkLabel = ''
+    lines.push(
+      d.signLink
+        ? 'To accept it, please open the link below, read it and sign with your finger or mouse. If you have any questions, simply reply to this email.'
+        : 'To go ahead, or if you have any questions, simply reply to this email.',
+    )
+    linkLabel = 'Review and sign'
   } else if (d.kind === 'reminder') {
     subject = `Payment reminder: ${kindWord} ${d.number} for ${amount}`
     const due = d.dueOrValid ? ` was due on ${emailDate(d.dueOrValid)}` : ' is due'
@@ -99,14 +105,15 @@ export function documentEmail(d: DocumentEmailInput): { subject: string; text: s
     }
     if (d.payLink) lines.push('You can see it and pay online using the link below.')
   }
-  const showLink = Boolean(linkLabel && d.payLink)
+  const link = d.kind === 'quotation' ? d.signLink : d.payLink
+  const showLink = Boolean(linkLabel && link)
   const closing = d.kind === 'quotation' ? 'We look forward to working with you.' : 'If you have any questions, simply reply to this email.'
 
   const text = [
     greet,
     lines.join('\n\n'),
     facts.map(([k, v]) => `${k}: ${v}`).join('\n'),
-    showLink ? `${linkLabel}: ${d.payLink}` : '',
+    showLink ? `${linkLabel}: ${link}` : '',
     closing,
     `Regards,\n${d.business}`,
   ]
@@ -118,7 +125,7 @@ export function documentEmail(d: DocumentEmailInput): { subject: string; text: s
     `<p>${esc(greet)}</p>`,
     ...lines.map((l) => `<p>${esc(l)}</p>`),
     `<table><tbody>${facts.map(([k, v]) => `<tr><td style="width:40%">${esc(k)}</td><td><strong>${esc(v)}</strong></td></tr>`).join('')}</tbody></table>`,
-    showLink ? `<p><a href="${esc(d.payLink!)}" style="color:${color}"><strong>${esc(linkLabel)} ${esc(amount)}</strong></a></p>` : '',
+    showLink ? `<p><a href="${esc(link!)}" style="color:${color}"><strong>${esc(linkLabel)}${d.kind === 'quotation' ? '' : ` ${esc(amount)}`}</strong></a></p>` : '',
     `<p>${esc(closing)}</p>`,
     `<p>Regards,<br>${esc(d.business)}</p>`,
   ]

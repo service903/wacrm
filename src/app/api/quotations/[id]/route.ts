@@ -2,6 +2,7 @@
 // /api/quotations/[id] (migration 071)
 //   GET                                          open the PDF (any member)
 //   PATCH { action: "send" | "cancel" | "decline" | "invoice" }   (agent+)
+//     send: askPayment also sends a WhatsApp payment request for the total
 //     invoice: makes an unpaid invoice from it (for bank transfers)
 //   PATCH { action: "edit", customer, placeOfSupply, lines, notes, validDays }
 //            open quotations only; same number, never sent from here (agent+)
@@ -69,7 +70,10 @@ export async function PATCH(request: Request, { params }: Ctx) {
     const now = new Date().toISOString()
 
     if (body.action === 'send') {
-      quote = await sendQuotation(db, accountId, quote, userId, body.whatsapp === false ? { whatsapp: false } : {})
+      quote = await sendQuotation(db, accountId, quote, userId, {
+        ...(body.whatsapp === false ? { whatsapp: false } : {}),
+        askPayment: body.askPayment === true,
+      })
       if (quote.delivery && !delivered(quote.delivery)) {
         return NextResponse.json({ error: deliveryError(quote.delivery), quotation: quote }, { status: 400 })
       }

@@ -3994,6 +3994,7 @@
     }
   },
   "Quotations": {
+    "paymentAsked": "Payment requested",
     "title": "Quotations",
     "subtitle": "Send a price quote in the chat. When the customer taps Accept, they get a UPI payment request, and the GST invoice follows once it is paid.",
     "newQuotation": "New quotation",
@@ -4143,7 +4144,9 @@
       "reminder": "Payment reminders"
     },
     "quoteFollowupDays": "Remind my team to follow up after (days)",
-    "quoteFollowupHint": "If the customer has not accepted, the person who made the quotation gets a reminder this many days after sending, and again the day before it expires. Nothing is sent to the customer. Use 0 to switch it off."
+    "quoteFollowupHint": "If the customer has not accepted, the person who made the quotation gets a reminder this many days after sending, and again the day before it expires. Nothing is sent to the customer. Use 0 to switch it off.",
+    "quoteSign": "Customers sign quotations",
+    "quoteSignHint": "When you send a quotation, the customer gets a Review and sign button instead of Accept. They sign with a finger, the signature is printed on the quotation, and the signed copy comes back to the chat."
   },
   "QuickChat": {
     "title": "WhatsApp chat",
@@ -5190,8 +5193,11 @@
     "total": "Total",
     "openPdf": "Open the PDF",
     "signedCopy": "Download signed copy",
-    "signedBy": "Signed by {name} on {date}. A signed copy has been sent to you on WhatsApp.",
-    "signedNow": "Thank you, it is signed. A signed copy has been sent to you on WhatsApp.",
+    "signedBy": "Signed by {name} on {date}.",
+    "signedNow": "Thank you, it is signed.",
+    "copySent": "A signed copy has been sent to you on WhatsApp.",
+    "copyWaiting": "You can download your signed copy above. To get it on WhatsApp too, send us any message there.",
+    "copyDownload": "You can download your signed copy above.",
     "declined": "You declined this document. We have let the team know.",
     "expired": "This quotation has expired. Please ask us for a new one.",
     "signTitle": "Sign here",
@@ -5877,6 +5883,8 @@
     "emailFailed": "Email failed"
   },
   "SendCheck": {
+    "askPayment": "Ask for payment now",
+    "askPaymentHint": "Also sends a WhatsApp payment request for the full total. When it is paid, the quotation is marked accepted.",
     "title": "Check before sending",
     "loading": "Getting the message ready",
     "loadFailed": "Could not load the preview.",

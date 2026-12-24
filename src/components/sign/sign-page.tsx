@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { CheckCircle2, Download, Eraser, FileText, Loader2, PenLine, ShieldCheck, XCircle } from "lucide-react";
 
@@ -100,6 +101,7 @@ function SignaturePad({ onChange }: { onChange: (dataUrl: string | null) => void
 /** The customer's page: read the document, then sign or decline. */
 export function SignPage({ token, data }: { token: string; data: SignPageData | null }) {
   const t = useTranslations("SignPage");
+  const router = useRouter();
   const [name, setName] = useState("");
   const [signature, setSignature] = useState<string | null>(null);
   const [agree, setAgree] = useState(false);
@@ -144,7 +146,11 @@ export function SignPage({ token, data }: { token: string; data: SignPageData | 
     e.preventDefault();
     if (!signature) return setError(t("needSignature"));
     if (!agree) return setError(t("needAgree"));
-    if (await post({ action: "sign", name, signature, agree })) setState("signed");
+    if (await post({ action: "sign", name, signature, agree })) {
+      setState("signed");
+      // Loads who signed, when, and where the copy went.
+      router.refresh();
+    }
   }
 
   return (
@@ -215,7 +221,11 @@ export function SignPage({ token, data }: { token: string; data: SignPageData | 
         {state === "signed" ? (
           <div className="flex items-start gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-800 dark:text-emerald-300">
             <CheckCircle2 className="mt-0.5 size-5 shrink-0" />
-            <p>{data.signedAt && data.signerName ? t("signedBy", { name: data.signerName, date: data.signedAt }) : t("signedNow")}</p>
+            <p>
+              {data.signedAt && data.signerName
+                ? `${t("signedBy", { name: data.signerName, date: data.signedAt })} ${t(data.copy === "sent" ? "copySent" : data.copy === "waiting" ? "copyWaiting" : "copyDownload")}`
+                : t("signedNow")}
+            </p>
           </div>
         ) : state === "declined" ? (
           <div className="flex items-start gap-3 rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">

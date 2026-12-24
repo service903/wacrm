@@ -14,7 +14,7 @@ import { mailDomain } from '@/lib/email/mailbox'
 import { sendThreadEmail } from '@/lib/email/store'
 import { docLabel, INVOICE_COLUMNS, loadInvoiceSettings, type InvoiceRow } from '@/lib/invoices/issue'
 import { ensurePayToken, payPageUrl } from '@/lib/invoices/reminders'
-import { QUOTE_COLUMNS } from '@/lib/quotations/quotes'
+import { QUOTE_COLUMNS, quoteSigningOn, type QuotationRow } from '@/lib/quotations/quotes'
 
 import { documentEmail, EMAIL_DOC_KINDS, type EmailDocKind } from './email-text'
 
@@ -149,6 +149,9 @@ export async function emailDocument(
         ? { email_to: to, reminder_email_error: ok ? null : result.error!.slice(0, 300), ...(ok ? { reminder_emailed_at: now } : {}) }
         : { email_to: to, email_error: ok ? null : result.error!.slice(0, 300), ...(ok ? { emailed_at: now } : {}) }
     await db.from(table).update(patch).eq('id', row.id)
+    if (ok && args.kind === 'quotation') {
+      await db.from('signature_requests').update({ sent_at: now }).eq('quotation_id', row.id).eq('status', 'pending').is('sent_at', null)
+    }
     return ok ? none(SENT, to) : none(failed(result.error!), to)
   } catch (err) {
     if (!(err instanceof EmailError)) console.error('[documents] email failed:', err)
@@ -164,7 +167,7 @@ export async function emailDocument(
 export async function prepareDocumentEmail(
   db: SupabaseClient,
   accountId: string,
-  args: { kind: EmailDocKind; id: string; to?: string | null; force?: boolean },
+  args: { kind: EmailDocKind; id: string; to?: string | null; force?: boolean; preview?: boolean },
 ): Promise<
   | { skip: EmailResult }
   | { row: DocRow; to: string; mail: { subject: string; text: string; html: string }; table: 'quotations' | 'invoices' }
@@ -191,6 +194,15 @@ export async function prepareDocumentEmail(
       .then(payPageUrl)
       .catch(() => null)
   }
+  let signLink: string | null = null
+  if (args.kind === 'quotation' && row.status === 'open' && (await quoteSigningOn(db, accountId))) {
+    // A preview makes no signing request: the list would show it as sent.
+    if (args.preview) signLink = '(private signing link)'
+    else {
+      const { quoteSignRequest, signPageUrl } = await import('@/lib/esign/esign')
+      signLink = signPageUrl((await quoteSignRequest(db, accountId, data as unknown as QuotationRow, null)).token)
+    }
+  }
   const mail = documentEmail({
     kind: args.kind,
     title: args.kind === 'quotation' ? 'Quotation' : docLabel(row.doc_type),
@@ -202,6 +214,7 @@ export async function prepareDocumentEmail(
     status: row.status,
     dueOrValid: args.kind === 'quotation' ? (row.valid_until ?? null) : (row.due_date ?? null),
     payLink,
+    signLink,
     color: settings?.brandColor ?? null,
   })
   return { row, to, mail, table }

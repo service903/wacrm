@@ -782,7 +782,18 @@ export async function onPaymentPaid(accountId: string, paymentId: string): Promi
     // 2. A request sent for an existing invoice (migration 091): that
     //    invoice is now paid; no new invoice is made.
     const { data: link } = await db.from('payments').select('invoice_id').eq('id', payment.id).maybeSingle()
-    const invoiceId = (link as { invoice_id?: string | null } | null)?.invoice_id
+    // A payment asked for with a quotation (or after it was accepted).
+    const { quoteForPayment, invoiceFromQuote } = await import('@/lib/quotations/quotes')
+    const quote = await quoteForPayment(db, accountId, payment.id)
+    if (quote?.status === 'open') {
+      // Paying is accepting.
+      const now = new Date().toISOString()
+      await db.from('quotations').update({ status: 'accepted', accepted_at: now, updated_at: now }).eq('id', quote.id).eq('status', 'open')
+      const { syncLater } = await import('@/lib/integrations/document-sync')
+      syncLater(db, accountId, { quoteId: quote.id })
+    }
+    // The team may already have made the quotation's invoice by hand.
+    const invoiceId = (link as { invoice_id?: string | null } | null)?.invoice_id ?? quote?.invoice_id
     if (invoiceId) {
       const now = new Date().toISOString()
       const { data: updated } = await db
@@ -819,10 +830,7 @@ export async function onPaymentPaid(accountId: string, paymentId: string): Promi
 
     // A payment that came from an accepted quotation: the invoice repeats
     // the quotation's own lines and customer details.
-    const { quoteForPayment, invoiceFromQuote } = await import('@/lib/quotations/quotes')
-    const quote = await quoteForPayment(db, accountId, payment.id)
     if (quote) {
-      if (quote.invoice_id) return
       const fromQuote = await invoiceFromQuote(db, accountId, settings, quote, { paid, paymentId: payment.id })
       if (!fromQuote.sent_at && !fromQuote.send_error) await sendInvoice(db, accountId, fromQuote)
       const { syncLater } = await import('@/lib/integrations/document-sync')

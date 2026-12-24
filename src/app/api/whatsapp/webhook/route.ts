@@ -34,6 +34,7 @@ import { CATALOG_REPLY_PREFIX } from '@/lib/catalog/reply-prefix'
 import { dispatchInboundToStatus } from '@/lib/deals/status'
 import { dispatchReviewIssueTap } from '@/lib/reviews/reviews'
 import { dispatchInboundToCatalog } from '@/lib/catalog/send'
+import { deliverSignedCopies } from '@/lib/esign/esign'
 import { QUOTE_REPLY_PREFIX } from '@/lib/quotations/reply-prefix'
 import { dispatchQuotationTap } from '@/lib/quotations/quotes'
 import { DOC_REPLY_PREFIX } from '@/lib/documents/reply-prefix'
@@ -960,6 +961,9 @@ async function processMessage(
       answers: form.answers,
     })
   }
+
+  // A document signed while the chat was quiet: its copy can go now.
+  await deliverSignedCopies(supabaseAdmin(), accountId, conversation.id)
 
   // ============================================================
   // Flow runner dispatch.

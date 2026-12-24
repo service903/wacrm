@@ -3994,6 +3994,7 @@
     }
   },
   "Quotations": {
+    "paymentAsked": "결제 요청됨",
     "title": "Quotations",
     "subtitle": "Send a price quote in the chat. When the customer taps Accept, they get a UPI payment request, and the GST invoice follows once it is paid.",
     "newQuotation": "New quotation",
@@ -4143,7 +4144,9 @@
       "reminder": "결제 알림"
     },
     "quoteFollowupDays": "팀에 후속 연락 알림(일 후)",
-    "quoteFollowupHint": "고객이 수락하지 않으면 견적서를 만든 사람이 발송 후 이 일수가 지났을 때와 만료 전날에 알림을 받습니다. 고객에게는 아무것도 보내지 않습니다. 0이면 꺼집니다."
+    "quoteFollowupHint": "고객이 수락하지 않으면 견적서를 만든 사람이 발송 후 이 일수가 지났을 때와 만료 전날에 알림을 받습니다. 고객에게는 아무것도 보내지 않습니다. 0이면 꺼집니다.",
+    "quoteSign": "고객이 견적서에 서명",
+    "quoteSignHint": "견적서를 보내면 고객에게 Accept 대신 Review and sign 버튼이 표시됩니다. 손가락으로 서명하면 견적서에 서명이 인쇄되고 서명된 사본이 채팅으로 돌아옵니다."
   },
   "QuickChat": {
     "title": "WhatsApp 채팅",
@@ -5190,8 +5193,11 @@
     "total": "합계",
     "openPdf": "PDF 열기",
     "signedCopy": "서명본 다운로드",
-    "signedBy": "{name}님이 {date}에 서명했습니다. 서명본을 WhatsApp으로 보냈습니다.",
-    "signedNow": "감사합니다. 서명이 완료되었습니다. 서명본을 WhatsApp으로 보냈습니다.",
+    "signedBy": "{date}에 {name}님이 서명했습니다.",
+    "signedNow": "감사합니다. 서명이 완료되었습니다.",
+    "copySent": "서명된 사본을 WhatsApp으로 보내 드렸습니다.",
+    "copyWaiting": "위에서 서명된 사본을 내려받을 수 있습니다. WhatsApp으로도 받으려면 그곳에서 아무 메시지나 보내 주세요.",
+    "copyDownload": "위에서 서명된 사본을 내려받을 수 있습니다.",
     "declined": "이 문서를 거절했습니다. 팀에 알렸습니다.",
     "expired": "이 견적서는 만료되었습니다. 새 견적서를 요청하세요.",
     "signTitle": "여기에 서명",
@@ -5877,6 +5883,8 @@
     "emailFailed": "이메일 실패"
   },
   "SendCheck": {
+    "askPayment": "지금 결제 요청",
+    "askPaymentHint": "전체 금액에 대한 WhatsApp 결제 요청도 함께 보냅니다. 결제되면 견적서가 수락됨으로 표시됩니다.",
     "title": "보내기 전에 확인",
     "loading": "메시지를 준비하는 중",
     "loadFailed": "미리보기를 불러오지 못했습니다.",

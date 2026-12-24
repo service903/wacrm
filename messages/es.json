@@ -3994,6 +3994,7 @@
     }
   },
   "Quotations": {
+    "paymentAsked": "Pago solicitado",
     "title": "Quotations",
     "subtitle": "Send a price quote in the chat. When the customer taps Accept, they get a UPI payment request, and the GST invoice follows once it is paid.",
     "newQuotation": "New quotation",
@@ -4143,7 +4144,9 @@
       "reminder": "Recordatorios de pago"
     },
     "quoteFollowupDays": "Recordar a mi equipo el seguimiento después de (días)",
-    "quoteFollowupHint": "Si el cliente no ha aceptado, quien hizo la cotización recibe un recordatorio estos días después del envío y otro el día antes de que venza. No se envía nada al cliente. Usa 0 para desactivarlo."
+    "quoteFollowupHint": "Si el cliente no ha aceptado, quien hizo la cotización recibe un recordatorio estos días después del envío y otro el día antes de que venza. No se envía nada al cliente. Usa 0 para desactivarlo.",
+    "quoteSign": "Los clientes firman las cotizaciones",
+    "quoteSignHint": "Al enviar una cotización, el cliente recibe un botón Review and sign en lugar de Accept. Firma con el dedo, la firma se imprime en la cotización y la copia firmada vuelve al chat."
   },
   "QuickChat": {
     "title": "Chat de WhatsApp",
@@ -5190,8 +5193,11 @@
     "total": "Total",
     "openPdf": "Abrir el PDF",
     "signedCopy": "Descargar copia firmada",
-    "signedBy": "Firmado por {name} el {date}. Te enviamos una copia firmada por WhatsApp.",
-    "signedNow": "Gracias, está firmado. Te enviamos una copia firmada por WhatsApp.",
+    "signedBy": "Firmado por {name} el {date}.",
+    "signedNow": "Gracias, ya está firmado.",
+    "copySent": "Se le ha enviado una copia firmada por WhatsApp.",
+    "copyWaiting": "Puede descargar su copia firmada arriba. Para recibirla también por WhatsApp, envíenos cualquier mensaje allí.",
+    "copyDownload": "Puede descargar su copia firmada arriba.",
     "declined": "Rechazaste este documento. Hemos avisado al equipo.",
     "expired": "Esta cotización ha caducado. Pídenos una nueva.",
     "signTitle": "Firma aquí",
@@ -5877,6 +5883,8 @@
     "emailFailed": "Falló el correo"
   },
   "SendCheck": {
+    "askPayment": "Pedir el pago ahora",
+    "askPaymentHint": "También envía una solicitud de pago por WhatsApp por el total. Cuando se paga, la cotización queda aceptada.",
     "title": "Revisar antes de enviar",
     "loading": "Preparando el mensaje",
     "loadFailed": "No se pudo cargar la vista previa.",

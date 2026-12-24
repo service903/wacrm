@@ -36,6 +36,8 @@ export interface SendPreview {
     count?: number
   }
   parts: PreviewPart[]
+  /** Quotations on WhatsApp: a payment request can go too, or why it cannot. */
+  payment?: { part: PreviewPart } | { reason: string }
   /** Things to know first, e.g. "No email address, so only WhatsApp." */
   notes: string[]
 }

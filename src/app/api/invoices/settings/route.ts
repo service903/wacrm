@@ -10,6 +10,7 @@ import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { forgetStoredPdfs, rowToSettings, SETTINGS_COLUMNS } from '@/lib/invoices/issue'
 import { parseSettings } from '@/lib/invoices/settings'
 import { DEFAULT_FOLLOWUP_DAYS, parseFollowupDays } from '@/lib/quotations/followup'
+import { quoteSigningOn } from '@/lib/quotations/quotes'
 
 export async function GET() {
   try {
@@ -33,7 +34,8 @@ export async function GET() {
       .eq('account_id', accountId)
       .maybeSingle()
     const quoteFollowupDays = (extra as { quote_followup_days?: number } | null)?.quote_followup_days ?? DEFAULT_FOLLOWUP_DAYS
-    return NextResponse.json({ settings: { ...rowToSettings(data), quoteFollowupDays } })
+    const quoteSign = await quoteSigningOn(supabase, accountId)
+    return NextResponse.json({ settings: { ...rowToSettings(data), quoteFollowupDays, quoteSign } })
   } catch (err) {
     return toErrorResponse(err)
   }
@@ -63,6 +65,16 @@ export async function PUT(request: Request) {
       if (followupError) {
         console.error('[invoices] saving follow-up days failed:', followupError)
         return NextResponse.json({ error: 'Saved, except the follow-up days. Has migration 114 been run in Supabase?' }, { status: 500 })
+      }
+    }
+    if (typeof body.quoteSign === 'boolean' && body.quoteSign !== (await quoteSigningOn(supabase, accountId))) {
+      const { error: signError } = await supabase
+        .from('invoice_settings')
+        .update({ quote_sign: body.quoteSign })
+        .eq('account_id', accountId)
+      if (signError) {
+        console.error('[invoices] saving quotation signing failed:', signError)
+        return NextResponse.json({ error: 'Saved, except quotation signing. Has migration 115 been run in Supabase?' }, { status: 500 })
       }
     }
     // A new title: stored PDFs are drawn again the next time they are opened.

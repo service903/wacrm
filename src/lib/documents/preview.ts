@@ -20,7 +20,19 @@ import {
   variableCount,
   type TemplateRow,
 } from '@/lib/invoices/reminders'
-import { ensureQuotePdf, isExpired, QUOTE_COLUMNS, quoteButtons, type QuotationRow } from '@/lib/quotations/quotes'
+import { chatWindowOpen, NEEDS_TEMPLATE, previewSignature, signTemplateChosen } from '@/lib/esign/esign'
+import {
+  ensureQuotePdf,
+  isExpired,
+  QUOTE_COLUMNS,
+  quoteButtons,
+  quotePaymentBlock,
+  quotePaymentText,
+  quoteSigningOn,
+  quoteSignText,
+  SIGN_BUTTON_TEXT,
+  type QuotationRow,
+} from '@/lib/quotations/quotes'
 import { privateFileUrl } from '@/lib/storage/private-files'
 import { fillTemplate, type PreviewPart, type SendPreview } from '@/lib/send-preview/types'
 import type { EmailDocKind } from './email-text'
@@ -67,6 +79,20 @@ async function whatsappTarget(
   return { name, whatsapp: phone || doc.customer_phone || null }
 }
 
+/** The contact's WhatsApp chat, for a quotation that is not linked to one yet. */
+async function chatOfContact(db: SupabaseClient, accountId: string, contactId: string | null): Promise<string | null> {
+  if (!contactId) return null
+  const { data } = await db
+    .from('conversations')
+    .select('id')
+    .eq('account_id', accountId)
+    .eq('contact_id', contactId)
+    .order('last_inbound_at', { ascending: false, nullsFirst: false })
+    .limit(1)
+    .maybeSingle()
+  return (data as { id?: string } | null)?.id ?? null
+}
+
 async function emailPart(
   db: SupabaseClient,
   accountId: string,
@@ -75,7 +101,7 @@ async function emailPart(
   notes: string[],
   extra: { to?: string | null; force?: boolean } = {},
 ): Promise<{ part: PreviewPart | null; to: string | null }> {
-  const prepared = await prepareDocumentEmail(db, accountId, { kind, id, ...extra })
+  const prepared = await prepareDocumentEmail(db, accountId, { kind, id, ...extra, preview: true })
   if ('skip' in prepared) {
     const why = prepared.skip.detail
     if (why === 'no_email') notes.push('The customer has no email address, so no email goes.')
@@ -115,24 +141,42 @@ export async function previewDocumentSend(
     if (q.status !== 'open') throw new PreviewError('Only an open quotation can be sent.')
     if (isExpired(q)) throw new PreviewError('This quotation has expired. Make a new one.')
     const target = await whatsappTarget(db, accountId, q, opts.conversationId)
+    let payment: SendPreview['payment']
     if (connected) {
       if (!target.whatsapp) notes.push('There is no WhatsApp number, so nothing goes on WhatsApp.')
       else {
         q = await ensureQuotePdf(db, accountId, q)
         const buttons = quoteButtons(q)
-        parts.push({
-          channel: 'whatsapp',
-          kind: 'document',
-          text: `Quotation ${q.number}`,
-          fileName: fileName(q.number),
-          fileUrl: q.pdf_path ? privateFileUrl(q.pdf_path) : undefined,
-        })
-        parts.push({ channel: 'whatsapp', kind: 'buttons', text: buttons.body, buttons: buttons.buttons.map((b) => b.title) })
+        const signing = await quoteSigningOn(db, accountId)
+        const chat = opts.conversationId || q.conversation_id || (await chatOfContact(db, accountId, q.contact_id))
+        const reason = await quotePaymentBlock(db, accountId, q, chat)
+        payment = reason ? { reason } : { part: { channel: 'whatsapp', kind: 'buttons', text: quotePaymentText(q), buttons: ['Review and pay'] } }
+        if (signing && !(await chatWindowOpen(db, chat))) {
+          // Same choice as sendQuotation: a quiet chat needs the signing template.
+          if (await signTemplateChosen(db, accountId)) {
+            const sign = await previewSignature(db, accountId, { kind: 'quotation', quotationId: q.id })
+            parts.push(...sign.parts)
+            notes.push(...sign.notes)
+          } else notes.push(`Nothing goes on WhatsApp. ${NEEDS_TEMPLATE}`)
+        } else {
+          parts.push({
+            channel: 'whatsapp',
+            kind: 'document',
+            text: `Quotation ${q.number}`,
+            fileName: fileName(q.number),
+            fileUrl: q.pdf_path ? privateFileUrl(q.pdf_path) : undefined,
+          })
+          parts.push(
+            signing
+              ? { channel: 'whatsapp', kind: 'buttons', text: quoteSignText(q), buttons: [SIGN_BUTTON_TEXT] }
+              : { channel: 'whatsapp', kind: 'buttons', text: buttons.body, buttons: buttons.buttons.map((b) => b.title) },
+          )
+        }
       }
     }
     const email = await emailPart(db, accountId, 'quotation', q.id, notes, emailArgs)
     if (email.part) parts.push(email.part)
-    return { title: `Quotation ${q.number}`, recipient: { ...target, email: email.to }, parts, notes }
+    return { title: `Quotation ${q.number}`, recipient: { ...target, email: email.to }, parts, notes, ...(payment ? { payment } : {}) }
   }
 
   if (kind === 'invoice') {

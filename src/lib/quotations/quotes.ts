@@ -7,6 +7,8 @@
 //                      when it is paid the GST invoice uses the
 //                      quotation's own lines (see invoices/issue.ts).
 //   Ask a question  -> a short reply; the team answers in the inbox.
+// With "Customers sign quotations" on (migration 115) the message has one
+// "Review and sign" button instead, and only a signature accepts it.
 // ============================================================
 
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -92,6 +94,8 @@ export interface QuotationRow {
   email_error?: string | null
   /** Set by sendQuotation: what happened on each channel. Not stored. */
   delivery?: Delivery
+  /** Set by sendQuotation: why the payment request asked for did not go. Not stored. */
+  paymentError?: string
 }
 
 // ------------------------------------------------------------
@@ -165,6 +169,84 @@ export function quoteButtons(q: Pick<QuotationRow, 'id' | 'number' | 'total' | '
       { id: quoteReplyId.accept(q.id), title: 'Accept' },
       { id: quoteReplyId.ask(q.id), title: 'Ask a question' },
     ],
+  }
+}
+
+export const SIGN_BUTTON_TEXT = 'Review and sign'
+
+/** The message under the PDF when the customer has to sign (migration 115). */
+export function quoteSignText(q: Pick<QuotationRow, 'number' | 'total' | 'valid_until'>): string {
+  return `Quotation *${q.number}* for *₹${formatAmount(q.total)}*.\nValid until ${fmtDate(q.valid_until)}.\n\nTo accept, tap *${SIGN_BUTTON_TEXT}*, read it and sign with your finger. Your signed copy comes back to this chat. For any questions, just reply here.`
+}
+
+/** True when the business wants quotations signed. False if migration 115 has not been run. */
+export async function quoteSigningOn(db: SupabaseClient, accountId: string): Promise<boolean> {
+  const { data, error } = await db.from('invoice_settings').select('quote_sign').eq('account_id', accountId).maybeSingle()
+  return !error && (data as { quote_sign?: boolean } | null)?.quote_sign === true
+}
+
+/** Sends the "Review and sign" button in the chat. Throws when it cannot. */
+async function sendSignButton(db: SupabaseClient, accountId: string, q: QuotationRow, conversationId: string, senderId: string | null) {
+  const { markSignRequestSent, quoteSignRequest, signPageUrl } = await import('@/lib/esign/esign')
+  const req = await quoteSignRequest(db, accountId, q, senderId)
+  const url = signPageUrl(req.token)
+  if (!url) throw new Error('The CRM web address is not set, so a signing link cannot be made.')
+  await sendMessageToConversation(db, accountId, {
+    conversationId,
+    messageType: 'interactive',
+    interactivePayload: { kind: 'link_button', body: quoteSignText(q), button_text: SIGN_BUTTON_TEXT, url },
+    senderId,
+  })
+  await markSignRequestSent(db, req.id)
+}
+
+/** The message of a payment request sent together with the quotation. */
+export function quotePaymentText(q: Pick<QuotationRow, 'number' | 'total'>): string {
+  return `Payment for quotation *${q.number}*.\nTotal ₹${formatAmount(q.total)}. Tap the button below to pay by UPI.`
+}
+
+async function paymentStatus(db: SupabaseClient, paymentId: string | null): Promise<string | null> {
+  if (!paymentId) return null
+  const { data } = await db.from('payments').select('status').eq('id', paymentId).maybeSingle()
+  return (data as { status?: string } | null)?.status ?? null
+}
+
+/** Why a payment request cannot go with this quotation now, or null when it can. */
+export async function quotePaymentBlock(db: SupabaseClient, accountId: string, q: QuotationRow, conversationId: string | null): Promise<string | null> {
+  if (!(await loadPaymentSettings(db, accountId))) return 'Payments are not set up yet. An admin can set them up in Settings > Payments.'
+  if (q.total > MAX_AMOUNT_PAISE) return 'The total is over the UPI limit of ₹5,00,000.'
+  const status = await paymentStatus(db, q.payment_id)
+  if (status === 'pending') return 'A payment request for this quotation is already in the chat, not paid yet.'
+  if (status === 'paid') return 'This quotation is already paid.'
+  const { chatWindowOpen } = await import('@/lib/esign/esign')
+  if (!(await chatWindowOpen(db, conversationId))) {
+    return 'The customer has not written in the last 24 hours, so WhatsApp does not allow a payment request now. It goes after they accept.'
+  }
+  return null
+}
+
+/** Sends the "Review and pay" request for the full total. Returns the payment id, or why it did not go. */
+async function requestQuotePayment(
+  db: SupabaseClient,
+  accountId: string,
+  q: QuotationRow,
+  senderId: string | null,
+): Promise<{ id: string } | { error: string }> {
+  try {
+    const reason = await quotePaymentBlock(db, accountId, q, q.conversation_id)
+    if (reason) return { error: reason }
+    const payment = await createPaymentRequest(db, accountId, {
+      conversationId: q.conversation_id!,
+      items: paymentItemsForQuote(q),
+      note: quotePaymentText(q),
+      senderId,
+    })
+    if (!payment?.id) return { error: 'The payment request was sent but could not be linked to the quotation.' }
+    await db.from('quotations').update({ payment_id: payment.id as string }).eq('id', q.id)
+    return { id: payment.id as string }
+  } catch (err) {
+    console.warn('[quotations] payment request failed:', err instanceof Error ? err.message : err)
+    return { error: err instanceof Error ? err.message : 'The payment request was not sent.' }
   }
 }
 
@@ -333,6 +415,8 @@ export async function editQuotation(
       send_error: null,
       emailed_at: null,
       email_error: null,
+      // A request sent earlier was for the old amount.
+      payment_id: null,
       updated_at: now,
       // A new number belongs to another chat; the next send finds it.
       ...(phoneChanged ? { conversation_id: null, contact_id: null } : {}),
@@ -409,13 +493,14 @@ export async function ensureQuotePdf(
  * Sends the quotation on both channels: WhatsApp when a number is
  * connected, and by email when the customer has an email address
  * (migration 109). Never throws; outcomes are returned in `delivery`.
+ * `askPayment` also sends a WhatsApp payment request for the total.
  */
 export async function sendQuotation(
   db: SupabaseClient,
   accountId: string,
   quote: QuotationRow,
   senderId: string | null = null,
-  opts: { whatsapp?: boolean } = {},
+  opts: { whatsapp?: boolean; askPayment?: boolean } = {},
 ): Promise<QuotationRow> {
   const { emailDocument, hasWhatsApp, skipped } = await import('@/lib/documents/deliver')
   if (quote.status !== 'open' || isExpired(quote)) {
@@ -431,9 +516,16 @@ export async function sendQuotation(
     row = await sendQuotationOnWhatsApp(db, accountId, quote, senderId)
     whatsapp = row.send_error ? { status: 'failed', detail: row.send_error } : { status: 'sent', detail: null }
   }
+  let paymentError: string | undefined
+  if (opts.askPayment && whatsapp.status === 'sent') {
+    const asked = await requestQuotePayment(db, accountId, row, senderId)
+    if ('error' in asked) paymentError = asked.error
+    else row = { ...row, payment_id: asked.id }
+  }
   const email = await emailDocument(db, accountId, { kind: 'quotation', id: quote.id, userId: senderId })
   return {
     ...row,
+    ...(paymentError ? { paymentError } : {}),
     ...(email.status === 'sent' ? { email_to: email.to, emailed_at: new Date().toISOString(), email_error: null } : {}),
     ...(email.status === 'failed' ? { email_to: email.to, email_error: email.detail } : {}),
     delivery: { whatsapp, email },
@@ -441,7 +533,8 @@ export async function sendQuotation(
 }
 
 /**
- * Sends the PDF and the Accept / Ask a question buttons in the chat.
+ * Sends the PDF and the Accept / Ask a question buttons in the chat, or
+ * the Review and sign button when quotations have to be signed.
  * Never throws: the outcome is kept on the quotation.
  */
 async function sendQuotationOnWhatsApp(
@@ -481,6 +574,19 @@ async function sendQuotationOnWhatsApp(
   try {
     const q = await ensureQuotePdf(db, accountId, quote)
     const path = q.pdf_path!
+    const signing = await quoteSigningOn(db, accountId)
+    if (signing) {
+      const esign = await import('@/lib/esign/esign')
+      if (!(await esign.chatWindowOpen(db, q.conversation_id))) {
+        // Only an approved template can reach a chat that has been quiet for a day.
+        if (!(await esign.signTemplateChosen(db, accountId))) return fail(esign.NEEDS_TEMPLATE)
+        const req = await esign.quoteSignRequest(db, accountId, q, senderId)
+        const reason = await esign.sendSignatureRequest(db, req.id, senderId)
+        if (reason) return fail(reason.slice(0, 300))
+        await db.from('quotations').update({ sent_at: now, send_error: null, updated_at: now }).eq('id', q.id)
+        return { ...q, sent_at: now, send_error: null }
+      }
+    }
     const { data: signed, error: signError } = await db.storage.from(PRIVATE_FILES_BUCKET).createSignedUrl(path, 3600)
     if (signError || !signed?.signedUrl) throw new Error('Could not make a link to the PDF.')
 
@@ -493,12 +599,15 @@ async function sendQuotationOnWhatsApp(
       senderId,
     })
     await db.from('messages').update({ media_url: privateFileUrl(path) }).eq('id', doc.messageId)
-    await sendMessageToConversation(db, accountId, {
-      conversationId: q.conversation_id!,
-      messageType: 'interactive',
-      interactivePayload: quoteButtons(q),
-      senderId,
-    })
+    if (signing) await sendSignButton(db, accountId, q, q.conversation_id!, senderId)
+    else {
+      await sendMessageToConversation(db, accountId, {
+        conversationId: q.conversation_id!,
+        messageType: 'interactive',
+        interactivePayload: quoteButtons(q),
+        senderId,
+      })
+    }
     await db.from('quotations').update({ sent_at: now, send_error: null, updated_at: now }).eq('id', q.id)
     return { ...q, sent_at: now, send_error: null }
   } catch (err) {
@@ -603,6 +712,12 @@ export async function dispatchQuotationTap(args: {
       return true
     }
 
+    // Sent with an Accept button before signing was switched on.
+    if (await quoteSigningOn(db, accountId)) {
+      await sendSignButton(db, accountId, q, conversationId, null)
+      return true
+    }
+
     const now = new Date().toISOString()
     const { data: claimed } = await db
       .from('quotations')
@@ -628,7 +743,8 @@ export async function dispatchQuotationTap(args: {
 
 /**
  * After a quotation was accepted (button tap or e-signature): send the
- * UPI payment request when payments are set up, else a thank you.
+ * UPI payment request when payments are set up, else a thank you. When
+ * the request already went with the quotation, it is not sent again.
  */
 export async function afterQuoteAccepted(
   db: SupabaseClient,
@@ -636,8 +752,15 @@ export async function afterQuoteAccepted(
   q: QuotationRow,
   conversationId: string,
 ): Promise<void> {
+  const asked = await paymentStatus(db, q.payment_id)
   const paySettings = await loadPaymentSettings(db, accountId)
-  if (!paySettings || q.total > MAX_AMOUNT_PAISE) {
+  if (asked === 'pending' || asked === 'paid') {
+    await sendText(
+      accountId,
+      conversationId,
+      `Thank you for accepting quotation *${q.number}*! ${asked === 'paid' ? 'We have received your payment.' : 'You can pay with the payment request we sent above.'}`,
+    )
+  } else if (!paySettings || q.total > MAX_AMOUNT_PAISE) {
     await sendText(
       accountId,
       conversationId,

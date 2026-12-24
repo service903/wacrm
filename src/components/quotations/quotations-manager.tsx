@@ -353,6 +353,7 @@ export function QuotationsManager() {
                       ) : q.emailed_at ? null : (
                         <span className="text-muted-foreground">{q.conversation_id || q.customer_phone ? "" : t("noChat")}</span>
                       )}
+                      {q.payment_id && q.status === "open" && <span className="block text-muted-foreground">{t("paymentAsked")}</span>}
                       <EmailMark sentAt={q.emailed_at} to={q.email_to} error={q.email_error} />
                     </td>
                     <td className="px-3 py-2 text-right">

@@ -11,15 +11,17 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, FileText, Loader2, Mail, MessageCircle, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { PreviewPart, SendPreview } from "@/lib/send-preview/types";
 
 type Loader = SendPreview | (() => Promise<SendPreview>);
 interface Request {
   load: Loader;
-  resolve: (ok: boolean) => void;
+  resolve: (ok: boolean, askPayment?: boolean) => void;
 }
 
 const EVENT = "crm:confirm-send";
@@ -34,6 +36,15 @@ export function confirmSend(load: Loader): Promise<boolean> {
   if (typeof window === "undefined") return Promise.resolve(false);
   if (!mounted) return Promise.resolve(window.confirm("Send this to the customer now?"));
   return new Promise((resolve) => {
+    window.dispatchEvent(new CustomEvent<Request>(EVENT, { detail: { load, resolve } }));
+  });
+}
+
+/** Like confirmSend, and says whether "Ask for payment now" was ticked. Null when cancelled. */
+function confirmSendWithPayment(load: Loader): Promise<{ askPayment: boolean } | null> {
+  if (!mounted) return confirmSend(load).then((ok) => (ok ? { askPayment: false } : null));
+  return new Promise((done) => {
+    const resolve: Request["resolve"] = (ok, askPayment) => done(ok ? { askPayment: askPayment === true } : null);
     window.dispatchEvent(new CustomEvent<Request>(EVENT, { detail: { load, resolve } }));
   });
 }
@@ -90,7 +101,8 @@ export async function sendDocumentChecked(
   opts: DocumentSendOptions = {},
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): Promise<{ ok: boolean; data: any } | null> {
-  if (!(await confirmSend(previewDocument(kind, id, opts)))) return null;
+  const choice = await confirmSendWithPayment(previewDocument(kind, id, opts));
+  if (!choice) return null;
   const url = kind === "quotation" ? `/api/quotations/${id}` : `/api/invoices/${id}`;
   const body =
     kind === "reminder"
@@ -99,9 +111,12 @@ export async function sendDocumentChecked(
           action: kind === "quotation" ? "send" : "resend",
           ...(opts.conversationId ? { conversationId: opts.conversationId } : {}),
           ...(opts.emailOnly ? { whatsapp: false } : {}),
+          ...(kind === "quotation" && choice.askPayment ? { askPayment: true } : {}),
         };
   const res = await fetch(url, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => ({}));
+  // The quotation went, but its payment request did not.
+  if (data.quotation?.paymentError) toast.warning(data.quotation.paymentError, { duration: 10000 });
   return { ok: res.ok, data };
 }
 
@@ -147,6 +162,7 @@ export function ConfirmSendDialog() {
   const [req, setReq] = useState<Request | null>(null);
   const [preview, setPreview] = useState<SendPreview | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [askPayment, setAskPayment] = useState(false);
 
   useEffect(() => {
     mounted = true;
@@ -157,6 +173,7 @@ export function ConfirmSendDialog() {
         return r;
       });
       setError(null);
+      setAskPayment(false);
       if (typeof r.load === "function") {
         setPreview(null);
         r.load().then(setPreview, (err: unknown) => setError(err instanceof Error ? err.message : t("loadFailed")));
@@ -173,7 +190,7 @@ export function ConfirmSendDialog() {
 
   if (!req) return null;
   const close = (ok: boolean) => {
-    req.resolve(ok);
+    req.resolve(ok, askPayment);
     setReq(null);
     setPreview(null);
   };
@@ -246,6 +263,25 @@ export function ConfirmSendDialog() {
                 {wa.map((p, i) => (
                   <Part key={i} part={p} />
                 ))}
+                {preview.payment && (
+                  <div className="space-y-2">
+                    <label className="flex items-start gap-2.5 rounded-lg border border-border p-3 text-sm">
+                      <Checkbox
+                        className="mt-0.5"
+                        checked={askPayment}
+                        disabled={"reason" in preview.payment}
+                        onCheckedChange={(v) => setAskPayment(v === true)}
+                      />
+                      <span>
+                        <span className="font-medium text-foreground">{t("askPayment")}</span>
+                        <span className="block text-xs text-muted-foreground">
+                          {"reason" in preview.payment ? preview.payment.reason : t("askPaymentHint")}
+                        </span>
+                      </span>
+                    </label>
+                    {askPayment && "part" in preview.payment && <Part part={preview.payment.part} />}
+                  </div>
+                )}
               </section>
             )}
             {mail.length > 0 && (

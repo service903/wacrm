@@ -94,6 +94,8 @@ export interface SignatureFacts {
   device: string | null
   docHash: string
   phone: string | null
+  /** Quotations: also print the signature on the last page, opposite the business's own. */
+  onDocument?: boolean
 }
 
 /**
@@ -115,6 +117,18 @@ export async function stampSignedPdf(original: Uint8Array, signaturePng: Uint8Ar
     p.drawText(footer, { x: 30, y: 14, size: 7, font, color: MUTED, maxWidth: width - 60 })
   }
 
+  const img = await doc.embedPng(signaturePng)
+  if (f.onDocument && pages.length) {
+    // renderInvoicePdf always leaves this corner free, left of "Authorised signatory".
+    const p = pages[pages.length - 1]
+    const x = 40
+    p.drawText('Accepted and signed by customer', { x, y: 108, size: 9, font: bold, color: INK })
+    const k = Math.min(200 / img.width, 42 / img.height, 1)
+    p.drawImage(img, { x, y: 62, width: img.width * k, height: img.height * k })
+    p.drawText(wrap(f.signerName, bold, 9, 260)[0] ?? '', { x, y: 52, size: 9, font: bold, color: INK })
+    p.drawText(istStamp(f.signedAt), { x, y: 41, size: 8, font, color: MUTED })
+  }
+
   const cert = doc.addPage([A4.w, A4.h])
   let y = A4.h - M
   cert.drawText('Signature certificate', { x: M, y, size: 18, font: bold, color: BRAND })
@@ -122,7 +136,6 @@ export async function stampSignedPdf(original: Uint8Array, signaturePng: Uint8Ar
   cert.drawText(cleanText('This page records how and when the document above was signed.', font), { x: M, y, size: 9.5, font, color: MUTED })
   y -= 34
 
-  const img = await doc.embedPng(signaturePng)
   const maxW = 240
   const maxH = 100
   const scale = Math.min(maxW / img.width, maxH / img.height, 1)
@@ -158,7 +171,7 @@ export async function stampSignedPdf(original: Uint8Array, signaturePng: Uint8Ar
   cert.drawLine({ start: { x: M, y }, end: { x: A4.w - M, y }, thickness: 0.6, color: LINE })
   y -= 18
   const note =
-    'The signer opened a private link sent to their WhatsApp number, typed their name, drew the signature above and confirmed that they agree to the document. ' +
+    'The signer opened a private link sent to them by the business, typed their name, drew the signature above and confirmed that they agree to the document. ' +
     'This is an electronic signature under the Information Technology Act, 2000. The fingerprint lets anyone check that the document was not changed after it was sent.'
   for (const line of wrap(note, font, 8.5, A4.w - 2 * M)) {
     cert.drawText(line, { x: M, y, size: 8.5, font, color: MUTED })

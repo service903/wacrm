@@ -13,7 +13,9 @@ import { createHash, randomBytes } from 'node:crypto'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { getAccountAccessState, isBlocked } from '@/lib/auth/account-access'
+import { windowOpen } from '@/lib/forms/send-audience'
 import { formatAmount } from '@/lib/invoices/gst'
+import { syncLater } from '@/lib/integrations/document-sync'
 import { sendPushToAccount } from '@/lib/notifications/web-push'
 import { afterQuoteAccepted, ensureQuotePdf, isExpired, QUOTE_COLUMNS, type QuotationRow } from '@/lib/quotations/quotes'
 import { PRIVATE_FILES_BUCKET, privateFileUrl } from '@/lib/storage/private-files'
@@ -176,32 +178,93 @@ export async function createQuoteSignature(
   if (q.status !== 'open') return { error: 'Only an open quotation can be signed.' }
   if (isExpired(q)) return { error: 'This quotation has expired. Make a new one.' }
   if (!q.conversation_id && !q.customer_phone) return { error: 'This quotation has no WhatsApp number to send to.' }
-  // One open request per quotation: an earlier one is replaced.
-  await db
-    .from('signature_requests')
-    .update({ status: 'cancelled', updated_at: new Date().toISOString() })
-    .eq('quotation_id', q.id)
-    .eq('status', 'pending')
+  try {
+    return { id: (await quoteSignRequest(db, accountId, q, userId)).id }
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : 'Could not create the signing request.' }
+  }
+}
+
+/**
+ * The open signing request of a quotation, made when there is none. The
+ * same link is kept while the PDF is the same, so an earlier message with
+ * the link still works. Throws when it cannot be made.
+ */
+export async function quoteSignRequest(
+  db: SupabaseClient,
+  accountId: string,
+  q: QuotationRow,
+  userId: string | null,
+): Promise<{ id: string; token: string }> {
   const withPdf = await ensureQuotePdf(db, accountId, q)
   const bytes = await download(db, withPdf.pdf_path!)
+  const hash = sha256Hex(bytes)
+  const now = new Date().toISOString()
+  const { data: open } = await db
+    .from('signature_requests')
+    .select('id, token')
+    .eq('quotation_id', q.id)
+    .eq('status', 'pending')
+    .eq('doc_hash', hash)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  const current = open as { id: string; token: string } | null
+  if (current) {
+    await db.from('signature_requests').update({ contact_id: q.contact_id, conversation_id: q.conversation_id, updated_at: now }).eq('id', current.id)
+    return current
+  }
+  // One open request per quotation: one for an older PDF is replaced.
+  await db
+    .from('signature_requests')
+    .update({ status: 'cancelled', updated_at: now })
+    .eq('quotation_id', q.id)
+    .eq('status', 'pending')
+  // Its own copy of the PDF, so the customer signs exactly what was sent
+  // even if the quotation is drawn again (a new logo, for example).
+  const id = crypto.randomUUID()
+  const path = `account-${accountId}/signatures/${id}/document.pdf`
+  await upload(db, path, bytes, 'application/pdf')
   const { data: row, error } = await db
     .from('signature_requests')
     .insert({
+      id,
       account_id: accountId,
       kind: 'quotation',
       quotation_id: q.id,
       contact_id: q.contact_id,
       conversation_id: q.conversation_id,
       title: `Quotation ${q.number}`,
-      source_path: withPdf.pdf_path!,
-      doc_hash: sha256Hex(bytes),
+      source_path: path,
+      doc_hash: hash,
       token: newSignToken(),
       created_by: userId,
     })
-    .select('id')
+    .select('id, token')
     .single()
-  if (error || !row) return { error: 'Could not create the signing request. Has migration 089 been run?' }
-  return { id: (row as { id: string }).id }
+  if (error || !row) throw new Error('Could not create the signing request. Has migration 089 been run?')
+  return row as { id: string; token: string }
+}
+
+export async function markSignRequestSent(db: SupabaseClient, id: string): Promise<void> {
+  const now = new Date().toISOString()
+  await db.from('signature_requests').update({ sent_at: now, send_error: null, updated_at: now }).eq('id', id)
+}
+
+export const NEEDS_TEMPLATE =
+  'The chat has been quiet for more than 24 hours, so WhatsApp needs a template. Choose one in Settings > Deals > Agreements and e-sign.'
+
+/** True when the customer wrote in the last 24 hours, so free messages are allowed. */
+export async function chatWindowOpen(db: SupabaseClient, conversationId: string | null): Promise<boolean> {
+  if (!conversationId) return false
+  const { data } = await db.from('conversations').select('last_inbound_at').eq('id', conversationId).maybeSingle()
+  return windowOpen((data as { last_inbound_at?: string | null } | null)?.last_inbound_at)
+}
+
+/** True when a signing template is chosen in Settings > Deals. */
+export async function signTemplateChosen(db: SupabaseClient, accountId: string): Promise<boolean> {
+  const { data } = await db.from('esign_settings').select('template_name').eq('account_id', accountId).maybeSingle()
+  return Boolean((data as { template_name?: string | null } | null)?.template_name)
 }
 
 /** Makes the agreement PDF and the request. Returns the request id, or why not. */
@@ -414,7 +477,7 @@ export async function sendSignatureRequest(db: SupabaseClient, requestId: string
   } catch (err) {
     let message = (err instanceof Error ? err.message : String(err)).slice(0, 300)
     if (/24|window|re-engage|131047/i.test(message)) {
-      message = 'The chat has been quiet for more than 24 hours, so WhatsApp needs a template. Choose one in Settings > Deals > Agreements and e-sign.'
+      message = NEEDS_TEMPLATE
     }
     await db.from('signature_requests').update({ send_error: message, updated_at: now }).eq('id', requestId)
     return message
@@ -454,6 +517,8 @@ export interface SignPageData {
   } | null
   signedAt: string | null
   signerName: string | null
+  /** The signed copy in the chat: sent, waiting for the customer to write, or none (no chat). */
+  copy: 'sent' | 'waiting' | 'none'
 }
 
 export async function signPageData(db: SupabaseClient, req: SignatureRequest): Promise<SignPageData> {
@@ -480,7 +545,14 @@ export async function signPageData(db: SupabaseClient, req: SignatureRequest): P
       }
     }
   }
+  let copy: SignPageData['copy'] = 'none'
+  if (req.status === 'signed' && req.conversation_id) {
+    // Read on its own: the column is new in migration 115.
+    const { data, error } = await db.from('signature_requests').select('copy_sent_at').eq('id', req.id).maybeSingle()
+    copy = error || (data as { copy_sent_at?: string | null } | null)?.copy_sent_at ? 'sent' : 'waiting'
+  }
   return {
+    copy,
     business: await businessName(db, req.account_id),
     title: req.title,
     kind: req.kind,
@@ -533,7 +605,8 @@ export async function signRequest(
   if (req.kind === 'quotation') {
     const { data } = await db.from('quotations').select(QUOTE_COLUMNS).eq('id', req.quotation_id!).maybeSingle()
     quote = data as QuotationRow | null
-    if (!quote || quote.status !== 'open') return 'This quotation is no longer open. Please contact us.'
+    // Accepted: paid before signing. The signature is still wanted.
+    if (!quote || (quote.status !== 'open' && quote.status !== 'accepted')) return 'This quotation is no longer open. Please contact us.'
     if (isExpired(quote)) return 'This quotation has expired. Please ask us for a new one.'
   }
 
@@ -566,29 +639,11 @@ export async function signRequest(
       device: deviceSummary(input.userAgent),
       docHash: req.doc_hash,
       phone: (c as { phone?: string | null } | null)?.phone ?? null,
+      onDocument: req.kind === 'quotation',
     })
     await upload(db, `${base}/signature.png`, input.signature, 'image/png')
     await upload(db, `${base}/signed.pdf`, signed, 'application/pdf')
     await db.from('signature_requests').update({ signature_path: `${base}/signature.png`, signed_path: `${base}/signed.pdf` }).eq('id', req.id)
-
-    // A copy for the customer, in the chat.
-    if (req.conversation_id) {
-      const { data: link } = await db.storage.from(PRIVATE_FILES_BUCKET).createSignedUrl(`${base}/signed.pdf`, 3600)
-      if (link?.signedUrl) {
-        try {
-          const doc = await sendMessageToConversation(db, req.account_id, {
-            conversationId: req.conversation_id,
-            messageType: 'document',
-            mediaUrl: link.signedUrl,
-            filename: `${req.title.replace(/[^\p{L}\p{N} _-]+/gu, '-')} (signed).pdf`,
-            contentText: `Thank you for signing ${req.title}. Here is your signed copy.`,
-          })
-          await db.from('messages').update({ media_url: privateFileUrl(`${base}/signed.pdf`) }).eq('id', doc.messageId)
-        } catch (err) {
-          console.warn('[esign] sending the signed copy failed:', err instanceof Error ? err.message : err)
-        }
-      }
-    }
   } catch (err) {
     console.error('[esign] making the signed copy failed:', err)
   }
@@ -601,12 +656,78 @@ export async function signRequest(
       .eq('id', quote.id)
       .eq('status', 'open')
       .select('id')
-    if (accepted?.length && req.conversation_id) {
-      await afterQuoteAccepted(db, req.account_id, quote, req.conversation_id).catch((err) => console.error('[esign] after accept failed:', err))
-    }
+    if (accepted?.length) syncLater(db, req.account_id, { quoteId: quote.id })
   }
-  await notifyTeam(db, req, `${input.name} signed ${req.title}`, `Signed on ${istStamp(signedAt)}. The signed PDF is saved.`)
+  // After a quiet day WhatsApp takes no free messages: the copy (and the
+  // payment request) then go when the customer next writes.
+  const open = await chatWindowOpen(db, req.conversation_id)
+  if (open) await deliverSignedCopies(db, req.account_id, req.conversation_id!)
+  await notifyTeam(
+    db,
+    req,
+    `${input.name} signed ${req.title}`,
+    `Signed on ${istStamp(signedAt)}. The signed PDF is saved.${req.conversation_id && !open ? ' The copy goes to the chat when the customer next writes.' : ''}`,
+  )
   return null
+}
+
+/**
+ * Sends signed copies that have not reached this chat yet, then the usual
+ * next step of an accepted quotation. Called right after signing and when
+ * the customer writes. Never throws.
+ */
+export async function deliverSignedCopies(db: SupabaseClient, accountId: string, conversationId: string): Promise<void> {
+  try {
+    const { data, error } = await db
+      .from('signature_requests')
+      .select('id, title, quotation_id, signed_path')
+      .eq('account_id', accountId)
+      .eq('conversation_id', conversationId)
+      .eq('status', 'signed')
+      .is('copy_sent_at', null)
+      .not('signed_path', 'is', null)
+      .limit(5)
+    if (error) {
+      console.error('[esign] reading waiting copies failed (run migration 115):', error.message)
+      return
+    }
+    for (const r of (data ?? []) as { id: string; title: string; quotation_id: string | null; signed_path: string }[]) {
+      // Claim first, so two messages at once never send it twice.
+      const { data: claimed } = await db
+        .from('signature_requests')
+        .update({ copy_sent_at: new Date().toISOString() })
+        .eq('id', r.id)
+        .is('copy_sent_at', null)
+        .select('id')
+        .maybeSingle()
+      if (!claimed) continue
+      try {
+        const { data: link } = await db.storage.from(PRIVATE_FILES_BUCKET).createSignedUrl(r.signed_path, 3600)
+        if (!link?.signedUrl) throw new Error('Could not make a link to the signed copy.')
+        const doc = await sendMessageToConversation(db, accountId, {
+          conversationId,
+          messageType: 'document',
+          mediaUrl: link.signedUrl,
+          filename: `${r.title.replace(/[^\p{L}\p{N} _-]+/gu, '-')} (signed).pdf`,
+          contentText: `Thank you for signing ${r.title}. Here is your signed copy.`,
+        })
+        await db.from('messages').update({ media_url: privateFileUrl(r.signed_path) }).eq('id', doc.messageId)
+      } catch (err) {
+        console.warn('[esign] sending the signed copy failed:', err instanceof Error ? err.message : err)
+        await db.from('signature_requests').update({ copy_sent_at: null }).eq('id', r.id)
+        continue
+      }
+      if (!r.quotation_id) continue
+      const { data: qd } = await db.from('quotations').select(QUOTE_COLUMNS).eq('id', r.quotation_id).maybeSingle()
+      const q = qd as QuotationRow | null
+      // The team may have made the invoice in the meantime.
+      if (q?.status === 'accepted' && !q.invoice_id) {
+        await afterQuoteAccepted(db, accountId, q, conversationId).catch((err) => console.error('[esign] after accept failed:', err))
+      }
+    }
+  } catch (err) {
+    console.error('[esign] signed copies failed:', err)
+  }
 }
 
 export async function declineRequest(db: SupabaseClient, req: SignatureRequest, reason: string | null): Promise<void> {
