@@ -25,7 +25,7 @@ import { runAbsenceAlerts } from '@/lib/school/absence'
 import { runFeeSchedules } from '@/lib/school/fees'
 import { runDealStatusUpdates } from '@/lib/deals/status'
 import { runDocumentReminders } from '@/lib/documents/checklists'
-import { runReviewRequests } from '@/lib/reviews/reviews'
+import { runReviewReminders, runReviewRequests } from '@/lib/reviews/reviews'
 import { runDailySummaries } from '@/lib/summary/daily-summary'
 
 export const maxDuration = 60
@@ -99,6 +99,9 @@ export async function GET(request: Request) {
   const reviewRequests = await runReviewRequests(admin).catch((err) => {
     console.error('[cron] review requests failed:', err)
     return 0
+  })
+  await runReviewReminders(admin).catch((err) => {
+    console.error('[cron] review reminders failed:', err)
   })
   const documentReminders = await runDocumentReminders(admin).catch((err) => {
     console.error('[cron] document reminders failed:', err)

@@ -5305,7 +5305,10 @@
     "serviceTitle": "Citar o serviço na mensagem",
     "serviceIntro": "\"…obrigado por escolher a Legalright para o seu registro de GST.\" O serviço vem da fatura paga do cliente. Quem não tem recebe a mensagem normal. Cobranças por etapa e mensalidades escolares nunca são citadas.",
     "createServiceTemplate": "Enviar o modelo com serviço à Meta",
-    "serviceReady": "Aprovado. Clientes com fatura paga recebem a mensagem citando o serviço."
+    "serviceReady": "Aprovado. Clientes com fatura paga recebem a mensagem citando o serviço.",
+    "remind": "Lembrar uma vez após 3 dias",
+    "remindHint": "Envia a mesma mensagem mais uma vez se o cliente não abriu a página de avaliação, não relatou um problema nem escreveu desde então.",
+    "reminded": "Lembrado"
   },
   "SignPage": {
     "notFound": "Este link não é mais válido. Peça um novo.",

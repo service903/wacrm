@@ -3,6 +3,7 @@
 //
 //   parseReviewSettings / loadReviewSettings
 //   runReviewRequests        the 5 minute job: send the queued requests
+//   runReviewReminders       the same job: one reminder (migration 129)
 //   queueReviewRequest       "Ask for a review" on an invoice
 //   askForReviews            "Ask for a review" for any contacts
 //   dispatchReviewIssueTap   the customer tapped "Something wasn't right"
@@ -357,6 +358,77 @@ export async function runReviewRequests(db: SupabaseClient, now = new Date()): P
   for (const row of data as RequestRow[]) {
     if (!cache.has(row.account_id)) cache.set(row.account_id, await loadReviewSettings(db, row.account_id))
     if ((await processRequest(db, row, cache.get(row.account_id)!, now)) === null) sent++
+  }
+  return sent
+}
+
+/** A reminder goes this long after the request, and not after the second limit. */
+const REMIND_AFTER_MS = 3 * 86_400_000
+const REMIND_UNTIL_MS = 6 * 86_400_000
+
+export interface ReminderRow {
+  sent_at: string | null
+  clicked_at: string | null
+  issue_at: string | null
+  reminded_at: string | null
+}
+
+/**
+ * One reminder only, and only to someone who has done nothing: not opened
+ * the review page, not reported a problem and not written to us since.
+ */
+export function needsReminder(row: ReminderRow, lastInboundAt: string | null, now: Date): boolean {
+  if (!row.sent_at || row.clicked_at || row.issue_at || row.reminded_at) return false
+  const sent = Date.parse(row.sent_at)
+  const age = now.getTime() - sent
+  if (age < REMIND_AFTER_MS || age > REMIND_UNTIL_MS) return false
+  return !lastInboundAt || Date.parse(lastInboundAt) <= sent
+}
+
+/** Part of the 5 minute job. Returns how many reminders were sent. */
+export async function runReviewReminders(db: SupabaseClient, now = new Date()): Promise<number> {
+  if (!isReviewHour(now)) return 0
+  const { data: on, error } = await db.from('review_settings').select('*').eq('remind', true).eq('enabled', true)
+  if (error || !on?.length) return 0 // nobody switched it on, or migration 129 not run
+  let sent = 0
+  for (const s of on as Record<string, unknown>[]) {
+    const accountId = String(s.account_id)
+    const settings = normalizeReviewSettings(s)
+    const { data } = await db
+      .from('review_requests')
+      .select('id, account_id, contact_id, invoice_id, token, created_at, sent_at, clicked_at, issue_at, reminded_at')
+      .eq('account_id', accountId)
+      .eq('status', 'sent')
+      .is('clicked_at', null)
+      .is('issue_at', null)
+      .is('reminded_at', null)
+      .lte('sent_at', new Date(now.getTime() - REMIND_AFTER_MS).toISOString())
+      .gte('sent_at', new Date(now.getTime() - REMIND_UNTIL_MS).toISOString())
+      .order('sent_at')
+      .limit(50)
+    for (const row of (data ?? []) as (RequestRow & ReminderRow)[]) {
+      const { data: chat } = await db
+        .from('conversations')
+        .select('last_inbound_at')
+        .eq('account_id', accountId)
+        .eq('contact_id', row.contact_id)
+        .order('last_inbound_at', { ascending: false, nullsFirst: false })
+        .limit(1)
+        .maybeSingle()
+      if (!needsReminder(row, (chat as { last_inbound_at?: string | null } | null)?.last_inbound_at ?? null, now)) continue
+      // Claim first, so it can never go twice. A failed reminder is not retried.
+      const { data: claimed } = await db
+        .from('review_requests')
+        .update({ reminded_at: now.toISOString() })
+        .eq('id', row.id)
+        .is('reminded_at', null)
+        .select('id')
+        .maybeSingle()
+      if (!claimed) continue
+      const reason = await sendReviewRequest(db, row, settings)
+      if (reason === null) sent++
+      else console.warn('[reviews] reminder not sent:', reason)
+    }
   }
   return sent
 }

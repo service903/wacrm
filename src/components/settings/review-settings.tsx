@@ -29,6 +29,7 @@ interface Settings {
   enabled: boolean;
   review_url: string | null;
   delay_hours: number;
+  remind: boolean;
   template_name: string | null;
   template_language: string | null;
 }
@@ -46,6 +47,7 @@ interface Recent {
   sent_at: string | null;
   clicked_at: string | null;
   issue_at: string | null;
+  reminded_at?: string | null;
   error: string | null;
   created_at: string;
   contact: { name: string | null; phone: string | null } | null;
@@ -220,6 +222,14 @@ export function ReviewSettings({ activity = true }: { activity?: boolean } = {})
               <p className="text-xs text-muted-foreground">{t("delayHint")}</p>
             </div>
 
+            <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-3">
+              <div>
+                <p className="text-sm font-medium text-foreground">{t("remind")}</p>
+                <p className="text-xs text-muted-foreground">{t("remindHint")}</p>
+              </div>
+              <Switch checked={s.remind} onCheckedChange={(v) => set("remind", v)} aria-label={t("remind")} />
+            </div>
+
             <div className="space-y-1.5">
               <Label htmlFor="rv-template" className="text-xs">{t("template")}</Label>
               <select
@@ -304,6 +314,7 @@ export function ReviewSettings({ activity = true }: { activity?: boolean } = {})
                         </span>
                         <span className="text-foreground">{r.contact?.name || r.contact?.phone || "-"}</span>
                         <span className="text-muted-foreground">{new Date(r.sent_at ?? r.due_at).toLocaleString()}</span>
+                        {r.reminded_at && <span className="text-muted-foreground">· {t("reminded")}</span>}
                         {r.error && <span className="w-full text-muted-foreground">{r.error}</span>}
                       </li>
                     );

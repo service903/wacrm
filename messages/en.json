@@ -5305,7 +5305,10 @@
     "serviceTitle": "Name the service in the message",
     "serviceIntro": "\"…thank you for choosing Legalright for your GST registration.\" The service comes from the customer's paid invoice. Customers without one get the normal message. Stage bills and school fees are never named.",
     "createServiceTemplate": "Send the service template to Meta",
-    "serviceReady": "Approved. Customers with a paid invoice get the message naming their service."
+    "serviceReady": "Approved. Customers with a paid invoice get the message naming their service.",
+    "remind": "Remind once after 3 days",
+    "remindHint": "Sends the same message one more time if the customer has not opened the review page, reported a problem or written to you since.",
+    "reminded": "Reminded"
   },
   "SignPage": {
     "notFound": "This link is not valid any more. Please ask for a new one.",
