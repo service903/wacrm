@@ -14,6 +14,7 @@ import { cleanTemplateValue, normalizeStorePhone } from '@/lib/stores/orders'
 import { resolveConversationByPhone } from '@/lib/whatsapp/resolve-conversation'
 import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
 
+import { syncStageTasks } from './stage-tasks'
 import { firstName, stageAmount, stageLineName, updateMessage, type ProjectInput, type StageStatus } from './plan'
 import type { Delivery } from '@/lib/documents/deliver'
 import type { SendPreview } from '@/lib/send-preview/types'
@@ -50,6 +51,8 @@ export interface StageRow {
   invoice_id: string | null
   billed_at: string | null
   bill_error: string | null
+  assigned_to?: string | null
+  due_date?: string | null
 }
 
 export interface ProjectSettings {
@@ -132,6 +135,14 @@ export async function saveProject(
     projectId = (data as { id: string }).id
   }
 
+  // Only members of this business can be given a stage.
+  const { data: team } = await db.from('profiles').select('user_id').eq('account_id', accountId)
+  const members = new Set(((team ?? []) as { user_id: string }[]).map((m) => m.user_id))
+  const work = (s: ProjectInput['stages'][number]) => ({
+    ...(s.assigned_to !== undefined ? { assigned_to: s.assigned_to && members.has(s.assigned_to) ? s.assigned_to : null } : {}),
+    ...(s.due_date !== undefined ? { due_date: s.due_date } : {}),
+  })
+
   const { data: existing } = await db.from('project_stages').select('id, status, billed_at').eq('project_id', projectId)
   const old = new Map(((existing ?? []) as { id: string; status: StageStatus; billed_at: string | null }[]).map((s) => [s.id, s]))
   const keep = new Set<string>()
@@ -140,15 +151,16 @@ export async function saveProject(
     if (prev) {
       keep.add(prev.id)
       // A billed stage keeps its share, so the bill and the plan agree.
-      const patch = prev.billed_at ? { name: s.name, position: i } : { name: s.name, position: i, percent: s.percent }
+      const patch = { name: s.name, position: i, ...(prev.billed_at ? {} : { percent: s.percent }), ...work(s) }
       await db.from('project_stages').update(patch).eq('id', prev.id)
     } else {
-      await db.from('project_stages').insert({ account_id: accountId, project_id: projectId, position: i, name: s.name, percent: s.percent })
+      await db.from('project_stages').insert({ account_id: accountId, project_id: projectId, position: i, name: s.name, percent: s.percent, ...work(s) })
     }
   }
   // Billed or finished stages are never deleted.
   const drop = [...old.values()].filter((s) => !keep.has(s.id) && !s.billed_at && s.status !== 'done').map((s) => s.id)
   if (drop.length) await db.from('project_stages').delete().in('id', drop)
+  await syncStageTasks(db, accountId, userId, projectId!)
   return { id: projectId! }
 }
 
@@ -226,7 +238,7 @@ export async function sendProjectUpdate(
     if (!isWindowError(err)) return { status: 'failed', error: (err instanceof Error ? err.message : String(err)).slice(0, 300) }
     const settings = await loadProjectSettings(db, accountId)
     if (!settings.template_name) {
-      return { status: 'failed', error: 'The chat has been quiet for more than 24 hours, so WhatsApp needs a template. Choose one in Settings > Construction projects.' }
+      return { status: 'failed', error: 'The chat has been quiet for more than 24 hours, so WhatsApp needs a template. Choose one in Settings > Projects.' }
     }
     try {
       let q = db.from('message_templates').select('body_text, language').eq('account_id', accountId).eq('name', settings.template_name).eq('status', 'APPROVED')
@@ -372,6 +384,7 @@ export async function completeStage(
       await db.from('projects').update({ status: 'completed', updated_at: now }).eq('id', projectId)
     }
   }
+  await syncStageTasks(db, accountId, userId, projectId)
   const update = opts.update?.body ? await postUpdate(db, accountId, userId, project, { ...opts.update, stageId }) : null
   const bill = opts.bill ? await billStage(db, accountId, userId, project, stages, stageId, { send: opts.sendBill !== false }) : null
   return { update, bill }

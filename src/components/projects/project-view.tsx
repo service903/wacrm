@@ -13,7 +13,8 @@ import { useCan } from "@/hooks/use-can";
 import { currentStageIndex, progressPercent, stageAmount } from "@/lib/projects/plan";
 
 import { ProjectDialog } from "./project-dialog";
-import { rupees, type OwnerContact, type Project, type Stage, type StageInvoice, type Update } from "./types";
+import { rupees, type Member, type OwnerContact, type Project, type ProjectFile, type ProjectTask, type Stage, type StageInvoice, type Update } from "./types";
+import { ProjectFiles, ProjectTasks } from "./project-work";
 import { UpdateComposer, type UpdateDraft } from "./update-composer";
 import { showDelivery, type DeliveryResult } from "@/components/documents/delivery-dialog";
 import { confirmSend, sendDocumentChecked } from "@/components/send-preview/confirm-send-dialog";
@@ -41,6 +42,9 @@ interface Detail {
   updates: Update[];
   invoices: Record<string, StageInvoice>;
   contact: OwnerContact | null;
+  tasks: ProjectTask[];
+  files: ProjectFile[];
+  members: Member[];
 }
 
 const EMPTY: UpdateDraft = { body: "", photos: [] };
@@ -205,6 +209,8 @@ export function ProjectView({ id, onBack, onDeleted }: { id: string; onBack: () 
                   <p className="text-sm font-medium text-foreground">{s.name}</p>
                   <p className="text-xs text-muted-foreground">
                     {amount > 0 ? `${Number(s.percent)}% · ₹${rupees(amount)}` : t("noBill")}
+                    {s.assigned_to ? ` · ${d.members.find((m) => m.user_id === s.assigned_to)?.full_name ?? ""}` : ""}
+                    {s.due_date && s.status !== "done" ? ` · ${t("dueOn", { date: new Date(`${s.due_date}T00:00:00`).toLocaleDateString("en-IN") })}` : ""}
                     {s.done_at ? ` · ${t("doneOn", { date: new Date(s.done_at).toLocaleDateString("en-IN") })}` : ""}
                   </p>
                   {inv && (
@@ -237,6 +243,9 @@ export function ProjectView({ id, onBack, onDeleted }: { id: string; onBack: () 
           })}
         </ol>
       </section>
+
+      <ProjectTasks projectId={id} contactId={project.contact_id} tasks={d.tasks ?? []} members={d.members ?? []} onChanged={refresh} />
+      <ProjectFiles projectId={id} files={d.files ?? []} onChanged={refresh} />
 
       <section className="space-y-3 rounded-xl border border-border bg-card p-4">
         <h3 className="flex items-center gap-2 font-semibold text-foreground"><MessageSquare className="size-4" /> {t("updatesTitle")}</h3>

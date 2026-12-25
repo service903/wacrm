@@ -38,6 +38,9 @@ export interface TaskInput {
   deal_id?: string | null
   assigned_to?: string | null
   status?: 'open' | 'done'
+  /** Projects (migration 117): the project, and when work began. */
+  project_id?: string | null
+  started_at?: string | null
 }
 
 /**
@@ -67,7 +70,7 @@ export function parseTaskInput(body: Record<string, unknown>, partial: boolean):
       throw new TaskError('The due date is not valid.')
     }
   }
-  for (const key of ['contact_id', 'deal_id', 'assigned_to'] as const) {
+  for (const key of ['contact_id', 'deal_id', 'assigned_to', 'project_id'] as const) {
     if (key in body) {
       if (body[key] === null || body[key] === '') out[key] = null
       else {
@@ -77,6 +80,7 @@ export function parseTaskInput(body: Record<string, unknown>, partial: boolean):
       }
     }
   }
+  if ('doing' in body) out.started_at = body.doing === true ? new Date().toISOString() : null
   if ('status' in body) {
     if (body.status !== 'open' && body.status !== 'done') throw new TaskError('Invalid status.')
     out.status = body.status
@@ -102,6 +106,10 @@ export async function checkTaskLinks(db: SupabaseClient, accountId: string, inpu
   if (input.deal_id) {
     const { data } = await db.from('deals').select('id').eq('id', input.deal_id).eq('account_id', accountId).maybeSingle()
     if (!data) throw new TaskError('Deal not found.', 404)
+  }
+  if (input.project_id) {
+    const { data } = await db.from('projects').select('id').eq('id', input.project_id).eq('account_id', accountId).maybeSingle()
+    if (!data) throw new TaskError('Project not found.', 404)
   }
   if (input.assigned_to) {
     const { data } = await db.from('profiles').select('user_id').eq('user_id', input.assigned_to).eq('account_id', accountId).maybeSingle()

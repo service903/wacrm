@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { HardHat, Loader2 } from "lucide-react";
+import { FolderKanban, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -95,7 +95,7 @@ export function ProjectSettings() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <HardHat className="size-5 text-primary" />
+          <FolderKanban className="size-5 text-primary" />
           {t("settingsTitle")}
         </CardTitle>
         <CardDescription>{t("settingsDesc")}</CardDescription>

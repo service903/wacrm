@@ -20,7 +20,7 @@ import {
   ListTodo,
   Ticket,
   GraduationCap,
-  HardHat,
+  FolderKanban,
   CalendarClock,
   Newspaper,
   CalendarDays,
@@ -109,7 +109,7 @@ interface NavItem {
   /** Shown only when the clinic switched tokens on (migration 101). */
   clinicOnly?: boolean;
   schoolOnly?: boolean;
-  /** Shown only when construction projects are on (migration 107). */
+  /** Shown only when projects are on (migration 107). */
   projectsOnly?: boolean;
 }
 
@@ -122,7 +122,7 @@ const navItems: NavItem[] = [
   { href: "/calendar", labelKey: "calendar", icon: CalendarDays },
   { href: "/tokens", labelKey: "tokens", icon: Ticket, clinicOnly: true },
   { href: "/school", labelKey: "school", icon: GraduationCap, schoolOnly: true },
-  { href: "/projects", labelKey: "projects", icon: HardHat, projectsOnly: true },
+  { href: "/projects", labelKey: "projects", icon: FolderKanban, projectsOnly: true },
   { href: "/compliance", labelKey: "compliance", icon: CalendarClock },
   { href: "/news", labelKey: "news", icon: Newspaper },
   { href: "/contacts", labelKey: "contacts", icon: Users },

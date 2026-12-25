@@ -3,14 +3,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { HardHat, Loader2, Plus } from "lucide-react";
+import { FolderKanban, Loader2, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
+import { createClient } from "@/lib/supabase/client";
 import { currentStageIndex, progressPercent, stageAmount } from "@/lib/projects/plan";
 
-import { ProjectDialog } from "./project-dialog";
+import { ProjectDialog, type ProjectStart } from "./project-dialog";
 import { ProjectView } from "./project-view";
 import { rupees, type OwnerContact, type Project, type Stage, type StageInvoice } from "./types";
 
@@ -30,6 +31,9 @@ export function ProjectsPage() {
   const router = useRouter();
   const params = useSearchParams();
   const openId = params.get("id");
+  // "Start project" on a won deal lands here.
+  const dealId = params.get("deal");
+  const [start, setStart] = useState<ProjectStart | null>(null);
   const [d, setD] = useState<ListData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
@@ -55,10 +59,44 @@ export function ProjectsPage() {
 
   const open = (id: string | null) => router.push(id ? `/projects?id=${id}` : "/projects");
 
+  useEffect(() => {
+    if (!dealId || !d) return;
+    // A deal that already has a project opens it.
+    const existing = d.projects.find((p) => p.deal_id === dealId);
+    if (existing) {
+      router.replace(`/projects?id=${existing.id}`);
+      return;
+    }
+    let cancelled = false;
+    createClient()
+      .from("deals")
+      .select("id, title, value, currency, contact_id, contact:contacts(name, phone)")
+      .eq("id", dealId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (cancelled || !data) return;
+        const deal = data as unknown as { id: string; title: string; value: number | null; currency: string | null; contact_id: string | null; contact: { name: string | null; phone: string | null } | null };
+        setStart({
+          dealId: deal.id,
+          name: deal.title.slice(0, 80),
+          contactId: deal.contact_id,
+          ownerName: deal.contact?.name ?? "",
+          ownerPhone: deal.contact?.phone ?? "",
+          // Project values are in rupees; another currency is left blank.
+          value: !deal.currency || deal.currency === "INR" ? Number(deal.value) || 0 : 0,
+        });
+        setCreating(true);
+        router.replace("/projects");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [dealId, d, router]);
+
   const header = (
     <div>
       <h1 className="flex items-center gap-2 text-xl font-semibold text-foreground">
-        <HardHat className="size-5 text-primary" /> {t("title")}
+        <FolderKanban className="size-5 text-primary" /> {t("title")}
       </h1>
       <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
     </div>
@@ -85,7 +123,7 @@ export function ProjectsPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         {header}
-        <Button size="sm" onClick={() => setCreating(true)}><Plus className="size-4" /> {t("newProject")}</Button>
+        <Button size="sm" onClick={() => { setStart(null); setCreating(true); }}><Plus className="size-4" /> {t("newProject")}</Button>
       </div>
       {d && !d.invoicesReady && (
         <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-300">
@@ -156,7 +194,11 @@ export function ProjectsPage() {
           project={null}
           stages={[]}
           owner={null}
-          onClose={() => setCreating(false)}
+          start={start}
+          onClose={() => {
+            setCreating(false);
+            setStart(null);
+          }}
           onSaved={(id) => {
             setCreating(false);
             open(id);

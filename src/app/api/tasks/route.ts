@@ -106,6 +106,8 @@ export async function POST(request: Request) {
           contact_id: input.contact_id ?? null,
           deal_id: input.deal_id ?? null,
           assigned_to: input.assigned_to ?? null,
+          // Only when given, so tasks still save before migration 117.
+          ...(input.project_id ? { project_id: input.project_id } : {}),
         })
         .select(TASK_COLUMNS)
         .single()

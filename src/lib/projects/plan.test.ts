@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  PROJECT_KINDS,
   PROJECT_TEMPLATE_BODY,
   STAGE_PRESETS,
   currentStageIndex,
@@ -52,7 +53,7 @@ describe('parseProject', () => {
   it('falls back on safe values', () => {
     const r = parseProject({ ...ok, kind: 'castle', gst_rate: 7, status: 'nope' })
     if ('error' in r) throw new Error(r.error)
-    expect([r.kind, r.gst_rate, r.status]).toEqual(['house', 18, 'active'])
+    expect([r.kind, r.gst_rate, r.status]).toEqual(['general', 18, 'active'])
   })
 
   it('rejects bad values', () => {
@@ -122,5 +123,28 @@ describe('messages', () => {
 
   it('has a template with 4 variables', () => {
     expect(PROJECT_TEMPLATE_BODY.match(/\{\{\d\}\}/g)).toEqual(['{{1}}', '{{2}}', '{{3}}', '{{4}}'])
+  })
+})
+
+describe('stage person and due date', () => {
+  const uid = '3f1c2a10-1111-4222-8333-944445555666'
+  const base = { name: 'Job', owner_phone: '9847012345', contract_value: 0 }
+
+  it('keeps them when sent and leaves them out when not', () => {
+    const r = parseProject({ ...base, stages: [{ name: 'A', percent: 0, assigned_to: uid, due_date: '2027-01-10' }, { name: 'B', percent: 0 }] })
+    if ('error' in r) throw new Error(r.error)
+    expect(r.stages[0]).toMatchObject({ assigned_to: uid, due_date: '2027-01-10' })
+    expect('assigned_to' in r.stages[1]).toBe(false)
+    expect('due_date' in r.stages[1]).toBe(false)
+  })
+
+  it('clears a value that is not valid', () => {
+    const r = parseProject({ ...base, stages: [{ name: 'A', percent: 0, assigned_to: 'x', due_date: 'soon' }] })
+    if ('error' in r) throw new Error(r.error)
+    expect(r.stages[0]).toMatchObject({ assigned_to: null, due_date: null })
+  })
+
+  it('has a starter list for every kind that bills the whole contract', () => {
+    for (const k of PROJECT_KINDS) expect(percentSum(STAGE_PRESETS[k])).toBe(100)
   })
 })

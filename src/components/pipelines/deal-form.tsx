@@ -38,6 +38,7 @@ import {
   MessageSquare,
   DollarSign,
   Loader2,
+  FolderKanban,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
@@ -92,6 +93,22 @@ export function DealForm({
   const [statusAction, setStatusAction] = useState<DealStatus | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [projectsOn, setProjectsOn] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    createClient()
+      .from("project_settings")
+      .select("enabled")
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled) setProjectsOn((data as { enabled?: boolean } | null)?.enabled === true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
 
   // Reset the form fields every time the sheet opens or its input
   // props change. This is a legitimate prop-driven sync; the rule is
@@ -532,6 +549,15 @@ export function DealForm({
                     )}
                   </Button>
                 </div>
+                {deal.status === "won" && projectsOn && (
+                  <Link
+                    href={`/projects?deal=${deal.id}`}
+                    className="flex w-full items-center justify-center gap-1 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-muted"
+                  >
+                    <FolderKanban className="h-4 w-4" />
+                    {t("startProject")}
+                  </Link>
+                )}
                 {deal.status && deal.status !== "open" && (
                   <Button
                     type="button"

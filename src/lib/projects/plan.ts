@@ -4,8 +4,8 @@
  * billed at each stage, progress, and the update template.
  */
 
-export type ProjectKind = 'house' | 'flat' | 'renovation' | 'commercial' | 'other'
-export const PROJECT_KINDS: ProjectKind[] = ['house', 'flat', 'renovation', 'commercial', 'other']
+export type ProjectKind = 'general' | 'service' | 'manufacturing' | 'event' | 'treatment' | 'house' | 'flat' | 'renovation' | 'commercial' | 'other'
+export const PROJECT_KINDS: ProjectKind[] = ['general', 'service', 'manufacturing', 'event', 'treatment', 'house', 'flat', 'renovation', 'commercial', 'other']
 
 export type ProjectStatus = 'active' | 'on_hold' | 'completed'
 export const PROJECT_STATUSES: ProjectStatus[] = ['active', 'on_hold', 'completed']
@@ -18,6 +18,9 @@ export interface StageInput {
   id?: string
   name: string
   percent: number
+  /** Who does the stage, and by when (migration 117). */
+  assigned_to?: string | null
+  due_date?: string | null
 }
 
 export interface ProjectInput {
@@ -41,6 +44,35 @@ export interface ProjectInput {
 
 /** Ready made payment plans. Each adds up to 100%. */
 export const STAGE_PRESETS: Record<ProjectKind, StageInput[]> = {
+  general: [
+    { name: 'Advance', percent: 30 },
+    { name: 'Work in progress', percent: 40 },
+    { name: 'Delivery', percent: 30 },
+  ],
+  service: [
+    { name: 'Advance', percent: 25 },
+    { name: 'Documents and details collected', percent: 0 },
+    { name: 'Work completed', percent: 50 },
+    { name: 'Handover', percent: 25 },
+  ],
+  manufacturing: [
+    { name: 'Order and advance', percent: 40 },
+    { name: 'Material purchase', percent: 0 },
+    { name: 'Production', percent: 30 },
+    { name: 'Quality check', percent: 0 },
+    { name: 'Delivery', percent: 30 },
+  ],
+  event: [
+    { name: 'Booking', percent: 25 },
+    { name: 'Planning', percent: 0 },
+    { name: 'Preparation', percent: 25 },
+    { name: 'Event day', percent: 50 },
+  ],
+  treatment: [
+    { name: 'Consultation and plan', percent: 30 },
+    { name: 'Treatment sessions', percent: 40 },
+    { name: 'Review and finish', percent: 30 },
+  ],
   house: [
     { name: 'Agreement and advance', percent: 10 },
     { name: 'Foundation', percent: 15 },
@@ -95,7 +127,7 @@ export function parseProject(body: unknown): ProjectInput | { error: string } {
   const b = (body ?? {}) as Record<string, unknown>
   const name = text(b.name, 80)
   if (!name) return { error: 'Enter a name for the project, for example "Jacob Varghese, house at Angamaly".' }
-  const kind = PROJECT_KINDS.includes(b.kind as ProjectKind) ? (b.kind as ProjectKind) : 'house'
+  const kind = PROJECT_KINDS.includes(b.kind as ProjectKind) ? (b.kind as ProjectKind) : 'general'
   const status = PROJECT_STATUSES.includes(b.status as ProjectStatus) ? (b.status as ProjectStatus) : 'active'
   const value = Math.round(Number(b.contract_value ?? 0))
   if (!Number.isFinite(value) || value < 0 || value > MAX_VALUE) return { error: 'Enter a valid contract value.' }
@@ -115,7 +147,14 @@ export function parseProject(body: unknown): ProjectInput | { error: string } {
     if (!n && !percent) continue
     if (!n) return { error: 'Every stage needs a name.' }
     if (!(percent >= 0 && percent <= 100)) return { error: `The share for ${n} must be between 0 and 100%.` }
-    stages.push({ ...(typeof r.id === 'string' && UUID_RE.test(r.id) ? { id: r.id } : {}), name: n, percent })
+    stages.push({
+      ...(typeof r.id === 'string' && UUID_RE.test(r.id) ? { id: r.id } : {}),
+      name: n,
+      percent,
+      // Only when sent, so a save that does not mention them keeps them.
+      ...('assigned_to' in r ? { assigned_to: typeof r.assigned_to === 'string' && UUID_RE.test(r.assigned_to) ? r.assigned_to : null } : {}),
+      ...('due_date' in r ? { due_date: isDate(r.due_date) ? r.due_date : null } : {}),
+    })
   }
   if (stages.length === 0) return { error: 'Add at least one stage, for example "Foundation".' }
   const sum = percentSum(stages)

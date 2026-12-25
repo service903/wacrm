@@ -10,6 +10,7 @@ import { NextResponse } from 'next/server'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { billStage, completeStage, loadProject } from '@/lib/projects/projects'
+import { syncStageTasks } from '@/lib/projects/stage-tasks'
 
 import { parsePhotos } from '@/lib/projects/photos'
 
@@ -34,6 +35,7 @@ export async function POST(request: Request, { params }: Ctx) {
     if (b.action === 'reopen') {
       await db.from('project_stages').update({ status: 'in_progress', done_at: null }).eq('id', stageId)
       if (loaded.project.status === 'completed') await db.from('projects').update({ status: 'active', updated_at: now }).eq('id', id)
+      await syncStageTasks(db, accountId, userId, id, stageId)
       return NextResponse.json({ ok: true })
     }
     if (b.action === 'bill') {

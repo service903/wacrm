@@ -29,6 +29,30 @@ export interface Stage {
   invoice_id: string | null;
   billed_at: string | null;
   bill_error: string | null;
+  assigned_to?: string | null;
+  due_date?: string | null;
+}
+
+export interface ProjectTask {
+  id: string;
+  title: string;
+  status: "open" | "done";
+  started_at: string | null;
+  due_at: string | null;
+  assigned_to: string | null;
+}
+
+export interface ProjectFile {
+  id: string;
+  name: string;
+  path: string;
+  size_bytes: number;
+  created_at: string;
+}
+
+export interface Member {
+  user_id: string;
+  full_name: string;
 }
 
 export interface StageInvoice {
