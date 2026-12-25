@@ -371,6 +371,16 @@ html[data-theme="legalright"][data-mode="light"] .app-sidebar {
     }
   }
 }
+/* A wide table scrolls in its own box (fit-wide-tables.tsx): keep its
+   column headings on top while the rows move. */
+[data-fit] > table > thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: var(--background);
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+
 /* Computers: larger text now that the side menu no longer takes room. */
 @media screen and (min-width: 1024px) {
   html:has(.app-shell) {

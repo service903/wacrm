@@ -16,6 +16,7 @@ import { QuickChatProvider } from "@/components/quick-chat/quick-chat";
 import { DeliveryDialog } from "@/components/documents/delivery-dialog";
 import { ConfirmSendDialog } from "@/components/send-preview/confirm-send-dialog";
 import { AiDraftAlerts } from "@/components/inbox/ai-draft-alerts";
+import { FitWideTables } from "@/components/layout/fit-wide-tables";
 
 // Auth-gated dashboard shell. Extracted from the layout so the layout
 // itself can stay a server component and export metadata (noindex) -
@@ -73,6 +74,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Header />
         {/* Thinner horizontal padding on mobile so cards have room to breathe. */}
+        <FitWideTables />
         <main className="flex-1 overflow-y-auto p-4 sm:p-6">
           {/* Above every page: writes are being rejected and here's why.
               Renders nothing unless the account/role failed to resolve. */}
