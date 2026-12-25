@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
 
+import { isOptOutTagName } from '@/lib/broadcast-audience'
+
 import { optOutIntent } from './opt-out'
+
+describe('isOptOutTagName', () => {
+  it('knows the WhatsApp spellings of an opt out tag', () => {
+    expect(isOptOutTagName('WhatsApp Opt-Out')).toBe(true)
+    expect(isOptOutTagName('WhatsApp opted out')).toBe(true)
+    expect(isOptOutTagName('WhatsApp')).toBe(false)
+  })
+})
 
 describe('optOutIntent', () => {
   it('reads STOP and START as whole messages', () => {

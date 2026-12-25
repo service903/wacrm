@@ -36,6 +36,8 @@ export interface AudienceConfig {
 const OPT_OUT_TAG_KEYS = new Set([
   'optedout',
   'optout',
+  'whatsappoptout',
+  'whatsappoptedout',
   'unsubscribed',
   'unsubscribe',
   'dnd',
