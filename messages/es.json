@@ -2289,7 +2289,8 @@
       "daily-summary": "Resumen diario",
       "clinic-tokens": "Turnos de la clínica",
       "school": "Herramientas escolares",
-      "projects": "Proyectos"
+      "projects": "Proyectos",
+      "office-hours": "Horario"
     },
     "groups": {
       "account": "Cuenta",
@@ -6342,5 +6343,37 @@
     "preview": "Vista previa del correo",
     "htmlHint": "Las imágenes deben ser enlaces web que cualquiera pueda abrir. Se añade un enlace para darse de baja si el diseño no lo tiene; pon '{unsubscribe_url}' donde quieras el tuyo.",
     "htmlTooBig": "Este diseño supera los 102 KB, así que Gmail lo recortará."
+  },
+  "OfficeHoursSettings": {
+    "title": "Respuesta fuera de horario",
+    "description": "Quien escriba o llame por WhatsApp con la oficina cerrada recibe este mensaje, una vez hasta que vuelva a abrir.",
+    "adminOnly": "Solo los administradores pueden cambiar el horario.",
+    "loadError": "No se pudo cargar el horario.",
+    "saveError": "No se pudo guardar el horario.",
+    "saved": "Guardado.",
+    "enabled": "Enviar la respuesta cuando esté cerrado",
+    "days": "Días laborables",
+    "from": "Abre",
+    "to": "Cierra",
+    "zone": "Zona horaria: {zone}",
+    "holidays": "Festivos (cerrado todo el día)",
+    "holidayDate": "Fecha",
+    "holidayName": "Nombre (opcional)",
+    "add": "Añadir festivo",
+    "remove": "Quitar",
+    "noHolidays": "Aún no hay festivos. Añade cada fecha en que cierras.",
+    "message": "Mensaje",
+    "calls": "Responder también tras una llamada de WhatsApp perdida",
+    "note": "Las llamadas telefónicas normales no llegan al CRM. Mientras está cerrado, la respuesta automática con IA no contesta. Desactiva cualquier automatización de fuera de oficina para que solo llegue una respuesta.",
+    "save": "Guardar",
+    "day": {
+      "d1": "Lun",
+      "d2": "Mar",
+      "d3": "Mié",
+      "d4": "Jue",
+      "d5": "Vie",
+      "d6": "Sáb",
+      "d7": "Dom"
+    }
   }
 }

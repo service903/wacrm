@@ -2289,7 +2289,8 @@
       "daily-summary": "Resumo diário",
       "clinic-tokens": "Senhas da clínica",
       "school": "Ferramentas escolares",
-      "projects": "Projetos"
+      "projects": "Projetos",
+      "office-hours": "Horário"
     },
     "groups": {
       "account": "Conta",
@@ -6342,5 +6343,37 @@
     "preview": "Prévia do e-mail",
     "htmlHint": "As imagens precisam ser links que qualquer pessoa consiga abrir. Um link de descadastro é adicionado se o design não tiver; coloque '{unsubscribe_url}' onde quiser o seu.",
     "htmlTooBig": "Este design passa de 102 KB, então o Gmail vai cortá-lo."
+  },
+  "OfficeHoursSettings": {
+    "title": "Resposta fora do horário",
+    "description": "Quem escrever ou ligar pelo WhatsApp com o escritório fechado recebe esta mensagem, uma vez até a próxima abertura.",
+    "adminOnly": "Só administradores podem alterar o horário.",
+    "loadError": "Não foi possível carregar o horário.",
+    "saveError": "Não foi possível salvar o horário.",
+    "saved": "Salvo.",
+    "enabled": "Enviar a resposta quando estiver fechado",
+    "days": "Dias úteis",
+    "from": "Abre",
+    "to": "Fecha",
+    "zone": "Fuso horário: {zone}",
+    "holidays": "Feriados (fechado o dia todo)",
+    "holidayDate": "Data",
+    "holidayName": "Nome (opcional)",
+    "add": "Adicionar feriado",
+    "remove": "Remover",
+    "noHolidays": "Nenhum feriado ainda. Adicione cada data em que fecha.",
+    "message": "Mensagem",
+    "calls": "Responder também após uma chamada de WhatsApp perdida",
+    "note": "Ligações telefônicas comuns não chegam ao CRM. Enquanto está fechado, a resposta automática com IA fica em silêncio. Desative qualquer automação de ausência para chegar só uma resposta.",
+    "save": "Salvar",
+    "day": {
+      "d1": "Seg",
+      "d2": "Ter",
+      "d3": "Qua",
+      "d4": "Qui",
+      "d5": "Sex",
+      "d6": "Sáb",
+      "d7": "Dom"
+    }
   }
 }

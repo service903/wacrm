@@ -99,6 +99,9 @@ const tablesWithoutDomainData = new Set([
   "marketing_campaign_steps",
   "marketing_campaign_people",
   "marketing_campaign_sends",
+  // Closed hours reply (126): settings, and one reply record per contact.
+  "closed_hours_settings",
+  "closed_hours_replies",
 ]);
 
 function accountScopedTables(): Set<string> {

@@ -2289,7 +2289,8 @@
       "daily-summary": "Daily summary",
       "clinic-tokens": "Clinic tokens",
       "school": "School tools",
-      "projects": "Projects"
+      "projects": "Projects",
+      "office-hours": "Office hours"
     },
     "groups": {
       "account": "Account",
@@ -6342,5 +6343,37 @@
     "preview": "Email preview",
     "htmlHint": "Pictures must be web links that anyone can open. An unsubscribe link is added if the design has none; put '{unsubscribe_url}' where you want your own.",
     "htmlTooBig": "This design is over 102 KB, so Gmail will cut it off."
+  },
+  "OfficeHoursSettings": {
+    "title": "Closed hours reply",
+    "description": "Customers who message or call on WhatsApp while you are closed get this message, once until you next open.",
+    "adminOnly": "Only admins can change office hours.",
+    "loadError": "Could not load office hours.",
+    "saveError": "Could not save office hours.",
+    "saved": "Saved.",
+    "enabled": "Send the reply when closed",
+    "days": "Working days",
+    "from": "Opens",
+    "to": "Closes",
+    "zone": "Time zone: {zone}",
+    "holidays": "Public holidays (closed all day)",
+    "holidayDate": "Date",
+    "holidayName": "Name (optional)",
+    "add": "Add holiday",
+    "remove": "Remove",
+    "noHolidays": "No holidays added yet. Add each date you are closed.",
+    "message": "Message",
+    "calls": "Also reply after a missed WhatsApp call",
+    "note": "Normal phone calls do not reach the CRM. While you are closed, AI auto reply stays quiet. Turn off any Out of office automation so customers get only one reply.",
+    "save": "Save",
+    "day": {
+      "d1": "Mon",
+      "d2": "Tue",
+      "d3": "Wed",
+      "d4": "Thu",
+      "d5": "Fri",
+      "d6": "Sat",
+      "d7": "Sun"
+    }
   }
 }

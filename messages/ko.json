@@ -2289,7 +2289,8 @@
       "daily-summary": "일일 요약",
       "clinic-tokens": "진료 번호표",
       "school": "학교 도구",
-      "projects": "프로젝트"
+      "projects": "프로젝트",
+      "office-hours": "영업 시간"
     },
     "groups": {
       "account": "계정",
@@ -6342,5 +6343,37 @@
     "preview": "이메일 미리보기",
     "htmlHint": "이미지는 누구나 열 수 있는 웹 링크여야 합니다. 디자인에 수신 거부 링크가 없으면 자동으로 추가됩니다. 직접 넣으려면 원하는 위치에 '{unsubscribe_url}'를 입력하세요.",
     "htmlTooBig": "디자인이 102KB를 넘어 Gmail에서 잘립니다."
+  },
+  "OfficeHoursSettings": {
+    "title": "영업 외 시간 자동 답장",
+    "description": "영업 외 시간에 WhatsApp으로 메시지를 보내거나 전화한 고객은 다음 영업 시작 전까지 한 번 이 메시지를 받습니다.",
+    "adminOnly": "관리자만 영업 시간을 변경할 수 있습니다.",
+    "loadError": "영업 시간을 불러오지 못했습니다.",
+    "saveError": "영업 시간을 저장하지 못했습니다.",
+    "saved": "저장했습니다.",
+    "enabled": "영업 외 시간에 답장 보내기",
+    "days": "영업일",
+    "from": "시작",
+    "to": "종료",
+    "zone": "시간대: {zone}",
+    "holidays": "공휴일 (종일 휴무)",
+    "holidayDate": "날짜",
+    "holidayName": "이름 (선택)",
+    "add": "공휴일 추가",
+    "remove": "삭제",
+    "noHolidays": "아직 공휴일이 없습니다. 휴무일을 하나씩 추가하세요.",
+    "message": "메시지",
+    "calls": "WhatsApp 부재중 전화에도 답장",
+    "note": "일반 전화는 CRM에 연결되지 않습니다. 영업 외 시간에는 AI 자동 답장이 응답하지 않습니다. 답장이 한 번만 가도록 부재중 자동화는 꺼 두세요.",
+    "save": "저장",
+    "day": {
+      "d1": "월",
+      "d2": "화",
+      "d3": "수",
+      "d4": "목",
+      "d5": "금",
+      "d6": "토",
+      "d7": "일"
+    }
   }
 }

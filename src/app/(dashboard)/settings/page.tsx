@@ -36,6 +36,7 @@ import { DailySummarySettings } from '@/components/settings/daily-summary-settin
 import { InvoiceSettings } from '@/components/settings/invoice-settings';
 import { PaymentReminderSettings } from '@/components/settings/payment-reminder-settings';
 import { CallsSettings } from '@/components/settings/calls-settings';
+import { OfficeHoursSettings } from '@/components/settings/office-hours-settings';
 import { ChatWidgetSettings } from '@/components/settings/chat-widget-settings';
 import {
   resolveSection,
@@ -119,6 +120,7 @@ function SettingsPageInner() {
       </div>
     ),
     calls: <CallsSettings />,
+    'office-hours': <OfficeHoursSettings />,
     'clinic-tokens': <ClinicTokenSettings />,
     school: <SchoolSettings />,
     projects: <ProjectSettings />,

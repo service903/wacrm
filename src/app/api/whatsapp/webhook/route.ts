@@ -45,6 +45,7 @@ import { dispatchDocumentTap, dispatchInboundToDocuments } from '@/lib/documents
 import { onPaymentPaid } from '@/lib/invoices/issue'
 import { dispatchInboundToFlows } from '@/lib/flows/engine'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
+import { replyIfClosed } from '@/lib/closed-hours/reply'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import { buildFormUploads } from '@/lib/integrations/form-uploads'
 import { sendFormThankYou } from '@/lib/forms/thank-you'
@@ -1181,12 +1182,19 @@ async function processMessage(
     }).catch((err) => console.error('[automations] dispatch failed:', err))
   }
 
+  // Office closed: the fixed reply, once per closed period (migration
+  // 126). Menus, forms and keyword handlers that answered come first.
+  const officeClosed =
+    contentConsumed || isFormSubmission || interactiveReplyId
+      ? false
+      : await replyIfClosed({ accountId, conversationId: conversation.id, contactId: contactRecord.id })
+
   // AI auto-reply. Runs only for plain-text inbound the deterministic
   // flow runner did NOT consume (flows win over the LLM), and only when
   // the account has enabled it. Awaited inside `after()` (same reason as
   // the webhook dispatch below); `dispatchInboundToAiReply` owns its
   // eligibility gates + try/catch and never throws.
-  if (!contentConsumed && !isFormSubmission && !interactiveReplyId && inboundText.trim()) {
+  if (!officeClosed && !contentConsumed && !isFormSubmission && !interactiveReplyId && inboundText.trim()) {
     await dispatchInboundToAiReply({
       accountId,
       conversationId: conversation.id,
@@ -2198,7 +2206,7 @@ async function processCallEvent(accountId: string, ev: CallEvent, waContact: WaC
   if (ev.kind === 'terminate') {
     const { data: call } = await db
       .from('calls')
-      .select('id, status, direction, conversation_id, started_at')
+      .select('id, status, direction, contact_id, conversation_id, started_at')
       .eq('wa_call_id', ev.callId)
       .maybeSingle()
     if (!call) return
@@ -2237,5 +2245,8 @@ async function processCallEvent(accountId: string, ev: CallEvent, waContact: WaC
       text: callLogText({ direction: call.direction, status: finalStatus, durationSeconds: answered ? duration : null }),
       bump: call.direction === 'inbound' && finalStatus !== 'completed',
     })
+    if (call.direction === 'inbound' && finalStatus !== 'completed' && call.contact_id) {
+      await replyIfClosed({ accountId, conversationId: call.conversation_id, contactId: call.contact_id, call: true })
+    }
   }
 }
