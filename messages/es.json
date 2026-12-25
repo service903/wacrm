@@ -6253,6 +6253,13 @@
     "daily": "Trabajo diario",
     "sales": "Ventas y dinero",
     "marketing": "Marketing",
-    "more": "Más"
+    "more": "Más",
+    "rearrange": "Reordenar",
+    "done": "Listo",
+    "cancel": "Cancelar",
+    "reset": "Restablecer",
+    "hint": "Arrastra una app a otro lugar y pulsa Listo.",
+    "drop": "Suelta una app aquí",
+    "saveFailed": "No se pudo guardar tu orden. Inténtalo de nuevo."
   }
 }

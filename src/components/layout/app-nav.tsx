@@ -4,7 +4,7 @@
 // counts. Loaded once by the shell and shared by the top bar and the
 // app home, because the count hooks each open one realtime channel.
 
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   Bell,
   Bot,
@@ -36,15 +36,13 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { useAuth } from "@/hooks/use-auth";
 import { useFeature } from "@/hooks/use-features";
 import { useTotalUnread } from "@/hooks/use-total-unread";
 import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
+import type { AppGroup, AppLayout } from "@/lib/apps/layout";
 import { featureForPath } from "@/lib/features/features";
 import { createClient } from "@/lib/supabase/client";
-
-export type AppGroup = "daily" | "sales" | "marketing" | "more";
-
-export const APP_GROUPS: readonly AppGroup[] = ["daily", "sales", "marketing", "more"];
 
 export interface AppItem {
   href: string;
@@ -91,9 +89,19 @@ interface AppNav {
   apps: AppItem[];
   unreadChats: number;
   unreadNotifications: number;
+  /** This person's own arrangement; null for the standard one. */
+  savedLayout: AppLayout | null;
+  /** Saves the arrangement; false when it could not be saved. */
+  saveLayout: (layout: AppLayout | null) => Promise<boolean>;
 }
 
-const AppNavContext = createContext<AppNav>({ apps: [], unreadChats: 0, unreadNotifications: 0 });
+const AppNavContext = createContext<AppNav>({
+  apps: [],
+  unreadChats: 0,
+  unreadNotifications: 0,
+  savedLayout: null,
+  saveLayout: async () => false,
+});
 
 export function useAppNav(): AppNav {
   return useContext(AppNavContext);
@@ -109,6 +117,37 @@ export function AppNavProvider({ children }: { children: ReactNode }) {
   const [on, setOn] = useState({ tokens: false, school: false, projects: false });
   // Platform operators (PLATFORM_ADMIN_EMAILS) also get "Customers".
   const [isPlatformAdmin, setIsPlatformAdmin] = useState(false);
+  const { user } = useAuth();
+  const userId = user?.id;
+  const [savedLayout, setSavedLayout] = useState<AppLayout | null>(null);
+
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    createClient()
+      .from("profiles")
+      .select("app_layout")
+      .eq("user_id", userId)
+      .maybeSingle()
+      .then(({ data }) => {
+        const row = data as { app_layout?: AppLayout | null } | null;
+        if (!cancelled) setSavedLayout(row?.app_layout ?? null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  const saveLayout = useCallback(
+    async (layout: AppLayout | null) => {
+      if (!userId) return false;
+      const { error } = await createClient().from("profiles").update({ app_layout: layout }).eq("user_id", userId);
+      if (error) return false;
+      setSavedLayout(layout);
+      return true;
+    },
+    [userId],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -143,8 +182,8 @@ export function AppNavProvider({ children }: { children: ReactNode }) {
     if (isPlatformAdmin) {
       apps.push({ href: "/platform", labelKey: "customers", icon: Building2, group: "more", color: "bg-slate-600" });
     }
-    return { apps, unreadChats, unreadNotifications };
-  }, [on, hasFeature, isPlatformAdmin, unreadChats, unreadNotifications]);
+    return { apps, unreadChats, unreadNotifications, savedLayout, saveLayout };
+  }, [on, hasFeature, isPlatformAdmin, unreadChats, unreadNotifications, savedLayout, saveLayout]);
 
   return <AppNavContext.Provider value={value}>{children}</AppNavContext.Provider>;
 }
