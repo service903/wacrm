@@ -420,3 +420,13 @@ html[data-theme="legalright"][data-mode="light"] .app-sidebar {
 html[data-mac-app] .app-shell {
   padding-top: max(env(safe-area-inset-top, 0px), 36px);
 }
+
+/*
+ * Every screen: headings, column headings, tabs and menus in bold.
+ * Unlayered, so it wins over the font-medium / font-semibold utilities.
+ * Headings set heavier than bold keep their own weight.
+ */
+:is(h1, h2, h3, th, nav a, nav button):not(.font-extrabold, .font-black),
+:is([data-slot="table-head"], [data-slot="card-title"], [data-slot="tabs-trigger"]) {
+  font-weight: 700;
+}
