@@ -265,11 +265,16 @@ interface Pick {
 }
 
 /** "Ask for a review": search and pick customers, or everyone with a tag. */
+type Found = Pick & { company?: string | null; contact_tags?: { tags: { name: string } | null }[] };
+
 function AskDialogButton({ onDone }: { onDone: () => void }) {
   const t = useTranslations("ReviewsPage");
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
-  const [found, setFound] = useState<Pick[]>([]);
+  const [found, setFound] = useState<Found[]>([]);
+  /** The text the list above answers, so "nobody found" never shows early. */
+  const [searched, setSearched] = useState("");
+  const [leftOut, setLeftOut] = useState<Pick[]>([]);
   const [picked, setPicked] = useState<Pick[]>([]);
   const [tags, setTags] = useState<{ id: string; name: string }[]>([]);
   const [tagBusy, setTagBusy] = useState(false);
@@ -288,16 +293,17 @@ function AskDialogButton({ onDone }: { onDone: () => void }) {
     const s = text.trim().replace(/[%,()]/g, "");
     if (s.length < 2) {
       setFound([]);
+      setSearched("");
       return;
     }
     const { data } = await createClient()
       .from("contacts")
-      .select("id, name, phone")
-      .or(`name.ilike.%${s}%,phone.ilike.%${s}%`)
-      .not("phone", "is", null)
+      .select("id, name, phone, company, contact_tags(tags(name))")
+      .or(`name.ilike.%${s}%,company.ilike.%${s}%,phone.ilike.%${s}%`)
       .order("name")
       .limit(15);
-    setFound((data ?? []) as Pick[]);
+    setFound((data ?? []) as unknown as Found[]);
+    setSearched(text);
   }, []);
 
   useEffect(() => {
@@ -315,6 +321,8 @@ function AskDialogButton({ onDone }: { onDone: () => void }) {
     if (!tagId) return;
     setTagBusy(true);
     setNote(null);
+    setLeftOut([]);
+    const tag = tags.find((x) => x.id === tagId)?.name ?? "";
     try {
       const { data } = await createClient()
         .from("contact_tags")
@@ -331,7 +339,10 @@ function AskDialogButton({ onDone }: { onDone: () => void }) {
       const list = all.filter((c) => real.has(c.id));
       add(list);
       const notes: string[] = [];
-      if (all.length > list.length) notes.push(t("notCustomers", { count: all.length - list.length }));
+      const out = all.filter((c) => !real.has(c.id));
+      setLeftOut(out);
+      notes.push(t("tagAdded", { tag, added: list.length, total: all.length }));
+      if (out.length) notes.push(t("notCustomers", { count: out.length }));
       if (list.length + picked.length > 200) notes.push(t("max200"));
       setNote(notes.length ? notes.join(" ") : null);
     } finally {
@@ -345,7 +356,11 @@ function AskDialogButton({ onDone }: { onDone: () => void }) {
     setFound([]);
     setPicked([]);
     setNote(null);
+    setLeftOut([]);
   };
+
+  const isPicked = (id: string) => picked.some((p) => p.id === id);
+  const waiting = leftOut.filter((c) => !isPicked(c.id));
 
   return (
     <>
@@ -364,20 +379,43 @@ function AskDialogButton({ onDone }: { onDone: () => void }) {
               <Input className="pl-8" placeholder={t("searchPlaceholder")} value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
             {found.length > 0 && (
-              <ul className="max-h-40 overflow-y-auto rounded-lg border border-border">
-                {found.map((c) => (
-                  <li key={c.id}>
-                    <button
-                      type="button"
-                      onClick={() => add([c])}
-                      className="flex w-full items-center justify-between px-3 py-1.5 text-left text-sm hover:bg-muted"
-                    >
-                      <span className="text-foreground">{c.name || c.phone}</span>
-                      <span className="text-xs text-muted-foreground">{c.phone}</span>
-                    </button>
-                  </li>
-                ))}
+              <ul className="max-h-56 divide-y divide-border overflow-y-auto rounded-lg border border-border">
+                {found.map((c) => {
+                  const tagNames = (c.contact_tags ?? []).flatMap((x) => (x.tags?.name ? [x.tags.name] : []));
+                  return (
+                    <li key={c.id}>
+                      <button
+                        type="button"
+                        onClick={() => add([c])}
+                        disabled={!c.phone || isPicked(c.id)}
+                        className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left hover:bg-muted disabled:cursor-default disabled:hover:bg-transparent"
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-semibold text-foreground">{c.name || c.phone}</span>
+                          <span className="block truncate text-xs text-muted-foreground">
+                            {[c.company, c.phone || t("noPhone")].filter(Boolean).join(" · ")}
+                          </span>
+                          {tagNames.length > 0 && (
+                            <span className="block truncate text-xs text-muted-foreground">{tagNames.join(", ")}</span>
+                          )}
+                        </span>
+                        {isPicked(c.id) ? (
+                          <span className="shrink-0 text-xs font-medium text-emerald-700 dark:text-emerald-400">{t("added")}</span>
+                        ) : c.phone ? (
+                          <span className="shrink-0 rounded-md border border-border px-2 py-1 text-xs font-semibold text-foreground">
+                            {t("add")}
+                          </span>
+                        ) : null}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
+            )}
+            {searched === q && searched !== "" && found.length === 0 && (
+              <p className="rounded-lg border border-dashed border-border px-3 py-3 text-sm text-muted-foreground">
+                {t("noMatch", { text: q.trim() })}
+              </p>
             )}
             {tags.length > 0 && (
               <div className="flex items-center gap-2">
@@ -397,8 +435,9 @@ function AskDialogButton({ onDone }: { onDone: () => void }) {
                 {tagBusy && <Loader2 className="size-4 animate-spin text-primary" />}
               </div>
             )}
-            <div className="space-y-1.5">
-              <p className="text-xs font-medium text-foreground">{t("picked", { count: picked.length })}</p>
+            <div className="space-y-2">
+              <p className="text-sm font-semibold text-foreground">{t("picked", { count: picked.length })}</p>
+              {picked.length === 0 && <p className="text-xs text-muted-foreground">{t("pickFirst")}</p>}
               <div className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto">
                 {picked.map((c) => (
                   <span key={c.id} className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs text-foreground">
@@ -410,6 +449,18 @@ function AskDialogButton({ onDone }: { onDone: () => void }) {
                 ))}
               </div>
               {note && <p className="text-xs text-amber-700 dark:text-amber-400">{note}</p>}
+              {waiting.length > 0 && (
+                <ul className="max-h-28 space-y-1 overflow-y-auto">
+                  {waiting.map((c) => (
+                    <li key={c.id} className="flex items-center justify-between gap-2 text-xs text-foreground">
+                      <span className="truncate">{c.name || c.phone}</span>
+                      <button type="button" className="shrink-0 font-semibold underline" onClick={() => add([c])}>
+                        {t("addAnyway")}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
               <p className="text-xs text-muted-foreground">{t("rules")}</p>
             </div>
           </div>

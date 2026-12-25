@@ -6126,7 +6126,7 @@
     "openChat": "Abrir chat",
     "ask": "Pedir una reseña",
     "askHint": "Busque clientes o añada a todos los de una etiqueta. Hasta 200 a la vez.",
-    "searchPlaceholder": "Buscar por nombre o número",
+    "searchPlaceholder": "Buscar por nombre, empresa o teléfono",
     "addTag": "Añadir a todos los de una etiqueta…",
     "picked": "{count} seleccionados",
     "remove": "Quitar",
@@ -6135,7 +6135,14 @@
     "cancel": "Cancelar",
     "movedTitle": "Las reseñas de Google se han movido",
     "movedHint": "El enlace, el interruptor y la plantilla están ahora en la app Reseñas.",
-    "notCustomers": "{count, plural, one {Se dejó fuera # contacto de esta etiqueta: no tiene factura pagada ni trato ganado en el CRM.} other {Se dejaron fuera # contactos de esta etiqueta: sin factura pagada ni trato ganado en el CRM.}}"
+    "notCustomers": "{count, plural, one {Se dejó fuera # contacto de esta etiqueta: no tiene factura pagada ni trato ganado en el CRM.} other {Se dejaron fuera # contactos de esta etiqueta: sin factura pagada ni trato ganado en el CRM.}}",
+    "noMatch": "No se encontró ningún cliente con \"{text}\". Pruebe con parte del nombre, la empresa o el teléfono.",
+    "noPhone": "Sin teléfono",
+    "add": "Añadir",
+    "added": "Añadido",
+    "addAnyway": "Añadir este",
+    "tagAdded": "Etiqueta \"{tag}\": {added} de {total} añadidos.",
+    "pickFirst": "Toque Añadir en un cliente o elija una etiqueta."
   },
   "ContactAddress": {
     "title": "Dirección y GST (opcional)",

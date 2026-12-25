@@ -6126,7 +6126,7 @@
     "openChat": "Open chat",
     "ask": "Ask for a review",
     "askHint": "Search for customers or add everyone with a tag. Up to 200 at a time.",
-    "searchPlaceholder": "Search by name or number",
+    "searchPlaceholder": "Search by name, company or phone",
     "addTag": "Add everyone with a tag…",
     "picked": "{count} selected",
     "remove": "Remove",
@@ -6135,7 +6135,14 @@
     "cancel": "Cancel",
     "movedTitle": "Google reviews have moved",
     "movedHint": "Find the review link, switch and template in the Reviews app.",
-    "notCustomers": "{count, plural, one {# contact with this tag was left out: no paid invoice or won deal in the CRM.} other {# contacts with this tag were left out: no paid invoice or won deal in the CRM.}}"
+    "notCustomers": "{count, plural, one {# contact with this tag was left out: no paid invoice or won deal in the CRM.} other {# contacts with this tag were left out: no paid invoice or won deal in the CRM.}}",
+    "noMatch": "No customer found for \"{text}\". Try part of the name, the company or the phone number.",
+    "noPhone": "No phone number",
+    "add": "Add",
+    "added": "Added",
+    "addAnyway": "Add this one",
+    "tagAdded": "Tag \"{tag}\": {added} of {total} added.",
+    "pickFirst": "Tap Add on a customer above, or choose a tag."
   },
   "ContactAddress": {
     "title": "Address and GST (optional)",

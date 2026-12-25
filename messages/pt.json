@@ -6126,7 +6126,7 @@
     "openChat": "Abrir conversa",
     "ask": "Pedir avaliação",
     "askHint": "Procure clientes ou adicione todos de uma etiqueta. Até 200 por vez.",
-    "searchPlaceholder": "Buscar por nome ou número",
+    "searchPlaceholder": "Buscar por nome, empresa ou telefone",
     "addTag": "Adicionar todos de uma etiqueta…",
     "picked": "{count} selecionados",
     "remove": "Remover",
@@ -6135,7 +6135,14 @@
     "cancel": "Cancelar",
     "movedTitle": "As avaliações do Google mudaram de lugar",
     "movedHint": "O link, a chave e o modelo agora ficam no app Avaliações.",
-    "notCustomers": "{count, plural, one {# contato desta etiqueta ficou de fora: sem fatura paga ou negócio ganho no CRM.} other {# contatos desta etiqueta ficaram de fora: sem fatura paga ou negócio ganho no CRM.}}"
+    "notCustomers": "{count, plural, one {# contato desta etiqueta ficou de fora: sem fatura paga ou negócio ganho no CRM.} other {# contatos desta etiqueta ficaram de fora: sem fatura paga ou negócio ganho no CRM.}}",
+    "noMatch": "Nenhum cliente encontrado para \"{text}\". Tente parte do nome, da empresa ou do telefone.",
+    "noPhone": "Sem telefone",
+    "add": "Adicionar",
+    "added": "Adicionado",
+    "addAnyway": "Adicionar este",
+    "tagAdded": "Etiqueta \"{tag}\": {added} de {total} adicionados.",
+    "pickFirst": "Toque em Adicionar num cliente ou escolha uma etiqueta."
   },
   "ContactAddress": {
     "title": "Endereço e GST (opcional)",

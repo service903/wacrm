@@ -6126,7 +6126,7 @@
     "openChat": "대화 열기",
     "ask": "리뷰 요청",
     "askHint": "고객을 검색하거나 태그로 한 번에 추가하세요. 한 번에 최대 200명.",
-    "searchPlaceholder": "이름 또는 번호로 검색",
+    "searchPlaceholder": "이름, 회사 또는 전화번호로 검색",
     "addTag": "태그의 모든 고객 추가…",
     "picked": "{count}명 선택됨",
     "remove": "제거",
@@ -6135,7 +6135,14 @@
     "cancel": "취소",
     "movedTitle": "Google 리뷰가 이동했습니다",
     "movedHint": "리뷰 링크, 스위치, 템플릿은 이제 리뷰 앱에 있습니다.",
-    "notCustomers": "{count, plural, other {이 태그의 #명은 제외되었습니다: CRM에 결제된 인보이스나 성사된 거래가 없습니다.}}"
+    "notCustomers": "{count, plural, other {이 태그의 #명은 제외되었습니다: CRM에 결제된 인보이스나 성사된 거래가 없습니다.}}",
+    "noMatch": "\"{text}\"에 해당하는 고객이 없습니다. 이름, 회사명 또는 전화번호의 일부로 검색해 보세요.",
+    "noPhone": "전화번호 없음",
+    "add": "추가",
+    "added": "추가됨",
+    "addAnyway": "이 고객 추가",
+    "tagAdded": "태그 \"{tag}\": {total}명 중 {added}명을 추가했습니다.",
+    "pickFirst": "위의 고객에서 추가를 누르거나 태그를 선택하세요."
   },
   "ContactAddress": {
     "title": "주소 및 GST (선택 사항)",
