@@ -82,7 +82,7 @@ function LoginPageInner() {
     // in, such as a private file link from a Google Sheet.
     const destination = inviteToken
       ? `/join/${encodeURIComponent(inviteToken)}`
-      : safeNextPath(searchParams.get("next")) ?? "/dashboard";
+      : safeNextPath(searchParams.get("next")) ?? "/apps";
     window.location.href = destination;
   };
 

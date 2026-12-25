@@ -360,6 +360,13 @@ html[data-theme="legalright"][data-mode="light"] .app-sidebar {
     }
   }
 }
+/* Computers: larger text now that the side menu no longer takes room. */
+@media screen and (min-width: 1024px) {
+  html:has(.app-shell) {
+    font-size: 112.5%;
+  }
+}
+
 /*
  * Phones: iOS Safari zooms the whole page in when you tap a text field
  * whose text is smaller than 16px, and doesn't zoom back out — the

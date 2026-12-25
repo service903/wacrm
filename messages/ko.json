@@ -93,7 +93,9 @@
     "tokens": "진료 번호표",
     "school": "학교",
     "projects": "프로젝트",
-    "reviews": "리뷰"
+    "reviews": "리뷰",
+    "apps": "앱",
+    "documents": "문서"
   },
   "ModeToggle": {
     "switchMode": "{mode} 모드로 전환"
@@ -2293,7 +2295,7 @@
     },
     "profile": {
       "title": "내 프로필",
-      "description": "앱 전체에서 나를 어떻게 보여줄지 설정합니다. 아바타와 이름은 헤더, 사이드바, 팀원이 보는 모든 곳에 표시됩니다.",
+      "description": "앱 전체에서 나를 어떻게 보여줄지 설정합니다. 아바타와 이름은 헤더와 팀원이 보는 모든 곳에 표시됩니다.",
       "changePhoto": "사진 변경",
       "uploadPhoto": "사진 업로드",
       "remove": "제거",
@@ -5704,7 +5706,7 @@
     "settingsTitle": "학교 도구",
     "settingsDesc": "학교, 대학, 학원용: 학생마다 학부모, 학년, 반, 번호, 버스 노선을 함께 관리합니다.",
     "enabled": "학교 도구 켜기",
-    "enabledHint": "왼쪽 메뉴에 학교를, 각 연락처에 학생 섹션을 추가합니다.",
+    "enabledHint": "앱 화면에 학교를, 각 연락처에 학생 섹션을 추가합니다.",
     "openSchool": "학교 페이지 열기",
     "turnedOn": "학교 도구가 켜졌습니다.",
     "turnedOff": "학교 도구가 꺼졌습니다.",
@@ -6101,7 +6103,7 @@
     "rules": "태그 전체 추가는 실제 고객(결제된 인보이스 또는 성사된 거래)만 추가합니다. 최근 90일 안에 요청받았거나, 수신 거부했거나, WhatsApp 번호가 없는 고객은 제외됩니다.",
     "cancel": "취소",
     "movedTitle": "Google 리뷰가 이동했습니다",
-    "movedHint": "리뷰 링크, 스위치, 템플릿은 이제 왼쪽 메뉴의 리뷰에 있습니다.",
+    "movedHint": "리뷰 링크, 스위치, 템플릿은 이제 리뷰 앱에 있습니다.",
     "notCustomers": "{count, plural, other {이 태그의 #명은 제외되었습니다: CRM에 결제된 인보이스나 성사된 거래가 없습니다.}}"
   },
   "ContactAddress": {
@@ -6245,5 +6247,12 @@
     "byReason": "실패 이유",
     "nothingClosed": "이 기간에 성사되거나 실패한 거래가 없습니다.",
     "loadError": "보고서를 불러오지 못했습니다."
+  },
+  "Apps": {
+    "open": "모든 앱",
+    "daily": "일상 업무",
+    "sales": "영업 및 정산",
+    "marketing": "마케팅",
+    "more": "더보기"
   }
 }

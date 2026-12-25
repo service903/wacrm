@@ -93,7 +93,9 @@
     "tokens": "Senhas da clínica",
     "school": "Escola",
     "projects": "Projetos",
-    "reviews": "Avaliações"
+    "reviews": "Avaliações",
+    "apps": "Aplicativos",
+    "documents": "Documentos"
   },
   "ModeToggle": {
     "switchMode": "Mudar para o modo {mode}"
@@ -2293,7 +2295,7 @@
     },
     "profile": {
       "title": "Seu perfil",
-      "description": "Como você aparece no app. Seu avatar e nome aparecem no cabeçalho, na barra lateral e em todo lugar onde seus colegas veem você.",
+      "description": "Como você aparece no app. Seu avatar e nome aparecem no cabeçalho e em todo lugar onde seus colegas veem você.",
       "changePhoto": "Alterar foto",
       "uploadPhoto": "Enviar foto",
       "remove": "Remover",
@@ -5704,7 +5706,7 @@
     "settingsTitle": "Ferramentas escolares",
     "settingsDesc": "Para escolas, faculdades e cursinhos: mantenha cada aluno ligado ao responsável, com turma, seção, número de chamada e rota.",
     "enabled": "Ativar ferramentas escolares",
-    "enabledHint": "Adiciona Escola ao menu e uma seção Alunos em cada contato.",
+    "enabledHint": "Adiciona Escola à tela de apps e uma seção Alunos em cada contato.",
     "openSchool": "Abrir a página Escola",
     "turnedOn": "Ferramentas escolares ativadas.",
     "turnedOff": "Ferramentas escolares desativadas.",
@@ -6101,7 +6103,7 @@
     "rules": "Uma etiqueta inteira adiciona só clientes reais (fatura paga ou negócio ganho). Quem recebeu pedido nos últimos 90 dias, saiu da lista ou não tem WhatsApp é ignorado.",
     "cancel": "Cancelar",
     "movedTitle": "As avaliações do Google mudaram de lugar",
-    "movedHint": "O link, a chave e o modelo agora ficam em Avaliações, no menu à esquerda.",
+    "movedHint": "O link, a chave e o modelo agora ficam no app Avaliações.",
     "notCustomers": "{count, plural, one {# contato desta etiqueta ficou de fora: sem fatura paga ou negócio ganho no CRM.} other {# contatos desta etiqueta ficaram de fora: sem fatura paga ou negócio ganho no CRM.}}"
   },
   "ContactAddress": {
@@ -6245,5 +6247,12 @@
     "byReason": "Por que foram perdidos",
     "nothingClosed": "Nenhum negócio ganho ou perdido neste período.",
     "loadError": "Não foi possível carregar o relatório."
+  },
+  "Apps": {
+    "open": "Todos os apps",
+    "daily": "Trabalho diário",
+    "sales": "Vendas e dinheiro",
+    "marketing": "Marketing",
+    "more": "Mais"
   }
 }

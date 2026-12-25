@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
-import { LogOut, Menu, Settings as SettingsIcon, User } from "lucide-react";
+import { LayoutGrid, LogOut, Settings as SettingsIcon, User } from "lucide-react";
+import { useAppNav } from "@/components/layout/app-nav";
 import {
   Avatar,
   AvatarFallback,
@@ -20,6 +21,8 @@ import { ModeToggle } from "@/components/layout/mode-toggle";
 import { cn } from "@/lib/utils";
 
 const pageTitles: Record<string, string> = {
+  "/apps": "apps",
+  "/documents": "documents",
   "/dashboard": "dashboard",
   "/inbox": "inbox",
   "/email-marketing": "emailMarketing",
@@ -56,6 +59,7 @@ const pageTitles: Record<string, string> = {
 const PAGES_WITH_OWN_HEADING = new Set([
   "/ads",
   "/agents",
+  "/documents",
   "/automations",
   "/broadcasts",
   "/contacts",
@@ -78,6 +82,8 @@ const PAGES_WITH_OWN_HEADING = new Set([
   "/settings",
 ]);
 
+const ROLE_KEY = { owner: "roleOwner", admin: "roleAdmin", agent: "roleAgent", viewer: "roleViewer" } as const;
+
 function getPageTitleKey(pathname: string): string {
   if (pageTitles[pathname]) return pageTitles[pathname];
   const match = Object.entries(pageTitles).find(([path]) =>
@@ -86,18 +92,19 @@ function getPageTitleKey(pathname: string): string {
   return match ? match[1] : "dashboard";
 }
 
-interface HeaderProps {
-  /** Wired to the shell's drawer state. Used only on mobile - the
-   *  hamburger button is hidden on lg+. */
-  onOpenSidebar?: () => void;
-}
+/** Kept one click away, when the account has them. */
+const SHORTCUTS = ["/inbox", "/tasks", "/notifications"];
 
 import { useTranslations } from "next-intl";
 
-export function Header({ onOpenSidebar }: HeaderProps) {
+export function Header() {
   const t = useTranslations("Header");
+  const tNav = useTranslations("Sidebar");
+  const tApps = useTranslations("Apps");
+  const { apps, unreadChats, unreadNotifications } = useAppNav();
+  const shortcuts = apps.filter((app) => SHORTCUTS.includes(app.href));
   const pathname = usePathname();
-  const { profile, signOut } = useAuth();
+  const { profile, account, accountRole, signOut } = useAuth();
   const titleKey = getPageTitleKey(pathname);
 
   const initial =
@@ -106,20 +113,28 @@ export function Header({ onOpenSidebar }: HeaderProps) {
     "U";
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background px-4 lg:px-6">
-      <div className="flex min-w-0 items-center gap-2">
-        {/* Hamburger - mobile only. 44×44 hit target per Apple HIG. */}
-        <button
-          type="button"
-          onClick={onOpenSidebar}
-          aria-label={t("openMenu")}
-          className="flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:hidden"
+    <header className="app-sidebar flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-2 sm:px-4">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+        <Link
+          href="/apps"
+          aria-label={tApps("open")}
+          title={tApps("open")}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted"
         >
-          <Menu className="h-5 w-5" />
-        </button>
+          <LayoutGrid className="h-6 w-6" />
+        </Link>
+        <Link href="/apps" className="hidden shrink-0 items-center gap-2 md:flex">
+          <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-[#033249]">
+            <img src="/chatzi-icon.png" alt="" className="h-full w-full object-cover" />
+          </span>
+          <span className="flex flex-col leading-none">
+            <span className="font-brand text-[16px] font-black tracking-tight text-foreground">{tNav("title")}</span>
+            <span className="mt-0.5 text-xs text-muted-foreground">by Legalright</span>
+          </span>
+        </Link>
         <h1
           className={cn(
-            "truncate text-base font-semibold text-foreground sm:text-lg",
+            "truncate text-base font-semibold text-foreground sm:text-lg md:border-l md:border-border md:pl-3",
             PAGES_WITH_OWN_HEADING.has(pathname.replace(/\/+$/, "")) && "lg:hidden",
           )}
         >
@@ -127,7 +142,30 @@ export function Header({ onOpenSidebar }: HeaderProps) {
         </h1>
       </div>
 
-      <div className="flex items-center gap-1 sm:gap-2">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+        {shortcuts.map((app) => {
+          const count = app.href === "/inbox" ? unreadChats : app.href === "/notifications" ? unreadNotifications : 0;
+          const active = pathname === app.href || pathname.startsWith(`${app.href}/`);
+          return (
+            <Link
+              key={app.href}
+              href={app.href}
+              aria-label={count > 0 ? `${tNav(app.labelKey)} (${count})` : tNav(app.labelKey)}
+              title={tNav(app.labelKey)}
+              className={cn(
+                "relative flex h-10 w-10 items-center justify-center rounded-md transition-colors hover:bg-muted hover:text-foreground",
+                active ? "bg-muted text-foreground" : "text-muted-foreground",
+              )}
+            >
+              <app.icon className="h-5 w-5" />
+              {count > 0 && (
+                <span className="absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-semibold text-primary-foreground">
+                  {count > 9 ? "9+" : count}
+                </span>
+              )}
+            </Link>
+          );
+        })}
         <ModeToggle />
 
         <DropdownMenu>
@@ -146,7 +184,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
               {initial}
             </AvatarFallback>
           </Avatar>
-          <span className="hidden text-sm font-medium text-foreground sm:inline">
+          <span className="hidden text-sm font-medium text-foreground lg:inline">
             {profile?.full_name ?? t("defaultUser")}
           </span>
         </DropdownMenuTrigger>
@@ -162,6 +200,12 @@ export function Header({ onOpenSidebar }: HeaderProps) {
             <p className="truncate text-xs text-muted-foreground">
               {profile?.email ?? ""}
             </p>
+            {account?.name && account.name !== profile?.full_name ? (
+              <p className="mt-1 truncate text-xs text-muted-foreground">
+                {account.name}
+                {accountRole ? ` · ${tNav(ROLE_KEY[accountRole])}` : ""}
+              </p>
+            ) : null}
           </div>
           <DropdownMenuSeparator className="bg-border" />
           <DropdownMenuItem

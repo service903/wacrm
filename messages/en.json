@@ -93,7 +93,9 @@
     "tokens": "Clinic tokens",
     "school": "School",
     "projects": "Projects",
-    "reviews": "Reviews"
+    "reviews": "Reviews",
+    "apps": "Apps",
+    "documents": "Documents"
   },
   "ModeToggle": {
     "switchMode": "Switch to {mode} mode"
@@ -2293,7 +2295,7 @@
     },
     "profile": {
       "title": "Your profile",
-      "description": "How you show up across the app. Your avatar and name appear in the header, sidebar, and anywhere your teammates see you.",
+      "description": "How you show up across the app. Your avatar and name appear in the header and anywhere your teammates see you.",
       "changePhoto": "Change photo",
       "uploadPhoto": "Upload photo",
       "remove": "Remove",
@@ -5704,7 +5706,7 @@
     "settingsTitle": "School tools",
     "settingsDesc": "For schools, colleges and coaching centres: keep each student under their parent with class, section, roll number and bus route.",
     "enabled": "Turn on school tools",
-    "enabledHint": "Adds School to the left menu and a Students section on each contact.",
+    "enabledHint": "Adds School to the apps screen and a Students section on each contact.",
     "openSchool": "Open the School page",
     "turnedOn": "School tools are on.",
     "turnedOff": "School tools are off.",
@@ -6101,7 +6103,7 @@
     "rules": "A whole tag adds only real customers (a paid invoice or a won deal). Anyone asked in the last 90 days, opted out or without a WhatsApp number is skipped.",
     "cancel": "Cancel",
     "movedTitle": "Google reviews have moved",
-    "movedHint": "Find the review link, switch and template under Reviews in the left menu.",
+    "movedHint": "Find the review link, switch and template in the Reviews app.",
     "notCustomers": "{count, plural, one {# contact with this tag was left out: no paid invoice or won deal in the CRM.} other {# contacts with this tag were left out: no paid invoice or won deal in the CRM.}}"
   },
   "ContactAddress": {
@@ -6245,5 +6247,12 @@
     "byReason": "Why deals were lost",
     "nothingClosed": "No deals were won or lost in this period.",
     "loadError": "Could not load the report."
+  },
+  "Apps": {
+    "open": "All apps",
+    "daily": "Daily work",
+    "sales": "Sales and money",
+    "marketing": "Marketing",
+    "more": "More"
   }
 }

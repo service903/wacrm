@@ -69,7 +69,7 @@ export async function middleware(request: NextRequest) {
       const next = request.nextUrl.pathname === '/login'
         ? safeNextPath(request.nextUrl.searchParams.get('next'))
         : null
-      url.pathname = next ?? '/dashboard'
+      url.pathname = next ?? '/apps'
       url.search = ''
     }
     return withRefreshedCookies(NextResponse.redirect(url))
@@ -78,7 +78,7 @@ export async function middleware(request: NextRequest) {
   // Protected pages - redirect to login if not authenticated
   // Every top-level route under src/app/(dashboard)/ belongs here -
   // middleware.test.ts reads that directory and fails on a missing one.
-  const protectedPaths = ['/dashboard', '/inbox', '/contacts', '/reviews', '/pipelines', '/broadcasts', '/automations', '/flows', '/forms', '/catalog', '/invoices', '/quotations', '/ads', '/agents', '/notifications', '/settings', '/platform', '/email', '/email-marketing', '/tasks', '/calendar', '/compliance', '/tokens', '/school', '/projects', '/documents', '/news', '/upgrade']
+  const protectedPaths = ['/apps', '/dashboard', '/inbox', '/contacts', '/reviews', '/pipelines', '/broadcasts', '/automations', '/flows', '/forms', '/catalog', '/invoices', '/quotations', '/ads', '/agents', '/notifications', '/settings', '/platform', '/email', '/email-marketing', '/tasks', '/calendar', '/compliance', '/tokens', '/school', '/projects', '/documents', '/news', '/upgrade']
   if (!user && protectedPaths.some(path => request.nextUrl.pathname.startsWith(path))) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
