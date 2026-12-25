@@ -13,7 +13,7 @@ export interface SendRecord {
   step_id: string
   contact_id: string
   channel: 'whatsapp' | 'email'
-  status: 'sending' | 'sent' | 'skipped' | 'failed'
+  status: 'sending' | 'sent' | 'skipped' | 'failed' | 'filtered'
   error: string | null
   message_id: string | null
   sent_at: string | null
@@ -38,6 +38,8 @@ export interface StepResult {
   opened: number
   clicked: number
   not_sent: number
+  /** Left out by the message's condition. */
+  filtered: number
   reason: string | null
 }
 
@@ -49,6 +51,7 @@ const empty = (): StepResult => ({
   opened: 0,
   clicked: 0,
   not_sent: 0,
+  filtered: 0,
   reason: null,
 })
 
@@ -65,6 +68,10 @@ export function stepResults(
   for (const s of sends) {
     if (s.status === 'sending') continue
     const r = result(s.step_id)
+    if (s.status === 'filtered') {
+      r.filtered++
+      continue
+    }
     const message = s.message_id ? whatsapp.get(s.message_id) : undefined
     // WhatsApp accepts a message first and can refuse to deliver it later.
     const failedLater = message?.status === 'failed' || Boolean(s.bounced_at)

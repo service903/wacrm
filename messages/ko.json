@@ -6319,6 +6319,20 @@
       "opened": "열람",
       "clicked": "클릭",
       "not_sent": "미발송"
-    }
+    },
+    "stopOnReply": "답장하면 중지",
+    "stopOnReplyHint": "WhatsApp으로 답장한 연락처에는 이 캠페인의 메시지를 더 보내지 않습니다.",
+    "conditionLabel": "이 메시지를 받는 사람",
+    "conditionWhich": "기준이 되는 이전 메시지",
+    "message": "메시지 {n}",
+    "filtered": "{n}명이 조건에 맞지 않았습니다",
+    "condition": {
+      "always": "모두에게 발송",
+      "read": "읽거나 열어본 경우만",
+      "not_read": "읽지도 열지도 않은 경우만",
+      "replied": "답장한 경우만",
+      "not_replied": "답장하지 않은 경우만"
+    },
+    "conditionHint": "조건은 메시지 발송 시점에 확인하므로, 기준 메시지보다 최소 하루 뒤로 설정하세요. 이메일 열람은 항상 보고되지는 않습니다."
   }
 }

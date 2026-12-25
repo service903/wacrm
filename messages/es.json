@@ -6319,6 +6319,20 @@
       "opened": "Abiertos",
       "clicked": "Con clic",
       "not_sent": "No enviados"
-    }
+    },
+    "stopOnReply": "Detener cuando alguien responda",
+    "stopOnReplyHint": "Un contacto que responde por WhatsApp no recibe más mensajes de esta campaña.",
+    "conditionLabel": "Quién recibe este mensaje",
+    "conditionWhich": "Qué mensaje anterior",
+    "message": "Mensaje {n}",
+    "filtered": "{n} no cumplieron la condición",
+    "condition": {
+      "always": "Enviar a todos",
+      "read": "Solo si leyó o abrió",
+      "not_read": "Solo si no leyó ni abrió",
+      "replied": "Solo si respondió a",
+      "not_replied": "Solo si no respondió a"
+    },
+    "conditionHint": "La condición se comprueba cuando toca el mensaje, así que ponlo al menos un día después del mensaje que revisa. Las aperturas de correo no siempre se informan."
   }
 }

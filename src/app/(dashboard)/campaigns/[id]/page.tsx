@@ -13,7 +13,15 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCan } from "@/hooks/use-can";
 import { countAudience, isOptOutTagName } from "@/lib/broadcast-audience";
-import { MAX_STEPS, type JourneyAudience, type JourneyStatus, type StepInput } from "@/lib/journeys/plan";
+import {
+  CONDITIONS,
+  MAX_STEPS,
+  asksForReply,
+  type Condition,
+  type JourneyAudience,
+  type JourneyStatus,
+  type StepInput,
+} from "@/lib/journeys/plan";
 import type { StepResult } from "@/lib/journeys/results";
 import { createClient } from "@/lib/supabase/client";
 import { extractTemplateVariables } from "@/lib/whatsapp/template-validators";
@@ -23,6 +31,7 @@ interface Detail {
     name: string;
     status: JourneyStatus;
     audience: JourneyAudience;
+    stop_on_reply: boolean;
     send_hour: number;
     time_zone: string;
   };
@@ -44,6 +53,8 @@ const SELECT_CLASS =
   "h-9 w-full rounded-lg border border-input bg-transparent px-2 text-sm text-foreground outline-none focus-visible:border-ring disabled:opacity-60 dark:bg-input/30";
 
 const blankStep = (day: number, channel: "whatsapp" | "email"): Step => ({
+  condition: "always",
+  condition_position: null,
   day_offset: day,
   channel,
   template_name: null,
@@ -63,6 +74,7 @@ export default function CampaignPage() {
   const [name, setName] = useState("");
   const [audience, setAudience] = useState<JourneyAudience>({ type: "tags", tagIds: [] });
   const [sendHour, setSendHour] = useState(10);
+  const [stopOnReply, setStopOnReply] = useState(true);
   const [steps, setSteps] = useState<Step[]>([]);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [tags, setTags] = useState<{ id: string; name: string }[]>([]);
@@ -82,6 +94,7 @@ export default function CampaignPage() {
     setName(d.campaign.name);
     setAudience(d.campaign.audience);
     setSendHour(d.campaign.send_hour);
+    setStopOnReply(d.campaign.stop_on_reply);
     setSteps(d.steps);
   }, [id, router, t]);
 
@@ -139,6 +152,19 @@ export default function CampaignPage() {
     setSteps([...steps, blankStep(last ? Math.min(365, last.day_offset + 3) : 0, channel)]);
   }
 
+  /** Removes a message and keeps the conditions pointing at the right one. */
+  const removeStep = (i: number) =>
+    setSteps((list) =>
+      list
+        .filter((_, n) => n !== i)
+        .map((s) => {
+          const p = s.condition_position;
+          if (p === null || p < i + 1) return s;
+          if (p === i + 1) return { ...s, condition: "always", condition_position: null };
+          return { ...s, condition_position: p - 1 };
+        }),
+    );
+
   async function call(method: string, payload?: unknown): Promise<boolean> {
     const res = await fetch(`/api/journeys/${id}`, {
       method,
@@ -151,7 +177,7 @@ export default function CampaignPage() {
     return false;
   }
 
-  const saveDraft = () => call("PATCH", { name, audience, send_hour: sendHour, steps });
+  const saveDraft = () => call("PATCH", { name, audience, send_hour: sendHour, stop_on_reply: stopOnReply, steps });
 
   async function run(work: () => Promise<void>) {
     setBusy(true);
@@ -313,6 +339,19 @@ export default function CampaignPage() {
           </select>
           <p className="text-xs text-muted-foreground">{t("hourHint", { zone: timeZone })}</p>
         </div>
+        <label className="flex items-start gap-2 text-sm text-foreground">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4"
+            disabled={!draft}
+            checked={stopOnReply}
+            onChange={(e) => setStopOnReply(e.target.checked)}
+          />
+          <span>
+            {t("stopOnReply")}
+            <span className="block text-xs text-muted-foreground">{t("stopOnReplyHint")}</span>
+          </span>
+        </label>
       </section>
 
       <h2 className="text-lg font-semibold text-foreground">{t("messages")}</h2>
@@ -333,7 +372,7 @@ export default function CampaignPage() {
                   <button
                     type="button"
                     aria-label={t("removeMessage")}
-                    onClick={() => setSteps(steps.filter((_, n) => n !== i))}
+                    onClick={() => removeStep(i)}
                     className="p-1 text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 className="size-4" />
@@ -354,6 +393,53 @@ export default function CampaignPage() {
                 />
                 <span className="text-muted-foreground">{s.day_offset === 0 ? t("dayZero") : t("dayAfter")}</span>
               </div>
+
+              {i > 0 && (
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <select
+                    aria-label={t("conditionLabel")}
+                    className={SELECT_CLASS}
+                    disabled={!draft}
+                    value={s.condition}
+                    onChange={(e) => {
+                      const condition = e.target.value as Condition;
+                      setStep(i, {
+                        condition,
+                        condition_position: condition === "always" ? null : (s.condition_position ?? 1),
+                      });
+                    }}
+                  >
+                    {CONDITIONS.map((c) => (
+                      <option
+                        key={c}
+                        value={c}
+                        disabled={
+                          (asksForReply(c) && steps[(s.condition_position ?? 1) - 1]?.channel === "email") ||
+                          (c === "replied" && stopOnReply)
+                        }
+                      >
+                        {t(`condition.${c}`)}
+                      </option>
+                    ))}
+                  </select>
+                  {s.condition !== "always" && (
+                    <select
+                      aria-label={t("conditionWhich")}
+                      className={SELECT_CLASS}
+                      disabled={!draft}
+                      value={s.condition_position ?? 1}
+                      onChange={(e) => setStep(i, { condition_position: Number(e.target.value) })}
+                    >
+                      {steps.slice(0, i).map((earlier, n) => (
+                        <option key={n} value={n + 1}>
+                          {t("message", { n: n + 1 })}:{" "}
+                          {earlier.channel === "email" ? t("email") : t("whatsapp")}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+              )}
 
               {s.channel === "whatsapp" ? (
                 <>
@@ -432,6 +518,9 @@ export default function CampaignPage() {
                       </div>
                     ))}
                   </dl>
+                  {Boolean(result?.filtered) && (
+                    <p className="text-xs text-muted-foreground">{t("filtered", { n: result?.filtered ?? 0 })}</p>
+                  )}
                   {result?.reason && <p className="text-xs text-muted-foreground">{result.reason}</p>}
                 </div>
               )}
@@ -453,6 +542,7 @@ export default function CampaignPage() {
         </div>
       )}
       {draft && <p className="text-xs text-muted-foreground">{t("blankHint")}</p>}
+      {draft && steps.length > 1 && <p className="text-xs text-muted-foreground">{t("conditionHint")}</p>}
     </div>
   );
 }

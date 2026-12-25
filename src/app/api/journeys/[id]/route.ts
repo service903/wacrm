@@ -64,6 +64,7 @@ export async function PATCH(request: Request, { params }: Params) {
     const values: Record<string, unknown> = { updated_at: new Date().toISOString() }
     if (typeof body.name === 'string') values.name = body.name.trim().slice(0, 150)
     if (body.audience !== undefined) values.audience = parseAudience(body.audience)
+    if (typeof body.stop_on_reply === 'boolean') values.stop_on_reply = body.stop_on_reply
     if (body.send_hour !== undefined) values.send_hour = parseSendHour(body.send_hour)
     const { error } = await db.from('marketing_campaigns').update(values).eq('id', id).eq('status', 'draft')
     if (error) throw error

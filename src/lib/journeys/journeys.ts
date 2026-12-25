@@ -22,6 +22,7 @@ import type { Contact } from '@/types'
 
 import {
   MAX_PEOPLE,
+  conditionMet,
   dueAt,
   fillWords,
   parseAudience,
@@ -35,9 +36,9 @@ import {
 type Db = SupabaseClient
 
 export const JOURNEY_COLUMNS =
-  'id, account_id, name, status, audience, send_hour, time_zone, started_at, created_by, created_at, updated_at'
+  'id, account_id, name, status, audience, stop_on_reply, send_hour, time_zone, started_at, created_by, created_at, updated_at'
 export const STEP_COLUMNS =
-  'id, position, day_offset, channel, template_name, template_language, template_params, subject, body'
+  'id, position, day_offset, channel, template_name, template_language, template_params, subject, body, condition, condition_position'
 
 export interface JourneyRow {
   id: string
@@ -45,6 +46,7 @@ export interface JourneyRow {
   name: string
   status: JourneyStatus
   audience: JourneyAudience
+  stop_on_reply: boolean
   send_hour: number
   time_zone: string
   started_at: string | null
@@ -96,7 +98,7 @@ async function optOutTagIds(db: Db, accountId: string): Promise<string[]> {
 }
 
 async function checkReady(db: Db, journey: JourneyRow, steps: StepRow[]): Promise<void> {
-  const problem = startProblem(steps, parseAudience(journey.audience))
+  const problem = startProblem(steps, parseAudience(journey.audience), journey.stop_on_reply)
   if (problem) throw new JourneyError(problem)
 
   const whatsapp = steps.filter((s) => s.channel === 'whatsapp')
@@ -244,6 +246,84 @@ async function deliver(db: Db, journey: JourneyRow, step: StepRow, contact: Cont
   }
 }
 
+/** Has the contact written to us on WhatsApp since then? */
+async function repliedSince(db: Db, accountId: string, contactId: string, since: string): Promise<boolean> {
+  const { data: chats, error } = await db
+    .from('conversations')
+    .select('id')
+    .eq('account_id', accountId)
+    .eq('contact_id', contactId)
+  if (error) throw error
+  const ids = ((chats ?? []) as { id: string }[]).map((c) => c.id)
+  if (ids.length === 0) return false
+  const { data, error: messageError } = await db
+    .from('messages')
+    .select('id')
+    .in('conversation_id', ids)
+    .eq('sender_type', 'customer')
+    .gt('created_at', since)
+    .limit(1)
+  if (messageError) throw messageError
+  return Boolean(data?.length)
+}
+
+/** Replied to anything this campaign sent them. */
+async function repliedToJourney(db: Db, journey: JourneyRow, contactId: string): Promise<boolean> {
+  const { data, error } = await db
+    .from('marketing_campaign_sends')
+    .select('sent_at')
+    .eq('campaign_id', journey.id)
+    .eq('contact_id', contactId)
+    .eq('status', 'sent')
+    .order('sent_at')
+    .limit(1)
+  if (error) throw error
+  const first = (data?.[0] as { sent_at: string | null } | undefined)?.sent_at
+  return first ? repliedSince(db, journey.account_id, contactId, first) : false
+}
+
+/** Whether this contact gets a message that has a condition. */
+async function matches(db: Db, journey: JourneyRow, steps: StepRow[], step: StepRow, contactId: string) {
+  if (step.condition === 'always') return true
+  const earlier = steps[(step.condition_position ?? 0) - 1]
+  if (!earlier) return false
+  const { data, error } = await db
+    .from('marketing_campaign_sends')
+    .select('status, channel, message_id, sent_at, opened_at, clicked_at')
+    .eq('step_id', earlier.id)
+    .eq('contact_id', contactId)
+    .maybeSingle()
+  if (error) throw error
+  const send = data as {
+    status: string
+    channel: Channel
+    message_id: string | null
+    sent_at: string | null
+    opened_at: string | null
+    clicked_at: string | null
+  } | null
+  const facts = { sent: send?.status === 'sent', read: false, replied: false }
+  if (send && facts.sent) {
+    if (send.channel === 'email') {
+      facts.read = Boolean(send.opened_at || send.clicked_at)
+    } else {
+      if (send.message_id) {
+        const { data: message } = await db
+          .from('messages')
+          .select('status')
+          .eq('message_id', send.message_id)
+          .limit(1)
+        const status = (message?.[0] as { status?: string } | undefined)?.status
+        // Accepted at first and never delivered: they did not get it.
+        if (status === 'failed') facts.sent = false
+        facts.read = status === 'read'
+      }
+      if (send.sent_at) facts.replied = await repliedSince(db, journey.account_id, contactId, send.sent_at)
+    }
+  }
+  return conditionMet(step.condition, facts)
+}
+
 /** One person's next step. Returns true when a message was attempted. */
 async function advance(
   db: Db,
@@ -273,6 +353,12 @@ async function advance(
     return false
   }
 
+  if (journey.stop_on_reply && (await repliedToJourney(db, journey, contact.id))) {
+    await update({ status: 'stopped', stop_reason: 'replied', next_send_at: null })
+    return false
+  }
+  const wanted = await matches(db, journey, steps, step, contact.id)
+
   const { data: claim, error: claimError } = await db
     .from('marketing_campaign_sends')
     .insert({
@@ -281,13 +367,14 @@ async function advance(
       step_id: step.id,
       contact_id: contact.id,
       channel: step.channel as Channel,
+      status: wanted ? 'sending' : 'filtered',
     })
     .select('id')
     .single()
   // 23505: claimed before, so it is not sent again.
   if (claimError && claimError.code !== '23505') throw claimError
 
-  if (claim) {
+  if (claim && wanted) {
     const outcome = await deliver(db, journey, step, contact)
     await db
       .from('marketing_campaign_sends')
@@ -310,7 +397,7 @@ async function advance(
         }
       : { status: 'completed', next_send_at: null },
   )
-  return Boolean(claim)
+  return Boolean(claim) && wanted
 }
 
 /** Sends what is due on one campaign until `deadline`. */

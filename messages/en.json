@@ -6319,6 +6319,20 @@
       "opened": "Opened",
       "clicked": "Clicked",
       "not_sent": "Not sent"
-    }
+    },
+    "stopOnReply": "Stop when someone replies",
+    "stopOnReplyHint": "A contact who replies on WhatsApp gets no more messages from this campaign.",
+    "conditionLabel": "Who gets this message",
+    "conditionWhich": "Which earlier message",
+    "message": "Message {n}",
+    "filtered": "{n} did not match the condition",
+    "condition": {
+      "always": "Send to everyone",
+      "read": "Only if they read or opened",
+      "not_read": "Only if they did not read or open",
+      "replied": "Only if they replied to",
+      "not_replied": "Only if they did not reply to"
+    },
+    "conditionHint": "A condition is checked when the message is due, so put it at least one day after the message it looks at. Email opens are not always reported."
   }
 }

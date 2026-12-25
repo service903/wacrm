@@ -63,6 +63,7 @@ export async function POST(request: Request) {
       .insert({
         account_id: accountId,
         created_by: userId,
+        stop_on_reply: true,
         name: name || 'New campaign',
         time_zone: parseTimeZone(body.time_zone),
       })

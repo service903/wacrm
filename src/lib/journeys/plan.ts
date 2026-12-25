@@ -12,7 +12,14 @@ export const MAX_PEOPLE = 5_000
 export type Channel = 'whatsapp' | 'email'
 export type JourneyStatus = 'draft' | 'running' | 'stopped' | 'completed'
 
+export const CONDITIONS = ['always', 'read', 'not_read', 'replied', 'not_replied'] as const
+export type Condition = (typeof CONDITIONS)[number]
+export const asksForReply = (c: Condition) => c === 'replied' || c === 'not_replied'
+
 export interface StepInput {
+  /** Send only if the message at condition_position was read or answered. */
+  condition: Condition
+  condition_position: number | null
   day_offset: number
   channel: Channel
   template_name: string | null
@@ -60,12 +67,15 @@ export function parseTimeZone(v: unknown): string {
 /** Steps in the order they go out. Same day steps keep the order given. */
 export function parseSteps(v: unknown): StepInput[] {
   if (!Array.isArray(v)) return []
-  return v
+  const sorted = v
     .slice(0, MAX_STEPS)
-    .map((raw): StepInput => {
+    .map((raw, index) => {
       const s = (raw ?? {}) as Record<string, unknown>
       const channel: Channel = s.channel === 'email' ? 'email' : 'whatsapp'
-      return {
+      const condition = CONDITIONS.find((c) => c === s.condition) ?? 'always'
+      const step: StepInput = {
+        condition,
+        condition_position: condition === 'always' ? null : wholeNumber(s.condition_position, 1, MAX_STEPS, 1),
         day_offset: wholeNumber(s.day_offset, 0, 365, 0),
         channel,
         template_name: channel === 'whatsapp' ? text(s.template_name, 512) || null : null,
@@ -77,16 +87,37 @@ export function parseSteps(v: unknown): StepInput[] {
         subject: channel === 'email' ? text(s.subject, 250) : '',
         body: channel === 'email' ? text(s.body, 20_000) : '',
       }
+      return { step, index }
     })
-    .sort((a, b) => a.day_offset - b.day_offset)
+    .sort((a, b) => a.step.day_offset - b.step.day_offset)
+
+  // Sorting can move the message a condition points at.
+  const movedTo = new Map(sorted.map((x, i) => [x.index + 1, i + 1]))
+  return sorted.map(({ step }) => ({
+    ...step,
+    condition_position:
+      step.condition_position === null ? null : (movedTo.get(step.condition_position) ?? step.condition_position),
+  }))
 }
 
 /** Why the campaign cannot start yet, or null. */
-export function startProblem(steps: StepInput[], audience: JourneyAudience): string | null {
+export function startProblem(steps: StepInput[], audience: JourneyAudience, stopOnReply = false): string | null {
   if (audience.type === 'tags' && audience.tagIds.length === 0) return 'Choose who receives the campaign.'
   if (steps.length === 0) return 'Add at least one message.'
   for (const [i, s] of steps.entries()) {
     const n = i + 1
+    if (s.condition !== 'always') {
+      const earlier = steps[(s.condition_position ?? 0) - 1]
+      if (!earlier || (s.condition_position as number) >= n || earlier.day_offset >= s.day_offset) {
+        return `Message ${n}: its condition needs a message on an earlier day.`
+      }
+      if (asksForReply(s.condition) && earlier.channel === 'email') {
+        return `Message ${n}: replies can only be checked for a WhatsApp message.`
+      }
+      if (s.condition === 'replied' && stopOnReply) {
+        return `Message ${n}: turn off "Stop when someone replies" to send after a reply.`
+      }
+    }
     if (s.channel === 'whatsapp') {
       if (!s.template_name) return `Message ${n}: choose a WhatsApp template.`
       if (s.template_params.some((p) => !p.trim())) return `Message ${n}: fill in every blank of the template.`
@@ -106,6 +137,22 @@ export function dueAt(from: Date, days: number, sendHour: number, timeZone: stri
   const p = zonedParts(from, timeZone)
   const day = new Date(Date.UTC(p.year, p.month - 1, p.day + days)).toISOString().slice(0, 10)
   return zonedToUtc(day, `${String(sendHour).padStart(2, '0')}:00`, timeZone)
+}
+
+/** What is known about the earlier message a condition looks at. */
+export interface EarlierMessage {
+  sent: boolean
+  read: boolean
+  replied: boolean
+}
+
+/** A contact who never got the earlier message matches no condition. */
+export function conditionMet(condition: Condition, earlier: EarlierMessage): boolean {
+  if (condition === 'always') return true
+  if (!earlier.sent) return false
+  if (condition === 'read') return earlier.read || earlier.replied
+  if (condition === 'not_read') return !earlier.read && !earlier.replied
+  return condition === 'replied' ? earlier.replied : !earlier.replied
 }
 
 /** The blanks a WhatsApp template step may use. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { dueAt, fillWords, parseAudience, parseSteps, startProblem } from './plan'
+import { conditionMet, dueAt, fillWords, parseAudience, parseSteps, startProblem } from './plan'
 
 const TAG = '11111111-1111-4111-8111-111111111111'
 
@@ -32,6 +32,32 @@ describe('startProblem', () => {
   it('refuses an empty template blank', () => {
     const steps = parseSteps([{ channel: 'whatsapp', template_name: 'welcome', template_params: [' '] }])
     expect(startProblem(steps, parseAudience({ type: 'all' }))).toMatch(/blank/)
+  })
+})
+
+describe('conditions', () => {
+  const wa = (day: number, extra = {}) => ({ channel: 'whatsapp', template_name: 't', day_offset: day, ...extra })
+  const audience = parseAudience({ type: 'all' })
+
+  it('follows the message it points at when days reorder them', () => {
+    const steps = parseSteps([wa(5), wa(7, { condition: 'read', condition_position: 3 }), wa(0)])
+    expect(steps.map((s) => s.day_offset)).toEqual([0, 5, 7])
+    expect(steps[2].condition_position).toBe(1)
+  })
+
+  it('needs an earlier day, and no reply branch while replies stop the campaign', () => {
+    const same = parseSteps([wa(0), wa(0, { condition: 'read', condition_position: 1 })])
+    expect(startProblem(same, audience)).toMatch(/earlier day/)
+    const replied = parseSteps([wa(0), wa(2, { condition: 'replied', condition_position: 1 })])
+    expect(startProblem(replied, audience)).toBeNull()
+    expect(startProblem(replied, audience, true)).toMatch(/turn off/)
+  })
+
+  it('counts a reply as read, and matches nothing for a message never sent', () => {
+    const got = { sent: true, read: false, replied: true }
+    expect(conditionMet('read', got)).toBe(true)
+    expect(conditionMet('not_read', got)).toBe(false)
+    expect(conditionMet('not_replied', { sent: false, read: false, replied: false })).toBe(false)
   })
 })
 
