@@ -1,7 +1,7 @@
 import type { AutomationTriggerType } from '@/types'
 import { validateInteractivePayload } from '@/lib/whatsapp/interactive'
 import { getT } from '@/lib/i18n/translate'
-import { isValidTimeZone } from './time-of-day'
+import { isValidTimeZone, SCHEDULE_TIME } from './time-of-day'
 
 const t = getT('Validation.automations')
 
@@ -196,8 +196,11 @@ export function validateTriggerForActivation(
       })
     }
   } else if (triggerType === 'time_based') {
-    if (!nonEmpty(cfg.schedule)) {
-      issues.push({ path: 'trigger.schedule', message: t('scheduleRequired') })
+    if (typeof cfg.time !== 'string' || !SCHEDULE_TIME.test(cfg.time)) {
+      issues.push({ path: 'trigger.time', message: t('scheduleRequired') })
+    }
+    if (!nonEmpty(cfg.tag_id)) {
+      issues.push({ path: 'trigger.tag_id', message: t('tagRequired') })
     }
   } else if (triggerType === 'tag_added') {
     if (!nonEmpty(cfg.tag_id)) {

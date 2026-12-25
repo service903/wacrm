@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react"
 import { useRouter } from "next/navigation"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { toast } from "sonner"
 import {
   ArrowLeft,
@@ -339,6 +339,77 @@ const SELECT_CLASS =
 
 /** Tag dropdown by name + color, storing the tag's id. Falls back to a
  *  raw id input when no tags exist yet. */
+/** When a time based automation runs, and for whom. */
+function ScheduleConfigFields({
+  config,
+  onChange,
+  t,
+}: {
+  config: Record<string, unknown>
+  onChange: (c: Record<string, unknown>) => void
+  t: ReturnType<typeof useTranslations>
+}) {
+  const locale = useLocale()
+  const days = Array.isArray(config.days) ? (config.days as number[]) : []
+  // 5 January 2025 is a Sunday, so day n is n days after it.
+  const dayName = (day: number) =>
+    new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(
+      Date.UTC(2025, 0, 5 + day),
+    )
+  return (
+    <div className="space-y-3">
+      <div>
+        <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          {t("schedule")}
+        </label>
+        <Input
+          type="time"
+          value={(config.time as string) ?? ""}
+          onChange={(e) => onChange({ ...config, time: e.target.value })}
+          className="bg-muted text-foreground"
+        />
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {[1, 2, 3, 4, 5, 6, 0].map((day) => {
+          const on = days.length === 0 || days.includes(day)
+          return (
+            <button
+              key={day}
+              type="button"
+              aria-pressed={on}
+              onClick={() => {
+                const all = days.length === 0 ? [0, 1, 2, 3, 4, 5, 6] : days
+                const next = on ? all.filter((d) => d !== day) : [...all, day]
+                // An empty list means every day, so the last day stays on.
+                if (next.length > 0) onChange({ ...config, days: next })
+              }}
+              className={cn(
+                "rounded-md border px-2 py-1 text-xs",
+                on
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-border text-muted-foreground",
+              )}
+            >
+              {dayName(day)}
+            </button>
+          )
+        })}
+      </div>
+      <div>
+        <label className="mb-1 block text-xs font-medium text-muted-foreground">
+          {t("config.tagLabel")}
+        </label>
+        <TagSelect
+          value={(config.tag_id as string) ?? ""}
+          onChange={(v) => onChange({ ...config, tag_id: v })}
+          t={t}
+        />
+      </div>
+      <p className="text-xs text-muted-foreground">{t("scheduleHint")}</p>
+    </div>
+  )
+}
+
 function TagSelect({
   value,
   onChange,
@@ -901,22 +972,7 @@ function TriggerCard({
               </div>
             )}
             {type === "time_based" && (
-              <div>
-                <label className="mb-1 block text-xs font-medium text-muted-foreground">
-                  {t("schedule")}
-                </label>
-                <Input
-                  placeholder={t("schedulePlaceholder")}
-                  value={(config.schedule as string) ?? ""}
-                  onChange={(e) =>
-                    onConfigChange({ ...config, schedule: e.target.value })
-                  }
-                  className="bg-muted text-foreground"
-                />
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {t("scheduleHint")}
-                </p>
-              </div>
+              <ScheduleConfigFields config={config} onChange={onConfigChange} t={t} />
             )}
           </div>
         )}

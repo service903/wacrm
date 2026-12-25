@@ -51,6 +51,8 @@ interface BroadcastPayload {
    * falls back to the template's stored URL only when this is empty.
    */
   headerMediaUrl?: string;
+  /** ISO time to send at. The server sends it then; nothing goes now. */
+  scheduledAt?: string;
 }
 
 export type BroadcastSendInterruption = 'lease_lost' | 'lease_error';
@@ -345,8 +347,11 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
             customField: payload.audience.customField,
             contactIds: payload.audience.contactIds,
             excludeTagIds: payload.audience.excludeTagIds,
+            // Kept for sends the server makes (scheduled and Resume).
+            headerMediaUrl: payload.headerMediaUrl?.trim() || undefined,
           },
-          status: 'sending',
+          status: payload.scheduledAt ? 'scheduled' : 'sending',
+          scheduled_at: payload.scheduledAt ?? null,
           total_recipients: contacts.length,
           sent_count: 0,
           delivered_count: 0,
@@ -421,6 +426,12 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
             }),
           );
         }
+      }
+
+      // Scheduled: the five minute job takes it from here.
+      if (payload.scheduledAt) {
+        setProgress(100);
+        return { broadcastId: broadcast.id, interruption: null };
       }
 
       // ── Step 4: Fetch recipients back (joined contact) ────────────

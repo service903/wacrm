@@ -1109,7 +1109,15 @@
       "toastResumeStartedCapped": "Enviando a {count} destinatarios en segundo plano. Otros {remaining} necesitarán otra ejecución.",
       "toastResumeFailed": "No se pudo reanudar: {error}",
       "unknownError": "Error desconocido",
-      "unknownContact": "Desconocido"
+      "unknownContact": "Desconocido",
+      "sendNow": "Enviar ahora",
+      "newTime": "Nueva fecha y hora",
+      "scheduledTitle": "Programada para {when}",
+      "scheduledHint": "Para cancelarla, elimina esta difusión. No se incluye a quien se dé de baja antes.",
+      "toastRescheduleFailed": "No se pudo cambiar. Puede que el envío ya haya empezado.",
+      "timeInPast": "Esa hora ya pasó.",
+      "toastRescheduled": "Hora actualizada.",
+      "changeTime": "Cambiar hora"
     },
     "new": {
       "title": "Nueva difusión",
@@ -1254,7 +1262,14 @@
         "confirmTitle": "Confirmar difusión",
         "confirmDesc": "Estás a punto de enviar esta difusión a <b>{count, number}</b> {count, plural, =1 {contacto} other {contactos}} con la plantilla <b>{template}</b>. Esta acción no se puede deshacer.",
         "previewNote": "Los espacios numerados se rellenan para cada persona, como se indicó en el paso anterior.",
-        "audienceSelected": "Contactos seleccionados"
+        "audienceSelected": "Contactos seleccionados",
+        "scheduledFor": "Se enviará el {when}.",
+        "whenNow": "Enviar ahora",
+        "sendAt": "Fecha y hora",
+        "sendLater": "Enviar más tarde",
+        "tooSoon": "Elige una hora al menos 5 minutos después de ahora.",
+        "schedule": "Programar",
+        "laterHint": "Se envía desde el servidor, puedes cerrar esta página. Empieza en los 5 minutos siguientes a la hora elegida."
       },
       "cost": {
         "loading": "Calculando el costo...",
@@ -1401,7 +1416,7 @@
         },
         "time_based": {
           "label": "Por horario",
-          "hint": "Según una programación recurrente"
+          "hint": "A una hora fija, para contactos con una etiqueta"
         }
       },
       "trigger": "Disparador",
@@ -1411,8 +1426,8 @@
       "replyIds": "IDs de respuesta",
       "replyIdsHint": "si, no, mas_info",
       "replyIdsHelp": "IDs de botón/fila de lista separados por comas, coincidencia exacta. Usa los mismos ids que definiste en un paso Enviar botones / Enviar lista.",
-      "schedule": "Programación",
-      "scheduleHint": "Expresión cron (p. ej. 0 9 * * 1-5)",
+      "schedule": "Hora (India)",
+      "scheduleHint": "Se ejecuta una vez en cada día elegido para todos los contactos con esta etiqueta, salvo los dados de baja. Usa un paso de envío de plantilla: un mensaje normal solo llega a quien escribió en las últimas 24 horas.",
       "schedulePlaceholder": "Expresión cron o HH:mm",
       "active": "Activa",
       "activeAria": "Activa",
@@ -2961,7 +2976,7 @@
       "keywordRequired": "se requiere al menos una palabra clave",
       "keywordsEmpty": "las palabras clave no pueden estar vacías",
       "matchTypeInvalid": "el tipo de coincidencia debe ser \"exact\", \"contains\" o \"word\"",
-      "scheduleRequired": "la programación es obligatoria",
+      "scheduleRequired": "se requiere la hora",
       "replyIdRequired": "se requiere al menos un ID de respuesta",
       "replyIdsEmpty": "los IDs de respuesta no pueden estar vacíos"
     },

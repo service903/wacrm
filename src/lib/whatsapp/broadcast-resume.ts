@@ -144,13 +144,18 @@ export async function planBroadcastResume(
 ): Promise<ResumePlan> {
   const { data: broadcast, error: bcError } = await db
     .from('broadcasts')
-    .select('id, template_name, template_language')
+    .select('id, template_name, template_language, status, audience_filter')
     .eq('id', broadcastId)
     .eq('account_id', accountId)
     .maybeSingle();
 
   if (bcError || !broadcast) {
     throw new BroadcastError('not_found', 'Broadcast not found', 404);
+  }
+
+  // Resume must not send a scheduled broadcast before its time.
+  if (broadcast.status === 'scheduled') {
+    throw new BroadcastError('bad_request', 'This broadcast is scheduled for later', 400);
   }
 
   const statuses = scopeStatuses(scope);
@@ -259,6 +264,7 @@ export async function planBroadcastResume(
     phoneNumberId: config.phone_number_id,
     accessToken: decrypt(config.access_token),
     templateRow: resolvedTemplate.row,
+    headerMediaUrl: broadcast.audience_filter?.headerMediaUrl || undefined,
     planned: slice.map((row) => ({
       recipientRowId: row.id,
       phone: sanitizePhoneForMeta(contactPhone(row) ?? ''),

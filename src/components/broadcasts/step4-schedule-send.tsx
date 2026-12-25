@@ -25,7 +25,8 @@ interface Step4Props {
   onNameChange: (name: string) => void;
   template: MessageTemplate;
   audience: AudienceConfig;
-  onSend: () => void;
+  /** No argument sends now; an ISO time schedules it. */
+  onSend: (scheduledAt?: string) => void;
   onSaveDraft?: () => void;
   onBack: () => void;
   isProcessing: boolean;
@@ -45,6 +46,14 @@ export function Step4ScheduleSend({
 }: Step4Props) {
   const t = useTranslations('Broadcasts.wizard');
   const [showConfirm, setShowConfirm] = useState(false);
+  const [later, setLater] = useState(false);
+  // The picker's value, in this device's own time.
+  const [sendAt, setSendAt] = useState('');
+  const [timeError, setTimeError] = useState(false);
+  const scheduledDate = later && sendAt ? new Date(sendAt) : null;
+
+  // The job runs every five minutes, so anything sooner is "now".
+  const isTooSoon = () => !scheduledDate || scheduledDate.getTime() < Date.now() + 5 * 60 * 1000;
   const [estimatedReach, setEstimatedReach] = useState<number>(0);
   const [loadingReach, setLoadingReach] = useState(true);
 
@@ -156,6 +165,43 @@ export function Step4ScheduleSend({
 
       <CostEstimateCard estimate={estimate} loading={loadingCost} />
 
+      <div className="space-y-2">
+        <div className="flex gap-2">
+          {[false, true].map((value) => (
+            <Button
+              key={String(value)}
+              type="button"
+              variant={later === value ? 'default' : 'outline'}
+              aria-pressed={later === value}
+              onClick={() => {
+                setLater(value);
+                setTimeError(false);
+              }}
+              disabled={isProcessing}
+            >
+              {value ? t('scheduleSend.sendLater') : t('scheduleSend.whenNow')}
+            </Button>
+          ))}
+        </div>
+        {later && (
+          <>
+            <Input
+              type="datetime-local"
+              aria-label={t('scheduleSend.sendAt')}
+              value={sendAt}
+              onChange={(e) => {
+                setSendAt(e.target.value);
+                setTimeError(false);
+              }}
+              className="w-full border-border bg-muted text-foreground sm:w-64"
+            />
+            <p className={`text-xs ${timeError ? 'text-red-400' : 'text-muted-foreground'}`}>
+              {timeError ? t('scheduleSend.tooSoon') : t('scheduleSend.laterHint')}
+            </p>
+          </>
+        )}
+      </div>
+
       {/* Processing overlay */}
       {isProcessing && (
         <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
@@ -199,7 +245,16 @@ export function Step4ScheduleSend({
             </Button>
           )}
 
-          <Dialog open={showConfirm} onOpenChange={setShowConfirm}>
+          <Dialog
+            open={showConfirm}
+            onOpenChange={(open) => {
+              if (open && later && isTooSoon()) {
+                setTimeError(true);
+                return;
+              }
+              setShowConfirm(open);
+            }}
+          >
           <DialogTrigger
             render={
               <Button
@@ -209,12 +264,17 @@ export function Step4ScheduleSend({
             }
           >
             <Send className="h-4 w-4" />
-            {t('scheduleSend.sendNow')}
+            {later ? t('scheduleSend.schedule') : t('scheduleSend.sendNow')}
           </DialogTrigger>
           <DialogContent className="border-border bg-popover sm:max-w-md">
             <DialogHeader>
               <DialogTitle className="text-popover-foreground">{t('scheduleSend.confirmTitle')}</DialogTitle>
               <DialogDescription className="text-muted-foreground">
+                {scheduledDate && (
+                  <span className="mb-2 block font-medium text-popover-foreground">
+                    {t('scheduleSend.scheduledFor', { when: scheduledDate.toLocaleString() })}
+                  </span>
+                )}
                 {t.rich('scheduleSend.confirmDesc', {
                   count: estimatedReach,
                   template: template.name,
@@ -262,12 +322,17 @@ export function Step4ScheduleSend({
               <Button
                 onClick={() => {
                   setShowConfirm(false);
-                  onSend();
+                  // Checked again: the dialog may have sat open.
+                  if (later && isTooSoon()) {
+                    setTimeError(true);
+                    return;
+                  }
+                  onSend(scheduledDate?.toISOString());
                 }}
                 className="bg-primary text-primary-foreground hover:bg-primary/90"
               >
                 <Send className="h-4 w-4" />
-                {t('scheduleSend.sendNow')}
+                {later ? t('scheduleSend.schedule') : t('scheduleSend.sendNow')}
               </Button>
             </DialogFooter>
           </DialogContent>

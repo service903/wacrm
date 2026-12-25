@@ -168,6 +168,9 @@ export default function BroadcastDetailPage() {
     'pending' | 'failed' | null
   >(null);
 
+  const [newTime, setNewTime] = useState('');
+  const [savingTime, setSavingTime] = useState(false);
+
   const fetchData = useCallback(async () => {
     try {
       const supabase = createClient();
@@ -283,6 +286,26 @@ export default function BroadcastDetailPage() {
     } finally {
       setResumingScope(null);
     }
+  }
+
+  /** Move a scheduled broadcast; `now` starts it on the next job run. */
+  async function handleReschedule(at: Date) {
+    setSavingTime(true);
+    const { data, error: updateError } = await createClient()
+      .from('broadcasts')
+      .update({ scheduled_at: at.toISOString() })
+      .eq('id', broadcastId)
+      // No match once sending has started.
+      .eq('status', 'scheduled')
+      .select('id');
+    setSavingTime(false);
+    if (updateError || !data?.length) {
+      toast.error(t('toastRescheduleFailed'));
+    } else {
+      toast.success(t('toastRescheduled'));
+      setNewTime('');
+    }
+    await fetchData();
   }
 
   async function handleDelete() {
@@ -418,7 +441,44 @@ export default function BroadcastDetailPage() {
 
       {/* Resume / retry (issue #472). Only rendered when there is
           actually something outstanding. */}
-      {!deliveryInFlight && (pendingCount > 0 || retryableCount > 0) && (
+      {broadcast.status === 'scheduled' && (
+        <div className="space-y-3 rounded-xl border border-border bg-card p-4 text-sm">
+          <div>
+            <p className="font-medium text-foreground">
+              {t('scheduledTitle', {
+                when: new Date(broadcast.scheduled_at ?? broadcast.created_at).toLocaleString(),
+              })}
+            </p>
+            <p className="mt-0.5 text-muted-foreground">{t('scheduledHint')}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="datetime-local"
+              aria-label={t('newTime')}
+              value={newTime}
+              onChange={(e) => setNewTime(e.target.value)}
+              className="rounded-md border border-border bg-muted px-2 py-1.5 text-foreground"
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={savingTime || !newTime}
+              onClick={() => {
+                const at = new Date(newTime);
+                if (at.getTime() < Date.now()) toast.error(t('timeInPast'));
+                else handleReschedule(at);
+              }}
+            >
+              {t('changeTime')}
+            </Button>
+            <Button size="sm" disabled={savingTime} onClick={() => handleReschedule(new Date())}>
+              {t('sendNow')}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {broadcast.status !== 'scheduled' && !deliveryInFlight && (pendingCount > 0 || retryableCount > 0) && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
           <div className="text-sm">
             <p className="font-medium text-foreground">

@@ -1109,7 +1109,15 @@
       "toastResumeStartedCapped": "Sending {count} recipients in the background. {remaining} more will need another run.",
       "toastResumeFailed": "Could not resume: {error}",
       "unknownError": "Unknown error",
-      "unknownContact": "Unknown"
+      "unknownContact": "Unknown",
+      "sendNow": "Send now",
+      "newTime": "New date and time",
+      "scheduledTitle": "Scheduled for {when}",
+      "scheduledHint": "To cancel, delete this broadcast. Contacts who opt out before then are left out.",
+      "toastRescheduleFailed": "Could not change it. Sending may have started.",
+      "timeInPast": "That time has passed.",
+      "toastRescheduled": "Time updated.",
+      "changeTime": "Change time"
     },
     "new": {
       "title": "New Broadcast",
@@ -1254,7 +1262,14 @@
         "confirmTitle": "Confirm Broadcast",
         "confirmDesc": "You are about to send this broadcast to <b>{count, number}</b> {count, plural, =1 {contact} other {contacts}} using the <b>{template}</b> template. This action cannot be undone.",
         "previewNote": "The numbered spaces are filled in for each person, as set in the previous step.",
-        "audienceSelected": "Selected contacts"
+        "audienceSelected": "Selected contacts",
+        "scheduledFor": "It will be sent on {when}.",
+        "whenNow": "Send now",
+        "sendAt": "Date and time",
+        "sendLater": "Send later",
+        "tooSoon": "Choose a time at least 5 minutes from now.",
+        "schedule": "Schedule",
+        "laterHint": "Sent from the server, so you can close this page. It starts within 5 minutes of the time you choose."
       },
       "cost": {
         "loading": "Working out the cost...",
@@ -1401,7 +1416,7 @@
         },
         "time_based": {
           "label": "Time-Based",
-          "hint": "On a recurring schedule"
+          "hint": "At a set time, for contacts with a tag"
         }
       },
       "trigger": "Trigger",
@@ -1411,8 +1426,8 @@
       "replyIds": "Reply IDs",
       "replyIdsHint": "yes, no, more_info",
       "replyIdsHelp": "Comma-separated button/list-row ids to match, exact. Use the same ids you set on a Send Buttons / Send List step.",
-      "schedule": "Schedule",
-      "scheduleHint": "Cron expression (e.g. 0 9 * * 1-5)",
+      "schedule": "Time (India)",
+      "scheduleHint": "Runs once on each chosen day for every contact with this tag, except those tagged as opted out. Use a Send template step: an ordinary message only reaches people who wrote to you in the last 24 hours.",
       "schedulePlaceholder": "Cron expression or HH:mm",
       "active": "Active",
       "activeAria": "Active",
@@ -2961,7 +2976,7 @@
       "keywordRequired": "at least one keyword is required",
       "keywordsEmpty": "keywords cannot be empty strings",
       "matchTypeInvalid": "match type must be \"exact\", \"contains\" or \"word\"",
-      "scheduleRequired": "schedule is required",
+      "scheduleRequired": "time is required",
       "replyIdRequired": "at least one reply id is required",
       "replyIdsEmpty": "reply ids cannot be empty strings"
     },

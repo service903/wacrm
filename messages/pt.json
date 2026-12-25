@@ -1109,7 +1109,15 @@
       "toastResumeStartedCapped": "Enviando para {count} destinatários em segundo plano. Outros {remaining} precisarão de mais uma execução.",
       "toastResumeFailed": "Não foi possível retomar: {error}",
       "unknownError": "Erro desconhecido",
-      "unknownContact": "Desconhecido"
+      "unknownContact": "Desconhecido",
+      "sendNow": "Enviar agora",
+      "newTime": "Nova data e hora",
+      "scheduledTitle": "Agendada para {when}",
+      "scheduledHint": "Para cancelar, exclua esta transmissão. Quem cancelar o recebimento antes disso fica de fora.",
+      "toastRescheduleFailed": "Não foi possível alterar. O envio pode já ter começado.",
+      "timeInPast": "Essa hora já passou.",
+      "toastRescheduled": "Hora atualizada.",
+      "changeTime": "Alterar hora"
     },
     "new": {
       "title": "Novo disparo",
@@ -1254,7 +1262,14 @@
         "confirmTitle": "Confirmar disparo",
         "confirmDesc": "Você está prestes a enviar este disparo para <b>{count, number}</b> {count, plural, =1 {contato} other {contatos}} usando o modelo <b>{template}</b>. Esta ação não pode ser desfeita.",
         "previewNote": "Os espaços numerados são preenchidos para cada pessoa, como definido na etapa anterior.",
-        "audienceSelected": "Contatos selecionados"
+        "audienceSelected": "Contatos selecionados",
+        "scheduledFor": "Será enviado em {when}.",
+        "whenNow": "Enviar agora",
+        "sendAt": "Data e hora",
+        "sendLater": "Enviar depois",
+        "tooSoon": "Escolha uma hora pelo menos 5 minutos à frente.",
+        "schedule": "Agendar",
+        "laterHint": "O envio é feito pelo servidor, então você pode fechar esta página. Começa em até 5 minutos após a hora escolhida."
       },
       "cost": {
         "loading": "Calculando o custo...",
@@ -1401,7 +1416,7 @@
         },
         "time_based": {
           "label": "Por horário",
-          "hint": "Em um agendamento recorrente"
+          "hint": "Em um horário definido, para contatos com uma etiqueta"
         }
       },
       "trigger": "Gatilho",
@@ -1411,8 +1426,8 @@
       "replyIds": "IDs de resposta",
       "replyIdsHint": "sim, nao, mais_info",
       "replyIdsHelp": "IDs de botão/item de lista separados por vírgula, correspondência exata. Use os mesmos ids definidos em uma etapa Enviar botões / Enviar lista.",
-      "schedule": "Agendamento",
-      "scheduleHint": "Expressão cron (ex.: 0 9 * * 1-5)",
+      "schedule": "Hora (Índia)",
+      "scheduleHint": "Executa uma vez em cada dia escolhido para todos os contatos com esta etiqueta, exceto os que cancelaram o recebimento. Use uma etapa de envio de modelo: uma mensagem comum só chega a quem escreveu nas últimas 24 horas.",
       "schedulePlaceholder": "Expressão cron ou HH:mm",
       "active": "Ativa",
       "activeAria": "Ativa",
@@ -2961,7 +2976,7 @@
       "keywordRequired": "é necessária pelo menos uma palavra-chave",
       "keywordsEmpty": "as palavras-chave não podem ser vazias",
       "matchTypeInvalid": "o tipo de correspondência deve ser \"exact\", \"contains\" ou \"word\"",
-      "scheduleRequired": "o agendamento é obrigatório",
+      "scheduleRequired": "a hora é obrigatória",
       "replyIdRequired": "é necessário pelo menos um ID de resposta",
       "replyIdsEmpty": "os IDs de resposta não podem ser vazios"
     },

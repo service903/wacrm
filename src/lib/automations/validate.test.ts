@@ -286,12 +286,13 @@ describe("validateTriggerForActivation", () => {
     ).toEqual([]);
   });
 
-  it("requires schedule on time_based triggers", () => {
+  it("requires a time and a tag on time_based triggers", () => {
     expect(validateTriggerForActivation("time_based", {})).toEqual([
-      { path: "trigger.schedule", message: "schedule is required" },
+      { path: "trigger.time", message: "time is required" },
+      { path: "trigger.tag_id", message: "tag is required" },
     ]);
     expect(
-      validateTriggerForActivation("time_based", { schedule: "0 9 * * *" }),
+      validateTriggerForActivation("time_based", { time: "09:00", tag_id: "tag-uuid" }),
     ).toEqual([]);
   });
 

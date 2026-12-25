@@ -74,3 +74,6 @@ export function editConditionConfig(
 ): Record<string, unknown> {
   return withConditionTimezone({ ...current, ...patch }, timeZone)
 }
+
+/** "HH:MM", as stored by the time based trigger. */
+export const SCHEDULE_TIME = /^([01]\d|2[0-3]):[0-5]\d$/
