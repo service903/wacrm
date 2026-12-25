@@ -57,7 +57,8 @@
     "tokens": "Senhas",
     "school": "Escola",
     "projects": "Projetos",
-    "reviews": "Avaliações"
+    "reviews": "Avaliações",
+    "documents": "Documentos"
   },
   "Header": {
     "dashboard": "Painel",
@@ -5339,6 +5340,7 @@
     "contact": "Falar com a Legalright",
     "thisFeature": "Este recurso",
     "features": {
+      "documents": "Documentos",
       "email": "Caixa de email",
       "email_marketing": "Email marketing",
       "tasks": "Tarefas e lembretes",
@@ -6058,5 +6060,65 @@
   "ContactSearch": {
     "placeholder": "Digite um nome ou telefone",
     "none": "Nenhum contato encontrado. Preencha os dados abaixo."
+  },
+  "Drive": {
+    "title": "Documentos",
+    "subtitle": "Pastas para os arquivos da empresa, com busca e links seguros. Só a sua equipe pode abri-los, a não ser que você compartilhe um link.",
+    "newFolder": "Nova pasta",
+    "upload": "Enviar arquivos",
+    "search": "Buscar por arquivo, cliente ou pasta",
+    "from": "De",
+    "to": "Até",
+    "clear": "Limpar",
+    "top": "Todos os documentos",
+    "moveTo": "Mover para",
+    "shareFolder": "Compartilhar esta pasta",
+    "share": "Compartilhar",
+    "shared": "Compartilhado",
+    "sharedFolderNote": "Esta pasta está compartilhada por link. O que você adicionar aqui poderá ser aberto com esse link.",
+    "empty": "Ainda não há nada. Envie um arquivo ou crie uma pasta.",
+    "noMatch": "Nenhum arquivo encontrado.",
+    "contact": "Arquivar em um cliente",
+    "searchContact": "Buscar por nome ou número",
+    "noContact": "Sem cliente",
+    "rename": "Renomear",
+    "delete": "Excluir",
+    "folderName": "Nome da pasta",
+    "newName": "Novo nome",
+    "deleteConfirm": "Excluir {name}? Os links para ele deixam de funcionar.",
+    "fileTooBig": "{name} tem mais de 16 MB.",
+    "loadError": "Não foi possível carregar. Tente novamente.",
+    "saveError": "Não foi possível salvar. Tente novamente.",
+    "links": "Links compartilhados ({count})",
+    "linksTitle": "Links compartilhados",
+    "noLinks": "Ainda não há links.",
+    "copy": "Copiar link",
+    "copied": "Link copiado",
+    "copyFailed": "Não foi possível copiar. Selecione o link e copie.",
+    "switchOff": "Desativar",
+    "until": "até {date}",
+    "opened": "aberto {count, plural, one {# vez} other {# vezes}}",
+    "states": {
+      "active": "Ativo",
+      "expired": "Encerrado",
+      "off": "Desativado"
+    },
+    "sources": {
+      "document": "Documentos",
+      "project": "Arquivo de projeto",
+      "customer": "Documento do cliente",
+      "library": "Biblioteca de documentos"
+    },
+    "shareTitle": "Compartilhar {name}",
+    "shareHint": "Quem tiver o link pode abrir este arquivo até ele expirar. Você pode desativá-lo quando quiser.",
+    "shareFolderHint": "Quem tiver o link pode abrir todos os arquivos desta pasta e das subpastas, inclusive os adicionados depois, até ele expirar.",
+    "worksFor": "O link funciona por",
+    "days": "{count, plural, one {# dia} other {# dias}}",
+    "makeLink": "Criar link",
+    "close": "Fechar",
+    "linkGone": "Este link não é mais válido. Peça um novo a quem enviou.",
+    "sharedBy": "Compartilhado por {business}",
+    "availableUntil": "Disponível até {date}",
+    "emptyFolder": "Ainda não há arquivos aqui."
   }
 }

@@ -57,7 +57,8 @@
     "tokens": "Turnos",
     "school": "Escuela",
     "projects": "Proyectos",
-    "reviews": "Reseñas"
+    "reviews": "Reseñas",
+    "documents": "Documentos"
   },
   "Header": {
     "dashboard": "Panel",
@@ -5339,6 +5340,7 @@
     "contact": "Contactar con Legalright",
     "thisFeature": "Esta función",
     "features": {
+      "documents": "Documentos",
       "email": "Bandeja de email",
       "email_marketing": "Email marketing",
       "tasks": "Tareas y recordatorios",
@@ -6058,5 +6060,65 @@
   "ContactSearch": {
     "placeholder": "Escribe un nombre o teléfono",
     "none": "No se encontró ningún contacto. Completa los datos abajo."
+  },
+  "Drive": {
+    "title": "Documentos",
+    "subtitle": "Carpetas para los archivos de tu negocio, con búsqueda y enlaces seguros. Solo tu equipo puede abrirlos, salvo que compartas un enlace.",
+    "newFolder": "Nueva carpeta",
+    "upload": "Subir archivos",
+    "search": "Buscar por archivo, cliente o carpeta",
+    "from": "Desde",
+    "to": "Hasta",
+    "clear": "Borrar",
+    "top": "Todos los documentos",
+    "moveTo": "Mover a",
+    "shareFolder": "Compartir esta carpeta",
+    "share": "Compartir",
+    "shared": "Compartido",
+    "sharedFolderNote": "Esta carpeta está compartida por enlace. Lo que añadas aquí se podrá abrir con ese enlace.",
+    "empty": "Todavía no hay nada. Sube un archivo o crea una carpeta.",
+    "noMatch": "Ningún archivo coincide.",
+    "contact": "Archivar en un cliente",
+    "searchContact": "Buscar por nombre o número",
+    "noContact": "Sin cliente",
+    "rename": "Cambiar nombre",
+    "delete": "Eliminar",
+    "folderName": "Nombre de la carpeta",
+    "newName": "Nuevo nombre",
+    "deleteConfirm": "¿Eliminar {name}? Sus enlaces dejarán de funcionar.",
+    "fileTooBig": "{name} pesa más de 16 MB.",
+    "loadError": "No se pudo cargar. Inténtalo de nuevo.",
+    "saveError": "No se pudo guardar. Inténtalo de nuevo.",
+    "links": "Enlaces compartidos ({count})",
+    "linksTitle": "Enlaces compartidos",
+    "noLinks": "Todavía no hay enlaces.",
+    "copy": "Copiar enlace",
+    "copied": "Enlace copiado",
+    "copyFailed": "No se pudo copiar. Selecciona el enlace y cópialo.",
+    "switchOff": "Desactivar",
+    "until": "hasta {date}",
+    "opened": "abierto {count, plural, one {# vez} other {# veces}}",
+    "states": {
+      "active": "Activo",
+      "expired": "Caducado",
+      "off": "Desactivado"
+    },
+    "sources": {
+      "document": "Documentos",
+      "project": "Archivo de proyecto",
+      "customer": "Documento del cliente",
+      "library": "Biblioteca de documentos"
+    },
+    "shareTitle": "Compartir {name}",
+    "shareHint": "Quien tenga el enlace podrá abrir este archivo hasta que caduque. Puedes desactivarlo cuando quieras.",
+    "shareFolderHint": "Quien tenga el enlace podrá abrir todos los archivos de esta carpeta y sus subcarpetas, incluso los añadidos después, hasta que caduque.",
+    "worksFor": "El enlace funciona durante",
+    "days": "{count, plural, one {# día} other {# días}}",
+    "makeLink": "Crear enlace",
+    "close": "Cerrar",
+    "linkGone": "Este enlace ya no es válido. Pide uno nuevo a quien te lo envió.",
+    "sharedBy": "Compartido por {business}",
+    "availableUntil": "Disponible hasta el {date}",
+    "emptyFolder": "Aquí todavía no hay archivos."
   }
 }

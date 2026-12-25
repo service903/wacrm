@@ -25,6 +25,7 @@ export type FeatureKey =
   | 'clinic_tokens'
   | 'school'
   | 'projects'
+  | 'documents'
 
 export interface FeatureDef {
   key: FeatureKey
@@ -52,6 +53,7 @@ export const FEATURES: readonly FeatureDef[] = [
   { key: 'clinic_tokens', label: 'Clinic tokens', pages: ['/tokens'], apis: ['/api/clinic-tokens'] },
   { key: 'school', label: 'School tools', pages: ['/school'], apis: ['/api/school'] },
   { key: 'projects', label: 'Projects', pages: ['/projects'], apis: ['/api/projects'] },
+  { key: 'documents', label: 'Documents', pages: ['/documents'], apis: ['/api/drive'] },
   { key: 'ads', label: 'Lead ads', pages: ['/ads'], apis: ['/api/ads'] },
   {
     key: 'ai_agent',

@@ -57,7 +57,8 @@
     "tokens": "Tokens",
     "school": "School",
     "projects": "Projects",
-    "reviews": "Reviews"
+    "reviews": "Reviews",
+    "documents": "Documents"
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -5339,6 +5340,7 @@
     "contact": "Contact Legalright",
     "thisFeature": "This feature",
     "features": {
+      "documents": "Documents",
       "email": "Email inbox",
       "email_marketing": "Email marketing",
       "tasks": "Tasks and reminders",
@@ -6058,5 +6060,65 @@
   "ContactSearch": {
     "placeholder": "Type a name or phone number",
     "none": "No contact found. Fill in the details below."
+  },
+  "Drive": {
+    "title": "Documents",
+    "subtitle": "Folders for your business files, with search and safe sharing links. Only your team can open them unless you share a link.",
+    "newFolder": "New folder",
+    "upload": "Upload files",
+    "search": "Search by file, customer or folder",
+    "from": "From date",
+    "to": "To date",
+    "clear": "Clear",
+    "top": "All documents",
+    "moveTo": "Move to",
+    "shareFolder": "Share this folder",
+    "share": "Share",
+    "shared": "Shared",
+    "sharedFolderNote": "This folder is shared by link. Anything you add here can be opened with that link.",
+    "empty": "Nothing here yet. Upload a file or make a folder.",
+    "noMatch": "No file matches.",
+    "contact": "File under a customer",
+    "searchContact": "Search by name or number",
+    "noContact": "No customer",
+    "rename": "Rename",
+    "delete": "Delete",
+    "folderName": "Folder name",
+    "newName": "New name",
+    "deleteConfirm": "Delete {name}? Sharing links to it stop working.",
+    "fileTooBig": "{name} is larger than 16 MB.",
+    "loadError": "Could not load. Please try again.",
+    "saveError": "Could not save. Please try again.",
+    "links": "Sharing links ({count})",
+    "linksTitle": "Sharing links",
+    "noLinks": "No links yet.",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "copyFailed": "Could not copy. Select the link and copy it.",
+    "switchOff": "Switch off",
+    "until": "until {date}",
+    "opened": "opened {count, plural, one {# time} other {# times}}",
+    "states": {
+      "active": "Working",
+      "expired": "Ended",
+      "off": "Switched off"
+    },
+    "sources": {
+      "document": "Documents",
+      "project": "Project file",
+      "customer": "Customer document",
+      "library": "Document library"
+    },
+    "shareTitle": "Share {name}",
+    "shareHint": "Anyone who has the link can open this file until it ends. You can switch it off at any time.",
+    "shareFolderHint": "Anyone who has the link can open every file in this folder and its subfolders, including files added later, until it ends.",
+    "worksFor": "The link works for",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "makeLink": "Make link",
+    "close": "Close",
+    "linkGone": "This link is not valid any more. Ask the sender for a new one.",
+    "sharedBy": "Shared by {business}",
+    "availableUntil": "Available until {date}",
+    "emptyFolder": "There are no files here yet."
   }
 }

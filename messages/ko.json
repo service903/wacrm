@@ -57,7 +57,8 @@
     "tokens": "번호표",
     "school": "학교",
     "projects": "프로젝트",
-    "reviews": "리뷰"
+    "reviews": "리뷰",
+    "documents": "문서"
   },
   "Header": {
     "dashboard": "대시보드",
@@ -5339,6 +5340,7 @@
     "contact": "Legalright에 문의",
     "thisFeature": "이 기능",
     "features": {
+      "documents": "문서",
       "email": "이메일 받은편지함",
       "email_marketing": "이메일 마케팅",
       "tasks": "작업 및 알림",
@@ -6058,5 +6060,65 @@
   "ContactSearch": {
     "placeholder": "이름 또는 전화번호 입력",
     "none": "연락처를 찾지 못했습니다. 아래에 정보를 입력하세요."
+  },
+  "Drive": {
+    "title": "문서",
+    "subtitle": "업무 파일을 폴더로 정리하고 검색과 안전한 공유 링크를 사용합니다. 링크를 공유하지 않으면 팀만 열 수 있습니다.",
+    "newFolder": "새 폴더",
+    "upload": "파일 올리기",
+    "search": "파일, 고객, 폴더로 검색",
+    "from": "시작일",
+    "to": "종료일",
+    "clear": "지우기",
+    "top": "모든 문서",
+    "moveTo": "이동",
+    "shareFolder": "이 폴더 공유",
+    "share": "공유",
+    "shared": "공유 중",
+    "sharedFolderNote": "이 폴더는 링크로 공유 중입니다. 여기에 추가하는 파일도 그 링크로 열 수 있습니다.",
+    "empty": "아직 아무것도 없습니다. 파일을 올리거나 폴더를 만드세요.",
+    "noMatch": "일치하는 파일이 없습니다.",
+    "contact": "고객에게 연결",
+    "searchContact": "이름이나 번호로 검색",
+    "noContact": "고객 없음",
+    "rename": "이름 바꾸기",
+    "delete": "삭제",
+    "folderName": "폴더 이름",
+    "newName": "새 이름",
+    "deleteConfirm": "{name}을(를) 삭제할까요? 공유 링크도 더 이상 열리지 않습니다.",
+    "fileTooBig": "{name} 파일이 16MB보다 큽니다.",
+    "loadError": "불러오지 못했습니다. 다시 시도해 주세요.",
+    "saveError": "저장하지 못했습니다. 다시 시도해 주세요.",
+    "links": "공유 링크 ({count})",
+    "linksTitle": "공유 링크",
+    "noLinks": "아직 링크가 없습니다.",
+    "copy": "링크 복사",
+    "copied": "링크를 복사했습니다",
+    "copyFailed": "복사하지 못했습니다. 링크를 선택해 복사하세요.",
+    "switchOff": "끄기",
+    "until": "{date}까지",
+    "opened": "{count}회 열람",
+    "states": {
+      "active": "사용 중",
+      "expired": "만료됨",
+      "off": "꺼짐"
+    },
+    "sources": {
+      "document": "문서",
+      "project": "프로젝트 파일",
+      "customer": "고객 서류",
+      "library": "문서 보관함"
+    },
+    "shareTitle": "{name} 공유",
+    "shareHint": "링크를 가진 사람은 만료될 때까지 이 파일을 열 수 있습니다. 언제든지 끌 수 있습니다.",
+    "shareFolderHint": "링크를 가진 사람은 만료될 때까지 이 폴더와 하위 폴더의 모든 파일을 열 수 있으며, 나중에 추가한 파일도 포함됩니다.",
+    "worksFor": "링크 사용 기간",
+    "days": "{count}일",
+    "makeLink": "링크 만들기",
+    "close": "닫기",
+    "linkGone": "더 이상 사용할 수 없는 링크입니다. 보낸 사람에게 새 링크를 요청하세요.",
+    "sharedBy": "{business}에서 공유",
+    "availableUntil": "{date}까지 열 수 있습니다",
+    "emptyFolder": "아직 파일이 없습니다."
   }
 }

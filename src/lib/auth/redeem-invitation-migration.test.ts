@@ -85,6 +85,8 @@ const tablesWithoutDomainData = new Set([
   "project_updates",
   // Project files (117) live inside a project, like its stages.
   "project_files",
+  // Sharing links (118) point at files and folders, which are checked.
+  "drive_shares",
   // AI replies held for approval (111): drafts in a chat, which belongs
   // to a contact; server-written, members read only.
   "ai_reply_drafts",

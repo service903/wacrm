@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CheckCircle2, Circle, FileText, FolderOpen, RotateCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { privateFileUrl } from "@/lib/storage/private-files";
 import { createClient } from "@/lib/supabase/client";
 
 interface Item {
@@ -51,6 +52,24 @@ function safeHref(url: string | null): string | null {
 export function ContactDocuments({ contactId }: { contactId: string }) {
   const t = useTranslations("ContactDocuments");
   const [data, setData] = useState<{ deals: Deal[]; lists: List[] } | null>(null);
+  // Files filed under this contact on the Documents page (migration 118).
+  const [filed, setFiled] = useState<{ id: string; name: string; path: string; created_at: string }[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    createClient()
+      .from("drive_files")
+      .select("id, name, path, created_at")
+      .eq("contact_id", contactId)
+      .order("created_at", { ascending: false })
+      .limit(100)
+      .then(({ data: rows }) => {
+        if (!cancelled) setFiled((rows ?? []) as { id: string; name: string; path: string; created_at: string }[]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [contactId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -88,7 +107,7 @@ export function ContactDocuments({ contactId }: { contactId: string }) {
     };
   }, [contactId]);
 
-  if (!data || data.lists.length === 0) return null;
+  if (!data || (data.lists.length === 0 && filed.length === 0)) return null;
 
   return (
     <div className="mt-6 space-y-3">
@@ -96,6 +115,17 @@ export function ContactDocuments({ contactId }: { contactId: string }) {
         <FolderOpen className="size-4 text-muted-foreground" />
         {t("title")}
       </h3>
+      {filed.length > 0 && (
+        <ul className="space-y-1.5 rounded-md border border-border bg-background/50 p-3 text-xs">
+          {filed.map((f) => (
+            <li key={f.id} className="flex items-center gap-2">
+              <FileText className="size-3.5 shrink-0 text-muted-foreground" />
+              <a href={privateFileUrl(f.path)} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 truncate text-primary hover:underline">{f.name}</a>
+              <span className="text-muted-foreground">{new Date(f.created_at).toLocaleDateString()}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       {data.lists.map((l) => {
         const deal = data.deals.find((d) => d.id === l.deal_id);
         const required = l.items.filter((i) => i.required);
