@@ -1,44 +1,33 @@
 import { describe, expect, it } from "vitest";
 
-import { arrangeApps, moveApp, sameLayout } from "./layout";
+import { arrangeApps, sameLayout } from "./layout";
 
-const apps = [
-  { href: "/inbox", group: "daily" },
-  { href: "/tasks", group: "daily" },
-  { href: "/invoices", group: "sales" },
-] as const;
-
-const standard = arrangeApps(apps, null);
+const apps = [{ href: "/inbox" }, { href: "/tasks" }, { href: "/invoices" }];
+const standard = ["/inbox", "/tasks", "/invoices"];
 
 describe("arrangeApps", () => {
   it("gives the standard order when nothing is saved", () => {
-    expect(standard).toEqual({ daily: ["/inbox", "/tasks"], sales: ["/invoices"], marketing: [], more: [] });
+    expect(arrangeApps(apps, null)).toEqual(standard);
   });
 
-  it("follows the saved order and adds unmentioned apps to their group", () => {
-    const layout = arrangeApps(apps, { daily: ["/invoices", "/inbox"] });
-    expect(layout.daily).toEqual(["/invoices", "/inbox", "/tasks"]);
-    expect(layout.sales).toEqual([]);
+  it("follows the saved order and adds unmentioned apps at the end", () => {
+    expect(arrangeApps(apps, ["/invoices", "/inbox"])).toEqual(["/invoices", "/inbox", "/tasks"]);
   });
 
   it("ignores hidden apps, repeats and bad values", () => {
-    const layout = arrangeApps(apps, { daily: ["/school", "/tasks", "/tasks", 7], sales: "x" });
-    expect(layout.daily).toEqual(["/tasks", "/inbox"]);
-    expect(layout.sales).toEqual(["/invoices"]);
+    expect(arrangeApps(apps, ["/school", "/tasks", "/tasks", 7])).toEqual(["/tasks", "/inbox", "/invoices"]);
+    expect(arrangeApps(apps, "x")).toEqual(standard);
+  });
+
+  it("reads a layout saved with headings", () => {
+    const old = { sales: ["/tasks"], daily: ["/invoices"] };
+    expect(arrangeApps(apps, old)).toEqual(["/invoices", "/tasks", "/inbox"]);
   });
 });
 
-describe("moveApp", () => {
-  it("reorders inside a group, both ways", () => {
-    expect(moveApp(standard, "/tasks", "/inbox").daily).toEqual(["/tasks", "/inbox"]);
-  });
-
-  it("moves into another group, before an app or at the end", () => {
-    expect(moveApp(standard, "/inbox", "/invoices").sales).toEqual(["/inbox", "/invoices"]);
-    expect(moveApp(standard, "/inbox", "marketing").marketing).toEqual(["/inbox"]);
-  });
-
-  it("changes nothing for an unknown app", () => {
-    expect(sameLayout(moveApp(standard, "/nope", "/inbox"), standard)).toBe(true);
+describe("sameLayout", () => {
+  it("compares the order", () => {
+    expect(sameLayout(standard, [...standard])).toBe(true);
+    expect(sameLayout(standard, [...standard].reverse())).toBe(false);
   });
 });

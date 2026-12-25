@@ -9,19 +9,17 @@ import {
   MouseSensor,
   TouchSensor,
   closestCorners,
-  useDroppable,
   useSensor,
   useSensors,
   type DragEndEvent,
-  type DragOverEvent,
 } from "@dnd-kit/core";
-import { SortableContext, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { toast } from "sonner";
 
 import { useAppNav, type AppItem } from "@/components/layout/app-nav";
 import { Button } from "@/components/ui/button";
-import { APP_GROUPS, arrangeApps, groupOf, moveApp, sameLayout, type AppGroup, type AppLayout } from "@/lib/apps/layout";
+import { arrangeApps, sameLayout, type AppLayout } from "@/lib/apps/layout";
 
 const TILE = "flex w-full flex-col items-center gap-2 rounded-xl p-1 text-center focus-visible:outline-2 focus-visible:outline-primary";
 const GRID = "grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-4 md:grid-cols-6";
@@ -59,26 +57,7 @@ function SortableTile({ app, label }: { app: AppItem; label: string }) {
   );
 }
 
-/** A group while rearranging: its apps can be dragged, and it takes drops even when empty. */
-function EditGroup({ group, apps, label, empty }: { group: AppGroup; apps: AppItem[]; label: (app: AppItem) => string; empty: string }) {
-  const { setNodeRef } = useDroppable({ id: group });
-  return (
-    <SortableContext items={apps.map((app) => app.href)} strategy={rectSortingStrategy}>
-      <ul ref={setNodeRef} className={`${GRID} min-h-24`}>
-        {apps.map((app) => (
-          <SortableTile key={app.href} app={app} label={label(app)} />
-        ))}
-        {apps.length === 0 && (
-          <li className="col-span-full flex items-center justify-center rounded-xl border border-dashed border-border text-sm text-muted-foreground">
-            {empty}
-          </li>
-        )}
-      </ul>
-    </SortableContext>
-  );
-}
-
-/** The app home: every app as a large icon, in groups each person can arrange. */
+/** The app home: every app as a large icon, in an order each person can change. */
 export default function AppsPage() {
   const t = useTranslations("Apps");
   const tApp = useTranslations("Sidebar");
@@ -100,33 +79,9 @@ export default function AppsPage() {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
-  // Moving into another group happens while dragging, so the grid makes
-  // room; ordering inside a group is settled on drop.
-  function onDragOver({ active, over }: DragOverEvent) {
-    if (!over) return;
-    const href = String(active.id);
-    const target = String(over.id);
-    setDraft((current) => {
-      if (!current) return current;
-      const to = APP_GROUPS.find((group) => group === target) ?? groupOf(current, target);
-      return groupOf(current, href) === to ? current : moveApp(current, href, target);
-    });
-  }
-
   function onDragEnd({ active, over }: DragEndEvent) {
     if (!over) return;
-    const href = String(active.id);
-    const target = String(over.id);
-    setDraft((current) => {
-      if (!current) return current;
-      const group = groupOf(current, href);
-      if (!group || groupOf(current, target) !== group) return current;
-      const list = [...current[group]];
-      const to = list.indexOf(target);
-      list.splice(list.indexOf(href), 1);
-      list.splice(to, 0, href);
-      return { ...current, [group]: list };
-    });
+    setDraft((current) => current && arrayMove(current, current.indexOf(String(active.id)), current.indexOf(String(over.id))));
   }
 
   async function done() {
@@ -139,28 +94,7 @@ export default function AppsPage() {
     else toast.error(t("saveFailed"));
   }
 
-  const sections = APP_GROUPS.map((group) => {
-    const inGroup = layout[group].flatMap((href) => byHref.get(href) ?? []);
-    if (inGroup.length === 0 && !editing) return null;
-    return (
-      <section key={group}>
-        <h2 className="mb-3 text-sm font-medium text-muted-foreground">{t(group)}</h2>
-        {editing ? (
-          <EditGroup group={group} apps={inGroup} label={label} empty={t("drop")} />
-        ) : (
-          <ul className={GRID}>
-            {inGroup.map((app) => (
-              <li key={app.href}>
-                <Link href={app.href} className={`group ${TILE}`}>
-                  <Tile app={app} label={label(app)} count={counts[app.href] ?? 0} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    );
-  });
+  const shown = layout.flatMap((href) => byHref.get(href) ?? []);
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -185,11 +119,25 @@ export default function AppsPage() {
         )}
       </div>
       {editing ? (
-        <DndContext sensors={sensors} collisionDetection={closestCorners} onDragOver={onDragOver} onDragEnd={onDragEnd}>
-          <div className="space-y-6">{sections}</div>
+        <DndContext sensors={sensors} collisionDetection={closestCorners} onDragEnd={onDragEnd}>
+          <SortableContext items={draft} strategy={rectSortingStrategy}>
+            <ul className={GRID}>
+              {shown.map((app) => (
+                <SortableTile key={app.href} app={app} label={label(app)} />
+              ))}
+            </ul>
+          </SortableContext>
         </DndContext>
       ) : (
-        sections
+        <ul className={GRID}>
+          {shown.map((app) => (
+            <li key={app.href}>
+              <Link href={app.href} className={`group ${TILE}`}>
+                <Tile app={app} label={label(app)} count={counts[app.href] ?? 0} />
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

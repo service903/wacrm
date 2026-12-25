@@ -6250,16 +6250,11 @@
   },
   "Apps": {
     "open": "Todos os apps",
-    "daily": "Trabalho diário",
-    "sales": "Vendas e dinheiro",
-    "marketing": "Marketing",
-    "more": "Mais",
     "rearrange": "Reorganizar",
     "done": "Concluir",
     "cancel": "Cancelar",
     "reset": "Restaurar",
     "hint": "Arraste um app para outro lugar e toque em Concluir.",
-    "drop": "Solte um app aqui",
     "saveFailed": "Não foi possível salvar sua organização. Tente de novo."
   }
 }

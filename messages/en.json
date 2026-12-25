@@ -6250,16 +6250,11 @@
   },
   "Apps": {
     "open": "All apps",
-    "daily": "Daily work",
-    "sales": "Sales and money",
-    "marketing": "Marketing",
-    "more": "More",
     "rearrange": "Rearrange",
     "done": "Done",
     "cancel": "Cancel",
     "reset": "Reset",
     "hint": "Drag an app to a new place, then press Done.",
-    "drop": "Drop an app here",
     "saveFailed": "Could not save your layout. Please try again."
   }
 }
