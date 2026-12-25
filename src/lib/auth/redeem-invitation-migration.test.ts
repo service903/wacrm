@@ -102,6 +102,8 @@ const tablesWithoutDomainData = new Set([
   // Closed hours reply (126): settings, and one reply record per contact.
   "closed_hours_settings",
   "closed_hours_replies",
+  // Only a number counter; it exists only where a quotation does.
+  "proforma_counters",
 ]);
 
 function accountScopedTables(): Set<string> {

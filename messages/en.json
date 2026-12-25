@@ -4182,6 +4182,11 @@
       "description": "Fix the customer's details, items, amounts or validity. The quotation keeps its number and the PDF is made again. The customer cannot accept the old copy, so send it again afterwards.",
       "saved": "Quotation {number} updated. Send it again so the customer gets the new copy.",
       "validDays": "Valid for (days from the quotation date)"
+    },
+    "proforma": {
+      "open": "Proforma invoice (PDF)",
+      "send": "Send proforma invoice",
+      "sent": "Proforma invoice {number} sent."
     }
   },
   "InvoiceSettings": {

@@ -4182,6 +4182,11 @@
       "description": "Corrige los datos del cliente, los artículos, los importes o la validez. La cotización conserva su número y el PDF se genera de nuevo. El cliente no puede aceptar la copia anterior, así que envíala otra vez después.",
       "saved": "Cotización {number} actualizada. Envíala de nuevo para que el cliente reciba la nueva copia.",
       "validDays": "Válida por (días desde la fecha de la cotización)"
+    },
+    "proforma": {
+      "open": "Factura proforma (PDF)",
+      "send": "Enviar factura proforma",
+      "sent": "Factura proforma {number} enviada."
     }
   },
   "InvoiceSettings": {

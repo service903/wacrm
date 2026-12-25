@@ -58,6 +58,8 @@ interface Quotation {
   email_error?: string | null;
   payment_id: string | null;
   invoice_id: string | null;
+  proforma_number?: string | null;
+  proforma_sent_at?: string | null;
 }
 
 type Shown = Quotation["status"] | "expired" | "invoiced";
@@ -163,6 +165,24 @@ export function QuotationsManager() {
         if (result?.data.invoice?.delivery) showDelivery("invoice", data.invoice, result.data.invoice.delivery);
         else if (result && !result.ok) toast.error(result.data.error ?? t("actionError"));
       }
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const sendProforma = async (q: Quotation) => {
+    const url = `/api/quotations/${q.id}/proforma`;
+    if (!(await confirmSend(previewFrom(url, {})))) return;
+    setBusyId(q.id);
+    try {
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) toast.error(data.error ?? t("actionError"));
+      else {
+        toast.success(t("proforma.sent", { number: data.number }));
+        if (data.errors?.length) toast.warning(data.errors[0], { duration: 10000 });
+      }
+      await load();
     } finally {
       setBusyId(null);
     }
@@ -317,6 +337,17 @@ export function QuotationsManager() {
                       <a href={`/api/quotations/${q.id}`} target="_blank" rel="noopener noreferrer" className="hover:underline">
                         {q.number}
                       </a>
+                      {q.proforma_number && (
+                        <a
+                          href={`/api/quotations/${q.id}/proforma`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block text-xs font-normal text-muted-foreground hover:underline"
+                        >
+                          {q.proforma_number}
+                          {q.proforma_sent_at ? ` · ${t("sent")}` : ""}
+                        </a>
+                      )}
                     </td>
                     <td className="whitespace-nowrap px-3 py-2">{fmtDate(q.quote_date)}</td>
                     <td className="whitespace-nowrap px-3 py-2">{fmtDate(q.valid_until)}</td>
@@ -366,7 +397,7 @@ export function QuotationsManager() {
                           >
                             <MoreHorizontal className="size-4" />
                           </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
+                          <DropdownMenuContent align="end" className="w-60">
                             <DropdownMenuItem onClick={() => window.open(`/api/quotations/${q.id}`, "_blank", "noopener")}>
                               {t("openPdf")}
                             </DropdownMenuItem>
@@ -380,6 +411,20 @@ export function QuotationsManager() {
                               <DropdownMenuItem onClick={() => act(q, "send")}>
                                 {q.sent_at ? t("resend") : t("send")}
                               </DropdownMenuItem>
+                            )}
+                            {(q.proforma_number || (canAct && !q.invoice_id && (s === "open" || s === "accepted"))) && (
+                              <DropdownMenuItem
+                                onClick={() => {
+                                  window.open(`/api/quotations/${q.id}/proforma`, "_blank", "noopener");
+                                  // The first open gives it a number; show it in the list.
+                                  if (!q.proforma_number) setTimeout(() => void load(), 4000);
+                                }}
+                              >
+                                {t("proforma.open")}
+                              </DropdownMenuItem>
+                            )}
+                            {canAct && !q.invoice_id && (s === "open" || s === "accepted") && (
+                              <DropdownMenuItem onClick={() => void sendProforma(q)}>{t("proforma.send")}</DropdownMenuItem>
                             )}
                             {canAct && live && (q.conversation_id || q.customer_phone) && signs[q.id]?.status !== "pending" && (
                               <DropdownMenuItem onClick={() => void sendForSignature(q)}>{t("sendForSignature")}</DropdownMenuItem>

@@ -54,7 +54,7 @@ import { QUOTE_REPLY_PREFIX } from './reply-prefix'
 import type { Delivery } from '@/lib/documents/deliver'
 
 export const QUOTE_COLUMNS =
-  'id, number, fy, seq, quote_date, valid_until, doc_type, status, contact_id, conversation_id, seller, customer_name, customer_phone, customer_gstin, customer_address, customer_country, place_of_supply, export_type, items, taxable, cgst, sgst, igst, total, notes, pdf_path, sent_at, send_error, accepted_at, payment_id, invoice_id, cancelled_at, created_at, email_to, emailed_at, email_error'
+  'id, number, fy, seq, quote_date, valid_until, doc_type, status, contact_id, conversation_id, seller, customer_name, customer_phone, customer_gstin, customer_address, customer_country, place_of_supply, export_type, items, taxable, cgst, sgst, igst, total, notes, pdf_path, sent_at, send_error, accepted_at, payment_id, invoice_id, cancelled_at, created_at, email_to, emailed_at, email_error, proforma_number, proforma_date, proforma_sent_at'
 
 export interface QuotationRow {
   id: string
@@ -94,6 +94,10 @@ export interface QuotationRow {
   email_to?: string | null
   emailed_at?: string | null
   email_error?: string | null
+  /** Proforma invoice made from this quotation (migration 127). */
+  proforma_number?: string | null
+  proforma_date?: string | null
+  proforma_sent_at?: string | null
   /** Set by sendQuotation: what happened on each channel. Not stored. */
   delivery?: Delivery
   /** Set by sendQuotation: why the payment request asked for did not go. Not stored. */
@@ -222,11 +226,12 @@ export async function quotePaymentBlock(db: SupabaseClient, accountId: string, q
 }
 
 /** Sends the "Review and pay" request for the full total. Returns the payment id, or why it did not go. */
-async function requestQuotePayment(
+export async function requestQuotePayment(
   db: SupabaseClient,
   accountId: string,
   q: QuotationRow,
   senderId: string | null,
+  note = quotePaymentText(q),
 ): Promise<{ id: string } | { error: string }> {
   try {
     const reason = await quotePaymentBlock(db, accountId, q, q.conversation_id)
@@ -234,7 +239,7 @@ async function requestQuotePayment(
     const payment = await createPaymentRequest(db, accountId, {
       conversationId: q.conversation_id!,
       items: paymentItemsForQuote(q),
-      note: quotePaymentText(q),
+      note,
       senderId,
     })
     if (!payment?.id) return { error: 'The payment request was sent but could not be linked to the quotation.' }
@@ -485,6 +490,71 @@ export async function ensureQuotePdf(
     await db.from('quotations').update({ pdf_path: path, updated_at: new Date().toISOString() }).eq('id', q.id)
   }
   return { ...q, pdf_path: path }
+}
+
+/** Why this quotation cannot have a proforma now, or null when it can. */
+export function proformaBlock(q: Pick<QuotationRow, 'status' | 'valid_until' | 'invoice_id'>): string | null {
+  if (q.invoice_id) return 'This quotation already has an invoice.'
+  if (q.status === 'cancelled' || q.status === 'declined') return 'A cancelled or declined quotation cannot have a proforma.'
+  if (isExpired(q)) return 'This quotation has expired. Make a new one.'
+  return null
+}
+
+/** Gives the quotation its proforma number the first time. It keeps that number after. */
+export async function assignProforma(db: SupabaseClient, accountId: string, q: QuotationRow): Promise<QuotationRow> {
+  if (q.proforma_number) return q
+  const blocked = proformaBlock(q)
+  if (blocked) throw new InvoiceError(blocked)
+  const date = indiaDate()
+  const fy = financialYear(date)
+  const { data: seq, error: seqError } = await db.rpc('next_proforma_seq', { p_account_id: accountId, p_fy: fy })
+  if (seqError || typeof seq !== 'number') throw new InvoiceError('Could not get the next proforma number.', 500)
+  const { error } = await db
+    .from('quotations')
+    .update({ proforma_number: invoiceNumber('PI', fy, seq), proforma_date: date, updated_at: new Date().toISOString() })
+    .eq('id', q.id)
+    .eq('account_id', accountId)
+    .is('proforma_number', null)
+  if (error) throw new InvoiceError('Could not save the proforma number.', 500)
+  // Read back: two people may have asked at once, and the first number stays.
+  const { data } = await db.from('quotations').select(QUOTE_COLUMNS).eq('id', q.id).eq('account_id', accountId).maybeSingle()
+  const saved = data as QuotationRow | null
+  if (!saved?.proforma_number) throw new InvoiceError('Could not save the proforma number.', 500)
+  return saved
+}
+
+/** Draws the proforma afresh, so it always matches the quotation as it is now. */
+export async function ensureProformaPdf(db: SupabaseClient, accountId: string, q: QuotationRow): Promise<string> {
+  if (!q.proforma_number) throw new InvoiceError('Make the proforma first.')
+  const { signature, logo, brandColor } = await loadPdfBranding(db, accountId)
+  const lines = Array.isArray(q.items) ? q.items : []
+  const images = await loadLineImages(db, accountId, lines)
+  const bytes = await renderInvoicePdf({
+    images,
+    kind: 'proforma',
+    number: q.proforma_number,
+    reference: q.number,
+    date: q.proforma_date ?? indiaDate(),
+    validUntil: q.valid_until,
+    docType: q.doc_type,
+    seller: q.seller,
+    customer: { name: q.customer_name, phone: q.customer_phone, gstin: q.customer_gstin, address: q.customer_address, country: q.customer_country ?? null },
+    placeOfSupply: q.place_of_supply,
+    exportType: q.export_type ?? null,
+    totals: { lines, taxable: q.taxable, cgst: q.cgst, sgst: q.sgst, igst: q.igst, total: q.total },
+    paid: null,
+    notes: q.notes,
+    cancelled: q.status === 'cancelled',
+    signature,
+    logo,
+    brandColor,
+  })
+  const path = `account-${accountId}/quotations/proforma/${q.proforma_number.replace(/\//g, '-')}.pdf`
+  const { error } = await db.storage
+    .from(PRIVATE_FILES_BUCKET)
+    .upload(path, bytes, { contentType: 'application/pdf', upsert: true })
+  if (error) throw new Error(`upload failed: ${error.message}`)
+  return path
 }
 
 /**

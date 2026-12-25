@@ -76,7 +76,7 @@ export const cleanEmail = (v: unknown): string | null => {
 }
 
 /** The customer's email: their contact's, else the one typed on this document. */
-async function recipient(db: SupabaseClient, accountId: string, contactId: string | null, typed: string | null): Promise<string | null> {
+export async function recipient(db: SupabaseClient, accountId: string, contactId: string | null, typed: string | null): Promise<string | null> {
   if (contactId) {
     const { data } = await db.from('contacts').select('email').eq('id', contactId).eq('account_id', accountId).maybeSingle()
     const email = cleanEmail((data as { email?: string | null } | null)?.email)

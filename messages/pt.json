@@ -4182,6 +4182,11 @@
       "description": "Corrija os dados do cliente, os itens, os valores ou a validade. A cotação mantém o número e o PDF é gerado de novo. O cliente não pode aceitar a cópia antiga, então envie novamente depois.",
       "saved": "Cotação {number} atualizada. Envie de novo para que o cliente receba a nova cópia.",
       "validDays": "Válida por (dias a partir da data da cotação)"
+    },
+    "proforma": {
+      "open": "Fatura proforma (PDF)",
+      "send": "Enviar fatura proforma",
+      "sent": "Fatura proforma {number} enviada."
     }
   },
   "InvoiceSettings": {
