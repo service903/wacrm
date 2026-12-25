@@ -6120,5 +6120,65 @@
     "sharedBy": "Shared by {business}",
     "availableUntil": "Available until {date}",
     "emptyFolder": "There are no files here yet."
+  },
+  "Insights": {
+    "boardTab": "Board",
+    "reportTab": "Won and lost",
+    "inactiveOnly": "Inactive deals ({count})",
+    "idle": "No activity for {days} days",
+    "heat": {
+      "hot": "Hot {score}",
+      "warm": "Warm {score}",
+      "cold": "Cold {score}"
+    },
+    "scoreHint": "Lead score out of 100: recent customer messages, stage, close date, value, salesperson and recent activity.",
+    "whyLost": "Why was this deal lost?",
+    "chooseReason": "Choose a reason",
+    "lostNotePlaceholder": "More details (optional)",
+    "lostBecause": "Lost: {reason}",
+    "source": "Lead source",
+    "notSet": "Not set",
+    "reason": "Reason",
+    "salesperson": "Salesperson",
+    "unassigned": "Unassigned",
+    "reasons": {
+      "price": "Price too high",
+      "competitor": "Bought elsewhere",
+      "no_reply": "Stopped replying",
+      "not_needed": "Not needed now",
+      "not_available": "We could not supply it",
+      "other": "Other"
+    },
+    "sources": {
+      "ad": "WhatsApp ad",
+      "form": "Form",
+      "whatsapp": "WhatsApp message",
+      "website": "Website",
+      "referral": "Referred by someone",
+      "walk_in": "Walk in",
+      "phone": "Phone call",
+      "other": "Other"
+    },
+    "period": "Period",
+    "periods": {
+      "month": "This month",
+      "quarter": "Last 3 months",
+      "year": "This year",
+      "all": "All time"
+    },
+    "scope": "Pipelines",
+    "thisPipeline": "This pipeline",
+    "allPipelines": "All pipelines",
+    "won": "Won",
+    "lost": "Lost",
+    "wonValue": "Won value",
+    "lostValue": "Lost value",
+    "winRate": "Win rate",
+    "winRateNote": "Won out of all closed deals",
+    "bySalesperson": "By salesperson",
+    "bySource": "By lead source",
+    "byReason": "Why deals were lost",
+    "nothingClosed": "No deals were won or lost in this period.",
+    "loadError": "Could not load the report."
   }
 }

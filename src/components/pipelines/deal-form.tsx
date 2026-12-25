@@ -44,6 +44,7 @@ import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { ContactTasks } from "@/components/tasks/contact-tasks";
 import { RecordAppointments } from "@/components/appointments/record-appointments";
+import { LEAD_SOURCES, LOST_REASONS } from "@/lib/deals/insights";
 
 interface DealFormProps {
   open: boolean;
@@ -68,6 +69,7 @@ export function DealForm({
   onSaved,
 }: DealFormProps) {
   const t = useTranslations("Pipelines.form");
+  const tInsights = useTranslations("Insights");
   const supabase = createClient();
   const { accountId, defaultCurrency } = useAuth();
 
@@ -80,6 +82,11 @@ export function DealForm({
   const [expectedCloseDate, setExpectedCloseDate] = useState("");
   const [notes, setNotes] = useState("");
   const [customerNote, setCustomerNote] = useState("");
+  const [source, setSource] = useState("");
+  // "Mark as Lost" first asks why.
+  const [askingWhy, setAskingWhy] = useState(false);
+  const [lostReason, setLostReason] = useState("");
+  const [lostNote, setLostNote] = useState("");
 
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [contactSearch, setContactSearch] = useState("");
@@ -118,6 +125,10 @@ export function DealForm({
     if (!open) return;
     setConfirmDelete(false);
     setContactSearch("");
+    setSource(deal?.source ?? "");
+    setAskingWhy(false);
+    setLostReason("");
+    setLostNote("");
     setPickedContact(deal?.contact ?? (deal ? null : defaultContact));
     if (deal) {
       setTitle(deal.title);
@@ -230,6 +241,8 @@ export function DealForm({
       // Sent only when it changed, so saving still works before
       // migration 086 has been run.
       ...(customerNote.trim() !== (deal?.customer_note ?? "").trim() ? { customer_note: customerNote.trim() || null } : {}),
+      // Left out when unchanged, so the database can fill it in.
+      ...(source !== (deal?.source ?? "") ? { source: source || null } : {}),
     };
 
     if (deal) {
@@ -278,7 +291,7 @@ export function DealForm({
     setStatusAction(status);
     const { error } = await supabase
       .from("deals")
-      .update({ status })
+      .update(status === "lost" ? { status, lost_reason: lostReason, lost_note: lostNote.trim() || null } : { status })
       .eq("id", deal.id);
     setStatusAction(null);
     if (error) {
@@ -440,6 +453,23 @@ export function DealForm({
             </div>
 
             <div className="grid gap-2">
+              <Label htmlFor="deal-source" className="text-muted-foreground">{tInsights("source")}</Label>
+              <select
+                id="deal-source"
+                value={source}
+                onChange={(e) => setSource(e.target.value)}
+                className="h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary"
+              >
+                <option value="">{tInsights("notSet")}</option>
+                {LEAD_SOURCES.map((s) => (
+                  <option key={s} value={s}>
+                    {tInsights(`sources.${s}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid gap-2">
               <Label className="text-muted-foreground">{t("notes")}</Label>
               <Textarea
                 value={notes}
@@ -535,7 +565,7 @@ export function DealForm({
                   </Button>
                   <Button
                     type="button"
-                    onClick={() => handleStatusChange("lost")}
+                    onClick={() => setAskingWhy(true)}
                     disabled={!!statusAction || deal.status === "lost"}
                     className="flex-1 bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
                   >
@@ -549,6 +579,52 @@ export function DealForm({
                     )}
                   </Button>
                 </div>
+                {deal.status === "lost" && deal.lost_reason && (
+                  <p className="text-xs text-muted-foreground">
+                    {tInsights("lostBecause", { reason: tInsights(`reasons.${deal.lost_reason}`) })}
+                    {deal.lost_note ? `. ${deal.lost_note}` : ""}
+                  </p>
+                )}
+                {askingWhy && deal.status !== "lost" && (
+                  <div className="space-y-2 rounded-lg border border-red-500/30 bg-background p-3">
+                    <Label htmlFor="deal-lost-reason" className="text-foreground">{tInsights("whyLost")}</Label>
+                    <select
+                      id="deal-lost-reason"
+                      autoFocus
+                      value={lostReason}
+                      onChange={(e) => setLostReason(e.target.value)}
+                      className="h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary"
+                    >
+                      <option value="">{tInsights("chooseReason")}</option>
+                      {LOST_REASONS.map((r) => (
+                        <option key={r} value={r}>
+                          {tInsights(`reasons.${r}`)}
+                        </option>
+                      ))}
+                    </select>
+                    <Input
+                      value={lostNote}
+                      maxLength={300}
+                      onChange={(e) => setLostNote(e.target.value)}
+                      placeholder={tInsights("lostNotePlaceholder")}
+                      aria-label={tInsights("lostNotePlaceholder")}
+                      className="border-border bg-muted text-foreground"
+                    />
+                    <div className="flex gap-2">
+                      <Button type="button" variant="outline" className="flex-1" onClick={() => setAskingWhy(false)}>
+                        {t("cancel")}
+                      </Button>
+                      <Button
+                        type="button"
+                        disabled={!lostReason || !!statusAction}
+                        onClick={() => handleStatusChange("lost")}
+                        className="flex-1 bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+                      >
+                        {t("markAsLost")}
+                      </Button>
+                    </div>
+                  </div>
+                )}
                 {deal.status === "won" && projectsOn && (
                   <Link
                     href={`/projects?deal=${deal.id}`}

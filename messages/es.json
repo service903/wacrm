@@ -6120,5 +6120,65 @@
     "sharedBy": "Compartido por {business}",
     "availableUntil": "Disponible hasta el {date}",
     "emptyFolder": "Aquí todavía no hay archivos."
+  },
+  "Insights": {
+    "boardTab": "Tablero",
+    "reportTab": "Ganados y perdidos",
+    "inactiveOnly": "Negocios inactivos ({count})",
+    "idle": "Sin actividad hace {days} días",
+    "heat": {
+      "hot": "Caliente {score}",
+      "warm": "Tibio {score}",
+      "cold": "Frío {score}"
+    },
+    "scoreHint": "Puntuación sobre 100: mensajes recientes del cliente, etapa, fecha de cierre, valor, vendedor y actividad reciente.",
+    "whyLost": "¿Por qué se perdió este negocio?",
+    "chooseReason": "Elige un motivo",
+    "lostNotePlaceholder": "Más detalles (opcional)",
+    "lostBecause": "Perdido: {reason}",
+    "source": "Origen del cliente",
+    "notSet": "Sin indicar",
+    "reason": "Motivo",
+    "salesperson": "Vendedor",
+    "unassigned": "Sin asignar",
+    "reasons": {
+      "price": "Precio demasiado alto",
+      "competitor": "Compró en otro lugar",
+      "no_reply": "Dejó de responder",
+      "not_needed": "Ya no lo necesita",
+      "not_available": "No pudimos suministrarlo",
+      "other": "Otro"
+    },
+    "sources": {
+      "ad": "Anuncio de WhatsApp",
+      "form": "Formulario",
+      "whatsapp": "Mensaje de WhatsApp",
+      "website": "Sitio web",
+      "referral": "Recomendado",
+      "walk_in": "Visita",
+      "phone": "Llamada",
+      "other": "Otro"
+    },
+    "period": "Periodo",
+    "periods": {
+      "month": "Este mes",
+      "quarter": "Últimos 3 meses",
+      "year": "Este año",
+      "all": "Todo"
+    },
+    "scope": "Embudos",
+    "thisPipeline": "Este embudo",
+    "allPipelines": "Todos los embudos",
+    "won": "Ganados",
+    "lost": "Perdidos",
+    "wonValue": "Valor ganado",
+    "lostValue": "Valor perdido",
+    "winRate": "Tasa de éxito",
+    "winRateNote": "Ganados sobre todos los cerrados",
+    "bySalesperson": "Por vendedor",
+    "bySource": "Por origen",
+    "byReason": "Por qué se perdieron",
+    "nothingClosed": "No hubo negocios ganados ni perdidos en este periodo.",
+    "loadError": "No se pudo cargar el informe."
   }
 }

@@ -5,6 +5,7 @@ import { Calendar, Check, FileCheck2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/currency";
 import { useTranslations } from "next-intl";
+import { heatOf, INACTIVE_DAYS } from "@/lib/deals/insights";
 import { QuickChatButton } from "@/components/quick-chat/quick-chat";
 
 interface DealCardProps {
@@ -30,6 +31,9 @@ function initials(name?: string, fallback?: string) {
 
 export function DealCard({ deal, stage, onEdit, isOverlay }: DealCardProps) {
   const t = useTranslations("Pipelines.card");
+  const tInsights = useTranslations("Insights");
+  const heat = deal.score === undefined ? null : heatOf(deal.score);
+  const inactive = (deal.idle ?? 0) >= INACTIVE_DAYS;
   const contactLabel = deal.contact?.name || deal.contact?.phone || t("noContact");
   const assigneeLabel = deal.assignee?.full_name || null;
 
@@ -101,6 +105,29 @@ export function DealCard({ deal, stage, onEdit, isOverlay }: DealCardProps) {
           </span>
         )}
       </div>
+
+      {(heat || inactive) && (
+        <div className="mt-2 flex flex-wrap items-center gap-1">
+          {heat && (
+            <span
+              title={tInsights("scoreHint")}
+              className={cn(
+                "rounded-full px-2 py-0.5 text-xs font-medium",
+                heat === "hot" && "bg-red-500/10 text-red-700 dark:text-red-400",
+                heat === "warm" && "bg-amber-500/10 text-amber-700 dark:text-amber-400",
+                heat === "cold" && "bg-sky-500/10 text-sky-700 dark:text-sky-400",
+              )}
+            >
+              {tInsights(`heat.${heat}`, { score: deal.score ?? 0 })}
+            </span>
+          )}
+          {inactive && (
+            <span className="rounded-full border border-amber-500/40 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">
+              {tInsights("idle", { days: deal.idle ?? 0 })}
+            </span>
+          )}
+        </div>
+      )}
 
       {deal.docs && (
         <div

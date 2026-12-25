@@ -6120,5 +6120,65 @@
     "sharedBy": "Compartilhado por {business}",
     "availableUntil": "Disponível até {date}",
     "emptyFolder": "Ainda não há arquivos aqui."
+  },
+  "Insights": {
+    "boardTab": "Quadro",
+    "reportTab": "Ganhos e perdidos",
+    "inactiveOnly": "Negócios parados ({count})",
+    "idle": "Sem atividade há {days} dias",
+    "heat": {
+      "hot": "Quente {score}",
+      "warm": "Morno {score}",
+      "cold": "Frio {score}"
+    },
+    "scoreHint": "Pontuação de 0 a 100: mensagens recentes do cliente, etapa, data de fecho, valor, vendedor e atividade recente.",
+    "whyLost": "Por que este negócio foi perdido?",
+    "chooseReason": "Escolha um motivo",
+    "lostNotePlaceholder": "Mais detalhes (opcional)",
+    "lostBecause": "Perdido: {reason}",
+    "source": "Origem do cliente",
+    "notSet": "Não informado",
+    "reason": "Motivo",
+    "salesperson": "Vendedor",
+    "unassigned": "Sem responsável",
+    "reasons": {
+      "price": "Preço alto demais",
+      "competitor": "Comprou em outro lugar",
+      "no_reply": "Parou de responder",
+      "not_needed": "Não precisa agora",
+      "not_available": "Não pudemos fornecer",
+      "other": "Outro"
+    },
+    "sources": {
+      "ad": "Anúncio no WhatsApp",
+      "form": "Formulário",
+      "whatsapp": "Mensagem no WhatsApp",
+      "website": "Site",
+      "referral": "Indicação",
+      "walk_in": "Visita",
+      "phone": "Telefonema",
+      "other": "Outro"
+    },
+    "period": "Período",
+    "periods": {
+      "month": "Este mês",
+      "quarter": "Últimos 3 meses",
+      "year": "Este ano",
+      "all": "Tudo"
+    },
+    "scope": "Funis",
+    "thisPipeline": "Este funil",
+    "allPipelines": "Todos os funis",
+    "won": "Ganhos",
+    "lost": "Perdidos",
+    "wonValue": "Valor ganho",
+    "lostValue": "Valor perdido",
+    "winRate": "Taxa de sucesso",
+    "winRateNote": "Ganhos sobre todos os fechados",
+    "bySalesperson": "Por vendedor",
+    "bySource": "Por origem",
+    "byReason": "Por que foram perdidos",
+    "nothingClosed": "Nenhum negócio ganho ou perdido neste período.",
+    "loadError": "Não foi possível carregar o relatório."
   }
 }

@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Pipeline, PipelineStage, Deal } from "@/types";
 import { PipelineBoard } from "@/components/pipelines/pipeline-board";
 import { PipelineSettings } from "@/components/pipelines/pipeline-settings";
 import { DealForm } from "@/components/pipelines/deal-form";
 import { PipelineAnalytics } from "@/components/pipelines/pipeline-analytics";
+import { WonLostReport } from "@/components/pipelines/won-lost-report";
+import { idleDays, INACTIVE_DAYS, lastActivity, leadScore } from "@/lib/deals/insights";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -49,6 +51,7 @@ const SPEC_DEFAULT_STAGES = [
 
 export default function PipelinesPage() {
   const t = useTranslations("Pipelines.page");
+  const tInsights = useTranslations("Insights");
   const tGate = useTranslations("GatedButton");
   const supabase = createClient();
   const canEditSettings = useCan("edit-settings");
@@ -60,6 +63,13 @@ export default function PipelinesPage() {
   const [stages, setStages] = useState<PipelineStage[]>([]);
   const [deals, setDeals] = useState<Deal[]>([]);
   const [loading, setLoading] = useState(true);
+  const [view, setView] = useState<"board" | "report">("board");
+  const [inactiveOnly, setInactiveOnly] = useState(false);
+  // Latest WhatsApp activity per contact, and when it was read.
+  const [chats, setChats] = useState<{ at: number; byContact: Map<string, { last: string | null; inbound: string | null }> }>({
+    at: 0,
+    byContact: new Map(),
+  });
 
   // Dialog / sheet state
   const [newPipelineOpen, setNewPipelineOpen] = useState(false);
@@ -130,6 +140,25 @@ export default function PipelinesPage() {
           if (p && p.total > 0) d.docs = p;
         }
       }
+      // For the lead score and the inactive flag. In batches, so a
+      // long board does not make too long a request.
+      const byContact = new Map<string, { last: string | null; inbound: string | null }>();
+      const ids = [...new Set(deals.filter((d) => d.status === "open" && d.contact_id).map((d) => d.contact_id!))];
+      for (let i = 0; i < ids.length; i += 200) {
+        const { data: convs } = await supabase
+          .from("conversations")
+          .select("contact_id, last_message_at, last_inbound_at")
+          .in("contact_id", ids.slice(i, i + 200));
+        for (const c of (convs ?? []) as { contact_id: string; last_message_at: string | null; last_inbound_at: string | null }[]) {
+          const cur = byContact.get(c.contact_id);
+          const newer = (a: string | null, b: string | null) => (!a || (b && Date.parse(b) > Date.parse(a)) ? b : a);
+          byContact.set(c.contact_id, {
+            last: newer(cur?.last ?? null, c.last_message_at),
+            inbound: newer(cur?.inbound ?? null, c.last_inbound_at),
+          });
+        }
+      }
+      setChats({ at: Date.now(), byContact });
       return deals;
     },
     [supabase],
@@ -340,6 +369,29 @@ export default function PipelinesPage() {
 
   const selectedPipeline = pipelines.find((p) => p.id === selectedPipelineId);
 
+  const rated = useMemo(() => {
+    const order = [...stages].sort((a, b) => a.position - b.position).map((s) => s.id);
+    return deals.map((d) => {
+      if (d.status !== "open" || !chats.at) return d;
+      const chat = d.contact_id ? chats.byContact.get(d.contact_id) : undefined;
+      const idle = idleDays(lastActivity(d.updated_at ?? d.created_at, chat?.last), chats.at);
+      const index = Math.max(0, order.indexOf(d.stage_id));
+      const score = leadScore(
+        {
+          lastInboundAt: chat?.inbound,
+          stageProgress: order.length > 1 ? index / (order.length - 1) : 0,
+          expectedCloseDate: d.expected_close_date,
+          value: Number(d.value || 0),
+          assigned: !!d.assigned_to,
+          idle,
+        },
+        chats.at,
+      );
+      return { ...d, idle, score };
+    });
+  }, [deals, stages, chats]);
+  const inactive = rated.filter((d) => (d.idle ?? 0) >= INACTIVE_DAYS);
+
   if (loading) {
     return (
       <div className="space-y-6">
@@ -455,14 +507,44 @@ export default function PipelinesPage() {
         </div>
       ) : (
         <>
-          <PipelineAnalytics stages={stages} deals={deals} />
-          <PipelineBoard
-            stages={stages}
-            deals={deals}
-            onDealMoved={handleDealMoved}
-            onAddDeal={handleAddDeal}
-            onEditDeal={handleEditDeal}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            {(["board", "report"] as const).map((v) => (
+              <Button
+                key={v}
+                size="sm"
+                variant={view === v ? "default" : "outline"}
+                aria-pressed={view === v}
+                onClick={() => setView(v)}
+              >
+                {tInsights(v === "board" ? "boardTab" : "reportTab")}
+              </Button>
+            ))}
+            {view === "board" && (inactive.length > 0 || inactiveOnly) && (
+              <Button
+                size="sm"
+                variant={inactiveOnly ? "default" : "outline"}
+                aria-pressed={inactiveOnly}
+                onClick={() => setInactiveOnly((v) => !v)}
+                className="sm:ml-auto"
+              >
+                {tInsights("inactiveOnly", { count: inactive.length })}
+              </Button>
+            )}
+          </div>
+          {view === "report" ? (
+            <WonLostReport pipelineId={selectedPipelineId} />
+          ) : (
+            <>
+              <PipelineAnalytics stages={stages} deals={deals} />
+              <PipelineBoard
+                stages={stages}
+                deals={inactiveOnly ? inactive : rated}
+                onDealMoved={handleDealMoved}
+                onAddDeal={handleAddDeal}
+                onEditDeal={handleEditDeal}
+              />
+            </>
+          )}
         </>
       )}
 

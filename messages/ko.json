@@ -6120,5 +6120,65 @@
     "sharedBy": "{business}에서 공유",
     "availableUntil": "{date}까지 열 수 있습니다",
     "emptyFolder": "아직 파일이 없습니다."
+  },
+  "Insights": {
+    "boardTab": "보드",
+    "reportTab": "성사 및 실패",
+    "inactiveOnly": "비활성 거래 ({count})",
+    "idle": "{days}일 동안 활동 없음",
+    "heat": {
+      "hot": "높음 {score}",
+      "warm": "보통 {score}",
+      "cold": "낮음 {score}"
+    },
+    "scoreHint": "100점 만점의 리드 점수: 최근 고객 메시지, 단계, 마감일, 금액, 담당자, 최근 활동.",
+    "whyLost": "이 거래가 실패한 이유는 무엇인가요?",
+    "chooseReason": "이유 선택",
+    "lostNotePlaceholder": "상세 내용 (선택)",
+    "lostBecause": "실패: {reason}",
+    "source": "유입 경로",
+    "notSet": "미지정",
+    "reason": "이유",
+    "salesperson": "담당자",
+    "unassigned": "담당자 없음",
+    "reasons": {
+      "price": "가격이 너무 높음",
+      "competitor": "다른 곳에서 구매",
+      "no_reply": "답장이 끊김",
+      "not_needed": "지금은 필요 없음",
+      "not_available": "공급할 수 없었음",
+      "other": "기타"
+    },
+    "sources": {
+      "ad": "WhatsApp 광고",
+      "form": "양식",
+      "whatsapp": "WhatsApp 메시지",
+      "website": "웹사이트",
+      "referral": "소개",
+      "walk_in": "방문",
+      "phone": "전화",
+      "other": "기타"
+    },
+    "period": "기간",
+    "periods": {
+      "month": "이번 달",
+      "quarter": "최근 3개월",
+      "year": "올해",
+      "all": "전체"
+    },
+    "scope": "파이프라인",
+    "thisPipeline": "이 파이프라인",
+    "allPipelines": "모든 파이프라인",
+    "won": "성사",
+    "lost": "실패",
+    "wonValue": "성사 금액",
+    "lostValue": "실패 금액",
+    "winRate": "성사율",
+    "winRateNote": "마감된 거래 중 성사 비율",
+    "bySalesperson": "담당자별",
+    "bySource": "유입 경로별",
+    "byReason": "실패 이유",
+    "nothingClosed": "이 기간에 성사되거나 실패한 거래가 없습니다.",
+    "loadError": "보고서를 불러오지 못했습니다."
   }
 }

@@ -458,6 +458,14 @@ export interface Deal {
   expected_close_date?: string;
   /** What the customer is told, e.g. "Filing on Friday" (migration 086). */
   customer_note?: string | null;
+  /** Why it was lost and where the lead came from (migration 119). */
+  lost_reason?: string | null;
+  lost_note?: string | null;
+  source?: string | null;
+  closed_at?: string | null;
+  /** Worked out on the board: lead score and days without activity. */
+  score?: number;
+  idle?: number;
   /** Required documents received / total (migration 087), for the card. */
   docs?: { done: number; total: number };
   status?: DealStatus;
