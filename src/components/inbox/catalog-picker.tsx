@@ -141,7 +141,7 @@ function PickerContent({
   const categoryName = (id: string | null) => categories.find((c) => c.id === id)?.name;
 
   return (
-    <DialogContent className="flex max-h-[90vh] flex-col sm:max-w-lg">
+    <DialogContent className="flex flex-col sm:max-w-lg">
       <DialogHeader>
         <DialogTitle>{t("title")}</DialogTitle>
         <DialogDescription>{t("description")}</DialogDescription>

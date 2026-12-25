@@ -202,7 +202,7 @@ export function ConfirmSendDialog() {
 
   return (
     <Dialog open onOpenChange={(o) => !o && close(false)}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className=" overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>{preview?.title ?? t("loading")}</DialogDescription>

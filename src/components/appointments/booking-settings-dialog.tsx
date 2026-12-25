@@ -122,7 +122,7 @@ export function BookingSettingsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto bg-popover border-border text-popover-foreground sm:max-w-2xl">
+      <DialogContent className=" overflow-y-auto bg-popover border-border text-popover-foreground sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t("heading")}</DialogTitle>
         </DialogHeader>

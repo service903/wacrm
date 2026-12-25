@@ -158,7 +158,7 @@ export function ProjectDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className=" overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{project ? t("editProject") : t("newProject")}</DialogTitle>
         </DialogHeader>

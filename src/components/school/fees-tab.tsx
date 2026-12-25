@@ -304,7 +304,7 @@ function PlanDialog({ plan, terms, billedTerms, onClose, onSaved }: { plan: Plan
 
   return (
     <Dialog open onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className=" overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{plan ? t("editPlan") : t("newPlan")}</DialogTitle>
         </DialogHeader>

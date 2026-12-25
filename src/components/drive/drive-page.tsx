@@ -383,7 +383,7 @@ function LinksDialog({ data, onClose, onOff }: { data: Data; onClose: () => void
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className=" overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t("linksTitle")}</DialogTitle>
         </DialogHeader>

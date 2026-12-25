@@ -387,7 +387,7 @@ export function NewInvoiceDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange} disablePointerDismissal>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className=" overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{editing ? (quote ? tq("edit.title") : t("edit.title")) : quote ? tq("new.title") : t("new.title")}</DialogTitle>
           <DialogDescription>{editing ? (quote ? tq("edit.description") : t("edit.description")) : quote ? tq("new.description") : t("new.description")}</DialogDescription>

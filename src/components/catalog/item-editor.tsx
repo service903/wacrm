@@ -255,7 +255,7 @@ function EditorContent({
   };
 
   return (
-    <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
+    <DialogContent className=" overflow-y-auto sm:max-w-2xl">
       <DialogHeader>
         <DialogTitle>{item ? t("editor.editTitle") : t("editor.newTitle")}</DialogTitle>
         <DialogDescription>{t("editor.description")}</DialogDescription>

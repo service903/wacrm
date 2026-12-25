@@ -113,7 +113,7 @@ export function StudentDialog({ open, onOpenChange, student, parents, presetCont
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className=" overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{student ? t("editStudent") : t("addStudent")}</DialogTitle>
         </DialogHeader>
