@@ -5267,7 +5267,7 @@
   },
   "Reviews": {
     "title": "Avaliações do Google",
-    "description": "Depois que uma fatura é paga, cada cliente recebe a mesma mensagem: um botão para avaliar no Google e um botão privado \"Algo não deu certo\" que chega à sua equipe. Cada cliente é convidado no máximo uma vez a cada 90 dias.",
+    "description": "Depois que uma fatura é paga, cada cliente recebe a mesma mensagem: um botão para avaliar no Google e um botão privado \"Share a concern\" que chega à sua equipe. Cada cliente é convidado no máximo uma vez a cada 90 dias.",
     "statAsked": "Pedidos",
     "statClicked": "Abriram a página de avaliação",
     "statIssues": "Relataram um problema",
@@ -6110,7 +6110,7 @@
     "statWaiting": "Aguardando envio",
     "statsHint": "Últimos 30 dias.",
     "problemsTitle": "Problemas para resolver",
-    "problemsHint": "Clientes que tocaram em \"Algo não estava certo\". Abra a conversa e resolva antes que vire uma avaliação ruim.",
+    "problemsHint": "Clientes que tocaram em \"Share a concern\". Abra a conversa e resolva antes que vire uma avaliação ruim.",
     "noProblems": "Nenhum problema relatado. 👍",
     "noRequests": "Ainda não há pedidos de avaliação.",
     "loadError": "Não foi possível carregar os pedidos.",

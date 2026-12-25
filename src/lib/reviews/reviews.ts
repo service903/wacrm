@@ -6,7 +6,7 @@
 //   runReviewReminders       the same job: one reminder (migration 129)
 //   queueReviewRequest       "Ask for a review" on an invoice
 //   askForReviews            "Ask for a review" for any contacts
-//   dispatchReviewIssueTap   the customer tapped "Something wasn't right"
+//   dispatchReviewIssueTap   the customer tapped "Share a concern"
 // ============================================================
 
 import { randomBytes } from 'node:crypto'
@@ -20,7 +20,7 @@ import { cleanTemplateValue, normalizeStorePhone } from '@/lib/stores/orders'
 import { resolveConversationByPhone } from '@/lib/whatsapp/resolve-conversation'
 import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
 
-import { ISSUE_BUTTON_TEXT, OLD_REVIEW_SERVICE_TEMPLATE_NAME, REVIEW_SERVICE_TEMPLATE_NAME } from './review-template'
+import { ISSUE_BUTTON_TEXT, OLD_ISSUE_BUTTON_TEXT, OLD_REVIEW_SERVICE_TEMPLATE_NAME, REVIEW_SERVICE_TEMPLATE_NAME } from './review-template'
 
 export const REVIEW_TOKEN_RE = /^[A-Za-z0-9_-]{22,40}$/
 const COOLDOWN_DAYS = 90
@@ -121,7 +121,7 @@ export function reviewText(name: string | null, business: string, link: string, 
     'We would love to hear about your experience. Could you leave us a short Google review? It takes less than a minute:',
     link,
     '',
-    'If anything was not right, just reply here and tell us. We read every message.',
+    'If you have any concern or need help, just reply here and we will look into it personally.',
   ].join('\n')
 }
 
@@ -553,8 +553,14 @@ export async function askForReviews(db: SupabaseClient, accountId: string, conta
   return out
 }
 
+/** Whether a tapped button (already lower case) is the private feedback one, new or old. */
+export function isIssueTap(said: string): boolean {
+  const plain = said.replace(/\u2019/g, "'")
+  return plain === ISSUE_BUTTON_TEXT.toLowerCase() || plain === OLD_ISSUE_BUTTON_TEXT.toLowerCase()
+}
+
 /**
- * The customer tapped "Something wasn't right" on a review request.
+ * The customer tapped "Share a concern" (or the older button) on a review request.
  * Thanks them, asks what went wrong and tells the team. Returns true
  * when it handled the tap. Never throws.
  */
@@ -566,7 +572,7 @@ export async function dispatchReviewIssueTap(args: {
   replyId: string | null
 }): Promise<boolean> {
   const said = (args.replyId || args.text || '').trim().toLowerCase().replace(/[’']/g, "'")
-  if (said !== ISSUE_BUTTON_TEXT.toLowerCase()) return false
+  if (!isIssueTap(said)) return false
   const db = supabaseAdmin()
   try {
     const since = new Date(Date.now() - 30 * 86_400_000).toISOString()
@@ -586,12 +592,12 @@ export async function dispatchReviewIssueTap(args: {
     await sendMessageToConversation(db, args.accountId, {
       conversationId: args.conversationId,
       messageType: 'text',
-      contentText: "We're sorry to hear that. Please tell us what went wrong here, and we will personally look into it and get back to you.",
+      contentText: "Thank you for telling us. Please write your concern here, and we will personally look into it and get back to you.",
     })
     if (!req.issue_at) {
       const { data: c } = await db.from('contacts').select('name, phone').eq('id', args.contactId).maybeSingle()
       const who = (c as { name?: string | null; phone?: string | null } | null)?.name || (c as { phone?: string | null } | null)?.phone || 'A customer'
-      const title = `${who} said something wasn't right`
+      const title = `${who} shared a concern`
       const body = 'They chose this on a Google review request. Please reply in the chat.'
       const { data: profiles } = await db.from('profiles').select('user_id').eq('account_id', args.accountId)
       const userIds = ((profiles ?? []) as { user_id: string }[]).map((p) => p.user_id)

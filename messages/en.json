@@ -5267,7 +5267,7 @@
   },
   "Reviews": {
     "title": "Google reviews",
-    "description": "After an invoice is paid, every customer gets the same friendly message: a button to leave a Google review, and a private \"Something wasn't right\" button that comes straight to your team. Each customer is asked at most once every 90 days.",
+    "description": "After an invoice is paid, every customer gets the same friendly message: a button to leave a Google review, and a private \"Share a concern\" button that comes straight to your team. Each customer is asked at most once every 90 days.",
     "statAsked": "Asked",
     "statClicked": "Opened the review page",
     "statIssues": "Told us a problem",
@@ -6110,7 +6110,7 @@
     "statWaiting": "Waiting to send",
     "statsHint": "Last 30 days.",
     "problemsTitle": "Problems to fix",
-    "problemsHint": "Customers who tapped \"Something wasn't right\". Open the chat and sort it out before it becomes a bad review.",
+    "problemsHint": "Customers who tapped \"Share a concern\". Open the chat and sort it out before it becomes a bad review.",
     "noProblems": "No problems reported. 👍",
     "noRequests": "No review requests yet.",
     "loadError": "Could not load review requests.",

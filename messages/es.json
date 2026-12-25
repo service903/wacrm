@@ -5267,7 +5267,7 @@
   },
   "Reviews": {
     "title": "Reseñas de Google",
-    "description": "Cuando se paga una factura, cada cliente recibe el mismo mensaje: un botón para dejar una reseña en Google y un botón privado \"Algo no fue bien\" que llega a tu equipo. A cada cliente se le pregunta como máximo una vez cada 90 días.",
+    "description": "Cuando se paga una factura, cada cliente recibe el mismo mensaje: un botón para dejar una reseña en Google y un botón privado \"Share a concern\" que llega a tu equipo. A cada cliente se le pregunta como máximo una vez cada 90 días.",
     "statAsked": "Solicitadas",
     "statClicked": "Abrieron la página de reseña",
     "statIssues": "Nos contaron un problema",
@@ -6110,7 +6110,7 @@
     "statWaiting": "Pendientes de envío",
     "statsHint": "Últimos 30 días.",
     "problemsTitle": "Problemas por resolver",
-    "problemsHint": "Clientes que pulsaron \"Algo no estuvo bien\". Abra el chat y resuélvalo antes de que se convierta en una mala reseña.",
+    "problemsHint": "Clientes que pulsaron \"Share a concern\". Abra el chat y resuélvalo antes de que se convierta en una mala reseña.",
     "noProblems": "Ningún problema reportado. 👍",
     "noRequests": "Aún no hay solicitudes de reseña.",
     "loadError": "No se pudieron cargar las solicitudes.",

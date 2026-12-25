@@ -1081,7 +1081,7 @@ async function processMessage(
           replyId: null,
           text: inboundText,
         })
-  // "Something wasn't right" tapped on a Google review request.
+  // "Share a concern" tapped on a Google review request.
   const reviewConsumed =
     flowConsumed || automationConsumed || catalogKeywordConsumed || isFormSubmission
       ? false

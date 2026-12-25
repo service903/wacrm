@@ -56,7 +56,7 @@ interface Recent {
 /**
  * Settings > Invoices > Google reviews (migration 088). After an invoice
  * is paid, every customer is asked the same way: a review, or a private
- * "Something wasn't right".
+ * "Share a concern".
  */
 export function ReviewSettings({ activity = true }: { activity?: boolean } = {}) {
   const t = useTranslations("Reviews");

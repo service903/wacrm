@@ -5267,7 +5267,7 @@
   },
   "Reviews": {
     "title": "Google 리뷰",
-    "description": "청구서가 결제되면 모든 고객에게 같은 메시지가 갑니다. Google 리뷰 버튼과, 팀에 바로 전달되는 비공개 \"문제가 있었어요\" 버튼입니다. 고객당 90일에 최대 한 번만 요청합니다.",
+    "description": "청구서가 결제되면 모든 고객에게 같은 메시지가 갑니다. Google 리뷰 버튼과, 팀에 바로 전달되는 비공개 \"Share a concern\" 버튼입니다. 고객당 90일에 최대 한 번만 요청합니다.",
     "statAsked": "요청함",
     "statClicked": "리뷰 페이지 열람",
     "statIssues": "문제 알림",
@@ -6110,7 +6110,7 @@
     "statWaiting": "발송 대기",
     "statsHint": "최근 30일.",
     "problemsTitle": "해결할 문제",
-    "problemsHint": "\"문제가 있었어요\"를 누른 고객입니다. 나쁜 리뷰가 되기 전에 대화를 열어 해결하세요.",
+    "problemsHint": "\"Share a concern\"를 누른 고객입니다. 나쁜 리뷰가 되기 전에 대화를 열어 해결하세요.",
     "noProblems": "보고된 문제가 없습니다. 👍",
     "noRequests": "아직 리뷰 요청이 없습니다.",
     "loadError": "리뷰 요청을 불러오지 못했습니다.",
