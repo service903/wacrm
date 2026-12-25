@@ -14,6 +14,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { sendAutomationEmail } from '@/lib/automations/email-step'
 import { engineSendTemplate } from '@/lib/automations/meta-send'
+import { escapeHtml } from '@/lib/email/campaign-render'
 import { isOptOutTagName, resolveAudienceContacts } from '@/lib/broadcast-audience'
 import { isFeatureEnabled } from '@/lib/features/features'
 import { chunk, fetchAllInChunks, fetchAllPages } from '@/lib/supabase/paged-query'
@@ -38,7 +39,7 @@ type Db = SupabaseClient
 export const JOURNEY_COLUMNS =
   'id, account_id, name, status, audience, stop_on_reply, send_hour, time_zone, started_at, created_by, created_at, updated_at'
 export const STEP_COLUMNS =
-  'id, position, day_offset, channel, template_name, template_language, template_params, subject, body, condition, condition_position'
+  'id, position, day_offset, channel, template_name, template_language, template_params, subject, body, body_format, condition, condition_position'
 
 export interface JourneyRow {
   id: string
@@ -223,7 +224,11 @@ async function deliver(db: Db, journey: JourneyRow, step: StepRow, contact: Cont
         db,
         journey.account_id,
         contact.id,
-        { subject: fillWords(step.subject, contact), body: fillWords(step.body, contact) },
+        {
+          subject: fillWords(step.subject, contact),
+          body: fillWords(step.body, contact, step.body_format === 'html' ? escapeHtml : undefined),
+          bodyFormat: step.body_format,
+        },
         (id) => (emailId = id),
       )
       return result === 'email sent' ? { status: 'sent', email_id: emailId } : { status: 'skipped', error: result }

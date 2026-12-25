@@ -6333,6 +6333,14 @@
       "replied": "Only if they replied to",
       "not_replied": "Only if they did not reply to"
     },
-    "conditionHint": "A condition is checked when the message is due, so put it at least one day after the message it looks at. Email opens are not always reported."
+    "conditionHint": "A condition is checked when the message is due, so put it at least one day after the message it looks at. Email opens are not always reported.",
+    "format": {
+      "markup": "Text",
+      "html": "HTML design"
+    },
+    "htmlPlaceholder": "Paste the HTML code of your email here",
+    "preview": "Email preview",
+    "htmlHint": "Pictures must be web links that anyone can open. An unsubscribe link is added if the design has none; put '{unsubscribe_url}' where you want your own.",
+    "htmlTooBig": "This design is over 102 KB, so Gmail will cut it off."
   }
 }

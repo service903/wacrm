@@ -8,6 +8,8 @@ import { zonedParts, zonedToUtc } from '@/lib/appointments/time'
 
 export const MAX_STEPS = 12
 export const MAX_PEOPLE = 5_000
+export const MAX_TEXT = 20_000
+export const MAX_HTML = 200_000
 
 export type Channel = 'whatsapp' | 'email'
 export type JourneyStatus = 'draft' | 'running' | 'stopped' | 'completed'
@@ -27,6 +29,8 @@ export interface StepInput {
   template_params: string[]
   subject: string
   body: string
+  /** 'html': a pasted design, sent as it is. */
+  body_format: 'markup' | 'html'
 }
 
 export interface JourneyAudience {
@@ -85,7 +89,8 @@ export function parseSteps(v: unknown): StepInput[] {
             ? s.template_params.slice(0, 20).map((p) => text(p, 500))
             : [],
         subject: channel === 'email' ? text(s.subject, 250) : '',
-        body: channel === 'email' ? text(s.body, 20_000) : '',
+        body_format: channel === 'email' && s.body_format === 'html' ? 'html' : 'markup',
+        body: channel === 'email' ? text(s.body, s.body_format === 'html' ? MAX_HTML : MAX_TEXT) : '',
       }
       return { step, index }
     })
@@ -156,12 +161,17 @@ export function conditionMet(condition: Condition, earlier: EarlierMessage): boo
 }
 
 /** The blanks a WhatsApp template step may use. */
-export function fillWords(value: string, contact: { name?: string | null; company?: string | null }): string {
+export function fillWords(
+  value: string,
+  contact: { name?: string | null; company?: string | null },
+  /** Applied to each filled in word, for HTML. */
+  escape: (s: string) => string = (s) => s,
+): string {
   const name = contact.name?.trim() ?? ''
   const words: Record<string, string> = {
     'contact.name': name || 'there',
     'contact.first_name': name.split(/\s+/)[0] || 'there',
     'contact.company': contact.company?.trim() || '-',
   }
-  return value.replace(/\{\{\s*(contact\.\w+)\s*\}\}/g, (_, key: string) => words[key] ?? '')
+  return value.replace(/\{\{\s*(contact\.\w+)\s*\}\}/g, (_, key: string) => escape(words[key] ?? ''))
 }

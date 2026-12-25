@@ -6333,6 +6333,14 @@
       "replied": "Só se respondeu a",
       "not_replied": "Só se não respondeu a"
     },
-    "conditionHint": "A condição é verificada quando a mensagem vence, então coloque-a pelo menos um dia depois da mensagem analisada. Aberturas de e-mail nem sempre são informadas."
+    "conditionHint": "A condição é verificada quando a mensagem vence, então coloque-a pelo menos um dia depois da mensagem analisada. Aberturas de e-mail nem sempre são informadas.",
+    "format": {
+      "markup": "Texto",
+      "html": "Design HTML"
+    },
+    "htmlPlaceholder": "Cole aqui o código HTML do seu e-mail",
+    "preview": "Prévia do e-mail",
+    "htmlHint": "As imagens precisam ser links que qualquer pessoa consiga abrir. Um link de descadastro é adicionado se o design não tiver; coloque '{unsubscribe_url}' onde quiser o seu.",
+    "htmlTooBig": "Este design passa de 102 KB, então o Gmail vai cortá-lo."
   }
 }

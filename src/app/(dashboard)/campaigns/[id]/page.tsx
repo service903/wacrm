@@ -12,10 +12,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCan } from "@/hooks/use-can";
+import { GMAIL_CLIP_BYTES, renderCampaignEmail } from "@/lib/email/campaign-render";
 import { countAudience, isOptOutTagName } from "@/lib/broadcast-audience";
 import {
   CONDITIONS,
+  MAX_HTML,
   MAX_STEPS,
+  MAX_TEXT,
   asksForReply,
   type Condition,
   type JourneyAudience,
@@ -62,6 +65,7 @@ const blankStep = (day: number, channel: "whatsapp" | "email"): Step => ({
   template_params: [],
   subject: "",
   body: "",
+  body_format: "markup",
 });
 
 export default function CampaignPage() {
@@ -493,15 +497,65 @@ export default function CampaignPage() {
                     value={s.subject}
                     onChange={(e) => setStep(i, { subject: e.target.value })}
                   />
+                  <div className="inline-flex rounded-lg bg-muted p-1 text-sm">
+                    {(["markup", "html"] as const).map((f) => (
+                      <button
+                        key={f}
+                        type="button"
+                        disabled={!draft}
+                        aria-pressed={s.body_format === f}
+                        onClick={() => setStep(i, { body_format: f })}
+                        className={`rounded-md px-3 py-1 ${
+                          s.body_format === f ? "bg-background font-semibold text-foreground shadow-sm" : "text-muted-foreground"
+                        }`}
+                      >
+                        {t(`format.${f}`)}
+                      </button>
+                    ))}
+                  </div>
                   <Textarea
                     aria-label={t("body")}
-                    placeholder={t("body")}
-                    rows={5}
-                    maxLength={20000}
+                    placeholder={s.body_format === "html" ? t("htmlPlaceholder") : t("body")}
+                    rows={s.body_format === "html" ? 8 : 5}
+                    maxLength={s.body_format === "html" ? MAX_HTML : MAX_TEXT}
                     disabled={!draft}
+                    className={s.body_format === "html" ? "max-h-72 font-mono text-xs" : undefined}
                     value={s.body}
                     onChange={(e) => setStep(i, { body: e.target.value })}
+                    onPaste={(e) => {
+                      // A design pasted into an empty box switches to HTML by itself.
+                      const pasted = e.clipboardData.getData("text/plain");
+                      if (!s.body && /^\s*<(!doctype|html|head|body|table|div|center|style)\b/i.test(pasted)) {
+                        e.preventDefault();
+                        setStep(i, { body_format: "html", body: pasted.slice(0, MAX_HTML) });
+                      }
+                    }}
                   />
+                  {s.body_format === "html" && (
+                    <>
+                      <p className="text-xs text-muted-foreground">{t("htmlHint")}</p>
+                      {new Blob([s.body]).size > GMAIL_CLIP_BYTES && (
+                        <p className="text-xs text-destructive">{t("htmlTooBig")}</p>
+                      )}
+                      {s.body.trim() && (
+                        <iframe
+                          title={t("preview")}
+                          sandbox=""
+                          className="h-96 w-full rounded-lg border border-border bg-white"
+                          srcDoc={
+                            renderCampaignEmail({
+                              subject: s.subject,
+                              body: s.body,
+                              bodyFormat: "html",
+                              sender: { name: "" },
+                              recipient: {},
+                              unsubscribeUrl: "#",
+                            }).html
+                          }
+                        />
+                      )}
+                    </>
+                  )}
                 </>
               )}
 

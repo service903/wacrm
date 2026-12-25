@@ -23,7 +23,7 @@ export async function sendAutomationEmail(
   db: SupabaseClient,
   accountId: string,
   contactId: string,
-  message: { subject: string; body: string },
+  message: { subject: string; body: string; bodyFormat?: 'markup' | 'html' },
   /** Gets the email service's id, to follow delivery and opens. */
   onSent?: (emailId: string) => void,
 ): Promise<string> {
@@ -50,7 +50,7 @@ export async function sendAutomationEmail(
     subject: message.subject,
     previewText: '',
     body: message.body,
-    bodyFormat: 'markup',
+    bodyFormat: message.bodyFormat ?? 'markup',
     accentColor: safeColor(null),
     sender,
     recipient: { name: contact?.name ?? '', email, company: contact?.company },

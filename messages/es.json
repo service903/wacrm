@@ -6333,6 +6333,14 @@
       "replied": "Solo si respondió a",
       "not_replied": "Solo si no respondió a"
     },
-    "conditionHint": "La condición se comprueba cuando toca el mensaje, así que ponlo al menos un día después del mensaje que revisa. Las aperturas de correo no siempre se informan."
+    "conditionHint": "La condición se comprueba cuando toca el mensaje, así que ponlo al menos un día después del mensaje que revisa. Las aperturas de correo no siempre se informan.",
+    "format": {
+      "markup": "Texto",
+      "html": "Diseño HTML"
+    },
+    "htmlPlaceholder": "Pega aquí el código HTML de tu correo",
+    "preview": "Vista previa del correo",
+    "htmlHint": "Las imágenes deben ser enlaces web que cualquiera pueda abrir. Se añade un enlace para darse de baja si el diseño no lo tiene; pon '{unsubscribe_url}' donde quieras el tuyo.",
+    "htmlTooBig": "Este diseño supera los 102 KB, así que Gmail lo recortará."
   }
 }

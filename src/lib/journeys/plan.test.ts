@@ -78,6 +78,20 @@ describe('dueAt', () => {
   })
 })
 
+describe('HTML emails', () => {
+  it('keeps a long design whole and marks it', () => {
+    const design = `<p>${'x'.repeat(50_000)}</p>`
+    const [html] = parseSteps([{ channel: 'email', body_format: 'html', body: design }])
+    expect(html.body_format).toBe('html')
+    expect(html.body).toHaveLength(design.length)
+    expect(parseSteps([{ channel: 'email', body: design }])[0].body).toHaveLength(20_000)
+  })
+
+  it('escapes the words filled into a design', () => {
+    expect(fillWords('{{contact.company}}', { company: '<b>' }, (s) => s.replace(/</g, '&lt;'))).toBe('&lt;b>')
+  })
+})
+
 describe('fillWords', () => {
   it('fills the contact blanks, never leaving one empty', () => {
     expect(fillWords('Dear {{contact.first_name}} of {{ contact.company }}', { name: 'Anu Raj' })).toBe('Dear Anu of -')
