@@ -490,7 +490,7 @@ export function NewInvoiceDialog({
                   aria-label="HSN/SAC"
                   placeholder="HSN/SAC"
                   inputMode="numeric"
-                  className="col-span-3 sm:col-span-2"
+                  className="col-span-8 sm:col-span-2"
                   maxLength={8}
                   value={l.hsnSac}
                   onChange={(e) => setLine(i, { hsnSac: e.target.value.replace(/\D/g, "") })}
@@ -499,7 +499,7 @@ export function NewInvoiceDialog({
                   aria-label={t("new.qty")}
                   placeholder={t("new.qty")}
                   inputMode="numeric"
-                  className="col-span-2 sm:col-span-1"
+                  className="col-span-4 sm:col-span-1"
                   value={l.quantity}
                   onChange={(e) => setLine(i, { quantity: e.target.value.replace(/\D/g, "") })}
                 />
@@ -507,13 +507,13 @@ export function NewInvoiceDialog({
                   aria-label={t("new.price")}
                   placeholder={t("new.price")}
                   inputMode="decimal"
-                  className="col-span-3 sm:col-span-2"
+                  className="col-span-6 sm:col-span-2"
                   value={l.price}
                   onChange={(e) => setLine(i, { price: e.target.value })}
                 />
                 <select
                   aria-label="GST"
-                  className={`${SELECT_CLASS} col-span-3 px-1 sm:col-span-2`}
+                  className={`${SELECT_CLASS} col-span-5 px-1 sm:col-span-2`}
                   value={noGst ? "0" : l.gstRate}
                   disabled={noGst}
                   onChange={(e) => setLine(i, { gstRate: e.target.value })}

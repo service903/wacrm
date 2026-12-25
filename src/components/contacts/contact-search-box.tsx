@@ -19,6 +19,8 @@ export function ContactSearchBox({ id, onPick }: { id: string; onPick: (contact:
   const [text, setText] = useState("");
   const [found, setFound] = useState<Contact[] | null>(null);
   const [active, setActive] = useState(0);
+  // The list shows only while the box is in use, so it never stays in the way.
+  const [focused, setFocused] = useState(false);
   const seq = useRef(0);
   const filter = contactSearchFilter(text);
 
@@ -48,10 +50,11 @@ export function ContactSearchBox({ id, onPick }: { id: string; onPick: (contact:
     onPick(c);
     close();
   };
-  const open = Boolean(filter);
+  const open = focused && Boolean(filter);
 
   return (
-    <div className="relative">
+    <div>
+      <div className="relative">
       <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         id={id}
@@ -63,6 +66,8 @@ export function ContactSearchBox({ id, onPick }: { id: string; onPick: (contact:
         className="pl-8"
         placeholder={t("placeholder")}
         value={text}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         onChange={(e) => {
           setText(e.target.value);
           setFound(null);
@@ -83,11 +88,15 @@ export function ContactSearchBox({ id, onPick }: { id: string; onPick: (contact:
           }
         }}
       />
+      </div>
+      {/* In the flow of the form, so the fields below move down instead of being covered. */}
       {open && (
         <ul
           id={`${id}-list`}
           role="listbox"
-          className="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-lg border border-border bg-popover p-1 shadow-md"
+          // Keeps the box focused while a name is tapped.
+          onMouseDown={(e) => e.preventDefault()}
+          className="mt-1 max-h-48 overflow-y-auto rounded-lg border border-border bg-popover p-1 shadow-md"
         >
           {found === null ? (
             <li className="p-2"><Loader2 className="size-4 animate-spin text-muted-foreground" /></li>

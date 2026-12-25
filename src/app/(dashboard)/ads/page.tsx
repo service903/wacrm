@@ -136,7 +136,7 @@ export default function AdLeadsPage() {
 
           {data.ads.length > 0 && (
           <>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-border bg-card p-4">
               <p className="text-sm text-muted-foreground">{t("totalLeads")}</p>
               <p className="mt-1 text-3xl font-semibold text-foreground">{data.totalLeads}</p>
@@ -224,7 +224,7 @@ function FormLeadsSection({
 }) {
   return (
     <section className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="rounded-xl border border-border bg-card p-4">
           <p className="text-sm text-muted-foreground">{t("formLeads")}</p>
           <p className="mt-1 text-3xl font-semibold text-foreground">{data.total}</p>
