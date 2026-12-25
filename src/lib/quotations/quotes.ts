@@ -16,6 +16,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import {
   computeInvoice,
+  lineAsInput,
   financialYear,
   formatAmount,
   indiaDate,
@@ -33,6 +34,7 @@ import {
   InvoiceError,
   issueInvoice,
   loadInvoiceSettings,
+  loadLineImages,
   loadPdfBranding,
   sellerSnapshot,
   type InvoiceRow,
@@ -128,13 +130,7 @@ export function isExpired(q: Pick<QuotationRow, 'status' | 'valid_until'>, today
 
 /** The quotation's lines as invoice inputs, so the invoice matches it exactly. */
 export function quoteLinesAsInputs(items: InvoiceLine[]): InvoiceLineInput[] {
-  return items.map((l) => ({
-    name: l.name,
-    hsnSac: l.hsnSac,
-    quantity: l.quantity,
-    unitPrice: Math.round(l.total / l.quantity),
-    gstRate: l.gstRate,
-  }))
+  return items.map(lineAsInput)
 }
 
 /**
@@ -460,7 +456,9 @@ export async function ensureQuotePdf(
   if (q.pdf_path && !force) return q
   const { signature, logo, brandColor } = await loadPdfBranding(db, accountId)
   const lines = Array.isArray(q.items) ? q.items : []
+  const images = await loadLineImages(db, accountId, lines)
   const bytes = await renderInvoicePdf({
+    images,
     kind: 'quotation',
     number: q.number,
     date: q.quote_date,

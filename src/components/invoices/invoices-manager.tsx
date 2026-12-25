@@ -19,7 +19,7 @@ import { GatedButton } from "@/components/ui/gated-button";
 import { Input } from "@/components/ui/input";
 import { SearchInput } from "@/components/ui/search-input";
 import { useCan } from "@/hooks/use-can";
-import { formatAmount } from "@/lib/invoices/gst";
+import { formatAmount, lineAsInput } from "@/lib/invoices/gst";
 import { cn } from "@/lib/utils";
 
 import { NewInvoiceDialog, type DocumentPrefill } from "./new-invoice-dialog";
@@ -205,14 +205,7 @@ export function InvoicesManager() {
         },
         placeOfSupply: inv.place_of_supply ?? null,
         exportType: inv.export_type ?? null,
-        lines: (inv.items ?? []).map((l) => ({
-          name: l.name,
-          hsnSac: l.hsnSac ?? "",
-          quantity: l.quantity,
-          // Lines keep the GST inclusive total; the form wants one unit's price.
-          unitPrice: Math.round(l.total / Math.max(1, l.quantity)),
-          gstRate: l.gstRate,
-        })),
+        lines: (inv.items ?? []).map(lineAsInput),
         notes: inv.notes ?? "",
       },
     });

@@ -11,7 +11,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import fontkit from '@pdf-lib/fontkit'
-import { degrees, PDFDocument, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
+import { degrees, PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib'
 
 import { amountInWords, exportDeclaration, formatAmount, stateName, type ExportType, type InvoiceTotals } from './gst'
 
@@ -55,6 +55,8 @@ export interface InvoicePdfInput {
   logo?: Uint8Array | null
   /** '#RRGGBB' brand colour; the standard dark blue when missing. */
   brandColor?: string | null
+  /** Line pictures (PNG or JPEG), keyed by the line's image path. */
+  images?: Map<string, Uint8Array>
 }
 
 const FONT_DIR = path.join(process.cwd(), 'src', 'lib', 'invoices', 'fonts')
@@ -331,26 +333,31 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
   // ---------- Items table ----------
   const tax = inv.docType === 'tax_invoice'
   const inter = inv.totals.igst > 0 || inv.placeOfSupply !== inv.seller.stateCode
+  // A discount column only when something is discounted; it needs the room.
+  const disc = inv.totals.lines.some((l) => l.discount)
   // Column right edges (x) and labels.
-  const cols = tax
+  const cols = (tax
     ? [
         { key: 'n', label: '#', x: M + 16, align: 'left' as const, left: M + 4 },
         { key: 'desc', label: 'Description', x: 0, align: 'left' as const, left: M + 22 },
-        { key: 'hsn', label: 'HSN/SAC', x: 0, align: 'left' as const, left: 250 },
-        { key: 'qty', label: 'Qty', x: 330, align: 'right' as const },
-        { key: 'rate', label: 'Rate', x: 390, align: 'right' as const },
-        { key: 'taxable', label: 'Taxable', x: 450, align: 'right' as const },
+        { key: 'hsn', label: 'HSN/SAC', x: 0, align: 'left' as const, left: disc ? 226 : 250 },
+        { key: 'qty', label: 'Qty', x: disc ? 302 : 330, align: 'right' as const },
+        { key: 'rate', label: 'Rate', x: disc ? 362 : 390, align: 'right' as const },
+        { key: 'disc', label: 'Disc.', x: 396, align: 'right' as const },
+        { key: 'taxable', label: 'Taxable', x: disc ? 456 : 450, align: 'right' as const },
         { key: 'gst', label: 'GST', x: 490, align: 'right' as const },
         { key: 'total', label: 'Amount', x: A4.w - M - 4, align: 'right' as const },
       ]
     : [
         { key: 'n', label: '#', x: M + 16, align: 'left' as const, left: M + 4 },
         { key: 'desc', label: 'Description', x: 0, align: 'left' as const, left: M + 22 },
-        { key: 'hsn', label: 'HSN/SAC', x: 0, align: 'left' as const, left: 300 },
-        { key: 'qty', label: 'Qty', x: 400, align: 'right' as const },
-        { key: 'rate', label: 'Rate', x: 470, align: 'right' as const },
+        { key: 'hsn', label: 'HSN/SAC', x: 0, align: 'left' as const, left: disc ? 278 : 300 },
+        { key: 'qty', label: 'Qty', x: disc ? 362 : 400, align: 'right' as const },
+        { key: 'rate', label: 'Rate', x: disc ? 432 : 470, align: 'right' as const },
+        { key: 'disc', label: 'Disc.', x: 474, align: 'right' as const },
         { key: 'total', label: 'Amount', x: A4.w - M - 4, align: 'right' as const },
       ]
+  ).filter((c) => disc || c.key !== 'disc')
   const descWidth = (cols.find((c) => c.key === 'hsn')!.left ?? 250) - (M + 22) - 8
 
   const header = () => {
@@ -363,32 +370,78 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
   }
   header()
 
+  const PIC = 40 // the square a line picture fits in
+  const embedded = new Map<string, PDFImage | null>()
+  for (const l of inv.totals.lines) {
+    const bytes = l.image ? inv.images?.get(l.image) : undefined
+    if (!l.image || !bytes || embedded.has(l.image)) continue
+    try {
+      embedded.set(l.image, isPng(bytes) ? await doc.embedPng(bytes) : await doc.embedJpg(bytes))
+    } catch (err) {
+      console.warn('[invoices] line picture skipped:', err instanceof Error ? err.message : err)
+      embedded.set(l.image, null)
+    }
+  }
+
   inv.totals.lines.forEach((l, i) => {
-    const descLines = wrap(l.name, font, 9, descWidth)
-    const h = Math.max(1, descLines.length) * 12 + 6
-    if (y - h < 200) {
+    const pic = l.image ? embedded.get(l.image) : null
+    const textLeft = M + 22 + (pic ? PIC + 8 : 0)
+    const textWidth = descWidth - (pic ? PIC + 8 : 0)
+    // The name, then the longer description in smaller grey text.
+    const rows = [
+      ...wrap(l.name, font, 9, textWidth).map((s) => ({ s, size: 9, color: INK, gap: 12 })),
+      ...(l.description ? wrap(l.description, font, 8, textWidth) : []).map((s) => ({ s, size: 8, color: MUTED, gap: 10 })),
+    ]
+    const sectionLines = l.section ? wrap(l.section, bold, 9, A4.w - 2 * M - 12) : []
+    const sectionH = sectionLines.length ? sectionLines.length * 12 + 8 : 0
+    const h = Math.max(rows.reduce((s, r) => s + r.gap, 0), pic ? PIC : 0, l.unit ? 22 : 12) + 6
+    // Keep a line whole when it fits on a page; a very long one runs on.
+    if (y - sectionH - Math.min(h, 420) < (i === inv.totals.lines.length - 1 ? 200 : 90)) {
       newPage()
       header()
+    }
+    if (sectionH) {
+      page.drawRectangle({ x: M, y: y - sectionH + 13, width: A4.w - 2 * M, height: sectionH - 2, color: pal.tint })
+      sectionLines.forEach((s, j) => text(s, M + 6, y - j * 12, 9, bold, pal.text))
+      y -= sectionH + 3
     }
     const values: Record<string, string> = {
       n: String(i + 1),
       hsn: l.hsnSac ?? '',
       qty: String(l.quantity),
-      rate: formatAmount(tax ? l.unitTaxable : l.total / l.quantity),
+      disc: l.discount ? `${l.discount}%` : '',
+      // Without a tax table the price shown is what one costs before discount.
+      rate: formatAmount(tax ? l.unitTaxable : l.discount ? (l.unitPrice ?? l.total / l.quantity) : l.total / l.quantity),
       taxable: formatAmount(l.taxable),
       gst: `${l.gstRate}%`,
       total: formatAmount(l.total),
     }
     for (const c of cols) {
-      if (c.key === 'desc') {
-        descLines.forEach((d, j) => text(d, c.left!, y - j * 12, 9))
-      } else if (c.align === 'right') {
-        right(values[c.key], c.x, y, 9)
-      } else {
-        text(values[c.key], c.left!, y, 9)
-      }
+      if (c.key === 'desc') continue
+      if (c.align === 'right') right(values[c.key], c.x, y, 9)
+      else text(values[c.key], c.left!, y, 9)
     }
-    y -= h
+    if (l.unit) right(l.unit.slice(0, 10), cols.find((c) => c.key === 'qty')!.x, y - 10, 7.5, font, MUTED)
+    if (pic) {
+      const scale = Math.min(PIC / pic.width, PIC / pic.height)
+      const w = pic.width * scale
+      const ph = pic.height * scale
+      page.drawImage(pic, { x: M + 22 + (PIC - w) / 2, y: y + 8 - ph, width: w, height: ph })
+    }
+    const top = y
+    let ry = y
+    let ran = false
+    for (const r of rows) {
+      if (ry < 60) {
+        newPage()
+        header()
+        ry = y
+        ran = true
+      }
+      if (r.s) text(r.s, textLeft, ry, r.size, font, r.color)
+      ry -= r.gap
+    }
+    y = ran ? ry - 6 : top - h
     hline(y + 8)
   })
 

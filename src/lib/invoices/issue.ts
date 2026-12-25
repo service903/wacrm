@@ -31,6 +31,7 @@ import {
   type InvoiceLineInput,
 } from '@/lib/invoices/gst'
 import { renderInvoicePdf, type InvoicePdfInput, type SellerSnapshot } from '@/lib/invoices/pdf'
+import { LINE_IMAGE_BUCKET, LINE_IMAGE_MAX_BYTES, ownsLineImage } from '@/lib/invoices/line-image'
 import { dueDateFor, ensurePayToken, payPageUrl, sendInvoicePayRequest, sendPayButton } from '@/lib/invoices/reminders'
 import type { PaymentItem } from '@/lib/payments/whatsapp-pay'
 import { loadContactBilling } from '@/lib/contacts/address'
@@ -483,6 +484,21 @@ export async function loadSignature(db: SupabaseClient, accountId: string): Prom
   return imageType(bytes) ? bytes : null
 }
 
+/** The pictures on a document's lines, only ever from this account's folder. */
+export async function loadLineImages(db: SupabaseClient, accountId: string, lines: InvoiceLine[]) {
+  const paths = [...new Set(lines.map((l) => l.image).filter((p) => ownsLineImage(p, accountId)))] as string[]
+  const images = new Map<string, Uint8Array>()
+  await Promise.all(
+    paths.map(async (path) => {
+      const { data, error } = await db.storage.from(LINE_IMAGE_BUCKET).download(path)
+      if (error || !data) return
+      const bytes = new Uint8Array(await data.arrayBuffer())
+      if (bytes.length <= LINE_IMAGE_MAX_BYTES && imageType(bytes)) images.set(path, bytes)
+    }),
+  )
+  return images
+}
+
 /** Draws the PDF and stores it. `force` redraws one that exists (after a change). */
 export async function ensurePdf(
   db: SupabaseClient,
@@ -492,7 +508,9 @@ export async function ensurePdf(
 ): Promise<InvoiceRow> {
   if (inv.pdf_path && !force) return inv
   const branding = await loadPdfBranding(db, accountId)
-  const bytes = await renderInvoicePdf({ ...pdfInputFromRow(inv), ...branding })
+  const input = pdfInputFromRow(inv)
+  const images = await loadLineImages(db, accountId, input.totals.lines)
+  const bytes = await renderInvoicePdf({ ...input, ...branding, images })
   const path = invoicePdfPath(accountId, inv)
   const { error } = await db.storage
     .from(PRIVATE_FILES_BUCKET)

@@ -1,7 +1,8 @@
 // Checks a hand made invoice (Invoices page > New invoice) and builds
 // the CSV export. Pure, so it is easy to test.
 
-import { EXPORT_POS, isPlaceOfSupply, isValidGstin, type ExportType, type InvoiceLineInput } from '@/lib/invoices/gst'
+import { isLineImagePath, LINE_DESCRIPTION_MAX } from '@/lib/invoices/line-image'
+import { EXPORT_POS, lineDetails, isPlaceOfSupply, isValidGstin, type ExportType, type InvoiceLineInput } from '@/lib/invoices/gst'
 
 export const MANUAL_MAX_LINES = 50
 const MAX_PAISE = 50_000_000_00 // Rs 5 crore a line
@@ -54,7 +55,25 @@ export function parseManualInvoice(body: Record<string, unknown>): { invoice: Ma
     if (!Number.isInteger(unitPrice) || unitPrice < 1 || unitPrice > MAX_PAISE) return { error: `Line ${n}: enter a price.` }
     if (!Number.isFinite(gstRate) || gstRate < 0 || gstRate > 40) return { error: `Line ${n}: GST must be between 0 and 40.` }
     if (hsn && !/^[0-9]{4,8}$/.test(hsn)) return { error: `Line ${n}: HSN/SAC is 4 to 8 digits.` }
-    lines.push({ name: lineName, hsnSac: hsn || null, quantity, unitPrice, gstRate })
+    const discount = Math.round(Number(l.discount ?? 0) * 100) / 100
+    if (!Number.isFinite(discount) || discount < 0 || discount > 99.99) return { error: `Line ${n}: discount must be between 0 and 99.99.` }
+    const image = str(l.image, 300)
+    if (image && !isLineImagePath(image)) return { error: `Line ${n}: add the picture again.` }
+    lines.push({
+      name: lineName,
+      hsnSac: hsn || null,
+      quantity,
+      unitPrice,
+      gstRate,
+      ...lineDetails({
+        description: str(l.description, LINE_DESCRIPTION_MAX),
+        unit: str(l.unit, 20),
+        discount,
+        taxExtra: l.taxExtra === true,
+        image,
+        section: str(l.section, 80),
+      }),
+    })
   }
 
   return {

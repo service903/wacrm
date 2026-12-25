@@ -3975,7 +3975,7 @@
     },
     "new": {
       "title": "New invoice",
-      "description": "Prices include GST. The CRM works out the taxable value and CGST, SGST or IGST.",
+      "description": "CRM이 과세 금액과 CGST, SGST 또는 IGST를 계산합니다.",
       "customer": "Customer name",
       "phone": "Phone",
       "gstin": "Customer GSTIN (optional)",
@@ -4012,7 +4012,22 @@
       "fromContact": "저장된 연락처에서 채웠습니다. 확인해 주세요.",
       "savedContact": "저장된 연락처 찾기(선택 사항)",
       "saveAddress": "이 주소를 연락처에도 저장",
-      "saveAddressError": "연락처에 주소를 저장하지 못했습니다."
+      "saveAddressError": "연락처에 주소를 저장하지 못했습니다.",
+      "priceMode": "가격에 GST가 포함되나요?",
+      "priceIncluded": "GST 포함 가격",
+      "priceExtra": "GST 별도",
+      "beforeTax": "세전 금액",
+      "tax": "GST",
+      "priceHintExtra": "GST를 제외한 1개 가격입니다.",
+      "itemOrCatalog": "품목 입력 또는 카탈로그에서 선택",
+      "unit": "단위",
+      "discount": "할인 %",
+      "section": "이 품목 위의 제목 (선택)",
+      "description_line": "상세 설명 (선택)",
+      "addDescription": "+ 설명 또는 제목",
+      "picture": "사진 추가",
+      "removePicture": "사진 삭제",
+      "pictureError": "사진을 추가할 수 없습니다."
     },
     "chatWith": "WhatsApp으로 {name}님과 채팅",
     "tally": {

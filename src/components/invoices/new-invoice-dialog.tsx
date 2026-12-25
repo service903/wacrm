@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -18,7 +18,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { EXPORT_POS, formatAmount, isValidGstin, PLACES_OF_SUPPLY } from "@/lib/invoices/gst";
+import { computeInvoice, EXPORT_POS, formatAmount, isValidGstin, PLACES_OF_SUPPLY, type InvoiceLineInput } from "@/lib/invoices/gst";
+import { blankLine, LineEditor, lineFromInput, lineToInput, type FormLine } from "@/components/invoices/line-editor";
 import { useAuth } from "@/hooks/use-auth";
 import { ContactSearchBox } from "@/components/contacts/contact-search-box";
 import { addressFromDocument, billingFromContact, type ContactAddressRow } from "@/lib/contacts/address";
@@ -30,18 +31,6 @@ import { sendDocumentChecked } from "@/components/send-preview/confirm-send-dial
 
 const SELECT_CLASS =
   "h-9 w-full rounded-lg border border-input bg-transparent px-2 text-sm text-foreground outline-none focus-visible:border-ring dark:bg-input/30";
-const RATES = ["0", "3", "5", "12", "18", "28", "40"];
-
-interface Line {
-  name: string;
-  hsnSac: string;
-  quantity: string;
-  price: string;
-  gstRate: string;
-}
-
-const blankLine = (rate = "18"): Line => ({ name: "", hsnSac: "", quantity: "1", price: "", gstRate: rate });
-
 type LinkedContact = ContactAddressRow & { id: string; name?: string | null; phone?: string | null; whatsapp_phone?: string | null; chatId?: string | null };
 
 const lastTen = (p: string | null | undefined) => (p ?? "").replace(/\D/g, "").slice(-10);
@@ -51,7 +40,7 @@ export interface DocumentPrefill {
   customer: { name: string; phone: string | null; gstin: string | null; address: string; country?: string | null };
   placeOfSupply: string | null;
   exportType?: "lut" | "igst" | null;
-  lines: { name: string; hsnSac: string; quantity: number; unitPrice: number; gstRate: number }[];
+  lines: InvoiceLineInput[];
   notes: string;
   /** Quotations being edited: days from the quotation date to the last valid day. */
   validDays?: number;
@@ -99,7 +88,9 @@ export function NewInvoiceDialog({
   const [pos, setPos] = useState("");
   const [country, setCountry] = useState("");
   const [exportType, setExportType] = useState<"lut" | "igst">("lut");
-  const [lines, setLines] = useState<Line[]>([blankLine()]);
+  const [lines, setLines] = useState<FormLine[]>(() => [blankLine()]);
+  // Whether the prices typed include GST, or GST is added on top.
+  const [taxExtra, setTaxExtra] = useState(false);
   const [paid, setPaid] = useState(true);
   const [notes, setNotes] = useState("");
   const [send, setSend] = useState(true);
@@ -165,17 +156,8 @@ export function NewInvoiceDialog({
     setNotes(prefill?.notes ?? "");
     if (prefill?.validDays) setValidDays(String(prefill.validDays));
     setSend(Boolean(conversationId));
-    setLines(
-      prefill && prefill.lines.length > 0
-        ? prefill.lines.map((l) => ({
-            name: l.name,
-            hsnSac: l.hsnSac ?? "",
-            quantity: String(l.quantity),
-            price: (l.unitPrice / 100).toFixed(2).replace(/\.00$/, ""),
-            gstRate: String(l.gstRate),
-          }))
-        : [blankLine()],
-    );
+    setTaxExtra(Boolean(prefill?.lines.some((l) => l.taxExtra)));
+    setLines(prefill && prefill.lines.length > 0 ? prefill.lines.map(lineFromInput) : [blankLine()]);
     let cancelled = false;
     fetch("/api/invoices/settings", { cache: "no-store" })
       .then((r) => r.json())
@@ -244,24 +226,21 @@ export function NewInvoiceDialog({
     linked && (conversationId || digits === lastTen(linked.phone) || digits === lastTen(linked.whatsapp_phone)) ? linked : null;
   const chatId = conversationId ?? linkedNow?.chatId ?? null;
 
-  const setLine = (i: number, patch: Partial<Line>) =>
-    setLines((ls) => ls.map((l, j) => (j === i ? { ...l, ...patch } : l)));
-
-  const total = useMemo(
-    () =>
-      lines.reduce((sum, l) => {
-        const p = rupeesToPaise(l.price);
-        const q = Number(l.quantity);
-        return p && Number.isInteger(q) && q > 0 ? sum + p * q : sum;
-      }, 0),
-    [lines],
-  );
-
   const abroad = pos === EXPORT_POS;
   const gstinBad = !abroad && gstin.length > 0 && !isValidGstin(gstin);
   const registered = defaults?.registered !== false;
   // An export under LUT carries no GST, so the price is the full amount.
   const noGst = !registered || (abroad && exportType === "lut");
+  // The same sums the server does, for the lines filled in so far.
+  const totals = useMemo(() => {
+    const ready = lines.flatMap((l) => {
+      const unitPrice = rupeesToPaise(l.price);
+      const quantity = Number(l.quantity);
+      return unitPrice && Number.isInteger(quantity) && quantity > 0 ? [lineToInput(l, unitPrice, taxExtra, noGst)] : [];
+    });
+    return computeInvoice(ready, { sellerState: "", placeOfSupply: "", billOfSupply: noGst });
+  }, [lines, taxExtra, noGst]);
+  const total = totals.total;
   const customer = { name, phone, gstin: abroad ? "" : gstin, address, country: abroad ? country : "" };
 
   // Offered only when the contact has nothing saved, so it never overwrites.
@@ -285,13 +264,7 @@ export function NewInvoiceDialog({
         toast.error(t("new.lineIncomplete", { n: i + 1 }));
         return;
       }
-      payloadLines.push({
-        name: l.name,
-        hsnSac: l.hsnSac,
-        quantity: Number(l.quantity),
-        unitPrice,
-        gstRate: noGst ? 0 : Number(l.gstRate),
-      });
+      payloadLines.push(lineToInput(l, unitPrice, taxExtra, noGst));
     }
     setSaving(true);
     try {
@@ -387,7 +360,7 @@ export function NewInvoiceDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange} disablePointerDismissal>
-      <DialogContent className=" overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{editing ? (quote ? tq("edit.title") : t("edit.title")) : quote ? tq("new.title") : t("new.title")}</DialogTitle>
           <DialogDescription>{editing ? (quote ? tq("edit.description") : t("edit.description")) : quote ? tq("new.description") : t("new.description")}</DialogDescription>
@@ -475,80 +448,40 @@ export function NewInvoiceDialog({
           </div>
 
           <div className="space-y-2">
-            <Label className="text-xs">{t("new.lines")}</Label>
-            {lines.map((l, i) => (
-              <div key={i} className="grid grid-cols-12 gap-2 rounded-lg border border-border p-2">
-                <Input
-                  aria-label={t("new.item")}
-                  placeholder={t("new.item")}
-                  className="col-span-12 sm:col-span-4"
-                  maxLength={200}
-                  value={l.name}
-                  onChange={(e) => setLine(i, { name: e.target.value })}
-                />
-                <Input
-                  aria-label="HSN/SAC"
-                  placeholder="HSN/SAC"
-                  inputMode="numeric"
-                  className="col-span-8 sm:col-span-2"
-                  maxLength={8}
-                  value={l.hsnSac}
-                  onChange={(e) => setLine(i, { hsnSac: e.target.value.replace(/\D/g, "") })}
-                />
-                <Input
-                  aria-label={t("new.qty")}
-                  placeholder={t("new.qty")}
-                  inputMode="numeric"
-                  className="col-span-4 sm:col-span-1"
-                  value={l.quantity}
-                  onChange={(e) => setLine(i, { quantity: e.target.value.replace(/\D/g, "") })}
-                />
-                <Input
-                  aria-label={t("new.price")}
-                  placeholder={t("new.price")}
-                  inputMode="decimal"
-                  className="col-span-6 sm:col-span-2"
-                  value={l.price}
-                  onChange={(e) => setLine(i, { price: e.target.value })}
-                />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Label className="text-xs">{t("new.lines")}</Label>
+              {!noGst && (
                 <select
-                  aria-label="GST"
-                  className={`${SELECT_CLASS} col-span-5 px-1 sm:col-span-2`}
-                  value={noGst ? "0" : l.gstRate}
-                  disabled={noGst}
-                  onChange={(e) => setLine(i, { gstRate: e.target.value })}
+                  aria-label={t("new.priceMode")}
+                  className={`${SELECT_CLASS} !w-auto`}
+                  value={taxExtra ? "extra" : "included"}
+                  // The figures typed stay; only their meaning changes.
+                  onChange={(e) => setTaxExtra(e.target.value === "extra")}
                 >
-                  {RATES.map((r) => (
-                    <option key={r} value={r}>{r}%</option>
-                  ))}
+                  <option value="included">{t("new.priceIncluded")}</option>
+                  <option value="extra">{t("new.priceExtra")}</option>
                 </select>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  className="col-span-1 self-center"
-                  aria-label={t("new.removeLine")}
-                  disabled={lines.length === 1}
-                  onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))}
-                >
-                  <Trash2 className="size-4" />
-                </Button>
-              </div>
-            ))}
-            <div className="flex items-center justify-between">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={lines.length >= 50}
-                onClick={() => setLines((ls) => [...ls, { ...blankLine(defaults?.rate), hsnSac: defaults?.hsn ?? "" }])}
-              >
-                <Plus className="size-4" />
-                {t("new.addLine")}
-              </Button>
-              <p className="text-sm font-medium text-foreground">
-                {t("new.total")}: ₹{formatAmount(total)}
-              </p>
+              )}
             </div>
-            <p className="text-xs text-muted-foreground">{t("new.priceHint")}</p>
+            <LineEditor
+              lines={lines}
+              onChange={setLines}
+              noGst={noGst}
+              taxExtra={taxExtra}
+              defaultRate={defaults?.rate ?? "18"}
+              defaultHsn={defaults?.hsn ?? ""}
+              accountId={accountId ?? null}
+            />
+            <div className="ml-auto max-w-xs space-y-0.5 text-sm">
+              {!noGst && total > 0 && (
+                <>
+                  <p className="flex justify-between text-muted-foreground"><span>{t("new.beforeTax")}</span><span>₹{formatAmount(totals.taxable)}</span></p>
+                  <p className="flex justify-between text-muted-foreground"><span>{t("new.tax")}</span><span>₹{formatAmount(total - totals.taxable)}</span></p>
+                </>
+              )}
+              <p className="flex justify-between font-medium text-foreground"><span>{t("new.total")}</span><span>₹{formatAmount(total)}</span></p>
+            </div>
+            <p className="text-xs text-muted-foreground">{taxExtra && !noGst ? t("new.priceHintExtra") : t("new.priceHint")}</p>
           </div>
 
           <div className="space-y-1.5">

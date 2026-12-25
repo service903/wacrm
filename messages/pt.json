@@ -3975,7 +3975,7 @@
     },
     "new": {
       "title": "New invoice",
-      "description": "Prices include GST. The CRM works out the taxable value and CGST, SGST or IGST.",
+      "description": "O CRM calcula o valor tributável e CGST, SGST ou IGST.",
       "customer": "Customer name",
       "phone": "Phone",
       "gstin": "Customer GSTIN (optional)",
@@ -4012,7 +4012,22 @@
       "fromContact": "Preenchido a partir do contato salvo. Confira os dados.",
       "savedContact": "Encontre um contato salvo (opcional)",
       "saveAddress": "Salvar também este endereço no contato",
-      "saveAddressError": "Não foi possível salvar o endereço no contato."
+      "saveAddressError": "Não foi possível salvar o endereço no contato.",
+      "priceMode": "Os preços incluem GST?",
+      "priceIncluded": "Preços com GST",
+      "priceExtra": "GST somado à parte",
+      "beforeTax": "Sem impostos",
+      "tax": "GST",
+      "priceHintExtra": "O preço é por unidade, sem GST.",
+      "itemOrCatalog": "Item, ou escolha no catálogo",
+      "unit": "Unidade",
+      "discount": "Desconto %",
+      "section": "Título acima deste item (opcional)",
+      "description_line": "Descrição longa (opcional)",
+      "addDescription": "+ Descrição ou título",
+      "picture": "Adicionar uma imagem",
+      "removePicture": "Remover a imagem",
+      "pictureError": "Não foi possível adicionar a imagem."
     },
     "chatWith": "Conversar com {name} no WhatsApp",
     "tally": {

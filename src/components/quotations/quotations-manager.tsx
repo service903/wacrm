@@ -19,7 +19,7 @@ import {
 import { GatedButton } from "@/components/ui/gated-button";
 import { SearchInput } from "@/components/ui/search-input";
 import { useCan } from "@/hooks/use-can";
-import { formatAmount } from "@/lib/invoices/gst";
+import { formatAmount, lineAsInput } from "@/lib/invoices/gst";
 import { cn } from "@/lib/utils";
 import { SignatureStatus, type SignatureListItem } from "@/components/pipelines/deal-agreements";
 import { EmailMark, showDelivery } from "@/components/documents/delivery-dialog";
@@ -207,13 +207,7 @@ export function QuotationsManager() {
       customer: { name: q.customer_name, phone: q.customer_phone, gstin: q.customer_gstin, address: q.customer_address, country: q.customer_country ?? null },
       placeOfSupply: q.place_of_supply,
       exportType: q.export_type ?? null,
-      lines: (q.items ?? []).map((l) => ({
-        name: l.name,
-        hsnSac: l.hsnSac ?? "",
-        quantity: l.quantity,
-        unitPrice: Math.round(l.total / l.quantity),
-        gstRate: l.gstRate,
-      })),
+      lines: (q.items ?? []).map(lineAsInput),
       notes: q.notes,
   });
 

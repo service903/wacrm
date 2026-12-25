@@ -142,17 +142,35 @@ export const INVOICE_NUMBER_MAX = 16
 // Lines and totals
 // ------------------------------------------------------------
 
-export interface InvoiceLineInput {
+/** Extra things a line can carry. All optional, so older documents still read. */
+export interface LineDetails {
+  /** A longer text printed under the item name. */
+  description?: string
+  /** "box", "hour" and so on. */
+  unit?: string
+  /** Percent off this line, 0 to 99.99. */
+  discount?: number
+  /** True when unitPrice is before GST, so GST is added on top. */
+  taxExtra?: boolean
+  /** Storage path of the picture, in this account's chat-media folder. */
+  image?: string
+  /** A heading printed above this line. */
+  section?: string
+}
+
+export interface InvoiceLineInput extends LineDetails {
   name: string
   hsnSac?: string | null
   quantity: number
-  /** Price of one, GST included, in paise. */
+  /** Price of one in paise, GST included unless taxExtra. */
   unitPrice: number
   /** Percent. Ignored on a Bill of Supply. */
   gstRate: number
 }
 
-export interface InvoiceLine {
+export interface InvoiceLine extends LineDetails {
+  /** Price of one as it was typed, kept so the line can be edited or copied. */
+  unitPrice?: number
   name: string
   hsnSac: string | null
   quantity: number
@@ -176,10 +194,32 @@ export interface InvoiceTotals {
   total: number
 }
 
+const DETAIL_KEYS = ['description', 'unit', 'discount', 'taxExtra', 'image', 'section'] as const
+
+/** Only the details that are filled in. */
+export function lineDetails(l: LineDetails): LineDetails {
+  return Object.fromEntries(DETAIL_KEYS.filter((k) => l[k]).map((k) => [k, l[k]]))
+}
+
+/** A stored line as it was typed, to edit it or to copy it to another document. */
+export function lineAsInput(
+  l: LineDetails & Pick<InvoiceLine, 'name' | 'hsnSac' | 'quantity' | 'gstRate' | 'total' | 'unitPrice'>,
+): InvoiceLineInput {
+  return {
+    name: l.name,
+    hsnSac: l.hsnSac,
+    quantity: l.quantity,
+    unitPrice: l.unitPrice ?? Math.round(l.total / Math.max(1, l.quantity)),
+    gstRate: l.gstRate,
+    ...lineDetails(l),
+  }
+}
+
 /**
- * Splits GST inclusive lines into taxable value and tax. The line total
- * always equals what the customer paid; tax is the remainder, so the
- * paise always add up.
+ * Splits lines into taxable value and tax. With GST inclusive prices the
+ * line total is what the customer pays and tax is the remainder, so the
+ * paise always add up. With taxExtra the GST is added to the price.
+ * A discount comes off the price before either.
  */
 export function computeInvoice(
   inputs: InvoiceLineInput[],
@@ -187,18 +227,24 @@ export function computeInvoice(
 ): InvoiceTotals {
   const interState = opts.sellerState !== opts.placeOfSupply
   const lines = inputs.map((it): InvoiceLine => {
-    const total = it.unitPrice * it.quantity
+    const gross = it.unitPrice * it.quantity
+    const net = gross - Math.round((gross * (it.discount ?? 0)) / 100)
     // An export under LUT carries no GST: the price is the full amount.
     const rate = opts.billOfSupply || opts.zeroRated ? 0 : it.gstRate
-    const taxable = rate ? Math.round((total * 100) / (100 + rate)) : total
-    const tax = total - taxable
+    const beforeTax = (amount: number) => (rate && !it.taxExtra ? Math.round((amount * 100) / (100 + rate)) : amount)
+    const taxable = beforeTax(net)
+    const tax = it.taxExtra ? Math.round((taxable * rate) / 100) : net - taxable
+    const total = taxable + tax
     const cgst = interState ? 0 : Math.round(tax / 2)
     const sgst = interState ? 0 : tax - cgst
     return {
       name: it.name,
       hsnSac: it.hsnSac ?? null,
       quantity: it.quantity,
-      unitTaxable: Math.round(taxable / it.quantity),
+      // Before any discount, so Rate x Qty less Discount gives the taxable value.
+      unitTaxable: Math.round(beforeTax(gross) / it.quantity),
+      unitPrice: it.unitPrice,
+      ...lineDetails(it),
       gstRate: rate,
       taxable,
       cgst,
