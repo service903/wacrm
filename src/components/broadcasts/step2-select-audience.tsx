@@ -7,7 +7,7 @@ import { parseBroadcastCsv } from '@/lib/broadcast-csv';
 import { CustomField, Tag } from '@/types';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
-import {
+import { Check,
   Users,
   UserCheck,
   Tags,
@@ -369,14 +369,18 @@ export function Step2SelectAudience({
                     onClick={() => toggleTag(tag.id)}
                     className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition-all ${
                       isSelected
-                        ? 'border-primary/30 bg-primary/10 text-primary'
+                        ? 'border-primary bg-primary font-bold text-primary-foreground shadow-sm'
                         : 'border-border bg-muted text-muted-foreground hover:border-border'
                     }`}
                   >
-                    <span
-                      className="mr-1.5 h-2 w-2 rounded-full"
-                      style={{ backgroundColor: tag.color }}
-                    />
+                    {isSelected ? (
+                      <Check className="mr-1.5 h-3.5 w-3.5" strokeWidth={3.5} />
+                    ) : (
+                      <span
+                        className="mr-1.5 h-2 w-2 rounded-full"
+                        style={{ backgroundColor: tag.color }}
+                      />
+                    )}
                     {tag.name}
                   </button>
                 );

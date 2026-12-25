@@ -342,6 +342,12 @@ html[data-theme="legalright"][data-mode="light"] .app-sidebar {
   body {
     @apply bg-background text-foreground font-normal;
   }
+  /* Example text in empty boxes stays light, so it is not taken for typed text. */
+  input::placeholder,
+  textarea::placeholder {
+    font-weight: 400;
+    opacity: 0.75;
+  }
   /* Native dropdown lists follow the light/dark mode */
   select option,
   select optgroup {

@@ -404,16 +404,12 @@ export function ContactForm({
                       onClick={() => toggleTag(tag.id)}
                       aria-pressed={selected}
                       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                        selected ? 'text-white shadow-sm' : 'bg-background text-foreground hover:bg-muted'
+                        selected ? 'border-primary bg-primary font-bold text-primary-foreground shadow-sm' : 'bg-background text-foreground hover:bg-muted'
                       }`}
-                      style={
-                        selected
-                          ? { backgroundColor: tag.color, borderColor: tag.color }
-                          : { borderColor: tag.color + '80' }
-                      }
+                      style={selected ? undefined : { borderColor: tag.color + '80' }}
                     >
                       {selected ? (
-                        <Check className="size-3" />
+                        <Check className="size-3.5" strokeWidth={3.5} />
                       ) : (
                         <span className="size-2 rounded-full" style={{ backgroundColor: tag.color }} />
                       )}

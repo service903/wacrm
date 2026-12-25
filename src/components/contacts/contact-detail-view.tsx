@@ -663,22 +663,16 @@ export function ContactDetailView({
                             onClick={() => toggleTag(tag.id)}
                             disabled={savingTags}
                             aria-pressed={selected}
-                            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors cursor-pointer text-foreground ${
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors cursor-pointer ${
                               selected
-                                ? 'font-semibold'
-                                : 'font-medium border-border bg-background hover:bg-muted'
+                                ? 'border-primary bg-primary font-bold text-primary-foreground shadow-sm'
+                                : 'font-medium border-border bg-background text-foreground hover:bg-muted'
                             }`}
-                            // Text stays in the foreground colour so every tag reads
-                            // clearly whatever its colour; the colour shows as a dot,
-                            // and as a tinted fill + border once the tag is applied.
-                            style={
-                              selected
-                                ? { backgroundColor: tag.color + '33', borderColor: tag.color }
-                                : undefined
-                            }
+                            // An applied tag is filled solid with a tick, so it
+                            // is unmistakable; the others show their colour dot.
                           >
                             {selected ? (
-                              <Check className="size-3" style={{ color: tag.color }} />
+                              <Check className="size-3.5" strokeWidth={3.5} />
                             ) : (
                               <span
                                 aria-hidden
