@@ -37,7 +37,7 @@ function Tile({ app, label, count }: { app: AppItem; label: string; count: numbe
           </span>
         )}
       </span>
-      <span className="text-sm font-medium text-foreground">{label}</span>
+      <span className="text-sm leading-tight font-semibold text-foreground lg:text-base">{label}</span>
     </>
   );
 }
