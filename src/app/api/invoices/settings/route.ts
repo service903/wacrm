@@ -35,7 +35,10 @@ export async function GET() {
       .maybeSingle()
     const quoteFollowupDays = (extra as { quote_followup_days?: number } | null)?.quote_followup_days ?? DEFAULT_FOLLOWUP_DAYS
     const quoteSign = await quoteSigningOn(supabase, accountId)
-    return NextResponse.json({ settings: { ...rowToSettings(data), quoteFollowupDays, quoteSign } })
+    // Also read on its own: the column is new in migration 128.
+    const { data: receipts } = await supabase.from('invoice_settings').select('receipt_auto').eq('account_id', accountId).maybeSingle()
+    const receiptAuto = (receipts as { receipt_auto?: boolean } | null)?.receipt_auto === true
+    return NextResponse.json({ settings: { ...rowToSettings(data), quoteFollowupDays, quoteSign, receiptAuto } })
   } catch (err) {
     return toErrorResponse(err)
   }
@@ -75,6 +78,16 @@ export async function PUT(request: Request) {
       if (signError) {
         console.error('[invoices] saving quotation signing failed:', signError)
         return NextResponse.json({ error: 'Saved, except quotation signing. Has migration 115 been run in Supabase?' }, { status: 500 })
+      }
+    }
+    if (typeof body.receiptAuto === 'boolean') {
+      const { error: receiptError } = await supabase
+        .from('invoice_settings')
+        .update({ receipt_auto: body.receiptAuto })
+        .eq('account_id', accountId)
+      if (receiptError) {
+        console.error('[invoices] saving the receipt setting failed:', receiptError)
+        return NextResponse.json({ error: 'Saved, except the receipt setting. Has migration 128 been run in Supabase?' }, { status: 500 })
       }
     }
     // A new title: stored PDFs are drawn again the next time they are opened.

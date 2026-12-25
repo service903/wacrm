@@ -104,6 +104,8 @@ const tablesWithoutDomainData = new Set([
   "closed_hours_replies",
   // Only a number counter; it exists only where a quotation does.
   "proforma_counters",
+  // The same for payment receipts, which belong to invoices.
+  "receipt_counters",
 ]);
 
 function accountScopedTables(): Set<string> {

@@ -17,6 +17,7 @@ import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { delivered, deliveryError } from '@/lib/documents/deliver'
 import { editInvoice, ensurePdf, INVOICE_COLUMNS, InvoiceError, loadInvoiceSettings, sendInvoice, type InvoiceRow } from '@/lib/invoices/issue'
 import { parseManualInvoice } from '@/lib/invoices/manual'
+import { autoReceipt } from '@/lib/invoices/receipt'
 import { syncLater } from '@/lib/integrations/document-sync'
 import { PRIVATE_FILES_BUCKET, privateFileUrl } from '@/lib/storage/private-files'
 import {
@@ -131,15 +132,19 @@ export async function PATCH(request: Request, { params }: Ctx) {
         return NextResponse.json({ error: 'Only an unpaid invoice can be marked paid.' }, { status: 400 })
       }
       const method = typeof body.method === 'string' && body.method.trim() ? body.method.trim().slice(0, 30) : 'manual'
+      // The bank's UTR, a cheque number and so on: printed on the invoice and receipt.
+      const reference = typeof body.reference === 'string' ? body.reference.trim().slice(0, 60) : ''
       const { data } = await db
         .from('invoices')
-        .update({ status: 'paid', paid_at: now, payment_method: method, updated_at: now })
+        .update({ status: 'paid', paid_at: now, payment_method: method, updated_at: now, ...(reference ? { transaction_id: reference } : {}) })
         .eq('id', invoice.id)
         .eq('status', 'unpaid')
         .select(INVOICE_COLUMNS)
         .single()
       if (!data) return NextResponse.json({ error: 'Only an unpaid invoice can be marked paid.' }, { status: 400 })
       invoice = await ensurePdf(db, accountId, data as InvoiceRow, true)
+      await autoReceipt(db, accountId, invoice.id, userId)
+      invoice = (await load(accountId, invoice.id)) ?? invoice
     } else if (
       body.action === 'remind' ||
       body.action === 'pause_reminders' ||

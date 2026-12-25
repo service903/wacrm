@@ -26,7 +26,7 @@ import { NewInvoiceDialog, type DocumentPrefill } from "./new-invoice-dialog";
 import { EmailDialog } from "@/components/email/email-dialog";
 import { TallyExportDialog } from "./tally-export-dialog";
 import { EmailMark, showDelivery } from "@/components/documents/delivery-dialog";
-import { sendDocumentChecked } from "@/components/send-preview/confirm-send-dialog";
+import { confirmSend, previewFrom, sendDocumentChecked } from "@/components/send-preview/confirm-send-dialog";
 
 interface Invoice {
   id: string;
@@ -44,6 +44,8 @@ interface Invoice {
   customer_country?: string | null;
   export_type?: "lut" | "igst" | null;
   notes?: string;
+  receipt_number?: string | null;
+  receipt_sent_at?: string | null;
   items?: { name: string; hsnSac: string | null; quantity: number; gstRate: number; total: number }[];
   total: number;
   sent_at: string | null;
@@ -176,17 +178,43 @@ export function InvoicesManager() {
       }
       return;
     }
+    let reference: string | null = "";
+    if (action === "mark_paid") {
+      reference = window.prompt(t("receipt.reference", { number: inv.number }), "");
+      // Cancel means: not marked paid.
+      if (reference === null) return;
+    }
     setBusyId(inv.id);
     try {
       const res = await fetch(`/api/invoices/${inv.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action }),
+        body: JSON.stringify({ action, ...(reference ? { reference } : {}) }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) toast.error(data.error ?? t("actionError"));
       else toast.success(t(`done.${action}`, { number: inv.number }));
       if (data.invoice) setInvoices((list) => (list ?? []).map((i) => (i.id === inv.id ? { ...i, ...data.invoice } : i)));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const sendReceipt = async (inv: Invoice) => {
+    const url = `/api/invoices/${inv.id}/receipt`;
+    if (!(await confirmSend(previewFrom(url, {})))) return;
+    setBusyId(inv.id);
+    try {
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) toast.error(data.error ?? t("actionError"));
+      else {
+        toast.success(t("receipt.sent", { number: data.number }));
+        if (data.errors?.length) toast.warning(data.errors[0], { duration: 10000 });
+        setInvoices((list) =>
+          (list ?? []).map((i) => (i.id === inv.id ? { ...i, receipt_number: data.number, receipt_sent_at: new Date().toISOString() } : i)),
+        );
+      }
     } finally {
       setBusyId(null);
     }
@@ -487,6 +515,17 @@ export function InvoicesManager() {
                     {inv.doc_type === "bill_of_supply" && (
                       <span className="ml-1 text-xs text-muted-foreground">({t("bos")})</span>
                     )}
+                    {inv.receipt_number && inv.status === "paid" && (
+                      <a
+                        href={`/api/invoices/${inv.id}/receipt`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block text-xs font-normal text-muted-foreground hover:underline"
+                      >
+                        {inv.receipt_number}
+                        {inv.receipt_sent_at ? ` · ${t("sent")}` : ""}
+                      </a>
+                    )}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2">{fmtDate(inv.invoice_date)}</td>
                   <td className="px-3 py-2">
@@ -530,7 +569,7 @@ export function InvoicesManager() {
                         >
                           <MoreHorizontal className="size-4" />
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
+                        <DropdownMenuContent align="end" className="w-60">
                           <DropdownMenuItem onClick={() => window.open(`/api/invoices/${inv.id}`, "_blank", "noopener")}>
                             {t("openPdf")}
                           </DropdownMenuItem>
@@ -561,6 +600,29 @@ export function InvoicesManager() {
                                 <DropdownMenuItem onClick={() => collect(inv, "pause_reminders")}>{t("collect.pause")}</DropdownMenuItem>
                               )}
                             </>
+                          )}
+                          {inv.status === "paid" && (canAct || inv.receipt_number) && (
+                            <DropdownMenuItem
+                              onClick={() => {
+                                window.open(`/api/invoices/${inv.id}/receipt`, "_blank", "noopener");
+                                // The first open gives it a number; show it in the list.
+                                if (!inv.receipt_number)
+                                  setTimeout(() => {
+                                    void fetch("/api/invoices", { cache: "no-store" })
+                                      .then((r) => r.json())
+                                      .then((d) => {
+                                        const fresh = (d.invoices as Invoice[] | undefined)?.find((i) => i.id === inv.id);
+                                        if (fresh) setInvoices((list) => (list ?? []).map((i) => (i.id === inv.id ? { ...i, ...fresh } : i)));
+                                      })
+                                      .catch(() => undefined);
+                                  }, 4000);
+                              }}
+                            >
+                              {t("receipt.open")}
+                            </DropdownMenuItem>
+                          )}
+                          {canAct && inv.status === "paid" && (
+                            <DropdownMenuItem onClick={() => void sendReceipt(inv)}>{t("receipt.send")}</DropdownMenuItem>
                           )}
                           {canAct && inv.status === "paid" && inv.contact_id && (
                             <DropdownMenuItem onClick={() => act(inv, "review")}>{t("askReview")}</DropdownMenuItem>

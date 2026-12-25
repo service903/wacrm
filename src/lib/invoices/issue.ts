@@ -159,7 +159,7 @@ export function sellerSnapshot(s: InvoiceSettings): SellerSnapshot {
 // ------------------------------------------------------------
 
 export const INVOICE_COLUMNS =
-  'id, number, fy, seq, invoice_date, doc_type, status, contact_id, conversation_id, payment_id, seller, customer_name, customer_phone, customer_gstin, customer_address, customer_country, place_of_supply, export_type, items, taxable, cgst, sgst, igst, total, payment_method, transaction_id, paid_at, notes, pdf_path, sent_at, send_error, cancelled_at, created_at, email_to, emailed_at, email_error'
+  'id, number, fy, seq, invoice_date, doc_type, status, contact_id, conversation_id, payment_id, seller, customer_name, customer_phone, customer_gstin, customer_address, customer_country, place_of_supply, export_type, items, taxable, cgst, sgst, igst, total, payment_method, transaction_id, paid_at, notes, pdf_path, sent_at, send_error, cancelled_at, created_at, email_to, emailed_at, email_error, receipt_number, receipt_date, receipt_sent_at'
 
 export interface InvoiceRow {
   id: string
@@ -199,6 +199,10 @@ export interface InvoiceRow {
   email_to?: string | null
   emailed_at?: string | null
   email_error?: string | null
+  /** Payment receipt (migration 128). */
+  receipt_number?: string | null
+  receipt_date?: string | null
+  receipt_sent_at?: string | null
   /** Set by sendInvoice: what happened on each channel. Not stored. */
   delivery?: Delivery
 }
@@ -832,6 +836,8 @@ export async function onPaymentPaid(accountId: string, paymentId: string): Promi
         await ensurePdf(db, accountId, updated as InvoiceRow, true)
         const { syncLater } = await import('@/lib/integrations/document-sync')
         syncLater(db, accountId, { invoiceId })
+        const { autoReceipt } = await import('@/lib/invoices/receipt')
+        await autoReceipt(db, accountId, invoiceId)
       }
       return
     }
@@ -853,6 +859,8 @@ export async function onPaymentPaid(accountId: string, paymentId: string): Promi
       if (!fromQuote.sent_at && !fromQuote.send_error) await sendInvoice(db, accountId, fromQuote)
       const { syncLater } = await import('@/lib/integrations/document-sync')
       syncLater(db, accountId, { invoiceId: fromQuote.id, quoteId: quote.id })
+      const { autoReceipt } = await import('@/lib/invoices/receipt')
+      await autoReceipt(db, accountId, fromQuote.id)
       return
     }
 
@@ -874,6 +882,8 @@ export async function onPaymentPaid(accountId: string, paymentId: string): Promi
     if (!invoice.sent_at && !invoice.send_error) await sendInvoice(db, accountId, invoice)
     const { syncLater } = await import('@/lib/integrations/document-sync')
     syncLater(db, accountId, { invoiceId: invoice.id })
+    const { autoReceipt } = await import('@/lib/invoices/receipt')
+    await autoReceipt(db, accountId, invoice.id)
   } catch (err) {
     console.error('[invoices] onPaymentPaid failed:', err)
   }

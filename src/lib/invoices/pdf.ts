@@ -44,9 +44,11 @@ export interface InvoicePdfInput {
   notes: string
   cancelled: boolean
   /** A quotation or proforma uses the same layout with its own title and facts. */
-  kind?: 'invoice' | 'quotation' | 'proforma'
+  kind?: 'invoice' | 'quotation' | 'proforma' | 'receipt'
   /** Proforma: the quotation it was made from. */
   reference?: string | null
+  /** Receipt: the papers it settles, printed with the other facts. */
+  references?: Array<[string, string]>
   /** Quotations: YYYY-MM-DD the price holds until. */
   validUntil?: string | null
   /** The business's signature (PNG or JPEG), printed above "Authorised signatory". */
@@ -230,7 +232,8 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
   doc.registerFontkit(fontkit)
   const font = await doc.embedFont(regularBytes, { subset: false })
   const bold = await doc.embedFont(boldBytes, { subset: false })
-  const docName = inv.kind === 'quotation' ? 'Quotation' : inv.kind === 'proforma' ? 'Proforma invoice' : 'Invoice'
+  const docName =
+    inv.kind === 'quotation' ? 'Quotation' : inv.kind === 'proforma' ? 'Proforma invoice' : inv.kind === 'receipt' ? 'Payment receipt' : 'Invoice'
   doc.setTitle(`${docName} ${inv.number}`)
   doc.setAuthor(cleanText(inv.seller.legalName, font))
   doc.setCreator('Chatzi')
@@ -253,7 +256,8 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
   // ---------- Title band ----------
   const quote = inv.kind === 'quotation'
   const proforma = inv.kind === 'proforma'
-  const title = quote ? 'QUOTATION' : proforma ? 'PROFORMA INVOICE' : inv.docType === 'bill_of_supply' ? 'BILL OF SUPPLY' : inv.docType === 'invoice' || inv.plainTitle ? 'INVOICE' : 'TAX INVOICE'
+  const receipt = inv.kind === 'receipt'
+  const title = quote ? 'QUOTATION' : proforma ? 'PROFORMA INVOICE' : receipt ? 'PAYMENT RECEIPT' : inv.docType === 'bill_of_supply' ? 'BILL OF SUPPLY' : inv.docType === 'invoice' || inv.plainTitle ? 'INVOICE' : 'TAX INVOICE'
   const pal = brandPalette(inv.brandColor)
   page.drawRectangle({ x: 0, y: A4.h - 8, width: A4.w, height: 8, color: pal.fill })
   if (inv.logo) {
@@ -293,10 +297,11 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
 
   // Invoice facts (right column)
   const facts: Array<[string, string]> = [
-    [quote ? 'Quotation No.' : proforma ? 'Proforma No.' : 'Invoice No.', inv.number],
+    [quote ? 'Quotation No.' : proforma ? 'Proforma No.' : receipt ? 'Receipt No.' : 'Invoice No.', inv.number],
     ['Date', fmtDate(inv.date)],
     ...((quote || proforma) && inv.validUntil ? ([['Valid until', fmtDate(inv.validUntil)]] as Array<[string, string]>) : []),
     ...(proforma && inv.reference ? ([['Quotation ref.', inv.reference]] as Array<[string, string]>) : []),
+    ...(receipt ? (inv.references ?? []) : []),
     ['Place of supply', `${stateName(inv.placeOfSupply)} (${inv.placeOfSupply})`],
   ]
   let fy = A4.h - M - 34
@@ -310,7 +315,7 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
 
   // ---------- Bill to ----------
   y -= 16
-  text('BILL TO', M, y, 8, bold, pal.text)
+  text(receipt ? 'RECEIVED FROM' : 'BILL TO', M, y, 8, bold, pal.text)
   y -= 14
   text(inv.customer.name || 'Customer', M, y, 11, bold)
   y -= 13
@@ -489,6 +494,19 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
     y -= 14
     text('This is a proforma invoice, not a tax invoice. The tax invoice is issued separately.', M, y, 8.5, font, MUTED)
     y -= 20
+  } else if (receipt) {
+    text(`Received with thanks: ₹${formatAmount(inv.totals.total)}`, M, y, 11, bold, pal.text)
+    y -= 15
+    const how = [
+      inv.paid?.paidAt ? `Paid on ${fmtDate(inv.paid.paidAt.slice(0, 10))}` : '',
+      inv.paid?.method && inv.paid.method !== 'manual' ? `Mode: ${inv.paid.method.replace(/_/g, ' ').toUpperCase()}` : '',
+      inv.paid?.transactionId ? `Transaction ref: ${inv.paid.transactionId}` : '',
+    ].filter(Boolean)
+    for (const l of how) {
+      text(l, M, y, 9, font, INK)
+      y -= 12
+    }
+    y -= 10
   } else if (inv.paid && !inv.cancelled) {
     const via = [inv.paid.method ? `via ${inv.paid.method.toUpperCase()}` : '', inv.paid.transactionId ? `ref ${inv.paid.transactionId}` : '']
       .filter(Boolean)
@@ -515,8 +533,11 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
     y -= 8
   }
   block('NOTES', inv.notes)
-  block('BANK DETAILS', inv.seller.bankDetails)
-  block('TERMS', inv.seller.terms)
+  // Nothing is left to pay or agree on a receipt.
+  if (!receipt) {
+    block('BANK DETAILS', inv.seller.bankDetails)
+    block('TERMS', inv.seller.terms)
+  }
   if (!tax) block('', 'Composition taxable person or unregistered supplier, not eligible to collect tax on supplies.')
 
   // ---------- Signature and footer (last page) ----------
@@ -542,7 +563,7 @@ export async function renderInvoicePdf(inv: InvoicePdfInput): Promise<Uint8Array
   pages.forEach((p, i) => {
     if (inv.cancelled) cancelledRibbon(p, bold)
     p.drawRectangle({ x: 0, y: 0, width: A4.w, height: 4, color: pal.fill })
-    const footer = `This is a computer generated ${quote ? 'quotation' : proforma ? 'proforma invoice' : tax ? 'invoice' : 'bill'}.  ·  Page ${i + 1} of ${pages.length}`
+    const footer = `This is a computer generated ${quote ? 'quotation' : proforma ? 'proforma invoice' : receipt ? 'receipt' : tax ? 'invoice' : 'bill'}.  ·  Page ${i + 1} of ${pages.length}`
     p.drawText(footer, {
       x: (A4.w - font.widthOfTextAtSize(footer, 7.5)) / 2,
       y: 24,

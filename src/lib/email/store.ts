@@ -8,6 +8,7 @@ import { randomUUID } from 'node:crypto'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { ensurePdf, INVOICE_COLUMNS, loadInvoiceSettings, type InvoiceRow } from '@/lib/invoices/issue'
+import { ensureReceiptPdf } from '@/lib/invoices/receipt-pdf'
 import { ensureProformaPdf, ensureQuotePdf, QUOTE_COLUMNS, type QuotationRow } from '@/lib/quotations/quotes'
 import { PRIVATE_FILES_BUCKET } from '@/lib/storage/private-files'
 
@@ -125,6 +126,8 @@ export interface SendInput {
   contactId?: string | null
   invoiceId?: string | null
   quotationId?: string | null
+  /** With invoiceId: attach its payment receipt instead of the invoice. */
+  receipt?: boolean
   /** With quotationId: attach its proforma invoice instead of the quotation. */
   proforma?: boolean
   /** Files uploaded through /api/email/uploads (paths in the private bucket). */
@@ -239,7 +242,10 @@ export async function sendThreadEmail(db: Db, input: SendInput): Promise<SendRes
     attachments.push({ filename, content: bytes.toString('base64') })
     stored.push({ filename, content_type: contentType, size_bytes: bytes.length, storage_path: path })
   }
-  if (doc?.kind === 'quotation' && input.proforma) {
+  if (doc?.kind === 'invoice' && input.receipt) {
+    const path = await ensureReceiptPdf(db, input.accountId, doc.row)
+    await addFile(path, `${doc.row.receipt_number}.pdf`, 'application/pdf')
+  } else if (doc?.kind === 'quotation' && input.proforma) {
     const path = await ensureProformaPdf(db, input.accountId, doc.row)
     await addFile(path, `${doc.row.proforma_number}.pdf`, 'application/pdf')
   } else if (doc) {

@@ -40,6 +40,7 @@ interface Form {
   quoteValidDays: string;
   quoteFollowupDays: string;
   quoteSign: boolean;
+  receiptAuto: boolean;
   untaxedTitle: "invoice" | "bill_of_supply";
   gstTitle: "tax_invoice" | "invoice";
   brandColor: string | null;
@@ -67,6 +68,7 @@ const EMPTY: Form = {
   quoteValidDays: "15",
   quoteFollowupDays: "3",
   quoteSign: false,
+  receiptAuto: false,
   untaxedTitle: "invoice",
   gstTitle: "tax_invoice",
   brandColor: null,
@@ -116,6 +118,7 @@ export function InvoiceSettings() {
             quoteValidDays: String(s.quoteValidDays ?? 15),
             quoteFollowupDays: String(s.quoteFollowupDays ?? 3),
             quoteSign: s.quoteSign === true,
+            receiptAuto: s.receiptAuto === true,
             untaxedTitle: s.untaxedTitle === "bill_of_supply" ? "bill_of_supply" : "invoice",
             gstTitle: s.gstTitle === "invoice" ? "invoice" : "tax_invoice",
             brandColor: s.brandColor ?? null,
@@ -379,6 +382,13 @@ export function InvoiceSettings() {
                 <p className="text-xs text-muted-foreground">{t("quoteSignHint")}</p>
               </div>
               <Switch checked={form.quoteSign} onCheckedChange={(v) => set("quoteSign", v)} aria-label={t("quoteSign")} />
+            </div>
+            <div className="flex items-start justify-between gap-4 rounded-lg border border-border p-3">
+              <div>
+                <p className="text-sm font-medium text-foreground">{t("receiptAuto")}</p>
+                <p className="text-xs text-muted-foreground">{t("receiptAutoHint")}</p>
+              </div>
+              <Switch checked={form.receiptAuto} onCheckedChange={(v) => set("receiptAuto", v)} aria-label={t("receiptAuto")} />
             </div>
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2">

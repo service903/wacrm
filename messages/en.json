@@ -4106,6 +4106,12 @@
       "description": "Fix the customer's details, items or amounts. The invoice keeps its number and the PDF is made again. Send it again afterwards so the customer gets the corrected copy.",
       "save": "Save changes",
       "saved": "Invoice {number} updated. Send it again so the customer gets the new copy."
+    },
+    "receipt": {
+      "open": "Payment receipt (PDF)",
+      "send": "Send receipt",
+      "sent": "Receipt {number} sent.",
+      "reference": "Mark {number} paid. Payment reference, such as UTR or cheque number (optional):"
     }
   },
   "Quotations": {
@@ -4266,7 +4272,9 @@
     "quoteFollowupDays": "Remind my team to follow up after (days)",
     "quoteFollowupHint": "If the customer has not accepted, the person who made the quotation gets a reminder this many days after sending, and again the day before it expires. Nothing is sent to the customer. Use 0 to switch it off.",
     "quoteSign": "Customers sign quotations",
-    "quoteSignHint": "When you send a quotation, the customer gets a Review and sign button instead of Accept. They sign with a finger, the signature is printed on the quotation, and the signed copy comes back to the chat."
+    "quoteSignHint": "When you send a quotation, the customer gets a Review and sign button instead of Accept. They sign with a finger, the signature is printed on the quotation, and the signed copy comes back to the chat.",
+    "receiptAuto": "Send a payment receipt automatically",
+    "receiptAutoHint": "When a customer pays online, or you mark an invoice paid, the receipt goes by itself: on WhatsApp within 24 hours of their last message, and by email."
   },
   "QuickChat": {
     "title": "WhatsApp chat",

@@ -4106,6 +4106,12 @@
       "description": "Corrige los datos del cliente, los artículos o los importes. La factura conserva su número y el PDF se vuelve a generar. Envíala de nuevo para que el cliente reciba la copia corregida.",
       "save": "Guardar cambios",
       "saved": "Factura {number} actualizada. Envíala de nuevo para que el cliente reciba la nueva copia."
+    },
+    "receipt": {
+      "open": "Recibo de pago (PDF)",
+      "send": "Enviar recibo",
+      "sent": "Recibo {number} enviado.",
+      "reference": "Marcar {number} como pagada. Referencia del pago, como UTR o número de cheque (opcional):"
     }
   },
   "Quotations": {
@@ -4266,7 +4272,9 @@
     "quoteFollowupDays": "Recordar a mi equipo el seguimiento después de (días)",
     "quoteFollowupHint": "Si el cliente no ha aceptado, quien hizo la cotización recibe un recordatorio estos días después del envío y otro el día antes de que venza. No se envía nada al cliente. Usa 0 para desactivarlo.",
     "quoteSign": "Los clientes firman las cotizaciones",
-    "quoteSignHint": "Al enviar una cotización, el cliente recibe un botón Review and sign en lugar de Accept. Firma con el dedo, la firma se imprime en la cotización y la copia firmada vuelve al chat."
+    "quoteSignHint": "Al enviar una cotización, el cliente recibe un botón Review and sign en lugar de Accept. Firma con el dedo, la firma se imprime en la cotización y la copia firmada vuelve al chat.",
+    "receiptAuto": "Enviar el recibo de pago automáticamente",
+    "receiptAutoHint": "Cuando el cliente paga en línea o usted marca una factura como pagada, el recibo se envía solo: por WhatsApp dentro de las 24 horas de su último mensaje, y por correo."
   },
   "QuickChat": {
     "title": "Chat de WhatsApp",
