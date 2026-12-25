@@ -9,6 +9,7 @@ import {
 } from '@/lib/automations/engine'
 import { runDueSchedules } from '@/lib/automations/schedule'
 import { runDueBroadcasts } from '@/lib/whatsapp/broadcast-scheduled'
+import { runDueJourneys } from '@/lib/journeys/journeys'
 import type { AutomationContext } from '@/lib/automations/engine'
 import { sendDueCartReminders } from '@/lib/stores/process'
 import { sendDueTaskReminders } from '@/lib/tasks/tasks'
@@ -157,6 +158,12 @@ export async function GET(request: Request) {
     return 0
   })
 
+  // Campaigns (migration 122).
+  const campaignMessages = await runDueJourneys(admin, 10_000).catch((err) => {
+    console.error('[journeys] cron failed:', err)
+    return 0
+  })
+
   const { data: due, error } = await admin
     .from('automation_pending_executions')
     .select('*')
@@ -166,7 +173,7 @@ export async function GET(request: Request) {
     .limit(50)
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  if (!due || due.length === 0) return NextResponse.json({ processed: 0, expired, requeued, cartReminders, taskReminders, appointmentReminders, campaignEmails, seriesEmails, paymentReminders, complianceReminders, newsSends, examSends, absenceAlerts, feeInvoices, dealUpdates, documentReminders, reviewRequests, dailySummaries, quoteFollowups, scheduledRuns, broadcastMessages })
+  if (!due || due.length === 0) return NextResponse.json({ processed: 0, expired, requeued, cartReminders, taskReminders, appointmentReminders, campaignEmails, seriesEmails, paymentReminders, complianceReminders, newsSends, examSends, absenceAlerts, feeInvoices, dealUpdates, documentReminders, reviewRequests, dailySummaries, quoteFollowups, scheduledRuns, broadcastMessages, campaignMessages })
 
   let processed = 0
   for (const row of due) {
@@ -190,5 +197,5 @@ export async function GET(request: Request) {
     processed++
   }
 
-  return NextResponse.json({ processed, expired, requeued, cartReminders, taskReminders, appointmentReminders, campaignEmails, seriesEmails, paymentReminders, complianceReminders, newsSends, examSends, absenceAlerts, feeInvoices, dealUpdates, documentReminders, reviewRequests, dailySummaries, quoteFollowups, scheduledRuns, broadcastMessages })
+  return NextResponse.json({ processed, expired, requeued, cartReminders, taskReminders, appointmentReminders, campaignEmails, seriesEmails, paymentReminders, complianceReminders, newsSends, examSends, absenceAlerts, feeInvoices, dealUpdates, documentReminders, reviewRequests, dailySummaries, quoteFollowups, scheduledRuns, broadcastMessages, campaignMessages })
 }

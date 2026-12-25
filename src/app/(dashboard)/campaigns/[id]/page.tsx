@@ -1,0 +1,447 @@
+"use client";
+
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { ArrowLeft, Loader2, Mail, MessageSquare, Play, Plus, Square, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useCan } from "@/hooks/use-can";
+import { countAudience, isOptOutTagName } from "@/lib/broadcast-audience";
+import { MAX_STEPS, type JourneyAudience, type JourneyStatus, type StepInput } from "@/lib/journeys/plan";
+import { createClient } from "@/lib/supabase/client";
+import { extractTemplateVariables } from "@/lib/whatsapp/template-validators";
+
+interface Detail {
+  campaign: {
+    name: string;
+    status: JourneyStatus;
+    audience: JourneyAudience;
+    send_hour: number;
+    time_zone: string;
+  };
+  steps: (StepInput & { id: string })[];
+  results: Record<string, { sent: number; not_sent: number; reason: string | null }>;
+  people: { total: number; active: number; completed: number; stopped: number };
+}
+
+interface Template {
+  name: string;
+  language: string | null;
+  body_text: string;
+  category: string;
+}
+
+type Step = StepInput & { id?: string };
+
+const SELECT_CLASS =
+  "h-9 w-full rounded-lg border border-input bg-transparent px-2 text-sm text-foreground outline-none focus-visible:border-ring disabled:opacity-60 dark:bg-input/30";
+
+const blankStep = (day: number, channel: "whatsapp" | "email"): Step => ({
+  day_offset: day,
+  channel,
+  template_name: null,
+  template_language: null,
+  template_params: [],
+  subject: "",
+  body: "",
+});
+
+export default function CampaignPage() {
+  const t = useTranslations("Campaigns");
+  const router = useRouter();
+  const { id } = useParams<{ id: string }>();
+  const canEdit = useCan("send-messages");
+
+  const [detail, setDetail] = useState<Detail | null>(null);
+  const [name, setName] = useState("");
+  const [audience, setAudience] = useState<JourneyAudience>({ type: "tags", tagIds: [] });
+  const [sendHour, setSendHour] = useState(10);
+  const [steps, setSteps] = useState<Step[]>([]);
+  const [templates, setTemplates] = useState<Template[]>([]);
+  const [tags, setTags] = useState<{ id: string; name: string }[]>([]);
+  const [count, setCount] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    const res = await fetch(`/api/journeys/${id}`);
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      toast.error(body.error || t("loadFailed"));
+      router.replace("/campaigns");
+      return;
+    }
+    const d = body as Detail;
+    setDetail(d);
+    setName(d.campaign.name);
+    setAudience(d.campaign.audience);
+    setSendHour(d.campaign.send_hour);
+    setSteps(d.steps);
+  }, [id, router, t]);
+
+  useEffect(() => {
+    void (async () => {
+      await load();
+    })();
+  }, [load]);
+
+  useEffect(() => {
+    const db = createClient();
+    void db
+      .from("message_templates")
+      .select("name, language, body_text, category")
+      .eq("status", "APPROVED")
+      .neq("category", "Authentication")
+      .order("name")
+      .then(({ data }) => setTemplates((data as Template[] | null) ?? []));
+    void db
+      .from("tags")
+      .select("id, name")
+      .order("name")
+      .then(({ data }) => setTags((data as { id: string; name: string }[] | null) ?? []));
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void countAudience(createClient(), {
+      ...audience,
+      excludeTagIds: tags.filter((x) => isOptOutTagName(x.name)).map((x) => x.id),
+    })
+      .then((n) => !cancelled && setCount(n))
+      .catch(() => !cancelled && setCount(null));
+    return () => {
+      cancelled = true;
+    };
+  }, [audience, tags]);
+
+  if (!detail) {
+    return (
+      <div className="flex justify-center py-16">
+        <Loader2 className="size-6 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  const { status, time_zone: timeZone } = detail.campaign;
+  const draft = status === "draft" && canEdit;
+
+  const setStep = (i: number, patch: Partial<Step>) =>
+    setSteps((list) => list.map((s, n) => (n === i ? { ...s, ...patch } : s)));
+
+  function addStep(channel: "whatsapp" | "email") {
+    const last = steps[steps.length - 1];
+    setSteps([...steps, blankStep(last ? Math.min(365, last.day_offset + 3) : 0, channel)]);
+  }
+
+  async function call(method: string, payload?: unknown): Promise<boolean> {
+    const res = await fetch(`/api/journeys/${id}`, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: payload ? JSON.stringify(payload) : undefined,
+    });
+    if (res.ok) return true;
+    const body = await res.json().catch(() => ({}));
+    toast.error(body.error || t("saveFailed"));
+    return false;
+  }
+
+  const saveDraft = () => call("PATCH", { name, audience, send_hour: sendHour, steps });
+
+  async function run(work: () => Promise<void>) {
+    setBusy(true);
+    try {
+      await work();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const save = () =>
+    run(async () => {
+      if (await saveDraft()) {
+        toast.success(t("saved"));
+        await load();
+      }
+    });
+
+  const start = () =>
+    run(async () => {
+      if (draft && !(await saveDraft())) return;
+      if (!window.confirm(t("startConfirm", { n: draft ? (count ?? 0) : detail.people.active }))) return;
+      if (await call("POST", { action: "start" })) toast.success(t("started"));
+      await load();
+    });
+
+  const stop = () =>
+    run(async () => {
+      if (await call("POST", { action: "stop" })) toast.success(t("stopped"));
+      await load();
+    });
+
+  const remove = () =>
+    run(async () => {
+      if (!window.confirm(t("deleteConfirm"))) return;
+      if (await call("DELETE")) router.replace("/campaigns");
+    });
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-5">
+      <Link href="/campaigns" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="size-4" />
+        {t("title")}
+      </Link>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="rounded-full border border-border px-3 py-1 text-sm text-foreground">{t(`status.${status}`)}</span>
+        {canEdit && (
+          <div className="flex flex-wrap gap-2">
+            {status !== "running" && (
+              <Button variant="outline" onClick={remove} disabled={busy}>
+                <Trash2 className="size-4" />
+                {t("delete")}
+              </Button>
+            )}
+            {draft && (
+              <Button variant="outline" onClick={save} disabled={busy}>
+                {t("save")}
+              </Button>
+            )}
+            {(status === "draft" || status === "stopped") && (
+              <Button onClick={start} disabled={busy}>
+                <Play className="size-4" />
+                {t("start")}
+              </Button>
+            )}
+            {status === "running" && (
+              <Button onClick={stop} disabled={busy}>
+                <Square className="size-4" />
+                {t("stop")}
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {status !== "draft" && (
+        <dl className="grid grid-cols-4 gap-2 rounded-xl border border-border bg-card p-4 text-center">
+          {(
+            [
+              ["people", detail.people.total],
+              ["inProgress", detail.people.active],
+              ["finished", detail.people.completed],
+              ["left", detail.people.stopped],
+            ] as const
+          ).map(([key, value]) => (
+            <div key={key}>
+              <dt className="text-xs text-muted-foreground">{t(key)}</dt>
+              <dd className="text-lg font-bold text-foreground">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      <section className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <div className="space-y-1.5">
+          <Label htmlFor="c-name">{t("name")}</Label>
+          <Input id="c-name" maxLength={150} value={name} disabled={!draft} onChange={(e) => setName(e.target.value)} />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="c-who">{t("who")}</Label>
+          <select
+            id="c-who"
+            className={SELECT_CLASS}
+            disabled={!draft}
+            value={audience.type}
+            onChange={(e) => setAudience({ type: e.target.value === "all" ? "all" : "tags", tagIds: audience.tagIds })}
+          >
+            <option value="tags">{t("whoTags")}</option>
+            <option value="all">{t("whoAll")}</option>
+          </select>
+          {audience.type === "tags" && (
+            <div className="flex flex-wrap gap-2 pt-1">
+              {tags
+                .filter((x) => !isOptOutTagName(x.name))
+                .map((tag) => {
+                  const on = audience.tagIds.includes(tag.id);
+                  return (
+                    <button
+                      key={tag.id}
+                      type="button"
+                      disabled={!draft}
+                      aria-pressed={on}
+                      onClick={() =>
+                        setAudience({
+                          type: "tags",
+                          tagIds: on ? audience.tagIds.filter((x) => x !== tag.id) : [...audience.tagIds, tag.id],
+                        })
+                      }
+                      className={`rounded-full border px-3 py-1 text-sm ${
+                        on ? "border-primary bg-primary text-primary-foreground" : "border-border text-foreground"
+                      }`}
+                    >
+                      {tag.name}
+                    </button>
+                  );
+                })}
+              {tags.length === 0 && <p className="text-sm text-muted-foreground">{t("noTags")}</p>}
+            </div>
+          )}
+          {status === "draft" && count !== null && (
+            <p className="text-sm text-muted-foreground">{t("matches", { n: count })}</p>
+          )}
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="c-hour">{t("sendHour")}</Label>
+          <select
+            id="c-hour"
+            className={SELECT_CLASS}
+            disabled={!draft}
+            value={sendHour}
+            onChange={(e) => setSendHour(Number(e.target.value))}
+          >
+            {Array.from({ length: 24 }, (_, h) => (
+              <option key={h} value={h}>
+                {String(h).padStart(2, "0")}:00
+              </option>
+            ))}
+          </select>
+          <p className="text-xs text-muted-foreground">{t("hourHint", { zone: timeZone })}</p>
+        </div>
+      </section>
+
+      <h2 className="text-lg font-semibold text-foreground">{t("messages")}</h2>
+      <ol className="space-y-3">
+        {steps.map((s, i) => {
+          const template = templates.find((x) => x.name === s.template_name && x.language === s.template_language);
+          const blanks = template ? extractTemplateVariables(template.body_text) : [];
+          const result = s.id ? detail.results[s.id] : undefined;
+          const Icon = s.channel === "email" ? Mail : MessageSquare;
+          return (
+            <li key={s.id ?? `new-${i}`} className="space-y-3 rounded-xl border border-border bg-card p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 font-semibold text-foreground">
+                  <Icon className="size-4" />
+                  {i + 1}. {s.channel === "email" ? t("email") : t("whatsapp")}
+                </span>
+                {draft && (
+                  <button
+                    type="button"
+                    aria-label={t("removeMessage")}
+                    onClick={() => setSteps(steps.filter((_, n) => n !== i))}
+                    className="p-1 text-muted-foreground hover:text-destructive"
+                  >
+                    <Trash2 className="size-4" />
+                  </button>
+                )}
+              </div>
+              <div className="flex items-center gap-2 text-sm text-foreground">
+                <Label htmlFor={`c-day-${i}`}>{t("day")}</Label>
+                <Input
+                  id={`c-day-${i}`}
+                  inputMode="numeric"
+                  className="w-20"
+                  disabled={!draft}
+                  value={String(s.day_offset)}
+                  onChange={(e) =>
+                    setStep(i, { day_offset: Math.min(365, Number(e.target.value.replace(/\D/g, "")) || 0) })
+                  }
+                />
+                <span className="text-muted-foreground">{s.day_offset === 0 ? t("dayZero") : t("dayAfter")}</span>
+              </div>
+
+              {s.channel === "whatsapp" ? (
+                <>
+                  <select
+                    aria-label={t("template")}
+                    className={SELECT_CLASS}
+                    disabled={!draft}
+                    value={s.template_name ? `${s.template_name}|${s.template_language ?? ""}` : ""}
+                    onChange={(e) => {
+                      const [template_name, language] = e.target.value.split("|");
+                      const next = templates.find((x) => x.name === template_name && (x.language ?? "") === language);
+                      setStep(i, {
+                        template_name: template_name || null,
+                        template_language: language || null,
+                        template_params: next ? extractTemplateVariables(next.body_text).map(() => "") : [],
+                      });
+                    }}
+                  >
+                    <option value="">{t("chooseTemplate")}</option>
+                    {templates.map((x) => (
+                      <option key={`${x.name}|${x.language}`} value={`${x.name}|${x.language ?? ""}`}>
+                        {x.name} ({x.language})
+                      </option>
+                    ))}
+                  </select>
+                  {template && (
+                    <p className="rounded-lg bg-muted p-3 text-sm whitespace-pre-wrap text-foreground">{template.body_text}</p>
+                  )}
+                  {blanks.map((key, n) => (
+                    <Input
+                      key={key}
+                      aria-label={t("blank", { key })}
+                      placeholder={t("blank", { key })}
+                      disabled={!draft}
+                      value={s.template_params[n] ?? ""}
+                      onChange={(e) =>
+                        setStep(i, {
+                          template_params: blanks.map((_, m) => (m === n ? e.target.value : (s.template_params[m] ?? ""))),
+                        })
+                      }
+                    />
+                  ))}
+                </>
+              ) : (
+                <>
+                  <Input
+                    aria-label={t("subject")}
+                    placeholder={t("subject")}
+                    maxLength={250}
+                    disabled={!draft}
+                    value={s.subject}
+                    onChange={(e) => setStep(i, { subject: e.target.value })}
+                  />
+                  <Textarea
+                    aria-label={t("body")}
+                    placeholder={t("body")}
+                    rows={5}
+                    maxLength={20000}
+                    disabled={!draft}
+                    value={s.body}
+                    onChange={(e) => setStep(i, { body: e.target.value })}
+                  />
+                </>
+              )}
+
+              {result && (
+                <p className="text-sm text-foreground">
+                  {t("results", { sent: result.sent, notSent: result.not_sent })}
+                  {result.reason && <span className="block text-xs text-muted-foreground">{result.reason}</span>}
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+
+      {draft && steps.length < MAX_STEPS && (
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => addStep("whatsapp")}>
+            <Plus className="size-4" />
+            {t("addWhatsapp")}
+          </Button>
+          <Button variant="outline" onClick={() => addStep("email")}>
+            <Plus className="size-4" />
+            {t("addEmail")}
+          </Button>
+        </div>
+      )}
+      {draft && <p className="text-xs text-muted-foreground">{t("blankHint")}</p>}
+    </div>
+  );
+}

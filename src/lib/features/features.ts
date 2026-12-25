@@ -43,7 +43,7 @@ export const FEATURES: readonly FeatureDef[] = [
   { key: 'calendar', label: 'Calendar and online booking', pages: ['/calendar'], apis: ['/api/appointments', '/api/booking-settings'] },
   { key: 'pipelines', label: 'Pipelines (deals)', pages: ['/pipelines'], apis: ['/api/deals', '/api/deal-checklists'] },
   { key: 'broadcasts', label: 'Broadcasts', pages: ['/broadcasts'], apis: ['/api/broadcasts'] },
-  { key: 'automations', label: 'Automations', pages: ['/automations'], apis: ['/api/automations'] },
+  { key: 'automations', label: 'Automations', pages: ['/automations', '/campaigns'], apis: ['/api/automations', '/api/journeys'] },
   { key: 'flows', label: 'Chatbot flows and forms', pages: ['/flows', '/forms'], apis: ['/api/flows', '/api/forms'] },
   { key: 'catalog', label: 'Catalog', pages: ['/catalog'], apis: ['/api/catalog', '/api/stores'] },
   { key: 'quotations', label: 'Quotations', pages: ['/quotations'], apis: ['/api/quotations'] },

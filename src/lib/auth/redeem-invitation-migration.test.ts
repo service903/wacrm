@@ -94,6 +94,11 @@ const tablesWithoutDomainData = new Set([
   // people come from email_list_members, both already checked.
   "email_series",
   "email_series_enrollments",
+  // Campaigns (122): messages, people and sends live inside a campaign,
+  // which is checked.
+  "marketing_campaign_steps",
+  "marketing_campaign_people",
+  "marketing_campaign_sends",
 ]);
 
 function accountScopedTables(): Set<string> {

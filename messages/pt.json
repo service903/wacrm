@@ -58,7 +58,8 @@
     "school": "Escola",
     "projects": "Projetos",
     "reviews": "Avaliações",
-    "documents": "Documentos"
+    "documents": "Documentos",
+    "campaigns": "Campanhas"
   },
   "Header": {
     "dashboard": "Painel",
@@ -95,7 +96,8 @@
     "projects": "Projetos",
     "reviews": "Avaliações",
     "apps": "Aplicativos",
-    "documents": "Documentos"
+    "documents": "Documentos",
+    "campaigns": "Campanhas"
   },
   "ModeToggle": {
     "switchMode": "Mudar para o modo {mode}"
@@ -6256,5 +6258,58 @@
     "reset": "Restaurar",
     "hint": "Arraste um app para outro lugar e toque em Concluir.",
     "saveFailed": "Não foi possível salvar sua organização. Tente de novo."
+  },
+  "Campaigns": {
+    "title": "Campanhas",
+    "subtitle": "Mensagens programadas de WhatsApp e e-mail para um grupo de contatos",
+    "create": "Nova campanha",
+    "newName": "Nova campanha",
+    "empty": "Ainda não há campanhas.",
+    "readOnly": "Você só pode visualizar.",
+    "loadFailed": "Não foi possível carregar as campanhas.",
+    "saveFailed": "Não foi possível salvar.",
+    "status": {
+      "draft": "Rascunho",
+      "running": "Em andamento",
+      "stopped": "Parada",
+      "completed": "Concluída"
+    },
+    "messages": "Mensagens",
+    "people": "Pessoas",
+    "inProgress": "Em andamento",
+    "finished": "Concluídas",
+    "left": "Saíram",
+    "delete": "Excluir",
+    "save": "Salvar",
+    "start": "Iniciar",
+    "stop": "Parar",
+    "saved": "Salvo",
+    "started": "Campanha iniciada",
+    "stopped": "Campanha parada",
+    "startConfirm": "Começar a enviar para {n} contatos?",
+    "deleteConfirm": "Excluir esta campanha e seus resultados?",
+    "name": "Nome",
+    "who": "Quem recebe",
+    "whoTags": "Contatos com estas etiquetas",
+    "whoAll": "Todos os contatos",
+    "noTags": "Você ainda não tem etiquetas. Adicione etiquetas aos contatos primeiro.",
+    "matches": "{n} contatos correspondem. Quem pediu para sair fica de fora.",
+    "sendHour": "Horário das mensagens seguintes",
+    "hourHint": "Fuso horário: {zone}",
+    "whatsapp": "WhatsApp",
+    "email": "E-mail",
+    "removeMessage": "Remover mensagem",
+    "day": "Dia",
+    "dayZero": "enviada ao clicar em Iniciar",
+    "dayAfter": "dias após o início",
+    "template": "Modelo do WhatsApp",
+    "chooseTemplate": "Escolha um modelo aprovado",
+    "blank": "Valor do campo {key}",
+    "subject": "Assunto",
+    "body": "Mensagem",
+    "results": "Enviadas {sent}, não enviadas {notSent}",
+    "addWhatsapp": "Adicionar mensagem de WhatsApp",
+    "addEmail": "Adicionar e-mail",
+    "blankHint": "Nos campos e e-mails você pode digitar '{{contact.name}}', '{{contact.first_name}}' ou '{{contact.company}}'."
   }
 }

@@ -58,7 +58,8 @@
     "school": "School",
     "projects": "Projects",
     "reviews": "Reviews",
-    "documents": "Documents"
+    "documents": "Documents",
+    "campaigns": "Campaigns"
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -95,7 +96,8 @@
     "projects": "Projects",
     "reviews": "Reviews",
     "apps": "Apps",
-    "documents": "Documents"
+    "documents": "Documents",
+    "campaigns": "Campaigns"
   },
   "ModeToggle": {
     "switchMode": "Switch to {mode} mode"
@@ -6256,5 +6258,58 @@
     "reset": "Reset",
     "hint": "Drag an app to a new place, then press Done.",
     "saveFailed": "Could not save your layout. Please try again."
+  },
+  "Campaigns": {
+    "title": "Campaigns",
+    "subtitle": "Timed WhatsApp and email messages to a group of contacts",
+    "create": "New campaign",
+    "newName": "New campaign",
+    "empty": "No campaigns yet.",
+    "readOnly": "You can view only.",
+    "loadFailed": "Could not load campaigns.",
+    "saveFailed": "Could not save.",
+    "status": {
+      "draft": "Draft",
+      "running": "Running",
+      "stopped": "Stopped",
+      "completed": "Completed"
+    },
+    "messages": "Messages",
+    "people": "People",
+    "inProgress": "In progress",
+    "finished": "Finished",
+    "left": "Left",
+    "delete": "Delete",
+    "save": "Save",
+    "start": "Start",
+    "stop": "Stop",
+    "saved": "Saved",
+    "started": "Campaign started",
+    "stopped": "Campaign stopped",
+    "startConfirm": "Start sending to {n} contacts?",
+    "deleteConfirm": "Delete this campaign and its results?",
+    "name": "Name",
+    "who": "Who receives it",
+    "whoTags": "Contacts with these tags",
+    "whoAll": "All contacts",
+    "noTags": "You have no tags yet. Add tags to contacts first.",
+    "matches": "{n} contacts match. Opted out contacts are left out.",
+    "sendHour": "Time of day for later messages",
+    "hourHint": "Time zone: {zone}",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "removeMessage": "Remove message",
+    "day": "Day",
+    "dayZero": "sent when you press Start",
+    "dayAfter": "days after the start",
+    "template": "WhatsApp template",
+    "chooseTemplate": "Choose an approved template",
+    "blank": "Value for blank {key}",
+    "subject": "Subject",
+    "body": "Message",
+    "results": "Sent {sent}, not sent {notSent}",
+    "addWhatsapp": "Add WhatsApp message",
+    "addEmail": "Add email",
+    "blankHint": "In blanks and emails you can type '{{contact.name}}', '{{contact.first_name}}' or '{{contact.company}}'."
   }
 }
