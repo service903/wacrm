@@ -209,17 +209,22 @@ interface Outcome {
   status: 'sent' | 'skipped' | 'failed'
   error?: string | null
   message_id?: string | null
+  email_id?: string | null
 }
 
 async function deliver(db: Db, journey: JourneyRow, step: StepRow, contact: Contact): Promise<Outcome> {
   try {
     if (step.channel === 'email') {
       if (!contact.email?.trim()) return { status: 'skipped', error: 'No email address' }
-      const result = await sendAutomationEmail(db, journey.account_id, contact.id, {
-        subject: fillWords(step.subject, contact),
-        body: fillWords(step.body, contact),
-      })
-      return result === 'email sent' ? { status: 'sent' } : { status: 'skipped', error: result }
+      let emailId: string | null = null
+      const result = await sendAutomationEmail(
+        db,
+        journey.account_id,
+        contact.id,
+        { subject: fillWords(step.subject, contact), body: fillWords(step.body, contact) },
+        (id) => (emailId = id),
+      )
+      return result === 'email sent' ? { status: 'sent', email_id: emailId } : { status: 'skipped', error: result }
     }
     if (!contact.phone?.trim()) return { status: 'skipped', error: 'No WhatsApp number' }
     const userId = journey.created_by ?? contact.user_id
@@ -290,6 +295,7 @@ async function advance(
         status: outcome.status,
         error: outcome.error ?? null,
         message_id: outcome.message_id ?? null,
+        email_id: outcome.email_id ?? null,
         sent_at: outcome.status === 'sent' ? new Date().toISOString() : null,
       })
       .eq('id', (claim as { id: string }).id)

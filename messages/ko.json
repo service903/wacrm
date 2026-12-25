@@ -6307,9 +6307,18 @@
     "blank": "빈칸 {key}의 값",
     "subject": "제목",
     "body": "메시지",
-    "results": "발송 {sent}, 미발송 {notSent}",
     "addWhatsapp": "WhatsApp 메시지 추가",
     "addEmail": "이메일 추가",
-    "blankHint": "빈칸과 이메일에 '{{contact.name}}', '{{contact.first_name}}', '{{contact.company}}'를 입력할 수 있습니다."
+    "blankHint": "빈칸과 이메일에 '{{contact.name}}', '{{contact.first_name}}', '{{contact.company}}'를 입력할 수 있습니다.",
+    "messageCount": "메시지 {n}개",
+    "result": {
+      "sent": "발송",
+      "delivered": "전달",
+      "read": "읽음",
+      "replied": "답장",
+      "opened": "열람",
+      "clicked": "클릭",
+      "not_sent": "미발송"
+    }
   }
 }

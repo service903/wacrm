@@ -6286,14 +6286,14 @@
     "saved": "Saved",
     "started": "Campaign started",
     "stopped": "Campaign stopped",
-    "startConfirm": "Start sending to {n} contacts?",
+    "startConfirm": "Start sending to {n, plural, one {# contact} other {# contacts}}?",
     "deleteConfirm": "Delete this campaign and its results?",
     "name": "Name",
     "who": "Who receives it",
     "whoTags": "Contacts with these tags",
     "whoAll": "All contacts",
     "noTags": "You have no tags yet. Add tags to contacts first.",
-    "matches": "{n} contacts match. Opted out contacts are left out.",
+    "matches": "{n, plural, one {# contact matches} other {# contacts match}}. Opted out contacts are left out.",
     "sendHour": "Time of day for later messages",
     "hourHint": "Time zone: {zone}",
     "whatsapp": "WhatsApp",
@@ -6307,9 +6307,18 @@
     "blank": "Value for blank {key}",
     "subject": "Subject",
     "body": "Message",
-    "results": "Sent {sent}, not sent {notSent}",
     "addWhatsapp": "Add WhatsApp message",
     "addEmail": "Add email",
-    "blankHint": "In blanks and emails you can type '{{contact.name}}', '{{contact.first_name}}' or '{{contact.company}}'."
+    "blankHint": "In blanks and emails you can type '{{contact.name}}', '{{contact.first_name}}' or '{{contact.company}}'.",
+    "messageCount": "{n, plural, one {# message} other {# messages}}",
+    "result": {
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "read": "Read",
+      "replied": "Replied",
+      "opened": "Opened",
+      "clicked": "Clicked",
+      "not_sent": "Not sent"
+    }
   }
 }

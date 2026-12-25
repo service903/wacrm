@@ -24,6 +24,8 @@ export async function sendAutomationEmail(
   accountId: string,
   contactId: string,
   message: { subject: string; body: string },
+  /** Gets the email service's id, to follow delivery and opens. */
+  onSent?: (emailId: string) => void,
 ): Promise<string> {
   if (!message.subject.trim() || !message.body.trim()) throw new Error('The email needs a subject and a message.')
   if (!(await isFeatureEnabled(db, accountId, 'email_marketing'))) {
@@ -54,7 +56,7 @@ export async function sendAutomationEmail(
     recipient: { name: contact?.name ?? '', email, company: contact?.company },
     unsubscribeUrl: unsubscribePageUrl(base, token),
   })
-  await sendEmail({
+  const emailId = await sendEmail({
     fromName: sender.fromName,
     fromAddress: sender.fromAddress,
     to: email,
@@ -67,5 +69,6 @@ export async function sendAutomationEmail(
       'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
     },
   })
+  onSent?.(emailId)
   return 'email sent'
 }

@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCan } from "@/hooks/use-can";
 import { countAudience, isOptOutTagName } from "@/lib/broadcast-audience";
 import { MAX_STEPS, type JourneyAudience, type JourneyStatus, type StepInput } from "@/lib/journeys/plan";
+import type { StepResult } from "@/lib/journeys/results";
 import { createClient } from "@/lib/supabase/client";
 import { extractTemplateVariables } from "@/lib/whatsapp/template-validators";
 
@@ -26,7 +27,7 @@ interface Detail {
     time_zone: string;
   };
   steps: (StepInput & { id: string })[];
-  results: Record<string, { sent: number; not_sent: number; reason: string | null }>;
+  results: Record<string, StepResult>;
   people: { total: number; active: number; completed: number; stopped: number };
 }
 
@@ -418,11 +419,21 @@ export default function CampaignPage() {
                 </>
               )}
 
-              {result && (
-                <p className="text-sm text-foreground">
-                  {t("results", { sent: result.sent, notSent: result.not_sent })}
-                  {result.reason && <span className="block text-xs text-muted-foreground">{result.reason}</span>}
-                </p>
+              {status !== "draft" && (
+                <div className="space-y-1 border-t border-border pt-3">
+                  <dl className="grid grid-cols-3 gap-2 text-center sm:grid-cols-5">
+                    {(s.channel === "email"
+                      ? (["sent", "delivered", "opened", "clicked", "not_sent"] as const)
+                      : (["sent", "delivered", "read", "replied", "not_sent"] as const)
+                    ).map((key) => (
+                      <div key={key}>
+                        <dt className="text-xs text-muted-foreground">{t(`result.${key}`)}</dt>
+                        <dd className="text-lg font-bold text-foreground">{result?.[key] ?? 0}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {result?.reason && <p className="text-xs text-muted-foreground">{result.reason}</p>}
+                </div>
               )}
             </li>
           );

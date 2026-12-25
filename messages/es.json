@@ -6286,14 +6286,14 @@
     "saved": "Guardado",
     "started": "Campaña iniciada",
     "stopped": "Campaña detenida",
-    "startConfirm": "¿Empezar a enviar a {n} contactos?",
+    "startConfirm": "¿Empezar a enviar a {n, plural, one {# contacto} other {# contactos}}?",
     "deleteConfirm": "¿Eliminar esta campaña y sus resultados?",
     "name": "Nombre",
     "who": "Quién la recibe",
     "whoTags": "Contactos con estas etiquetas",
     "whoAll": "Todos los contactos",
     "noTags": "Aún no tienes etiquetas. Añade etiquetas a los contactos primero.",
-    "matches": "Coinciden {n} contactos. Se excluyen los dados de baja.",
+    "matches": "{n, plural, one {Coincide # contacto} other {Coinciden # contactos}}. Se excluyen los dados de baja.",
     "sendHour": "Hora para los mensajes posteriores",
     "hourHint": "Zona horaria: {zone}",
     "whatsapp": "WhatsApp",
@@ -6307,9 +6307,18 @@
     "blank": "Valor para el campo {key}",
     "subject": "Asunto",
     "body": "Mensaje",
-    "results": "Enviados {sent}, no enviados {notSent}",
     "addWhatsapp": "Añadir mensaje de WhatsApp",
     "addEmail": "Añadir correo",
-    "blankHint": "En los campos y correos puedes escribir '{{contact.name}}', '{{contact.first_name}}' o '{{contact.company}}'."
+    "blankHint": "En los campos y correos puedes escribir '{{contact.name}}', '{{contact.first_name}}' o '{{contact.company}}'.",
+    "messageCount": "{n, plural, one {# mensaje} other {# mensajes}}",
+    "result": {
+      "sent": "Enviados",
+      "delivered": "Entregados",
+      "read": "Leídos",
+      "replied": "Respondidos",
+      "opened": "Abiertos",
+      "clicked": "Con clic",
+      "not_sent": "No enviados"
+    }
   }
 }

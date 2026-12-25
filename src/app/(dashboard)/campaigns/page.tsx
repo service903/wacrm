@@ -79,38 +79,45 @@ export default function CampaignsPage() {
           <p className="mt-3 text-sm text-muted-foreground">{t("empty")}</p>
         </div>
       ) : (
-        <ul className="space-y-3">
-          {items.map((c) => (
-            <li key={c.id}>
-              <Link
-                href={`/campaigns/${c.id}`}
-                className="block rounded-xl border border-border bg-card p-4 hover:border-primary/50"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="min-w-0 font-semibold break-words text-foreground">{c.name}</span>
-                  <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
-                    {t(`status.${c.status}`)}
-                  </span>
-                </div>
-                <dl className="mt-3 grid grid-cols-4 gap-2 text-center">
-                  {(
-                    [
-                      ["messages", c.step_count],
-                      ["people", c.total],
-                      ["inProgress", c.active],
-                      ["finished", c.completed],
-                    ] as const
-                  ).map(([key, value]) => (
-                    <div key={key}>
-                      <dt className="text-xs text-muted-foreground">{t(key)}</dt>
-                      <dd className="text-lg font-bold text-foreground">{value}</dd>
-                    </div>
+        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {(["draft", "running", "stopped", "completed"] as const).map((column) => {
+            const inColumn = items.filter((c) => c.status === column);
+            return (
+              <section key={column} className="min-w-0 space-y-3">
+                <h2 className="text-lg font-semibold text-foreground">
+                  {t(`status.${column}`)} ({inColumn.length})
+                </h2>
+                <ul className="space-y-3">
+                  {inColumn.map((c) => (
+                    <li key={c.id}>
+                      <Link
+                        href={`/campaigns/${c.id}`}
+                        className="block rounded-xl border border-border bg-card p-4 hover:border-primary/50"
+                      >
+                        <span className="font-semibold break-words text-foreground">{c.name}</span>
+                        <p className="text-xs text-muted-foreground">{t("messageCount", { n: c.step_count })}</p>
+                        <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+                          {(
+                            [
+                              ["people", c.total],
+                              ["inProgress", c.active],
+                              ["finished", c.completed],
+                            ] as const
+                          ).map(([key, value]) => (
+                            <div key={key}>
+                              <dt className="text-xs text-muted-foreground">{t(key)}</dt>
+                              <dd className="text-lg font-bold text-foreground">{value}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </Link>
+                    </li>
                   ))}
-                </dl>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                </ul>
+              </section>
+            );
+          })}
+        </div>
       )}
     </div>
   );

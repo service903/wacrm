@@ -12,6 +12,7 @@ import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/automations/admin-client'
 import { getCurrentAccount, requireRole } from '@/lib/auth/account'
 import { notFound, readJson } from '@/lib/email/campaign-http'
+import { loadResults } from '@/lib/journeys/events'
 import { journeyRoute } from '@/lib/journeys/http'
 import { JourneyError, loadJourney, loadSteps, startJourney, stopJourney } from '@/lib/journeys/journeys'
 import { parseAudience, parseSendHour, parseSteps } from '@/lib/journeys/plan'
@@ -29,24 +30,13 @@ export async function GET(_request: Request, { params }: Params) {
     const { accountId } = await getCurrentAccount()
     const db = supabaseAdmin()
     const campaign = await loadJourney(db, accountId, id)
-    const [steps, people, sends] = await Promise.all([
+    const [steps, people, results] = await Promise.all([
       loadSteps(db, id),
       fetchAllPages<{ status: string }>((from, to) =>
         db.from('marketing_campaign_people').select('status').eq('campaign_id', id).order('id').range(from, to),
       ),
-      fetchAllPages<{ step_id: string; status: string; error: string | null }>((from, to) =>
-        db.from('marketing_campaign_sends').select('step_id, status, error').eq('campaign_id', id).order('id').range(from, to),
-      ),
+      loadResults(db, accountId, id),
     ])
-    const results: Record<string, { sent: number; not_sent: number; reason: string | null }> = {}
-    for (const s of sends) {
-      const r = (results[s.step_id] ??= { sent: 0, not_sent: 0, reason: null })
-      if (s.status === 'sent') r.sent++
-      else if (s.status !== 'sending') {
-        r.not_sent++
-        r.reason = s.error ?? r.reason
-      }
-    }
     return NextResponse.json({
       campaign,
       steps,

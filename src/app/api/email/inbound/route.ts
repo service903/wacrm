@@ -14,6 +14,7 @@ import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { verifyWebhookSignature } from '@/lib/email/resend'
 import { storeInboundEmail } from '@/lib/email/store'
+import { recordJourneyEmailEvent } from '@/lib/journeys/events'
 import { isTrackingEventType, parseTrackingEvent, recordTrackingEvent } from '@/lib/email/tracking'
 
 export const maxDuration = 60
@@ -43,6 +44,10 @@ export async function POST(request: Request) {
     if (!tracked) return NextResponse.json({ ignored: true })
     try {
       const campaignId = await recordTrackingEvent(supabaseAdmin(), tracked)
+      // Emails sent by a campaign's messages (migration 123).
+      if (!campaignId && (await recordJourneyEmailEvent(supabaseAdmin(), tracked))) {
+        return NextResponse.json({ tracked: true })
+      }
       // A fresh event for an email we don't know yet may have overtaken
       // the save of that email's Resend id after a batch send: ask
       // Resend to send it again shortly. Older unknown ones are other
