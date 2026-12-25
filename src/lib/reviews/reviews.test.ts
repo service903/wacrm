@@ -111,7 +111,8 @@ describe('service in the review request', () => {
   it('the service template passes the template checks', async () => {
     const { reviewTemplatePayload } = await import('./review-template')
     const p = reviewTemplatePayload('https://crm.example/r/', 'Leave a review', true)
-    expect(p.name).toBe('google_review_service')
+    expect(p.name).toBe('google_review_service_v2')
+    expect(p.body_text.split('\n\n')).toHaveLength(4)
     expect(p.body_text).toContain('for your {{3}}')
     expect(p.sample_values.body).toHaveLength(3)
   })

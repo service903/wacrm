@@ -5,10 +5,12 @@
 // every customer (Google forbids asking only happy ones), with a review
 // button and a private "Something wasn't right" button.
 
-export const REVIEW_TEMPLATE_NAME = 'google_review_request'
+// "_v2" has the message in paragraphs. A new name, so the approved first
+// version keeps sending while Meta looks at this one.
+export const REVIEW_TEMPLATE_NAME = 'google_review_request_v2'
 
 export const REVIEW_TEMPLATE_BODY =
-  'Hi {{1}}, thank you for choosing {{2}}. We would love to hear about your experience. Could you leave us a short Google review? It takes less than a minute and helps others find us. If anything was not right, please tap the button below and tell us directly.'
+  'Hi {{1}},\n\nThank you for choosing {{2}}.\n\nWe would love to hear about your experience. Could you leave us a short Google review? It takes less than a minute and helps others find us.\n\nIf anything was not right, please tap the button below and tell us directly.'
 
 export const REVIEW_TEMPLATE_SAMPLES = ['Anu', 'Legalright']
 
@@ -20,10 +22,12 @@ export const ISSUE_BUTTON_TEXT = "Something wasn't right"
  * from the invoice lines). Used instead of the plain one whenever the
  * service is known and this template is approved.
  */
-export const REVIEW_SERVICE_TEMPLATE_NAME = 'google_review_service'
+export const REVIEW_SERVICE_TEMPLATE_NAME = 'google_review_service_v2'
+/** The one-paragraph version, used until the new one is approved. */
+export const OLD_REVIEW_SERVICE_TEMPLATE_NAME = 'google_review_service'
 
 export const REVIEW_SERVICE_TEMPLATE_BODY =
-  'Hi {{1}}, thank you for choosing {{2}} for your {{3}}. We would love to hear about your experience. Could you leave us a short Google review? It takes less than a minute and helps others find us. If anything was not right, please tap the button below and tell us directly.'
+  'Hi {{1}},\n\nThank you for choosing {{2}} for your {{3}}.\n\nWe would love to hear about your experience. Could you leave us a short Google review? It takes less than a minute and helps others find us.\n\nIf anything was not right, please tap the button below and tell us directly.'
 
 export const REVIEW_SERVICE_TEMPLATE_SAMPLES = ['Anu', 'Legalright', 'GST registration']
 

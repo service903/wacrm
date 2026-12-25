@@ -20,7 +20,7 @@ import { cleanTemplateValue, normalizeStorePhone } from '@/lib/stores/orders'
 import { resolveConversationByPhone } from '@/lib/whatsapp/resolve-conversation'
 import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
 
-import { ISSUE_BUTTON_TEXT, REVIEW_SERVICE_TEMPLATE_NAME } from './review-template'
+import { ISSUE_BUTTON_TEXT, OLD_REVIEW_SERVICE_TEMPLATE_NAME, REVIEW_SERVICE_TEMPLATE_NAME } from './review-template'
 
 export const REVIEW_TOKEN_RE = /^[A-Za-z0-9_-]{22,40}$/
 const COOLDOWN_DAYS = 90
@@ -201,6 +201,14 @@ async function serviceFor(db: SupabaseClient, row: { account_id: string; contact
 
 type Tpl = { name: string; body_text: string; language: string | null; buttons: unknown }
 
+/** The template that names the service: the new wording once Meta approves it. */
+async function findServiceTemplate(db: SupabaseClient, accountId: string, language: string | null): Promise<Tpl | null> {
+  return (
+    (await findApprovedTemplate(db, accountId, REVIEW_SERVICE_TEMPLATE_NAME, language)) ??
+    (await findApprovedTemplate(db, accountId, OLD_REVIEW_SERVICE_TEMPLATE_NAME, language))
+  )
+}
+
 async function findApprovedTemplate(db: SupabaseClient, accountId: string, name: string, language: string | null): Promise<Tpl | null> {
   let tq = db
     .from('message_templates')
@@ -248,7 +256,7 @@ export async function previewReviewMessage(db: SupabaseClient, accountId: string
     const business = await businessName(db, accountId)
     const service = await serviceFor(db, { account_id: accountId, contact_id: contactId })
     if (settings.template_name) {
-      const withService = service ? await findApprovedTemplate(db, accountId, REVIEW_SERVICE_TEMPLATE_NAME, settings.template_language) : null
+      const withService = service ? await findServiceTemplate(db, accountId, settings.template_language) : null
       const tpl = withService ?? (await findApprovedTemplate(db, accountId, settings.template_name, settings.template_language))
       if (!tpl) {
         return { forName, text: '', buttons: [], template: settings.template_name, warning: `The template "${settings.template_name}" is not approved yet, so this will not send.` }
@@ -304,7 +312,7 @@ export async function sendReviewRequest(db: SupabaseClient, row: RequestRow, set
       const findTemplate = (name: string, language: string | null) => findApprovedTemplate(db, row.account_id, name, language)
       // When the service is known and the service template is approved,
       // name the service; otherwise the chosen template, as before.
-      const withService = service ? await findTemplate(REVIEW_SERVICE_TEMPLATE_NAME, settings.template_language) : null
+      const withService = service ? await findServiceTemplate(db, row.account_id, settings.template_language) : null
       const template = withService ?? (await findTemplate(settings.template_name, settings.template_language))
       if (!template) return `The template "${settings.template_name}" is not approved yet.`
       let count = 0
