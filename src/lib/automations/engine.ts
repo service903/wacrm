@@ -11,6 +11,7 @@ import type {
   SendButtonsStepConfig,
   SendListStepConfig,
   SendTemplateStepConfig,
+  SendEmailStepConfig,
   SendWebhookStepConfig,
   TagStepConfig,
   UpdateContactFieldStepConfig,
@@ -27,6 +28,7 @@ import { validateInteractivePayload } from '@/lib/whatsapp/interactive'
 import { isDeliverableUrl } from '@/lib/webhooks/ssrf'
 import { getT } from '@/lib/i18n/translate'
 import { isWithinTimeWindow } from './time-of-day'
+import { sendAutomationEmail } from './email-step'
 
 /** Step errors land in automation_logs and are shown on the logs page. */
 const tErr = getT('LibErrors.engine')
@@ -799,6 +801,7 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
             })
             .map((k) => String(cfg.variables![k]))
         : []
+      const filled = await fillBlanks(params, args)
       const { whatsapp_message_id } = await engineSendTemplate({
         accountId: args.automation.account_id,
         userId: args.automation.user_id,
@@ -806,9 +809,18 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
         contactId: args.contactId,
         templateName: cfg.template_name,
         language: cfg.language,
-        params,
+        params: filled,
       })
       return `template sent via Meta (${whatsapp_message_id})`
+    }
+
+    case 'send_email': {
+      const cfg = step.step_config as SendEmailStepConfig
+      if (!args.contactId) throw new Error(tErr('needsContact', { step: 'send_email' }))
+      return sendAutomationEmail(db, args.automation.account_id, args.contactId, {
+        subject: await fill(cfg.subject ?? '', args),
+        body: await fill(cfg.body ?? '', args),
+      })
     }
 
     case 'add_tag': {
@@ -1171,6 +1183,34 @@ async function evaluateCondition(cfg: ConditionStepConfig, args: ExecuteArgs): P
 function waitMs(cfg: WaitStepConfig): number {
   const unitMs = cfg.unit === 'days' ? 86_400_000 : cfg.unit === 'hours' ? 3_600_000 : 60_000
   return Math.max(1_000, cfg.amount * unitMs)
+}
+
+/**
+ * {{ vars.date }} and friends, plus {{ contact.first_name }},
+ * {{ contact.name }} and {{ contact.company }}.
+ */
+async function fill(text: string, args: ExecuteArgs, known?: Record<string, string>): Promise<string> {
+  const contact = known ?? (/\{\{\s*contact\./.test(text) ? await contactWords(args) : {})
+  const withContact = text.replace(/\{\{\s*contact\.(\w+)\s*\}\}/g, (_, key) => contact[key] ?? '')
+  return interpolate(withContact, args)
+}
+
+async function contactWords(args: ExecuteArgs): Promise<Record<string, string>> {
+  const { data } = await supabaseAdmin()
+    .from('contacts')
+    .select('name, company')
+    .eq('id', args.contactId as string)
+    .eq('account_id', args.automation.account_id)
+    .maybeSingle()
+  const c = data as { name?: string | null; company?: string | null } | null
+  const name = c?.name?.trim() ?? ''
+  // WhatsApp refuses an empty blank, so there is always a word.
+  return { name: name || 'there', first_name: name.split(/\s+/)[0] || 'there', company: c?.company?.trim() || '-' }
+}
+
+async function fillBlanks(params: string[], args: ExecuteArgs): Promise<string[]> {
+  const known = params.some((p) => p.includes('contact.')) ? await contactWords(args) : {}
+  return Promise.all(params.map((p) => fill(p, args, known)))
 }
 
 function interpolate(s: string, args: ExecuteArgs): string {

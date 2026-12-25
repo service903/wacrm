@@ -1290,6 +1290,16 @@
         "otherCountries": "{count, plural, =1 {mais 1 país} other {mais {count} países}}",
         "footnote": "Estimativa com os preços da Meta de {date}. A Meta cobra só as mensagens entregues, então a conta real costuma ser um pouco menor. Os preços fora da Índia são convertidos de dólares americanos.",
         "confirmCost": "Custo estimado da Meta: <b>{amount}</b>."
+      },
+      "saved": {
+        "title": "Públicos salvos",
+        "choose": "Usar um público salvo…",
+        "namePlaceholder": "Nome do público",
+        "save": "Salvar",
+        "delete": "Excluir",
+        "savedToast": "Público salvo",
+        "nameTaken": "Esse nome já está em uso",
+        "failed": "Não foi possível. Tente de novo."
       }
     },
     "sending": {
@@ -1305,6 +1315,37 @@
       "apiRequestFailed": "Falha na requisição à API de disparo",
       "noPhoneOnContact": "O contato não tem número de telefone",
       "unknownError": "Erro desconhecido"
+    },
+    "results": {
+      "button": "Resultados",
+      "back": "Transmissões",
+      "title": "Resultados de marketing",
+      "subtitle": "Transmissões de WhatsApp, campanhas de e-mail e automações",
+      "lastDays": "Últimos {days} dias",
+      "failed": "Não foi possível carregar os resultados.",
+      "whatsapp": "Transmissões de WhatsApp",
+      "email": "Campanhas de e-mail",
+      "noBroadcasts": "Nenhuma transmissão no período.",
+      "noEmails": "Nenhuma campanha de e-mail no período.",
+      "name": "Nome",
+      "automations": "Execuções de automações",
+      "runsSuccess": "Concluídas",
+      "runsPartial": "Incompletas",
+      "runsFailed": "Com falha",
+      "optOuts": "Cancelamentos (total)",
+      "optedOut": "Saíram no WhatsApp",
+      "unsubscribed": "Saíram no e-mail",
+      "optOutHint": "Quem envia STOP no WhatsApp é marcado como fora da lista. START remove a marca.",
+      "columns": {
+        "sent_count": "Enviados",
+        "delivered_count": "Entregues",
+        "read_count": "Lidos",
+        "replied_count": "Respondidos",
+        "failed_count": "Falhas",
+        "opened_count": "Abertos",
+        "clicked_count": "Cliques",
+        "bounced_count": "Devolvidos"
+      }
     }
   },
   "Automations": {
@@ -1385,7 +1426,8 @@
         "wait": "Aguardar",
         "condition": "Condição (Se/Senão)",
         "send_webhook": "Enviar webhook",
-        "close_conversation": "Fechar conversa"
+        "close_conversation": "Fechar conversa",
+        "send_email": "Enviar e-mail"
       },
       "triggers": {
         "new_message_received": {
@@ -1419,6 +1461,10 @@
         "time_based": {
           "label": "Por horário",
           "hint": "Em um horário definido, para contatos com uma etiqueta"
+        },
+        "date_based": {
+          "label": "Aniversário ou data de renovação",
+          "hint": "Numa data salva em um campo do contato"
         }
       },
       "trigger": "Gatilho",
@@ -1477,7 +1523,9 @@
         "languageLabel": "Idioma",
         "select": "Selecione um modelo…",
         "unknown": "{name} ({lang}) - não está na lista de aprovados",
-        "unknownLang": "desconhecido"
+        "unknownLang": "desconhecido",
+        "blank": "Campo {n}",
+        "blankHint": "Você pode usar '{{ contact.first_name }}'."
       },
       "branches": {
         "yes": "Sim",
@@ -1550,6 +1598,20 @@
         },
         "when": "quando {subject}",
         "noUrl": "sem URL"
+      },
+      "email": {
+        "subject": "Assunto",
+        "body": "Mensagem",
+        "hint": "Vai para o e-mail do contato, com um link para cancelar. Você pode usar '{{ contact.first_name }}', '{{ contact.company }}' e '{{ vars.date }}'."
+      },
+      "date": {
+        "field": "Campo do contato com a data",
+        "selectField": "Escolha um campo…",
+        "daysBefore": "Dias antes da data",
+        "repeat": "Repetição",
+        "yearly": "Todo ano (aniversário)",
+        "once": "Só naquele dia (renovação, vencimento)",
+        "hint": "Escreva datas como 12-03-2026 ou 12 March. Quem saiu da lista fica de fora. Use um passo de modelo ou de e-mail."
       }
     }
   },
@@ -2980,7 +3042,10 @@
       "matchTypeInvalid": "o tipo de correspondência deve ser \"exact\", \"contains\" ou \"word\"",
       "scheduleRequired": "a hora é obrigatória",
       "replyIdRequired": "é necessário pelo menos um ID de resposta",
-      "replyIdsEmpty": "os IDs de resposta não podem ser vazios"
+      "replyIdsEmpty": "os IDs de resposta não podem ser vazios",
+      "emailSubjectRequired": "o assunto do e-mail é obrigatório",
+      "emailBodyRequired": "a mensagem do e-mail é obrigatória",
+      "dateFieldRequired": "o campo do contato é obrigatório"
     },
     "templates": {
       "nameRequired": "O nome do modelo é obrigatório.",

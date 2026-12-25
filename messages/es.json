@@ -1290,6 +1290,16 @@
         "otherCountries": "{count, plural, =1 {1 país más} other {{count} países más}}",
         "footnote": "Estimación con los precios de Meta del {date}. Meta solo cobra los mensajes entregados, así que la factura real suele ser algo menor. Los precios fuera de India se convierten desde dólares estadounidenses.",
         "confirmCost": "Costo estimado de Meta: <b>{amount}</b>."
+      },
+      "saved": {
+        "title": "Audiencias guardadas",
+        "choose": "Usar una audiencia guardada…",
+        "namePlaceholder": "Nombre de la audiencia",
+        "save": "Guardar",
+        "delete": "Eliminar",
+        "savedToast": "Audiencia guardada",
+        "nameTaken": "Ese nombre ya existe",
+        "failed": "No se pudo. Inténtalo de nuevo."
       }
     },
     "sending": {
@@ -1305,6 +1315,37 @@
       "apiRequestFailed": "Falló la solicitud a la API de difusión",
       "noPhoneOnContact": "El contacto no tiene número de teléfono",
       "unknownError": "Error desconocido"
+    },
+    "results": {
+      "button": "Resultados",
+      "back": "Difusiones",
+      "title": "Resultados de marketing",
+      "subtitle": "Difusiones de WhatsApp, campañas de correo y automatizaciones",
+      "lastDays": "Últimos {days} días",
+      "failed": "No se pudieron cargar los resultados.",
+      "whatsapp": "Difusiones de WhatsApp",
+      "email": "Campañas de correo",
+      "noBroadcasts": "No hay difusiones en este periodo.",
+      "noEmails": "No hay campañas de correo en este periodo.",
+      "name": "Nombre",
+      "automations": "Ejecuciones de automatizaciones",
+      "runsSuccess": "Completadas",
+      "runsPartial": "Incompletas",
+      "runsFailed": "Fallidas",
+      "optOuts": "Bajas (total)",
+      "optedOut": "Bajas de WhatsApp",
+      "unsubscribed": "Bajas de correo",
+      "optOutHint": "Quien envía STOP por WhatsApp queda marcado como dado de baja. START quita la marca.",
+      "columns": {
+        "sent_count": "Enviados",
+        "delivered_count": "Entregados",
+        "read_count": "Leídos",
+        "replied_count": "Respondidos",
+        "failed_count": "Fallidos",
+        "opened_count": "Abiertos",
+        "clicked_count": "Clics",
+        "bounced_count": "Rebotados"
+      }
     }
   },
   "Automations": {
@@ -1385,7 +1426,8 @@
         "wait": "Esperar",
         "condition": "Condición (Si/Si no)",
         "send_webhook": "Enviar webhook",
-        "close_conversation": "Cerrar conversación"
+        "close_conversation": "Cerrar conversación",
+        "send_email": "Enviar correo"
       },
       "triggers": {
         "new_message_received": {
@@ -1419,6 +1461,10 @@
         "time_based": {
           "label": "Por horario",
           "hint": "A una hora fija, para contactos con una etiqueta"
+        },
+        "date_based": {
+          "label": "Cumpleaños o fecha de renovación",
+          "hint": "En una fecha guardada en un campo del contacto"
         }
       },
       "trigger": "Disparador",
@@ -1477,7 +1523,9 @@
         "languageLabel": "Idioma",
         "select": "Selecciona una plantilla…",
         "unknown": "{name} ({lang}): no está en la lista de aprobadas",
-        "unknownLang": "desconocido"
+        "unknownLang": "desconocido",
+        "blank": "Espacio {n}",
+        "blankHint": "Puedes usar '{{ contact.first_name }}'."
       },
       "branches": {
         "yes": "Sí",
@@ -1550,6 +1598,20 @@
         },
         "when": "cuando {subject}",
         "noUrl": "sin URL"
+      },
+      "email": {
+        "subject": "Asunto",
+        "body": "Mensaje",
+        "hint": "Se envía al correo del contacto, con un enlace para darse de baja. Puedes usar '{{ contact.first_name }}', '{{ contact.company }}' y '{{ vars.date }}'."
+      },
+      "date": {
+        "field": "Campo del contacto con la fecha",
+        "selectField": "Elige un campo…",
+        "daysBefore": "Días antes de la fecha",
+        "repeat": "Repetición",
+        "yearly": "Cada año (cumpleaños, aniversario)",
+        "once": "Solo ese día (renovación, vencimiento)",
+        "hint": "Escribe las fechas como 12-03-2026 o 12 March. No se incluye a quienes se dieron de baja. Usa un paso de plantilla o de correo."
       }
     }
   },
@@ -2980,7 +3042,10 @@
       "matchTypeInvalid": "el tipo de coincidencia debe ser \"exact\", \"contains\" o \"word\"",
       "scheduleRequired": "se requiere la hora",
       "replyIdRequired": "se requiere al menos un ID de respuesta",
-      "replyIdsEmpty": "los IDs de respuesta no pueden estar vacíos"
+      "replyIdsEmpty": "los IDs de respuesta no pueden estar vacíos",
+      "emailSubjectRequired": "falta el asunto del correo",
+      "emailBodyRequired": "falta el mensaje del correo",
+      "dateFieldRequired": "falta el campo del contacto"
     },
     "templates": {
       "nameRequired": "El nombre de la plantilla es obligatorio.",

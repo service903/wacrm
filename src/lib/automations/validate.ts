@@ -78,6 +78,14 @@ function validateOne(step: StepLike, path: string, issues: ValidationIssue[]): v
         issues.push({ path: `${path}.template_name`, message: t('templateNameRequired') })
       }
       break
+    case 'send_email':
+      if (!nonEmpty(c.subject)) {
+        issues.push({ path: `${path}.subject`, message: t('emailSubjectRequired') })
+      }
+      if (!nonEmpty(c.body)) {
+        issues.push({ path: `${path}.body`, message: t('emailBodyRequired') })
+      }
+      break
     case 'add_tag':
     case 'remove_tag':
       if (!nonEmpty(c.tag_id)) {
@@ -201,6 +209,13 @@ export function validateTriggerForActivation(
     }
     if (!nonEmpty(cfg.tag_id)) {
       issues.push({ path: 'trigger.tag_id', message: t('tagRequired') })
+    }
+  } else if (triggerType === 'date_based') {
+    if (typeof cfg.time !== 'string' || !SCHEDULE_TIME.test(cfg.time)) {
+      issues.push({ path: 'trigger.time', message: t('scheduleRequired') })
+    }
+    if (!nonEmpty(cfg.field_id)) {
+      issues.push({ path: 'trigger.field_id', message: t('dateFieldRequired') })
     }
   } else if (triggerType === 'tag_added') {
     if (!nonEmpty(cfg.tag_id)) {

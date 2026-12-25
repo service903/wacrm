@@ -748,11 +748,40 @@ export async function runDueCampaigns(db: Db, budgetMs = 45_000): Promise<number
 // Unsubscribing
 // ------------------------------------------------------------
 
+// Emails sent by an automation have no campaign, so their link names
+// the contact: "c_<contact id>.<signature>".
+const CONTACT_PREFIX = 'c_'
+
+export function contactUnsubscribeToken(contactId: string, secret = unsubscribeSecret()): string {
+  return `${CONTACT_PREFIX}${contactId}.${sign(`contact:${contactId}`, secret)}`
+}
+
+export function verifyContactToken(token: string, secret = unsubscribeSecret()): string | null {
+  if (!token.startsWith(CONTACT_PREFIX)) return null
+  const [id, sig] = token.slice(CONTACT_PREFIX.length).split('.', 2)
+  if (!uuidOrNull(id) || !sig) return null
+  const expected = Buffer.from(sign(`contact:${id}`, secret))
+  const given = Buffer.from(sig)
+  return expected.length === given.length && timingSafeEqual(expected, given) ? id : null
+}
+
 /** Who a token belongs to, for the unsubscribe page. */
 export async function recipientForToken(
   db: Db,
   token: string,
-): Promise<{ id: string; account_id: string; campaign_id: string; email: string } | null> {
+): Promise<{ id: string; account_id: string; campaign_id: string | null; email: string } | null> {
+  if (token.startsWith(CONTACT_PREFIX)) {
+    let contactId: string | null
+    try {
+      contactId = verifyContactToken(token)
+    } catch {
+      return null
+    }
+    if (!contactId) return null
+    const { data } = await db.from('contacts').select('id, account_id, email').eq('id', contactId).maybeSingle()
+    const c = data as { id: string; account_id: string; email: string | null } | null
+    return c?.email ? { id: c.id, account_id: c.account_id, campaign_id: null, email: c.email.trim().toLowerCase() } : null
+  }
   let id: string | null
   try {
     id = verifyUnsubscribeToken(token)

@@ -18,6 +18,7 @@ import {
   GripVertical,
   MessageSquare,
   FileText,
+  Mail,
   Tag,
   TagIcon,
   UserCheck,
@@ -125,6 +126,7 @@ const STEP_META: Record<AutomationStepType, StepMeta> = {
   send_buttons: { label: "send_buttons", icon: MousePointerClick, border: "border-l-primary" },
   send_list: { label: "send_list", icon: List, border: "border-l-primary" },
   send_template: { label: "send_template", icon: FileText, border: "border-l-primary" },
+  send_email: { label: "send_email", icon: Mail, border: "border-l-primary" },
   add_tag: { label: "add_tag", icon: Tag, border: "border-l-primary" },
   remove_tag: { label: "remove_tag", icon: TagIcon, border: "border-l-primary" },
   assign_conversation: { label: "assign_conversation", icon: UserCheck, border: "border-l-primary" },
@@ -141,6 +143,7 @@ const ADDABLE_STEPS: AutomationStepType[] = [
   "send_buttons",
   "send_list",
   "send_template",
+  "send_email",
   "add_tag",
   "remove_tag",
   "assign_conversation",
@@ -161,6 +164,7 @@ const TRIGGER_OPTIONS: { value: AutomationTriggerType }[] = [
   { value: "conversation_assigned" },
   { value: "tag_added" },
   { value: "time_based" },
+  { value: "date_based" },
 ]
 
 function cid(): string {
@@ -200,6 +204,8 @@ function blankConfig(type: AutomationStepType): Record<string, unknown> {
       return toStepConfig(blankListPayload())
     case "send_template":
       return { template_name: "", language: "en_US" }
+    case "send_email":
+      return { subject: "", body: "" }
     case "add_tag":
     case "remove_tag":
       return { tag_id: "" }
@@ -406,6 +412,71 @@ function ScheduleConfigFields({
         />
       </div>
       <p className="text-xs text-muted-foreground">{t("scheduleHint")}</p>
+    </div>
+  )
+}
+
+/** A birthday or renewal date kept in a custom field. */
+function DateConfigFields({
+  config,
+  onChange,
+  t,
+}: {
+  config: Record<string, unknown>
+  onChange: (c: Record<string, unknown>) => void
+  t: ReturnType<typeof useTranslations>
+}) {
+  const { customFields } = useResources()
+  const label = "mb-1 block text-xs font-medium text-muted-foreground"
+  return (
+    <div className="space-y-3">
+      <div>
+        <label className={label}>{t("date.field")}</label>
+        <select
+          value={(config.field_id as string) ?? ""}
+          onChange={(e) => onChange({ ...config, field_id: e.target.value })}
+          className={SELECT_CLASS}
+        >
+          <option value="">{t("date.selectField")}</option>
+          {customFields.map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.field_name}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label className={label}>{t("date.daysBefore")}</label>
+        <Input
+          type="number"
+          min={0}
+          max={90}
+          value={String(config.days_before ?? 0)}
+          onChange={(e) => onChange({ ...config, days_before: Math.min(90, Math.max(0, Math.floor(Number(e.target.value) || 0))) })}
+          className="bg-muted text-foreground"
+        />
+      </div>
+      <div>
+        <label className={label}>{t("date.repeat")}</label>
+        <select
+          value={config.once === true ? "once" : "yearly"}
+          onChange={(e) => onChange({ ...config, once: e.target.value === "once" })}
+          className={SELECT_CLASS}
+        >
+          <option value="yearly">{t("date.yearly")}</option>
+          <option value="once">{t("date.once")}</option>
+        </select>
+      </div>
+      <div>
+        <label className={label}>{t("schedule")}</label>
+        <Input
+          type="time"
+          value={(config.time as string) ?? ""}
+          onChange={(e) => onChange({ ...config, time: e.target.value })}
+          className="bg-muted text-foreground"
+        />
+      </div>
+      <p className="text-xs text-muted-foreground">{t("date.hint")}</p>
     </div>
   )
 }
@@ -647,15 +718,20 @@ function DealPipelineFields({
 function SendTemplateFields({
   templateName,
   language,
+  variables,
   onChange,
   t,
 }: {
   templateName: string
   language: string
-  onChange: (patch: { template_name: string; language: string }) => void
+  variables: Record<string, string>
+  onChange: (patch: { template_name?: string; language?: string; variables?: Record<string, string> }) => void
   t: ReturnType<typeof useTranslations>
 }) {
   const { templates } = useResources()
+  const body = templates.find((x) => x.name === templateName && (x.language ?? "en_US") === language)?.body_text ?? ""
+  // The numbered blanks, {{1}}, {{2}} and so on, in this template.
+  const blanks = [...new Set([...body.matchAll(/\{\{\s*(\d+)\s*\}\}/g)].map((m) => Number(m[1])))].sort((a, b) => a - b)
 
   if (templates.length === 0) {
     return (
@@ -691,12 +767,14 @@ function SendTemplateFields({
   )
 
   return (
+    <>
     <FieldBlock label={t("templates.templateLabel")}>
       <select
         value={current}
         onChange={(e) => {
           const [name, lang] = e.target.value.split("::")
-          onChange({ template_name: name ?? "", language: lang ?? "" })
+          // Another template has other blanks.
+          onChange({ template_name: name ?? "", language: lang ?? "", variables: {} })
         }}
         className={SELECT_CLASS}
       >
@@ -716,6 +794,23 @@ function SendTemplateFields({
         )}
       </select>
     </FieldBlock>
+    {body && blanks.length > 0 && (
+      <>
+        <p className="whitespace-pre-wrap rounded-md border border-border bg-muted/50 p-2 text-xs text-muted-foreground">{body}</p>
+        {blanks.map((n) => (
+          <FieldBlock key={n} label={t("templates.blank", { n })}>
+            <Input
+              value={variables[String(n)] ?? ""}
+              onChange={(e) => onChange({ variables: { ...variables, [String(n)]: e.target.value } })}
+              placeholder="{{ contact.first_name }}"
+              className="bg-muted text-foreground"
+            />
+          </FieldBlock>
+        ))}
+        <p className="text-xs text-muted-foreground">{t("templates.blankHint")}</p>
+      </>
+    )}
+    </>
   )
 }
 
@@ -973,6 +1068,9 @@ function TriggerCard({
             )}
             {type === "time_based" && (
               <ScheduleConfigFields config={config} onChange={onConfigChange} t={t} />
+            )}
+            {type === "date_based" && (
+              <DateConfigFields config={config} onChange={onConfigChange} t={t} />
             )}
           </div>
         )}
@@ -1528,9 +1626,32 @@ function StepEditor({
         <SendTemplateFields
           templateName={(cfg.template_name as string) ?? ""}
           language={(cfg.language as string) ?? ""}
+          variables={(cfg.variables as Record<string, string>) ?? {}}
           onChange={(patch) => set(patch)}
           t={t}
         />
+      )
+    case "send_email":
+      return (
+        <>
+          <FieldBlock label={t("email.subject")}>
+            <Input
+              value={(cfg.subject as string) ?? ""}
+              maxLength={200}
+              onChange={(e) => set({ subject: e.target.value })}
+              className="bg-muted text-foreground"
+            />
+          </FieldBlock>
+          <FieldBlock label={t("email.body")}>
+            <textarea
+              rows={7}
+              value={(cfg.body as string) ?? ""}
+              onChange={(e) => set({ body: e.target.value })}
+              className={SELECT_CLASS}
+            />
+          </FieldBlock>
+          <p className="text-xs text-muted-foreground">{t("email.hint")}</p>
+        </>
       )
     case "add_tag":
     case "remove_tag":
@@ -1702,6 +1823,8 @@ function previewFor(
     }
     case "send_template":
       return (step.step_config.template_name as string) || t("preview.pickTemplate")
+    case "send_email":
+      return (step.step_config.subject as string) || t("preview.noText")
     case "wait": {
       const unit = (step.step_config.unit as string | undefined) ?? ""
       const unitLabel =

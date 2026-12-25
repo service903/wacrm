@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useReadSheet } from '@/hooks/use-read-sheet';
+import { SavedAudiences } from './saved-audiences';
 import { SHEET_ACCEPT } from '@/lib/sheets';
 
 type AudienceType = 'all' | 'tags' | 'custom_field' | 'csv' | 'contacts';
@@ -298,6 +299,8 @@ export function Step2SelectAudience({
           <ArrowRight className="h-4 w-4" />
         </Button>
       </div>
+
+      <SavedAudiences audience={audience} canSave={!!isValid} onUse={onUpdate} />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {audienceOptions.map((option: { type: AudienceType; label: string; description: string; icon: typeof Users }) => {

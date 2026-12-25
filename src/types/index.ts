@@ -549,6 +549,8 @@ export type AutomationTriggerType =
   | 'conversation_assigned'
   | 'tag_added'
   | 'time_based'
+  /** A date in a custom field: birthday or renewal. */
+  | 'date_based'
   /** Customer tapped a reply button / list row whose id matches; lets
    *  multi-step menus be chained across automations. */
   | 'interactive_reply';
@@ -558,6 +560,7 @@ export type AutomationStepType =
   | 'send_buttons'
   | 'send_list'
   | 'send_template'
+  | 'send_email'
   | 'add_tag'
   | 'remove_tag'
   | 'assign_conversation'
@@ -633,6 +636,11 @@ export interface SendTemplateStepConfig {
   variables?: Record<string, string>;
 }
 
+export interface SendEmailStepConfig {
+  subject: string;
+  body: string;
+}
+
 export interface TagStepConfig {
   tag_id: string;
 }
@@ -693,6 +701,7 @@ export type AutomationStepConfig =
   | SendButtonsStepConfig
   | SendListStepConfig
   | SendTemplateStepConfig
+  | SendEmailStepConfig
   | TagStepConfig
   | AssignConversationStepConfig
   | UpdateContactFieldStepConfig

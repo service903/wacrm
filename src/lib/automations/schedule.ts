@@ -9,6 +9,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 
+import { addDays, dayAndMonth, fallsOn, parseContactDate } from '@/lib/automations/dates'
 import { SCHEDULE_TIME } from '@/lib/automations/time-of-day'
 import { isOptOutTagName } from '@/lib/broadcast-audience'
 import { isFeatureEnabled } from '@/lib/features/features'
@@ -30,6 +31,10 @@ export interface ScheduleConfig {
   /** 0 = Sunday. Empty or missing = every day. */
   days?: number[]
   tag_id?: string
+  /** Date triggers: the custom field, how early, and whether it repeats. */
+  field_id?: string
+  days_before?: number
+  once?: boolean
 }
 
 /** The India date to record if a run is due now, otherwise null. */
@@ -38,7 +43,8 @@ export function dueDate(
   now: Date,
   lastRunOn: string | null | undefined,
 ): string | null {
-  if (!config.time || !SCHEDULE_TIME.test(config.time) || !config.tag_id) return null
+  // A tag or a date field says who it is for.
+  if (!config.time || !SCHEDULE_TIME.test(config.time) || !(config.tag_id || config.field_id)) return null
 
   const ist = new Date(now.getTime() + IST_OFFSET_MS)
   const today = ist.toISOString().slice(0, 10)
@@ -54,21 +60,14 @@ interface ScheduledAutomation {
   id: string
   account_id: string
   user_id: string
+  trigger_type: string
   trigger_config: ScheduleConfig | null
   last_scheduled_on: string | null
 }
 
-/** Contacts with the tag, leaving out anyone tagged as opted out. */
-async function audienceFor(
-  db: SupabaseClient,
-  accountId: string,
-  tagId: string,
-): Promise<string[]> {
-  const tagged = await fetchAllPages<{ contact_id: string }>((from, to) =>
-    db.from('contact_tags').select('contact_id').eq('tag_id', tagId).order('id').range(from, to),
-  )
-  if (tagged.length === 0) return []
-
+/** Contacts of the account that are not tagged as opted out. */
+async function allowed(db: SupabaseClient, accountId: string, contactIds: string[]): Promise<string[]> {
+  if (contactIds.length === 0) return []
   const { data: tags, error } = await db.from('tags').select('id, name').eq('account_id', accountId)
   if (error) throw new Error(error.message)
   const optOutTags = (tags ?? []).filter((t) => isOptOutTagName(t.name)).map((t) => t.id as string)
@@ -80,8 +79,8 @@ async function audienceFor(
     ).map((row) => row.contact_id),
   )
 
-  // Only this account's contacts, whatever the tag id points at.
-  const wanted = tagged.map((row) => row.contact_id).filter((id) => !optedOut.has(id))
+  // Only this account's contacts, whatever the tag or field points at.
+  const wanted = contactIds.filter((id) => !optedOut.has(id))
   const owned = await fetchAllInChunks<{ id: string }, string>(wanted, (slice, from, to) =>
     db
       .from('contacts')
@@ -92,6 +91,47 @@ async function audienceFor(
       .range(from, to),
   )
   return owned.map((row) => row.id)
+}
+
+/** Contacts whose date in the chosen field is due on `target`. */
+async function dateAudience(
+  db: SupabaseClient,
+  accountId: string,
+  config: ScheduleConfig,
+  target: string,
+): Promise<string[]> {
+  const { data: field } = await db
+    .from('custom_fields')
+    .select('id')
+    .eq('id', config.field_id as string)
+    .eq('account_id', accountId)
+    .maybeSingle()
+  if (!field) return []
+  const values = await fetchAllPages<{ contact_id: string; value: string | null }>((from, to) =>
+    db
+      .from('contact_custom_values')
+      .select('contact_id, value')
+      .eq('custom_field_id', config.field_id as string)
+      .order('id')
+      .range(from, to),
+  )
+  const due = values.filter((row) => {
+    const date = parseContactDate(row.value)
+    return date !== null && fallsOn(date, target, config.once === true)
+  })
+  return allowed(db, accountId, due.map((row) => row.contact_id))
+}
+
+/** Contacts with the tag, leaving out anyone tagged as opted out. */
+async function audienceFor(
+  db: SupabaseClient,
+  accountId: string,
+  tagId: string,
+): Promise<string[]> {
+  const tagged = await fetchAllPages<{ contact_id: string }>((from, to) =>
+    db.from('contact_tags').select('contact_id').eq('tag_id', tagId).order('id').range(from, to),
+  )
+  return allowed(db, accountId, tagged.map((row) => row.contact_id))
 }
 
 /**
@@ -136,8 +176,13 @@ async function conversationsFor(
   return map
 }
 
-async function queueRun(db: SupabaseClient, automation: ScheduledAutomation, tagId: string) {
-  const contactIds = await audienceFor(db, automation.account_id, tagId)
+async function queueRun(
+  db: SupabaseClient,
+  automation: ScheduledAutomation,
+  contactIds: string[],
+  event: string,
+  vars?: Record<string, string>,
+) {
   if (contactIds.length === 0) return 0
   const conversations = await conversationsFor(db, automation, contactIds)
 
@@ -151,7 +196,7 @@ async function queueRun(db: SupabaseClient, automation: ScheduledAutomation, tag
           account_id: automation.account_id,
           user_id: automation.user_id,
           contact_id,
-          trigger_event: 'time_based',
+          trigger_event: event,
           steps_executed: [],
           // As in the engine: success only once the steps have run.
           status: 'failed',
@@ -173,7 +218,7 @@ async function queueRun(db: SupabaseClient, automation: ScheduledAutomation, tag
         parent_step_id: null,
         branch: null,
         next_step_position: 0,
-        context: { conversation_id: conversations.get(log.contact_id as string) },
+        context: { conversation_id: conversations.get(log.contact_id as string), ...(vars ? { vars } : {}) },
         run_at: runAt,
         status: 'pending',
       })),
@@ -188,8 +233,8 @@ async function queueRun(db: SupabaseClient, automation: ScheduledAutomation, tag
 export async function runDueSchedules(db: SupabaseClient, now: Date = new Date()): Promise<number> {
   const { data, error } = await db
     .from('automations')
-    .select('id, account_id, user_id, trigger_config, last_scheduled_on')
-    .eq('trigger_type', 'time_based')
+    .select('id, account_id, user_id, trigger_type, trigger_config, last_scheduled_on')
+    .in('trigger_type', ['time_based', 'date_based'])
     .eq('is_active', true)
   if (error) throw new Error(error.message)
 
@@ -212,7 +257,15 @@ export async function runDueSchedules(db: SupabaseClient, now: Date = new Date()
       if (claimErr) throw new Error(claimErr.message)
       if (!claimed || claimed.length === 0) continue
 
-      const count = await queueRun(db, automation, config.tag_id as string)
+      let count: number
+      if (automation.trigger_type === 'date_based') {
+        const target = addDays(today, Number(config.days_before) || 0)
+        const ids = await dateAudience(db, automation.account_id, config, target)
+        count = await queueRun(db, automation, ids, 'date_based', { date: dayAndMonth(target) })
+      } else {
+        const ids = await audienceFor(db, automation.account_id, config.tag_id as string)
+        count = await queueRun(db, automation, ids, 'time_based')
+      }
       queued += count
       if (count > 0) {
         await db.rpc('increment_automation_execution_count', { p_automation_id: automation.id })

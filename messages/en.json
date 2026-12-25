@@ -1290,6 +1290,16 @@
         "otherCountries": "{count, plural, =1 {1 other country} other {{count} other countries}}",
         "footnote": "An estimate from Meta's prices of {date}. Meta charges only for delivered messages, so the real bill is usually a little lower. Prices outside India are converted from US dollars.",
         "confirmCost": "Estimated Meta cost: <b>{amount}</b>."
+      },
+      "saved": {
+        "title": "Saved audiences",
+        "choose": "Use a saved audience…",
+        "namePlaceholder": "Name this audience",
+        "save": "Save",
+        "delete": "Delete",
+        "savedToast": "Audience saved",
+        "nameTaken": "That name is already used",
+        "failed": "Could not do that. Try again."
       }
     },
     "sending": {
@@ -1305,6 +1315,37 @@
       "apiRequestFailed": "Broadcast API request failed",
       "noPhoneOnContact": "No phone number on contact",
       "unknownError": "Unknown error"
+    },
+    "results": {
+      "button": "Results",
+      "back": "Broadcasts",
+      "title": "Marketing results",
+      "subtitle": "WhatsApp broadcasts, email campaigns and automations",
+      "lastDays": "Last {days} days",
+      "failed": "Could not load the results. Try again.",
+      "whatsapp": "WhatsApp broadcasts",
+      "email": "Email campaigns",
+      "noBroadcasts": "No broadcasts in this period.",
+      "noEmails": "No email campaigns in this period.",
+      "name": "Name",
+      "automations": "Automation runs",
+      "runsSuccess": "Done",
+      "runsPartial": "Partly done",
+      "runsFailed": "Failed",
+      "optOuts": "Opt outs (all time)",
+      "optedOut": "WhatsApp opted out",
+      "unsubscribed": "Email unsubscribed",
+      "optOutHint": "A customer who sends STOP on WhatsApp is tagged as opted out. START removes the tag.",
+      "columns": {
+        "sent_count": "Sent",
+        "delivered_count": "Delivered",
+        "read_count": "Read",
+        "replied_count": "Replied",
+        "failed_count": "Failed",
+        "opened_count": "Opened",
+        "clicked_count": "Clicked",
+        "bounced_count": "Bounced"
+      }
     }
   },
   "Automations": {
@@ -1385,7 +1426,8 @@
         "wait": "Wait",
         "condition": "Condition (If/Else)",
         "send_webhook": "Send Webhook",
-        "close_conversation": "Close Conversation"
+        "close_conversation": "Close Conversation",
+        "send_email": "Send Email"
       },
       "triggers": {
         "new_message_received": {
@@ -1419,6 +1461,10 @@
         "time_based": {
           "label": "Time-Based",
           "hint": "At a set time, for contacts with a tag"
+        },
+        "date_based": {
+          "label": "Birthday or renewal date",
+          "hint": "On a date saved in a contact field"
         }
       },
       "trigger": "Trigger",
@@ -1477,7 +1523,9 @@
         "languageLabel": "Language",
         "select": "Select a template…",
         "unknown": "{name} ({lang}) - not in approved list",
-        "unknownLang": "unknown"
+        "unknownLang": "unknown",
+        "blank": "Blank {n}",
+        "blankHint": "You can use '{{ contact.first_name }}'."
       },
       "branches": {
         "yes": "Yes",
@@ -1550,6 +1598,20 @@
         },
         "when": "when {subject}",
         "noUrl": "no url"
+      },
+      "email": {
+        "subject": "Subject",
+        "body": "Message",
+        "hint": "Goes to the email address on the contact, with an unsubscribe link. You can use '{{ contact.first_name }}', '{{ contact.company }}' and '{{ vars.date }}'."
+      },
+      "date": {
+        "field": "Contact field with the date",
+        "selectField": "Select a field…",
+        "daysBefore": "Days before the date",
+        "repeat": "Repeats",
+        "yearly": "Every year (birthday, anniversary)",
+        "once": "Only that day (renewal, expiry)",
+        "hint": "Write dates as 12-03-2026 or 12 March. Contacts who opted out are left out. Use a Send template or Send email step."
       }
     }
   },
@@ -2980,7 +3042,10 @@
       "matchTypeInvalid": "match type must be \"exact\", \"contains\" or \"word\"",
       "scheduleRequired": "time is required",
       "replyIdRequired": "at least one reply id is required",
-      "replyIdsEmpty": "reply ids cannot be empty strings"
+      "replyIdsEmpty": "reply ids cannot be empty strings",
+      "emailSubjectRequired": "email subject is required",
+      "emailBodyRequired": "email message is required",
+      "dateFieldRequired": "a contact field is required"
     },
     "templates": {
       "nameRequired": "Template name is required.",

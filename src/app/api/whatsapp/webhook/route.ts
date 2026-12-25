@@ -30,6 +30,7 @@ import {
 import { describeRejectedWebhook } from '@/lib/whatsapp/rejected-webhook'
 import { readCappedBody } from '@/lib/whatsapp/webhook-body'
 import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations/engine'
+import { applyOptOut } from '@/lib/contacts/opt-out'
 import { CATALOG_REPLY_PREFIX } from '@/lib/catalog/reply-prefix'
 import { dispatchInboundToStatus } from '@/lib/deals/status'
 import { dispatchReviewIssueTap } from '@/lib/reviews/reviews'
@@ -1037,6 +1038,17 @@ async function processMessage(
   // Fire-and-forget: a slow or failing automation must not block the
   // webhook's 200 OK response to Meta.
   const inboundText = contentText ?? message.text?.body ?? ''
+
+  // STOP and START change who gets marketing messages, whoever else
+  // answers the message.
+  if (!isFormSubmission && !interactiveReplyId) {
+    await applyOptOut(supabaseAdmin(), {
+      accountId,
+      contactId: contactRecord.id,
+      ownerUserId: configOwnerUserId,
+      text: inboundText,
+    })
+  }
 
   // An automation parked at a "wait for reply" Send Buttons / Send List
   // step takes this message as its reply - a tap or typed text - and
