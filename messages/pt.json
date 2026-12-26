@@ -59,7 +59,8 @@
     "projects": "Projetos",
     "reviews": "Avaliações",
     "documents": "Documentos",
-    "campaigns": "Campanhas"
+    "campaigns": "Campanhas",
+    "expenses": "Despesas"
   },
   "Header": {
     "dashboard": "Painel",
@@ -97,7 +98,8 @@
     "reviews": "Avaliações",
     "apps": "Aplicativos",
     "documents": "Documentos",
-    "campaigns": "Campanhas"
+    "campaigns": "Campanhas",
+    "expenses": "Despesas"
   },
   "ModeToggle": {
     "switchMode": "Mudar para o modo {mode}"
@@ -5461,7 +5463,8 @@
       "quotations": "Orçamentos",
       "invoices": "Faturas e pagamentos",
       "ads": "Anúncios de leads",
-      "ai_agent": "Agente de IA"
+      "ai_agent": "Agente de IA",
+      "expenses": "Despesas"
     }
   },
   "Compliance": {
@@ -6444,5 +6447,85 @@
       "maybe": "Talvez, com mais recursos",
       "no": "Não"
     }
+  },
+  "Expenses": {
+    "title": "Despesas",
+    "subtitle": "O que a empresa gasta, o que a equipe pede de reembolso e o que cobrar dos clientes.",
+    "new": "Adicionar despesa",
+    "edit": "Editar despesa",
+    "dialogHint": "Anexe a nota se tiver. Você pode fotografar com o celular.",
+    "description": "Com o que foi",
+    "amount": "Valor (₹)",
+    "gst": "GST incluído (₹, opcional)",
+    "date": "Data",
+    "category": "Categoria",
+    "vendor": "Pago a (opcional)",
+    "method": "Forma de pagamento",
+    "methods": {
+      "upi": "UPI",
+      "cash": "Dinheiro",
+      "bank": "Transferência",
+      "card": "Cartão",
+      "other": "Outro"
+    },
+    "paidBy": "Pago por",
+    "paidBusiness": "A empresa",
+    "paidStaff": "Eu, para reembolso",
+    "business": "Empresa",
+    "teamMember": "Membro da equipe",
+    "receipt": "Comprovante",
+    "removeReceipt": "Remover comprovante",
+    "viewReceipt": "Ver comprovante",
+    "customer": "Cliente (opcional)",
+    "removeCustomer": "Remover cliente",
+    "project": "Projeto (opcional)",
+    "none": "Nenhum",
+    "billable": "Cobrar do cliente",
+    "billableHint": "Escolha primeiro um cliente.",
+    "notes": "Observações (opcional)",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "saved": "Salvo.",
+    "claimSent": "Pedido enviado para aprovação.",
+    "incomplete": "Informe com o que foi e o valor.",
+    "saveError": "Não foi possível salvar.",
+    "loadError": "Não foi possível carregar as despesas.",
+    "uploadError": "Não foi possível anexar o arquivo.",
+    "delete": "Excluir",
+    "deleteConfirm": "Excluir \"{name}\"?",
+    "status": "Situação",
+    "claim": {
+      "submitted": "Aguardando aprovação",
+      "approved": "Aprovado, a pagar",
+      "rejected": "Recusado",
+      "repaid": "Reembolsado"
+    },
+    "approve": "Aprovar",
+    "reject": "Recusar",
+    "markRepaid": "Marcar como reembolsado",
+    "billedOn": "Na fatura {number}",
+    "notBilled": "Ainda não faturado",
+    "tabs": {
+      "list": "Despesas",
+      "claims": "Reembolsos",
+      "bill": "A faturar",
+      "report": "Relatórios"
+    },
+    "excel": "Excel",
+    "month": "Mês",
+    "spent": "Gasto neste mês",
+    "waiting": "A aprovar",
+    "toRepay": "A reembolsar",
+    "empty": "Sem despesas neste mês.",
+    "noClaims": "Nenhum reembolso pendente.",
+    "nothingToBill": "Nada a faturar.",
+    "addToInvoice": "Adicionar à fatura",
+    "byCategory": "Por categoria",
+    "inOut": "Entradas e saídas",
+    "inOutHint": "As entradas são as faturas marcadas como pagas. Não é um demonstrativo de resultado.",
+    "moneyIn": "Entradas",
+    "moneyOut": "Saídas",
+    "balance": "Saldo",
+    "amountShort": "Valor"
   }
 }

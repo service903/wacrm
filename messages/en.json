@@ -59,7 +59,8 @@
     "projects": "Projects",
     "reviews": "Reviews",
     "documents": "Documents",
-    "campaigns": "Campaigns"
+    "campaigns": "Campaigns",
+    "expenses": "Expenses"
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -97,7 +98,8 @@
     "reviews": "Reviews",
     "apps": "Apps",
     "documents": "Documents",
-    "campaigns": "Campaigns"
+    "campaigns": "Campaigns",
+    "expenses": "Expenses"
   },
   "ModeToggle": {
     "switchMode": "Switch to {mode} mode"
@@ -5461,7 +5463,8 @@
       "quotations": "Quotations",
       "invoices": "Invoices and payments",
       "ads": "Lead ads",
-      "ai_agent": "AI agent"
+      "ai_agent": "AI agent",
+      "expenses": "Expenses"
     }
   },
   "Compliance": {
@@ -6444,5 +6447,85 @@
       "maybe": "Maybe, with more features",
       "no": "No"
     }
+  },
+  "Expenses": {
+    "title": "Expenses",
+    "subtitle": "What the business spends, what the team claims and what to charge customers.",
+    "new": "Add expense",
+    "edit": "Edit expense",
+    "dialogHint": "Attach the bill if you have it. You can take a photo on your phone.",
+    "description": "What was it for",
+    "amount": "Amount (₹)",
+    "gst": "GST included (₹, optional)",
+    "date": "Date",
+    "category": "Category",
+    "vendor": "Paid to (optional)",
+    "method": "How it was paid",
+    "methods": {
+      "upi": "UPI",
+      "cash": "Cash",
+      "bank": "Bank transfer",
+      "card": "Card",
+      "other": "Other"
+    },
+    "paidBy": "Paid by",
+    "paidBusiness": "The business",
+    "paidStaff": "Me, to be paid back",
+    "business": "Business",
+    "teamMember": "Team member",
+    "receipt": "Receipt",
+    "removeReceipt": "Remove receipt",
+    "viewReceipt": "View receipt",
+    "customer": "Customer (optional)",
+    "removeCustomer": "Remove customer",
+    "project": "Project (optional)",
+    "none": "None",
+    "billable": "Charge this to the customer",
+    "billableHint": "Choose a customer first.",
+    "notes": "Notes (optional)",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saved": "Saved.",
+    "claimSent": "Claim sent for approval.",
+    "incomplete": "Say what it was for and enter the amount.",
+    "saveError": "Could not save.",
+    "loadError": "Could not load expenses.",
+    "uploadError": "Could not attach the file.",
+    "delete": "Delete",
+    "deleteConfirm": "Delete \"{name}\"?",
+    "status": "Status",
+    "claim": {
+      "submitted": "Waiting for approval",
+      "approved": "Approved, to be paid",
+      "rejected": "Rejected",
+      "repaid": "Paid back"
+    },
+    "approve": "Approve",
+    "reject": "Reject",
+    "markRepaid": "Mark paid back",
+    "billedOn": "On invoice {number}",
+    "notBilled": "Not billed yet",
+    "tabs": {
+      "list": "Expenses",
+      "claims": "Claims",
+      "bill": "To bill",
+      "report": "Reports"
+    },
+    "excel": "Excel",
+    "month": "Month",
+    "spent": "Spent this month",
+    "waiting": "Claims to approve",
+    "toRepay": "To pay back",
+    "empty": "No expenses in this month.",
+    "noClaims": "No claims waiting.",
+    "nothingToBill": "Nothing is waiting to be billed.",
+    "addToInvoice": "Add to invoice",
+    "byCategory": "By category",
+    "inOut": "Money in and money out",
+    "inOutHint": "Money in is invoices marked paid. This is not a profit and loss statement.",
+    "moneyIn": "Money in",
+    "moneyOut": "Money out",
+    "balance": "Balance",
+    "amountShort": "Amount"
   }
 }

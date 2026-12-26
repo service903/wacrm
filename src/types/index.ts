@@ -223,7 +223,8 @@ export type NotificationType =
   | 'review_feedback'
   | 'document_signed'
   | 'quotation_followup'
-  | 'app_feedback';
+  | 'app_feedback'
+  | 'expense_claim';
 
 export interface Notification {
   id: string;

@@ -44,6 +44,8 @@ export interface DocumentPrefill {
   notes: string;
   /** Quotations being edited: days from the quotation date to the last valid day. */
   validDays?: number;
+  /** Invoices: false starts it as not yet paid. */
+  paid?: boolean;
 }
 
 export interface NewInvoiceDialogProps {
@@ -53,7 +55,8 @@ export interface NewInvoiceDialogProps {
   conversationId?: string | null;
   customerName?: string;
   customerPhone?: string;
-  onCreated?: () => void;
+  /** The new document's id, when one was made. */
+  onCreated?: (id?: string) => void;
   /** "quotation" makes a quotation instead of an invoice. */
   mode?: "invoice" | "quotation";
   prefill?: DocumentPrefill | null;
@@ -148,7 +151,7 @@ export function NewInvoiceDialog({
     setPos(prefill?.placeOfSupply ?? "");
     setCountry(prefill?.customer.country ?? "");
     setExportType(prefill?.exportType === "igst" ? "igst" : "lut");
-    setPaid(!quote);
+    setPaid(prefill?.paid ?? !quote);
     setFromContact(false);
     setLinked(null);
     setSaveAddress(false);
@@ -329,7 +332,7 @@ export function NewInvoiceDialog({
       if (send && inv?.id) {
         toast.success(quote ? tq("new.made", { number: inv.number }) : t("new.made", { number: inv.number }));
         onOpenChange(false);
-        onCreated?.();
+        onCreated?.(inv.id);
         const kind = quote ? "quotation" : "invoice";
         const result = await sendDocumentChecked(kind, inv.id, { emailOnly: !chatId });
         if (!result) toast.info(tc("notSentYet", { number: inv.number }));
@@ -352,7 +355,7 @@ export function NewInvoiceDialog({
       else if (inv?.sent_at) toast.success(t("new.madeAndSent", { number: inv.number }));
       else toast.success(t("new.made", { number: inv?.number ?? "" }));
       onOpenChange(false);
-      onCreated?.();
+      onCreated?.(inv?.id);
     } finally {
       setSaving(false);
     }

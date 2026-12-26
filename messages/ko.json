@@ -59,7 +59,8 @@
     "projects": "프로젝트",
     "reviews": "리뷰",
     "documents": "문서",
-    "campaigns": "캠페인"
+    "campaigns": "캠페인",
+    "expenses": "경비"
   },
   "Header": {
     "dashboard": "대시보드",
@@ -97,7 +98,8 @@
     "reviews": "리뷰",
     "apps": "앱",
     "documents": "문서",
-    "campaigns": "캠페인"
+    "campaigns": "캠페인",
+    "expenses": "경비"
   },
   "ModeToggle": {
     "switchMode": "{mode} 모드로 전환"
@@ -5461,7 +5463,8 @@
       "quotations": "견적서",
       "invoices": "인보이스 및 결제",
       "ads": "리드 광고",
-      "ai_agent": "AI 에이전트"
+      "ai_agent": "AI 에이전트",
+      "expenses": "경비"
     }
   },
   "Compliance": {
@@ -6444,5 +6447,85 @@
       "maybe": "기능이 더 있으면",
       "no": "아니요"
     }
+  },
+  "Expenses": {
+    "title": "경비",
+    "subtitle": "회사 지출, 직원 청구, 고객에게 청구할 비용을 관리합니다.",
+    "new": "경비 추가",
+    "edit": "경비 수정",
+    "dialogHint": "영수증이 있으면 첨부하세요. 휴대폰으로 촬영해도 됩니다.",
+    "description": "사용 내용",
+    "amount": "금액 (₹)",
+    "gst": "포함된 GST (₹, 선택)",
+    "date": "날짜",
+    "category": "분류",
+    "vendor": "지급처 (선택)",
+    "method": "결제 방법",
+    "methods": {
+      "upi": "UPI",
+      "cash": "현금",
+      "bank": "계좌 이체",
+      "card": "카드",
+      "other": "기타"
+    },
+    "paidBy": "지불한 사람",
+    "paidBusiness": "회사",
+    "paidStaff": "본인 (환급 필요)",
+    "business": "회사",
+    "teamMember": "직원",
+    "receipt": "영수증",
+    "removeReceipt": "영수증 제거",
+    "viewReceipt": "영수증 보기",
+    "customer": "고객 (선택)",
+    "removeCustomer": "고객 제거",
+    "project": "프로젝트 (선택)",
+    "none": "없음",
+    "billable": "고객에게 청구",
+    "billableHint": "먼저 고객을 선택하세요.",
+    "notes": "메모 (선택)",
+    "cancel": "취소",
+    "save": "저장",
+    "saved": "저장했습니다.",
+    "claimSent": "승인 요청을 보냈습니다.",
+    "incomplete": "내용과 금액을 입력하세요.",
+    "saveError": "저장하지 못했습니다.",
+    "loadError": "경비를 불러오지 못했습니다.",
+    "uploadError": "파일을 첨부하지 못했습니다.",
+    "delete": "삭제",
+    "deleteConfirm": "\"{name}\"을(를) 삭제할까요?",
+    "status": "상태",
+    "claim": {
+      "submitted": "승인 대기",
+      "approved": "승인됨, 지급 예정",
+      "rejected": "반려됨",
+      "repaid": "환급 완료"
+    },
+    "approve": "승인",
+    "reject": "반려",
+    "markRepaid": "환급 완료로 표시",
+    "billedOn": "청구서 {number}",
+    "notBilled": "미청구",
+    "tabs": {
+      "list": "경비",
+      "claims": "환급 청구",
+      "bill": "청구 대상",
+      "report": "보고서"
+    },
+    "excel": "엑셀",
+    "month": "월",
+    "spent": "이번 달 지출",
+    "waiting": "승인할 청구",
+    "toRepay": "환급할 금액",
+    "empty": "이 달의 경비가 없습니다.",
+    "noClaims": "대기 중인 청구가 없습니다.",
+    "nothingToBill": "청구할 항목이 없습니다.",
+    "addToInvoice": "청구서에 추가",
+    "byCategory": "분류별",
+    "inOut": "수입과 지출",
+    "inOutHint": "수입은 결제 완료된 청구서 기준입니다. 손익계산서가 아닙니다.",
+    "moneyIn": "수입",
+    "moneyOut": "지출",
+    "balance": "차액",
+    "amountShort": "금액"
   }
 }
