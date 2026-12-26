@@ -14,7 +14,10 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { getAccountAccessState, isBlocked } from '@/lib/auth/account-access'
 import { windowOpen } from '@/lib/forms/send-audience'
+import { emailDate } from '@/lib/documents/email-text'
 import { formatAmount } from '@/lib/invoices/gst'
+import { serviceFromItems } from '@/lib/invoices/service-name'
+import { QUOTE_TEMPLATE_NAME } from '@/lib/quotations/quote-template'
 import { syncLater } from '@/lib/integrations/document-sync'
 import { sendPushToAccount } from '@/lib/notifications/web-push'
 import { afterQuoteAccepted, ensureQuotePdf, isExpired, QUOTE_COLUMNS, type QuotationRow } from '@/lib/quotations/quotes'
@@ -252,7 +255,7 @@ export async function markSignRequestSent(db: SupabaseClient, id: string): Promi
 }
 
 export const NEEDS_TEMPLATE =
-  'The chat has been quiet for more than 24 hours, so WhatsApp needs a template. Choose one in Settings > Deals > Agreements and e-sign.'
+  'The chat has been quiet for more than 24 hours, so WhatsApp needs an approved template. Set it up in Settings > Deals > Agreements and e-sign.'
 
 /** True when the customer wrote in the last 24 hours, so free messages are allowed. */
 export async function chatWindowOpen(db: SupabaseClient, conversationId: string | null): Promise<boolean> {
@@ -265,6 +268,43 @@ export async function chatWindowOpen(db: SupabaseClient, conversationId: string 
 export async function signTemplateChosen(db: SupabaseClient, accountId: string): Promise<boolean> {
   const { data } = await db.from('esign_settings').select('template_name').eq('account_id', accountId).maybeSingle()
   return Boolean((data as { template_name?: string | null } | null)?.template_name)
+}
+
+/** The quotation template, when Meta has approved it. */
+async function approvedQuoteTemplate(db: SupabaseClient, accountId: string) {
+  const { data } = await db
+    .from('message_templates')
+    .select('body_text, language, buttons')
+    .eq('account_id', accountId)
+    .eq('name', QUOTE_TEMPLATE_NAME)
+    .eq('status', 'APPROVED')
+    .limit(1)
+    .maybeSingle()
+  return data as { body_text: string; language: string | null; buttons: unknown } | null
+}
+
+/** True when a quiet chat can get a quotation to sign. */
+export async function quietQuoteReady(db: SupabaseClient, accountId: string): Promise<boolean> {
+  return Boolean(await approvedQuoteTemplate(db, accountId)) || signTemplateChosen(db, accountId)
+}
+
+/** The quotation template and its blanks filled, or null to use the general signing template. */
+async function quoteTemplateFor(db: SupabaseClient, accountId: string, quotationId: string | null, name: string | null, business: string) {
+  if (!quotationId) return null
+  const template = await approvedQuoteTemplate(db, accountId)
+  if (!template) return null
+  const { data } = await db.from('quotations').select('number, total, valid_until, items').eq('id', quotationId).eq('account_id', accountId).maybeSingle()
+  const q = data as { number: string; total: number; valid_until: string; items: unknown } | null
+  if (!q) return null
+  const body = [
+    firstName(name),
+    business || 'Our team',
+    q.number,
+    serviceFromItems(q.items) ?? 'our services',
+    `Rs. ${formatAmount(q.total)}`,
+    emailDate(q.valid_until),
+  ].map((v) => cleanTemplateValue(v))
+  return { template, body }
 }
 
 /** Makes the agreement PDF and the request. Returns the request id, or why not. */
@@ -390,7 +430,17 @@ export async function previewSignature(db: SupabaseClient, accountId: string, in
   const settings = st as { template_name: string | null; template_language: string | null } | null
   const notes = ['The customer opens the document from the link, reads it and signs there.']
   let part: SendPreview['parts'][number]
-  if (settings?.template_name) {
+  // Same choice as sendSignatureRequest.
+  const quote = input.kind === 'quotation' ? await quoteTemplateFor(db, accountId, input.quotationId, name, business) : null
+  if (quote) {
+    const buttons = Array.isArray(quote.template.buttons) ? (quote.template.buttons as { text?: string }[]) : []
+    part = {
+      channel: 'whatsapp',
+      kind: 'template',
+      text: fillTemplate(quote.template.body_text, quote.body),
+      buttons: buttons.map((b) => b?.text ?? '').filter(Boolean),
+    }
+  } else if (settings?.template_name) {
     let tq = db.from('message_templates').select('body_text, buttons').eq('account_id', accountId).eq('name', settings.template_name).eq('status', 'APPROVED')
     if (settings.template_language) tq = tq.eq('language', settings.template_language)
     const { data: tpl } = await tq.limit(1).maybeSingle()
@@ -435,7 +485,24 @@ export async function sendSignatureRequest(db: SupabaseClient, requestId: string
     const { data: st } = await db.from('esign_settings').select('template_name, template_language').eq('account_id', req.account_id).maybeSingle()
     const settings = st as { template_name: string | null; template_language: string | null } | null
 
-    if (settings?.template_name) {
+    const quote = req.kind === 'quotation' ? await quoteTemplateFor(db, req.account_id, req.quotation_id, contact?.name ?? null, business) : null
+
+    if (quote) {
+      const buttons = Array.isArray(quote.template.buttons) ? (quote.template.buttons as { type?: string; url?: string }[]) : []
+      const buttonParams: Record<number, string> = {}
+      buttons.forEach((b, i) => {
+        if (String(b.type).toUpperCase() === 'URL' && /\{\{1\}\}/.test(b.url ?? '')) buttonParams[i] = req.token
+      })
+      await sendMessageToConversation(db, req.account_id, {
+        conversationId,
+        messageType: 'template',
+        templateName: QUOTE_TEMPLATE_NAME,
+        templateLanguage: quote.template.language || 'en',
+        templateParams: quote.body,
+        templateMessageParams: { body: quote.body, ...(Object.keys(buttonParams).length ? { buttonParams } : {}) },
+        senderId,
+      })
+    } else if (settings?.template_name) {
       let tq = db
         .from('message_templates')
         .select('body_text, language, buttons')

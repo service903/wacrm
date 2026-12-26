@@ -12,6 +12,7 @@ import { hasWhatsApp } from '@/lib/compliance/reminders'
 import { emailConfigured, EmailError, isValidEmail } from '@/lib/email/resend'
 import { mailDomain } from '@/lib/email/mailbox'
 import { sendThreadEmail } from '@/lib/email/store'
+import { serviceFromItems } from '@/lib/invoices/service-name'
 import { docLabel, INVOICE_COLUMNS, loadInvoiceSettings, type InvoiceRow } from '@/lib/invoices/issue'
 import { ensurePayToken, payPageUrl } from '@/lib/invoices/reminders'
 import { QUOTE_COLUMNS, quoteSigningOn, type QuotationRow } from '@/lib/quotations/quotes'
@@ -215,6 +216,7 @@ export async function prepareDocumentEmail(
     dueOrValid: args.kind === 'quotation' ? (row.valid_until ?? null) : (row.due_date ?? null),
     payLink,
     signLink,
+    service: args.kind === 'quotation' ? serviceFromItems((data as unknown as QuotationRow).items) : null,
     color: settings?.brandColor ?? null,
   })
   return { row, to, mail, table }

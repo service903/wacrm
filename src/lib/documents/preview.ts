@@ -20,7 +20,7 @@ import {
   variableCount,
   type TemplateRow,
 } from '@/lib/invoices/reminders'
-import { chatWindowOpen, NEEDS_TEMPLATE, previewSignature, signTemplateChosen } from '@/lib/esign/esign'
+import { chatWindowOpen, NEEDS_TEMPLATE, previewSignature, quietQuoteReady } from '@/lib/esign/esign'
 import {
   ensureQuotePdf,
   isExpired,
@@ -153,7 +153,7 @@ export async function previewDocumentSend(
         payment = reason ? { reason } : { part: { channel: 'whatsapp', kind: 'buttons', text: quotePaymentText(q), buttons: ['Review and pay'] } }
         if (signing && !(await chatWindowOpen(db, chat))) {
           // Same choice as sendQuotation: a quiet chat needs the signing template.
-          if (await signTemplateChosen(db, accountId)) {
+          if (await quietQuoteReady(db, accountId)) {
             const sign = await previewSignature(db, accountId, { kind: 'quotation', quotationId: q.id })
             parts.push(...sign.parts)
             notes.push(...sign.notes)

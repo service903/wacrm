@@ -5401,7 +5401,11 @@
     "createError": "No se pudo crear la plantilla.",
     "waitingApproval": "La plantilla {name} espera la aprobación de Meta. Elígela aquí cuando esté aprobada.",
     "noSiteUrl": "La dirección web del CRM no está configurada.",
-    "legal": "Las firmas electrónicas hechas así son válidas para acuerdos y cotizaciones normales. Los documentos que por ley necesitan papel sellado, registro o Aadhaar eSign siguen necesitándolos."
+    "legal": "Las firmas electrónicas hechas así son válidas para acuerdos y cotizaciones normales. Los documentos que por ley necesitan papel sellado, registro o Aadhaar eSign siguen necesitándolos.",
+    "quoteTemplateTitle": "Plantilla de cotización",
+    "quoteTemplateIntro": "Envía una cotización para firmar cuando el cliente no le ha escrito en 24 horas. Cuando Meta la apruebe, se usa sola.",
+    "quoteTemplateWaiting": "Esperando la aprobación de Meta.",
+    "quoteTemplateReady": "Aprobada. Se usa para cotizaciones a chats inactivos."
   },
   "DailySummary": {
     "title": "Resumen diario por WhatsApp",

@@ -5401,7 +5401,11 @@
     "createError": "Could not create the template.",
     "waitingApproval": "The template {name} is waiting for Meta's approval. Choose it here once it is approved.",
     "noSiteUrl": "The CRM web address is not set, so the signing button cannot be made.",
-    "legal": "E-signatures made this way are valid under the IT Act, 2000 for normal agreements and quotations. Documents that by law need stamp paper, registration or Aadhaar eSign (for example property sales or wills) still need those."
+    "legal": "E-signatures made this way are valid under the IT Act, 2000 for normal agreements and quotations. Documents that by law need stamp paper, registration or Aadhaar eSign (for example property sales or wills) still need those.",
+    "quoteTemplateTitle": "Quotation template",
+    "quoteTemplateIntro": "Sends a quotation for signing when the customer has not messaged you in 24 hours. Once Meta approves it, it is used by itself.",
+    "quoteTemplateWaiting": "Waiting for Meta to approve it.",
+    "quoteTemplateReady": "Approved. Used for quotations to quiet chats."
   },
   "DailySummary": {
     "title": "Daily summary on WhatsApp",

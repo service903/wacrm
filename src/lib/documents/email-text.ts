@@ -23,6 +23,8 @@ export interface DocumentEmailInput {
   payLink?: string | null
   /** Quotations that have to be signed: the private signing page. */
   signLink?: string | null
+  /** Quotations: what it is for, from its lines. */
+  service?: string | null
   /** Hex brand colour for the link. */
   color?: string | null
 }
@@ -68,7 +70,12 @@ export function documentEmail(d: DocumentEmailInput): { subject: string; text: s
 
   if (d.kind === 'quotation') {
     subject = `Quotation ${d.number} from ${d.business}`
-    lines.push(`Thank you for your enquiry. Please find attached our quotation ${d.number} for ${amount}.`)
+    lines.push(
+      d.service
+        ? `Thank you for your enquiry. Please find attached our quotation ${d.number} for ${d.service}, amount ${amount}.`
+        : `Thank you for your enquiry. Please find attached our quotation ${d.number} for ${amount}.`,
+    )
+    if (d.service) facts.splice(2, 0, ['Service', d.service])
     if (d.dueOrValid) {
       lines.push(`The prices in this quotation are valid until ${emailDate(d.dueOrValid)}.`)
       facts.push(['Valid until', emailDate(d.dueOrValid)])

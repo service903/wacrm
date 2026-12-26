@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCan } from "@/hooks/use-can";
+import { QUOTE_TEMPLATE_BODY, QUOTE_TEMPLATE_NAME, quoteTemplatePayload } from "@/lib/quotations/quote-template";
 import { SIGN_TEMPLATE_BODY, SIGN_TEMPLATE_NAME, signTemplatePayload } from "@/lib/esign/sign-template";
 import { createClient } from "@/lib/supabase/client";
 
@@ -97,14 +98,14 @@ export function AgreementSettings() {
     else toast.error(t("saveError"));
   }
 
-  async function createWaTemplate() {
+  async function createWaTemplate(payload = signTemplatePayload) {
     if (!signBase || !signBase.startsWith("https://")) return void toast.error(t("noSiteUrl"));
     setBusy(true);
     try {
       const res = await fetch("/api/whatsapp/templates/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(signTemplatePayload(signBase, t("buttonText"))),
+        body: JSON.stringify(payload(signBase, t("buttonText"))),
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) return void toast.error(d.error ?? t("createError"));
@@ -117,6 +118,7 @@ export function AgreementSettings() {
 
   const approved = waTemplates.filter((x) => x.status === "APPROVED");
   const suggested = waTemplates.find((x) => x.name === SIGN_TEMPLATE_NAME);
+  const quoteTpl = waTemplates.find((x) => x.name === QUOTE_TEMPLATE_NAME);
 
   return (
     <Card>
@@ -205,7 +207,7 @@ export function AgreementSettings() {
                   <p className="rounded-md bg-muted/60 p-2 text-xs text-foreground">
                     {SIGN_TEMPLATE_BODY} [{t("buttonText")}]
                   </p>
-                  <Button variant="outline" size="sm" onClick={createWaTemplate} disabled={busy}>
+                  <Button variant="outline" size="sm" onClick={() => void createWaTemplate()} disabled={busy}>
                     {busy ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
                     {t("createTemplate")}
                   </Button>
@@ -213,6 +215,24 @@ export function AgreementSettings() {
               ) : suggested.status !== "APPROVED" ? (
                 <p className="text-xs text-amber-700 dark:text-amber-400">{t("waitingApproval", { name: SIGN_TEMPLATE_NAME })}</p>
               ) : null}
+            </section>
+
+            <section className="space-y-2 border-t border-border pt-4">
+              <p className="text-sm font-medium text-foreground">{t("quoteTemplateTitle")}</p>
+              <p className="text-xs text-muted-foreground">{t("quoteTemplateIntro")}</p>
+              <p className="whitespace-pre-line rounded-md bg-muted/60 p-2 text-xs text-foreground">
+                {`${QUOTE_TEMPLATE_BODY}\n[${t("buttonText")}]`}
+              </p>
+              {!quoteTpl ? (
+                <Button variant="outline" size="sm" onClick={() => void createWaTemplate(quoteTemplatePayload)} disabled={busy}>
+                  {busy ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+                  {t("createTemplate")}
+                </Button>
+              ) : quoteTpl.status !== "APPROVED" ? (
+                <p className="text-xs text-amber-700 dark:text-amber-400">{t("quoteTemplateWaiting")}</p>
+              ) : (
+                <p className="text-xs text-muted-foreground">{t("quoteTemplateReady")}</p>
+              )}
             </section>
 
             <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">{t("legal")}</p>

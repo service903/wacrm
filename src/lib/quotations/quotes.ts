@@ -48,6 +48,7 @@ import { PRIVATE_FILES_BUCKET, privateFileUrl } from '@/lib/storage/private-file
 import type { InteractiveButtonsPayload } from '@/lib/whatsapp/interactive'
 import { normalizeStorePhone } from '@/lib/stores/orders'
 import { resolveConversationByPhone } from '@/lib/whatsapp/resolve-conversation'
+import { serviceFromItems } from '@/lib/invoices/service-name'
 import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
 
 import { QUOTE_REPLY_PREFIX } from './reply-prefix'
@@ -161,10 +162,16 @@ function fmtDate(iso: string): string {
   return `${d}-${m}-${y}`
 }
 
-export function quoteButtons(q: Pick<QuotationRow, 'id' | 'number' | 'total' | 'valid_until'>): InteractiveButtonsPayload {
+/** " for GeM Registration", or nothing when the lines are only generic. */
+function forService(q: { items?: unknown }): string {
+  const service = serviceFromItems(q.items)
+  return service ? ` for *${service}*` : ''
+}
+
+export function quoteButtons(q: Pick<QuotationRow, 'id' | 'number' | 'total' | 'valid_until'> & { items?: unknown }): InteractiveButtonsPayload {
   return {
     kind: 'buttons',
-    body: `Quotation *${q.number}* for *₹${formatAmount(q.total)}*.\nValid until ${fmtDate(q.valid_until)}.\n\nTap *Accept* to go ahead, or ask us anything.`,
+    body: `Quotation *${q.number}*${forService(q)}.\nAmount: *₹${formatAmount(q.total)}*.\nValid until ${fmtDate(q.valid_until)}.\n\nTap *Accept* to go ahead, or ask us anything.`,
     buttons: [
       { id: quoteReplyId.accept(q.id), title: 'Accept' },
       { id: quoteReplyId.ask(q.id), title: 'Ask a question' },
@@ -175,8 +182,8 @@ export function quoteButtons(q: Pick<QuotationRow, 'id' | 'number' | 'total' | '
 export const SIGN_BUTTON_TEXT = 'Review and sign'
 
 /** The message under the PDF when the customer has to sign (migration 115). */
-export function quoteSignText(q: Pick<QuotationRow, 'number' | 'total' | 'valid_until'>): string {
-  return `Quotation *${q.number}* for *₹${formatAmount(q.total)}*.\nValid until ${fmtDate(q.valid_until)}.\n\nTo accept, tap *${SIGN_BUTTON_TEXT}*, read it and sign with your finger. Your signed copy comes back to this chat. For any questions, just reply here.`
+export function quoteSignText(q: Pick<QuotationRow, 'number' | 'total' | 'valid_until'> & { items?: unknown }): string {
+  return `Quotation *${q.number}*${forService(q)}.\nAmount: *₹${formatAmount(q.total)}*.\nValid until ${fmtDate(q.valid_until)}.\n\nTo accept, tap *${SIGN_BUTTON_TEXT}*, read it and sign with your finger. Your signed copy comes back to this chat. For any questions, just reply here.`
 }
 
 /** True when the business wants quotations signed. False if migration 115 has not been run. */
@@ -647,7 +654,7 @@ async function sendQuotationOnWhatsApp(
       const esign = await import('@/lib/esign/esign')
       if (!(await esign.chatWindowOpen(db, q.conversation_id))) {
         // Only an approved template can reach a chat that has been quiet for a day.
-        if (!(await esign.signTemplateChosen(db, accountId))) return fail(esign.NEEDS_TEMPLATE)
+        if (!(await esign.quietQuoteReady(db, accountId))) return fail(esign.NEEDS_TEMPLATE)
         const req = await esign.quoteSignRequest(db, accountId, q, senderId)
         const reason = await esign.sendSignatureRequest(db, req.id, senderId)
         if (reason) return fail(reason.slice(0, 300))

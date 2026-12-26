@@ -5401,7 +5401,11 @@
     "createError": "Não foi possível criar o modelo.",
     "waitingApproval": "O modelo {name} aguarda aprovação da Meta. Escolha-o aqui quando for aprovado.",
     "noSiteUrl": "O endereço web do CRM não está configurado.",
-    "legal": "Assinaturas eletrônicas feitas assim valem para contratos e orçamentos comuns. Documentos que por lei exigem papel selado, registro ou Aadhaar eSign continuam exigindo."
+    "legal": "Assinaturas eletrônicas feitas assim valem para contratos e orçamentos comuns. Documentos que por lei exigem papel selado, registro ou Aadhaar eSign continuam exigindo.",
+    "quoteTemplateTitle": "Modelo de orçamento",
+    "quoteTemplateIntro": "Envia um orçamento para assinatura quando o cliente não escreveu nas últimas 24 horas. Depois que a Meta aprovar, ele é usado sozinho.",
+    "quoteTemplateWaiting": "Aguardando a aprovação da Meta.",
+    "quoteTemplateReady": "Aprovado. Usado para orçamentos em conversas paradas."
   },
   "DailySummary": {
     "title": "Resumo diário no WhatsApp",

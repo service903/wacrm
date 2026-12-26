@@ -5401,7 +5401,11 @@
     "createError": "템플릿을 만들 수 없습니다.",
     "waitingApproval": "템플릿 {name}이(가) Meta 승인을 기다리고 있습니다. 승인되면 여기에서 선택하세요.",
     "noSiteUrl": "CRM 웹 주소가 설정되지 않았습니다.",
-    "legal": "이렇게 만든 전자 서명은 일반 계약서와 견적서에 유효합니다. 법적으로 인지, 등기 또는 Aadhaar eSign이 필요한 문서는 여전히 그 절차가 필요합니다."
+    "legal": "이렇게 만든 전자 서명은 일반 계약서와 견적서에 유효합니다. 법적으로 인지, 등기 또는 Aadhaar eSign이 필요한 문서는 여전히 그 절차가 필요합니다.",
+    "quoteTemplateTitle": "견적서 템플릿",
+    "quoteTemplateIntro": "고객이 24시간 동안 메시지를 보내지 않은 경우 서명용 견적서를 보냅니다. Meta가 승인하면 자동으로 사용됩니다.",
+    "quoteTemplateWaiting": "Meta 승인을 기다리는 중입니다.",
+    "quoteTemplateReady": "승인되었습니다. 조용한 채팅의 견적서에 사용됩니다."
   },
   "DailySummary": {
     "title": "WhatsApp 일일 요약",
