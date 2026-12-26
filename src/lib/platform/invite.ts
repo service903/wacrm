@@ -1,10 +1,9 @@
 // The invite a platform operator sends to an approved sign-up email
 // (Customers > New sign-ups > Send invite). Safe in the browser.
 
-export function inviteSignupUrl(origin: string, email: string): string {
-  // "@" is allowed as it is in a link, and reads better than "%40".
-  const address = encodeURIComponent(email).replace(/%40/g, '@')
-  return `${origin.replace(/\/+$/, '')}/signup?email=${address}`
+// Short and clean on purpose: the message itself says which email to use.
+export function inviteSignupUrl(origin: string): string {
+  return `${origin.replace(/\/+$/, '')}/signup`
 }
 
 export const INVITE_SUBJECT = 'Your invitation to Chatzi'
@@ -14,7 +13,7 @@ export function inviteMessage(origin: string, email: string): string {
   return [
     'Hi! You are invited to try Chatzi by Legalright, the WhatsApp CRM for your business.',
     '',
-    `1. Open this link: ${inviteSignupUrl(base, email)}`,
+    `1. Open this link: ${inviteSignupUrl(base)}`,
     `2. Sign up with this email: ${email}`,
     '3. Open the confirmation email we send you and tap the link.',
     '',
@@ -41,7 +40,7 @@ export function inviteTemplatePayload() {
 }
 
 export function inviteParams(name: string, days: number, origin: string, email: string): string[] {
-  return [name.trim() || 'there', String(days), inviteSignupUrl(origin, email), email]
+  return [name.trim() || 'there', String(days), inviteSignupUrl(origin), email]
 }
 
 /** The template wording with its blanks filled, for use inside 24 hours. */
