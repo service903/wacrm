@@ -26,6 +26,7 @@ const TYPE_ICON: Record<Notification["type"], typeof Bell> = {
   review_feedback: MessageSquareWarning,
   document_signed: FileSignature,
   quotation_followup: CalendarClock,
+  app_feedback: MessageSquareWarning,
 };
 
 export default function NotificationsPage() {
@@ -132,7 +133,9 @@ export default function NotificationsPage() {
   const handleClick = useCallback(
     (n: Notification) => {
       if (!n.read_at) markRead(n.id);
-      if (n.deal_id) {
+      if (n.type === "app_feedback") {
+        router.push("/platform");
+      } else if (n.deal_id) {
         router.push(`/pipelines?deal=${n.deal_id}`);
       } else if (n.quotation_id) {
         router.push("/quotations");

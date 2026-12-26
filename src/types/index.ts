@@ -222,7 +222,8 @@ export type NotificationType =
   | 'documents_complete'
   | 'review_feedback'
   | 'document_signed'
-  | 'quotation_followup';
+  | 'quotation_followup'
+  | 'app_feedback';
 
 export interface Notification {
   id: string;

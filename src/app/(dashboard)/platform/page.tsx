@@ -26,6 +26,7 @@ import { DemoModeControl } from '@/components/platform/demo-mode-control';
 import { AccessBadge, AccountAccessControls } from '@/components/platform/account-access-controls';
 import { AccountFeatureControls, PlanFeaturesControls } from '@/components/platform/plan-features-controls';
 import { NewsLibraryControls } from '@/components/platform/news-library-controls';
+import { FeedbackResults } from '@/components/platform/feedback-results';
 
 /**
  * Operator page: who may sign up, and every customer account on this
@@ -113,6 +114,8 @@ export default function PlatformPage() {
       </div>
 
       <SignupControls />
+
+      <FeedbackResults />
 
       <BillingControls onChanged={() => void load()} />
 

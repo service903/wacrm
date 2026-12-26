@@ -6413,5 +6413,29 @@
       "d6": "Sat",
       "d7": "Sun"
     }
+  },
+  "AppFeedback": {
+    "title": "How is Chatzi working for you?",
+    "intro": "You have used it for a month. This takes about a minute and helps us improve.",
+    "rating": "Overall rating",
+    "stars": "{count} out of 5",
+    "ease": "How easy is it to use?",
+    "liked": "What do you like? (optional)",
+    "improve": "What should we improve? (optional)",
+    "pay": "Would you pay for it?",
+    "quote": "You may quote my feedback with my name and business.",
+    "later": "Later",
+    "send": "Send feedback",
+    "thanks": "Thank you for your feedback.",
+    "failed": "Could not send it. Please try again.",
+    "options": {
+      "very_easy": "Very easy",
+      "easy": "Easy",
+      "okay": "Okay",
+      "difficult": "Difficult",
+      "yes": "Yes",
+      "maybe": "Maybe, with more features",
+      "no": "No"
+    }
   }
 }

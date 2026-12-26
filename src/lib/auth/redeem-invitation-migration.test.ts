@@ -106,6 +106,8 @@ const tablesWithoutDomainData = new Set([
   "proforma_counters",
   // The same for payment receipts, which belong to invoices.
   "receipt_counters",
+  // Feedback about the app itself (130), not the business's own data.
+  "app_feedback",
 ]);
 
 function accountScopedTables(): Set<string> {

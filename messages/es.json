@@ -6413,5 +6413,29 @@
       "d6": "Sáb",
       "d7": "Dom"
     }
+  },
+  "AppFeedback": {
+    "title": "¿Cómo le funciona Chatzi?",
+    "intro": "Lleva un mes usándolo. Tarda un minuto y nos ayuda a mejorar.",
+    "rating": "Valoración general",
+    "stars": "{count} de 5",
+    "ease": "¿Es fácil de usar?",
+    "liked": "¿Qué le gusta? (opcional)",
+    "improve": "¿Qué debemos mejorar? (opcional)",
+    "pay": "¿Pagaría por él?",
+    "quote": "Pueden citar mi opinión con mi nombre y mi empresa.",
+    "later": "Más tarde",
+    "send": "Enviar opinión",
+    "thanks": "Gracias por su opinión.",
+    "failed": "No se pudo enviar. Inténtelo de nuevo.",
+    "options": {
+      "very_easy": "Muy fácil",
+      "easy": "Fácil",
+      "okay": "Normal",
+      "difficult": "Difícil",
+      "yes": "Sí",
+      "maybe": "Quizá, con más funciones",
+      "no": "No"
+    }
   }
 }

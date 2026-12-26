@@ -17,6 +17,7 @@ import { DeliveryDialog } from "@/components/documents/delivery-dialog";
 import { ConfirmSendDialog } from "@/components/send-preview/confirm-send-dialog";
 import { AiDraftAlerts } from "@/components/inbox/ai-draft-alerts";
 import { FitWideTables } from "@/components/layout/fit-wide-tables";
+import { FeedbackPrompt } from "@/components/feedback/feedback-prompt";
 
 // Auth-gated dashboard shell. Extracted from the layout so the layout
 // itself can stay a server component and export metadata (noindex) -
@@ -70,6 +71,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
       <DeliveryDialog />
       <ConfirmSendDialog />
       <AiDraftAlerts />
+      <FeedbackPrompt />
       <AppNavProvider>
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Header />
