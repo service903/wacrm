@@ -107,7 +107,7 @@ export function FeedbackDialog({
           </label>
         </div>
 
-        <div className="flex justify-end gap-2">
+        <div data-slot="dialog-actions" className="flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={later} disabled={busy}>
             {t("later")}
           </Button>

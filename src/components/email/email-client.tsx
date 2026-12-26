@@ -301,7 +301,7 @@ function MailboxSettings({
             <Textarea id="mb-sig" rows={5} value={signature} onChange={(e) => setSignature(e.target.value)} disabled={!canEdit} className="bg-muted" />
           </div>
           {canEdit ? (
-            <div className="flex justify-end">
+            <div data-slot="dialog-actions" className="flex justify-end">
               <Button onClick={save} disabled={saving || !local.trim()}>
                 {saving && <Loader2 className="size-4 animate-spin" />}
                 {t("save")}

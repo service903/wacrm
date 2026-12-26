@@ -536,3 +536,16 @@ html[data-mac-app] .app-shell {
 [data-slot="dialog-content"].overflow-hidden [data-slot="dialog-header"] {
   position: relative;
 }
+
+/* The buttons at the bottom of a pop-up stay put too. */
+[data-slot="dialog-actions"] {
+  margin: 0 -1rem -1rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border);
+}
+[data-slot="dialog-content"]:not(.overflow-hidden) :is([data-slot="dialog-footer"], [data-slot="dialog-actions"]) {
+  position: sticky;
+  bottom: -1rem;
+  z-index: 20;
+  background: var(--popover);
+}
