@@ -509,7 +509,30 @@ html[data-mac-app] .app-shell {
 [data-slot="dialog-header"] [data-slot="dialog-description"] {
   color: var(--foreground);
 }
-[data-slot="dialog-content"]:has([data-slot="dialog-header"]) > [data-slot="dialog-close"] {
-  top: 1rem;
+/* The header carries the close button, so the outer one is not needed. */
+[data-slot="dialog-content"]:has([data-slot="dialog-header"] [data-slot="dialog-close"]) > [data-slot="dialog-close"] {
+  display: none;
+}
+[data-slot="dialog-header"] [data-slot="dialog-close"] {
   color: var(--foreground);
+}
+/* The header stays put while the rest scrolls. A grid row would not let it
+   stick, so a pop-up with a header is a column instead. */
+[data-slot="dialog-content"]:has([data-slot="dialog-header"]):not(.overflow-hidden) {
+  display: flex;
+  flex-direction: column;
+}
+[data-slot="dialog-content"]:has([data-slot="dialog-header"]):not(.overflow-hidden) > * {
+  flex-shrink: 0;
+}
+[data-slot="dialog-content"]:not(.overflow-hidden) [data-slot="dialog-header"] {
+  position: sticky;
+  top: -1rem;
+  z-index: 20;
+}
+[data-slot="dialog-content"].p-3 [data-slot="dialog-header"] {
+  top: -0.75rem;
+}
+[data-slot="dialog-content"].overflow-hidden [data-slot="dialog-header"] {
+  position: relative;
 }

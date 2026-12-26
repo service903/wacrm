@@ -46,6 +46,24 @@ function DialogOverlay({
   )
 }
 
+// Lets the header carry its own close button, so that both stay put while
+// the rest of a long pop-up scrolls.
+const DialogCloseContext = React.createContext(false)
+
+function DialogCloseButton({ className }: { className: string }) {
+  return (
+    <DialogPrimitive.Close
+      data-slot="dialog-close"
+      render={<Button variant="ghost" className={className} size="icon-sm" />}
+    >
+      <XIcon />
+      <span className="sr-only">
+        <CloseLabel />
+      </span>
+    </DialogPrimitive.Close>
+  )
+}
+
 function DialogContent({
   className,
   children,
@@ -65,38 +83,28 @@ function DialogContent({
         )}
         {...props}
       >
-        {children}
-        {showCloseButton && (
-          <DialogPrimitive.Close
-            data-slot="dialog-close"
-            render={
-              <Button
-                variant="ghost"
-                className="app-sidebar absolute top-2 right-2"
-                size="icon-sm"
-              />
-            }
-          >
-            <XIcon
-            />
-            <span className="sr-only">
-              <CloseLabel />
-            </span>
-          </DialogPrimitive.Close>
-        )}
+        <DialogCloseContext.Provider value={showCloseButton}>
+          {children}
+        </DialogCloseContext.Provider>
+        {/* Hidden by globals.css when the header has its own. */}
+        {showCloseButton && <DialogCloseButton className="absolute top-2 right-2" />}
       </DialogPrimitive.Popup>
     </DialogPortal>
   )
 }
 
-function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
+function DialogHeader({ className, children, ...props }: React.ComponentProps<"div">) {
+  const closable = React.useContext(DialogCloseContext)
   return (
     <div
       data-slot="dialog-header"
       // app-sidebar: the header takes the colours of the top bar of the app.
       className={cn("app-sidebar flex flex-col gap-2", className)}
       {...props}
-    />
+    >
+      {children}
+      {closable && <DialogCloseButton className="absolute top-4 right-2" />}
+    </div>
   )
 }
 
