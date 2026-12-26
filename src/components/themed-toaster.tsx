@@ -38,12 +38,18 @@ export function ThemedToaster() {
   return (
     <Toaster
       theme={isClient ? mode : DEFAULT_MODE}
-      position="top-right"
+      // Moved to the middle of the screen in globals.css (.app-toaster).
+      position="top-center"
+      className="app-toaster"
       toastOptions={{
         style: {
           background: "var(--popover)",
           border: "1px solid var(--border)",
           color: "var(--popover-foreground)",
+          fontSize: "1rem",
+          padding: "1.25rem 1.5rem",
+          gap: "0.75rem",
+          boxShadow: "0 20px 50px rgb(0 0 0 / 0.28)",
         },
       }}
     />

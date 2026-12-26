@@ -381,6 +381,25 @@ html[data-theme="legalright"][data-mode="light"] .app-sidebar {
   box-shadow: inset 0 -1px 0 var(--border);
 }
 
+/* Messages such as "Saved" appear as a larger box in the middle of the
+   screen, where the eye is, not in a corner. */
+[data-sonner-toaster].app-toaster {
+  --width: min(440px, calc(100vw - 32px));
+  top: calc(50% - 40px) !important;
+  left: 50% !important;
+  right: auto !important;
+  width: var(--width) !important;
+  transform: translateX(-50%) !important;
+}
+.app-toaster [data-sonner-toast] [data-icon] svg {
+  width: 24px;
+  height: 24px;
+}
+.app-toaster [data-sonner-toast] [data-icon] {
+  width: 24px;
+  height: 24px;
+}
+
 /* Computers: larger text now that the side menu no longer takes room. */
 @media screen and (min-width: 1024px) {
   html:has(.app-shell) {
