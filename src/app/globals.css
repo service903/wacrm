@@ -470,3 +470,17 @@ html[data-mac-app] .app-shell {
 :is([data-slot="table-head"], [data-slot="card-title"], [data-slot="tabs-trigger"]) {
   font-weight: 800;
 }
+
+/* Pop-up windows: square corners with a bar in the theme colour on top,
+   like the header. Outside @layer so it wins over the utility classes.
+   --primary is navy on the light Legalright theme and orange on the dark
+   one, so the bar always shows. */
+[data-slot="dialog-content"],
+[data-slot="alert-dialog-content"] {
+  border-radius: 0;
+  border-top: 8px solid var(--primary);
+}
+[data-slot="dialog-footer"],
+[data-slot="alert-dialog-footer"] {
+  border-radius: 0;
+}
