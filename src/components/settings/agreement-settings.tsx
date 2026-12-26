@@ -204,8 +204,8 @@ export function AgreementSettings() {
               {!suggested ? (
                 <div className="space-y-2 rounded-lg border border-dashed border-border p-3">
                   <p className="text-xs text-muted-foreground">{t("suggestIntro")}</p>
-                  <p className="rounded-md bg-muted/60 p-2 text-xs text-foreground">
-                    {SIGN_TEMPLATE_BODY} [{t("buttonText")}]
+                  <p className="whitespace-pre-line rounded-md bg-muted/60 p-2 text-xs text-foreground">
+                    {`${SIGN_TEMPLATE_BODY}\n[${t("buttonText")}]`}
                   </p>
                   <Button variant="outline" size="sm" onClick={() => void createWaTemplate()} disabled={busy}>
                     {busy ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}

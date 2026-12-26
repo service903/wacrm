@@ -6,7 +6,7 @@
 export const SIGN_TEMPLATE_NAME = 'document_signature_request'
 
 export const SIGN_TEMPLATE_BODY =
-  'Hi {{1}}, {{2}} has sent you {{3}} to review and sign. Please open it with the button below, read it, and sign with your finger. Reply here if you have any questions.'
+  'Dear {{1}},\n\n{{2}} has sent you {{3}} to review and sign.\n\nPlease tap the button below to read it and sign with your finger.\n\nReply here if you have any questions.'
 
 export const SIGN_TEMPLATE_SAMPLES = ['Anu', 'Legalright', 'Service agreement']
 
