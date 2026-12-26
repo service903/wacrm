@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Copy, Loader2, Mail, MailCheck, MessageCircle, Plus, Send, ShieldCheck, X } from 'lucide-react';
+import { Copy, Inbox, Loader2, Mail, MailCheck, MessageCircle, Plus, Send, ShieldCheck, X } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { EmailDialog } from '@/components/email/email-dialog';
 import { inviteMessage } from '@/lib/platform/invite';
+import { InboxInviteDialog } from '@/components/platform/inbox-invite-dialog';
 
 interface AllowEntry {
   email: string;
@@ -33,6 +34,7 @@ export function SignupControls() {
   const [email, setEmail] = useState('');
   const [inviteEmail, setInviteEmail] = useState<string | null>(null);
   const [note, setNote] = useState('');
+  const [inboxEmail, setInboxEmail] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -180,11 +182,15 @@ export function SignupControls() {
                     Send invite
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="min-w-52">
+                    <DropdownMenuItem onClick={() => setInboxEmail(e.email)}>
+                      <Inbox className="size-4" />
+                      Send from Chatzi inbox
+                    </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(inviteMessage(window.location.origin, e.email))}`, '_blank', 'noopener')}
                     >
                       <MessageCircle className="size-4" />
-                      Send on WhatsApp
+                      Send from my own WhatsApp
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => setInviteEmail(e.email)}
@@ -242,6 +248,8 @@ export function SignupControls() {
           accounts aren&apos;t changed; set their date below.
         </p>
       </div>
+
+      {inboxEmail && <InboxInviteDialog email={inboxEmail} onClose={() => setInboxEmail(null)} />}
 
       <EmailDialog
         open={inviteEmail !== null}
