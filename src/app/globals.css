@@ -471,16 +471,45 @@ html[data-mac-app] .app-shell {
   font-weight: 800;
 }
 
-/* Pop-up windows: square corners with a bar in the theme colour on top,
-   like the header. Outside @layer so it wins over the utility classes.
-   --primary is navy on the light Legalright theme and orange on the dark
-   one, so the bar always shows. */
-[data-slot="dialog-content"],
-[data-slot="alert-dialog-content"] {
+/* Pop-up windows: square corners and a thick header band in the same
+   colours as the top bar of the app. Outside @layer so these win over the
+   utility classes. A pop-up without a header gets a plain bar instead. */
+[data-slot="dialog-content"] {
   border-radius: 0;
-  border-top: 8px solid var(--primary);
+  border-top: 1.25rem solid var(--primary);
 }
-[data-slot="dialog-footer"],
-[data-slot="alert-dialog-footer"] {
+/* Side panels carry the same thick bar. */
+[data-slot="sheet-content"] {
+  border-top: 1.25rem solid var(--primary);
+}
+[data-slot="dialog-footer"] {
   border-radius: 0;
+}
+[data-slot="dialog-content"]:has([data-slot="dialog-header"]) {
+  border-top: 0;
+}
+[data-slot="dialog-content"] [data-slot="dialog-header"] {
+  margin: -1rem -1rem 0;
+  min-height: 4.5rem;
+  justify-content: center;
+  padding: 1rem 3.5rem 1rem 1rem;
+  background: var(--card);
+  color: var(--foreground);
+  border-bottom: 1px solid var(--border);
+}
+[data-slot="dialog-content"].p-3 [data-slot="dialog-header"] {
+  margin: -0.75rem -0.75rem 0;
+}
+/* Import contacts: its header sits inside a box padded 1.5rem. */
+[data-slot="dialog-content"].p-0 [data-slot="dialog-header"] {
+  margin: -1.5rem -1.5rem 0;
+  padding-left: 1.5rem;
+}
+[data-slot="dialog-header"] [data-slot="dialog-title"],
+[data-slot="dialog-header"] [data-slot="dialog-description"] {
+  color: var(--foreground);
+}
+[data-slot="dialog-content"]:has([data-slot="dialog-header"]) > [data-slot="dialog-close"] {
+  top: 1rem;
+  color: var(--foreground);
 }
