@@ -7,7 +7,7 @@
 export const DOCS_TEMPLATE_NAME = 'document_request'
 
 export const DOCS_TEMPLATE_BODY =
-  'Hi {{1}}, to continue with your {{2}} we still need these documents: {{3}}. You can reply here with photos or PDFs, or upload them securely with the button below. Thank you, the {{4}} team.'
+  'Dear {{1}},\n\nTo continue with your {{2}}, we still need these documents: {{3}}.\n\nYou can reply here with photos or PDFs, or upload them securely with the button below.\n\nThank you,\nThe {{4}} team.'
 
 export const DOCS_TEMPLATE_SAMPLES = ['Anu', 'GST registration', 'PAN card, Aadhaar card and Rent agreement', 'Legalright']
 

@@ -11,7 +11,7 @@ export const NEWS_TEMPLATE_NAME = 'news_update'
  * variable: Meta refuses that.
  */
 export const NEWS_TEMPLATE_BODY =
-  'Hi {{1}}, here is an update for you: {{2}}. Tap the button below to read it. Sent by {{3}}. Reply STOP if you do not want these updates.'
+  'Dear {{1}},\n\nHere is an update for you: {{2}}.\n\nTap the button below to read it.\n\nSent by {{3}}. Reply STOP if you do not want these updates.'
 
 export const NEWS_TEMPLATE_SAMPLES = ['Anu', 'GSTR-1 due date extended to 15 January', 'Legalright']
 

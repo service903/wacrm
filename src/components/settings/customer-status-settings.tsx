@@ -242,7 +242,7 @@ export function CustomerStatusSettings() {
                 {!suggested ? (
                   <div className="space-y-2 rounded-lg border border-dashed border-border p-3">
                     <p className="text-xs text-muted-foreground">{t("suggestIntro")}</p>
-                    <p className="rounded-md bg-muted/60 p-2 text-xs text-foreground">{STATUS_TEMPLATE_BODY}</p>
+                    <p className="whitespace-pre-line rounded-md bg-muted/60 p-2 text-xs text-foreground">{STATUS_TEMPLATE_BODY}</p>
                     <Button variant="outline" size="sm" onClick={createTemplate} disabled={creating}>
                       {creating ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
                       {t("createTemplate")}

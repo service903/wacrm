@@ -237,7 +237,7 @@ export function parseReminderInput(body: Record<string, unknown>): { value: Remi
 export const COMPLIANCE_TEMPLATE_NAME = 'compliance_reminder'
 
 export const COMPLIANCE_TEMPLATE_BODY =
-  'Hi {{1}}, this is a reminder from {{4}}: {{2}} is due on {{3}}. Please share the required details or complete the payment before the due date, so that everything is filed on time. Reply to this message if you have any questions.'
+  'Dear {{1}},\n\nThis is a reminder from {{4}}: {{2}} is due on {{3}}.\n\nPlease share the required details or complete the payment before the due date, so that everything is filed on time.\n\nReply to this message if you have any questions.'
 
 export const COMPLIANCE_TEMPLATE_SAMPLES = ['Anu', 'TDS payment for November 2026', '7 Dec 2026', 'Legalright']
 

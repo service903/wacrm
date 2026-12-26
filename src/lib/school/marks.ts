@@ -23,7 +23,7 @@ export const EXAM_TEMPLATE_NAME = 'exam_result'
  * opens the progress card. The body must not start or end with a variable.
  */
 export const EXAM_TEMPLATE_BODY =
-  'Dear {{1}}, the {{2}} results of {{3}} are ready. Total: {{4}}. Sent by {{5}}. Tap the button below to see the full progress card.'
+  'Dear {{1}},\n\nThe {{2}} results of {{3}} are ready. Total: {{4}}.\n\nSent by {{5}}.\n\nTap the button below to see the full progress card.'
 
 export const EXAM_TEMPLATE_SAMPLES = ['Priya', 'Term 1 examination', 'Diya Menon', '412 / 500, 82.4%, grade A2', 'Brightwood Public School']
 

@@ -233,7 +233,7 @@ export const PROJECT_TEMPLATE_NAME = 'project_update'
 
 /** Variables, in order: 1 owner's first name, 2 project, 3 the update, 4 business name. */
 export const PROJECT_TEMPLATE_BODY =
-  'Hi {{1}}, here is an update on {{2}}: {{3}}. Sent by {{4}}. Reply to this message to see the site photos or ask any questions.'
+  'Dear {{1}},\n\nHere is an update on {{2}}: {{3}}.\n\nSent by {{4}}.\n\nReply to this message to see the site photos or ask any questions.'
 
 export const PROJECT_TEMPLATE_SAMPLES = ['Jacob', 'your house at Angamaly', 'the ground floor roof slab was concreted today', 'Skyline Builders']
 

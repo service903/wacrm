@@ -7,7 +7,7 @@
 export const STATUS_TEMPLATE_NAME = 'deal_status_update'
 
 export const STATUS_TEMPLATE_BODY =
-  'Hi {{1}}, a quick update on your {{2}}: {{3}}. Reply to this message if you have any questions. Thank you for choosing {{4}}, we appreciate your business.'
+  'Dear {{1}},\n\nHere is a quick update on your {{2}}: {{3}}.\n\nReply to this message if you have any questions.\n\nThank you for choosing {{4}}, we appreciate your business.'
 
 export const STATUS_TEMPLATE_SAMPLES = ['Anu', 'GST registration', 'Documents received. Next: filing on Friday', 'Legalright']
 

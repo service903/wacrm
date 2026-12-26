@@ -114,7 +114,7 @@ export const FEE_TEMPLATE_NAME = 'fee_notice'
  * the invoice's pay page (/pay/<token>).
  */
 export const FEE_TEMPLATE_BODY =
-  'Dear {{1}}, the {{2}} for {{3}} is ₹{{4}}, due by {{5}}. Sent by {{6}}. Tap the button below to see the bill and pay by UPI. Please ignore this if you have already paid.'
+  'Dear {{1}},\n\nThe {{2}} for {{3}} is ₹{{4}}, due by {{5}}.\n\nSent by {{6}}.\n\nTap the button below to see the bill and pay by UPI. Please ignore this if you have already paid.'
 
 export const FEE_TEMPLATE_SAMPLES = ['Priya', 'Term 1 fees', 'Diya Menon', '19,200.00', '15 June 2026', 'Brightwood Public School']
 

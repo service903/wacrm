@@ -9,7 +9,7 @@ export const ABSENCE_TEMPLATE_NAME = 'absence_alert'
  * name, 4 the date. No button: the parent can reply in the chat.
  */
 export const ABSENCE_TEMPLATE_BODY =
-  'Dear {{1}}, {{2}} was marked absent at {{3}} on {{4}}. If you were not aware of this, please reply to this message or call the school office.'
+  'Dear {{1}},\n\n{{2}} was marked absent at {{3}} on {{4}}.\n\nIf you were not aware of this, please reply to this message or call the school office.'
 
 export const ABSENCE_TEMPLATE_SAMPLES = ['Priya', 'Diya Menon', 'Brightwood Public School', '15 December 2026']
 

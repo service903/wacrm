@@ -7,7 +7,7 @@
 export const REMINDER_TEMPLATE_NAME = 'payment_reminder'
 
 export const REMINDER_TEMPLATE_BODY =
-  'Hi {{1}}, this is a friendly reminder that invoice {{2}} for ₹{{3}} was due on {{4}}. You can see the invoice and pay by UPI with the button below. If you have already paid, please ignore this message. Thank you for choosing {{5}}, we appreciate your business.'
+  'Dear {{1}},\n\nThis is a friendly reminder that invoice {{2}} for ₹{{3}} was due on {{4}}.\n\nYou can see the invoice and pay by UPI with the button below. If you have already paid, please ignore this message.\n\nThank you for choosing {{5}}, we appreciate your business.'
 
 export const REMINDER_TEMPLATE_SAMPLES = ['Anu', 'INV/26-27/0012', '17,699.00', '12 Dec 2026', 'Legalright']
 
