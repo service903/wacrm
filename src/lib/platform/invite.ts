@@ -2,7 +2,9 @@
 // (Customers > New sign-ups > Send invite). Safe in the browser.
 
 export function inviteSignupUrl(origin: string, email: string): string {
-  return `${origin.replace(/\/+$/, '')}/signup?email=${encodeURIComponent(email)}`
+  // "@" is allowed as it is in a link, and reads better than "%40".
+  const address = encodeURIComponent(email).replace(/%40/g, '@')
+  return `${origin.replace(/\/+$/, '')}/signup?email=${address}`
 }
 
 export const INVITE_SUBJECT = 'Your invitation to Chatzi'

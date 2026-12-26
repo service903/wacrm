@@ -11,7 +11,7 @@ describe('invite from the inbox', () => {
     const text = inboxInviteText(inviteParams('Anu', 42, 'https://crm.lglright.com/', 'a@b.com'))
     expect(text).toContain('Hi Anu,')
     expect(text).toContain('free for 42 days')
-    expect(text).toContain('https://crm.lglright.com/signup?email=a%40b.com')
+    expect(text).toContain('https://crm.lglright.com/signup?email=a@b.com')
     expect(text).not.toContain('{{')
   })
   it('reads mobile numbers', () => {
