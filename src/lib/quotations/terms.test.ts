@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { QUOTE_TERMS_MAX, quoteTermsFor, suggestedQuoteTerms } from './terms'
+import { QUOTE_TERMS_KINDS, QUOTE_TERMS_MAX, quoteTermsFor, suggestedQuoteTerms } from './terms'
 import { parseSettings } from '@/lib/invoices/settings'
 
 describe('quotation terms', () => {
@@ -19,5 +19,16 @@ describe('quotation terms', () => {
     expect('row' in r && (r.row.quote_terms as string).length).toBeLessThanOrEqual(QUOTE_TERMS_MAX)
     const e = parseSettings({ legalName: 'A', stateCode: '32', gstRegistered: false })
     expect('row' in e && e.row.quote_terms).toBe('')
+  })
+})
+
+describe('the three ready sets', () => {
+  it('each is numbered, fits the box and names the days', () => {
+    for (const kind of QUOTE_TERMS_KINDS) {
+      const text = suggestedQuoteTerms(365, kind)
+      expect(text.length).toBeLessThanOrEqual(QUOTE_TERMS_MAX)
+      expect(text.startsWith('1. This quotation is valid for 365 days')).toBe(true)
+      expect(text.split('\n').every((l, i) => l.startsWith(`${i + 1}. `))).toBe(true)
+    }
   })
 })

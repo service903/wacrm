@@ -14,7 +14,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useCan } from "@/hooks/use-can";
 import { GST_STATES, isValidGstin } from "@/lib/invoices/gst";
-import { QUOTE_TERMS_MAX, suggestedQuoteTerms } from "@/lib/quotations/terms";
+import { QUOTE_TERMS_KINDS, QUOTE_TERMS_MAX, suggestedQuoteTerms } from "@/lib/quotations/terms";
 import { cn } from "@/lib/utils";
 
 const SELECT_CLASS =
@@ -391,20 +391,24 @@ export function InvoiceSettings() {
               <Switch checked={form.receiptAuto} onCheckedChange={(v) => set("receiptAuto", v)} aria-label={t("receiptAuto")} />
             </div>
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <Label htmlFor="inv-qterms" className="text-xs">{t("quoteTerms")}</Label>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="h-7 text-xs"
-                  onClick={() => {
-                    if (form.quoteTerms.trim() && !window.confirm(t("quoteTermsReplace"))) return;
-                    set("quoteTerms", suggestedQuoteTerms(Number(form.quoteValidDays || 15)));
-                  }}
-                >
-                  {t("quoteTermsSuggest")}
-                </Button>
+              <Label htmlFor="inv-qterms" className="text-xs">{t("quoteTerms")}</Label>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs text-muted-foreground">{t("quoteTermsSuggest")}</span>
+                {QUOTE_TERMS_KINDS.map((kind) => (
+                  <Button
+                    key={kind}
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-7 text-xs"
+                    onClick={() => {
+                      if (form.quoteTerms.trim() && !window.confirm(t("quoteTermsReplace"))) return;
+                      set("quoteTerms", suggestedQuoteTerms(Number(form.quoteValidDays || 15), kind));
+                    }}
+                  >
+                    {t(`quoteTermsKind_${kind}`)}
+                  </Button>
+                ))}
               </div>
               <Textarea
                 id="inv-qterms"
