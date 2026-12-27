@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { ArrowLeft, Loader2, Mail, MessageSquare, Play, Plus, Square, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import { TestSend } from "@/components/campaigns/test-send";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,9 +18,10 @@ import { countAudience, isOptOutTagName } from "@/lib/broadcast-audience";
 import {
   CONDITIONS,
   MAX_HTML,
+  MAX_PEOPLE,
   MAX_STEPS,
   MAX_TEXT,
-  asksForReply,
+  conditionFits,
   type Condition,
   type JourneyAudience,
   type JourneyStatus,
@@ -35,6 +37,7 @@ interface Detail {
     status: JourneyStatus;
     audience: JourneyAudience;
     stop_on_reply: boolean;
+    auto_join: boolean;
     send_hour: number;
     time_zone: string;
   };
@@ -79,6 +82,7 @@ export default function CampaignPage() {
   const [audience, setAudience] = useState<JourneyAudience>({ type: "tags", tagIds: [] });
   const [sendHour, setSendHour] = useState(10);
   const [stopOnReply, setStopOnReply] = useState(true);
+  const [autoJoin, setAutoJoin] = useState(false);
   const [steps, setSteps] = useState<Step[]>([]);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [tags, setTags] = useState<{ id: string; name: string }[]>([]);
@@ -99,6 +103,7 @@ export default function CampaignPage() {
     setAudience(d.campaign.audience);
     setSendHour(d.campaign.send_hour);
     setStopOnReply(d.campaign.stop_on_reply);
+    setAutoJoin(Boolean(d.campaign.auto_join));
     setSteps(d.steps);
   }, [id, router, t]);
 
@@ -181,7 +186,7 @@ export default function CampaignPage() {
     return false;
   }
 
-  const saveDraft = () => call("PATCH", { name, audience, send_hour: sendHour, stop_on_reply: stopOnReply, steps });
+  const saveDraft = () => call("PATCH", { name, audience, send_hour: sendHour, stop_on_reply: stopOnReply, auto_join: autoJoin, steps });
 
   async function run(work: () => Promise<void>) {
     setBusy(true);
@@ -203,7 +208,8 @@ export default function CampaignPage() {
   const start = () =>
     run(async () => {
       if (draft && !(await saveDraft())) return;
-      if (!window.confirm(t("startConfirm", { n: draft ? (count ?? 0) : detail.people.active }))) return;
+      const n = draft ? (count ?? 0) : detail.people.active;
+      if (!window.confirm(t(autoJoin ? "startConfirmJoin" : "startConfirm", { n }))) return;
       if (await call("POST", { action: "start" })) toast.success(t("started"));
       await load();
     });
@@ -213,6 +219,16 @@ export default function CampaignPage() {
       if (await call("POST", { action: "stop" })) toast.success(t("stopped"));
       await load();
     });
+
+  /** Before the start it is saved with the rest; after it, at once. */
+  const changeAutoJoin = (on: boolean) => {
+    if (draft) return setAutoJoin(on);
+    void run(async () => {
+      if (on && !window.confirm(t("autoJoinConfirm"))) return;
+      if (await call("PATCH", { auto_join: on })) toast.success(t("saved"));
+      await load();
+    });
+  };
 
   const remove = () =>
     run(async () => {
@@ -356,6 +372,24 @@ export default function CampaignPage() {
             <span className="block text-xs text-muted-foreground">{t("stopOnReplyHint")}</span>
           </span>
         </label>
+        <label className="flex items-start gap-2 text-sm text-foreground">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4"
+            disabled={!canEdit || busy || status === "completed"}
+            checked={autoJoin}
+            onChange={(e) => changeAutoJoin(e.target.checked)}
+          />
+          <span>
+            {t("autoJoin")}
+            <span className="block text-xs text-muted-foreground">
+              {t(audience.type === "all" ? "autoJoinHintAll" : "autoJoinHint")}
+            </span>
+            {autoJoin && detail.people.total >= MAX_PEOPLE && (
+              <span className="block text-xs text-destructive">{t("autoJoinFull", { n: MAX_PEOPLE })}</span>
+            )}
+          </span>
+        </label>
       </section>
 
       <h2 className="text-lg font-semibold text-foreground">{t("messages")}</h2>
@@ -395,7 +429,7 @@ export default function CampaignPage() {
                     setStep(i, { day_offset: Math.min(365, Number(e.target.value.replace(/\D/g, "")) || 0) })
                   }
                 />
-                <span className="text-muted-foreground">{s.day_offset === 0 ? t("dayZero") : t("dayAfter")}</span>
+                <span className="text-muted-foreground">{t(s.day_offset === 0 ? (autoJoin ? "dayZeroJoin" : "dayZero") : autoJoin ? "dayAfterJoin" : "dayAfter")}</span>
               </div>
 
               {i > 0 && (
@@ -407,9 +441,13 @@ export default function CampaignPage() {
                     value={s.condition}
                     onChange={(e) => {
                       const condition = e.target.value as Condition;
+                      // Keep the message it looks at, or move to one that fits.
+                      const now = steps[(s.condition_position ?? 1) - 1];
+                      const fits = now && conditionFits(condition, now.channel);
+                      const other = steps.slice(0, i).findIndex((x) => conditionFits(condition, x.channel)) + 1;
                       setStep(i, {
                         condition,
-                        condition_position: condition === "always" ? null : (s.condition_position ?? 1),
+                        condition_position: condition === "always" ? null : fits ? (s.condition_position ?? 1) : other,
                       });
                     }}
                   >
@@ -418,7 +456,7 @@ export default function CampaignPage() {
                         key={c}
                         value={c}
                         disabled={
-                          (asksForReply(c) && steps[(s.condition_position ?? 1) - 1]?.channel === "email") ||
+                          !steps.slice(0, i).some((x) => conditionFits(c, x.channel)) ||
                           (c === "replied" && stopOnReply)
                         }
                       >
@@ -435,7 +473,7 @@ export default function CampaignPage() {
                       onChange={(e) => setStep(i, { condition_position: Number(e.target.value) })}
                     >
                       {steps.slice(0, i).map((earlier, n) => (
-                        <option key={n} value={n + 1}>
+                        <option key={n} value={n + 1} disabled={!conditionFits(s.condition, earlier.channel)}>
                           {t("message", { n: n + 1 })}:{" "}
                           {earlier.channel === "email" ? t("email") : t("whatsapp")}
                         </option>
@@ -558,6 +596,8 @@ export default function CampaignPage() {
                   )}
                 </>
               )}
+
+              {canEdit && <TestSend campaignId={id} step={s} />}
 
               {status !== "draft" && (
                 <div className="space-y-1 border-t border-border pt-3">

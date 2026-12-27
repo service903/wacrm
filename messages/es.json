@@ -6379,10 +6379,12 @@
       "always": "Enviar a todos",
       "read": "Solo si leyó o abrió",
       "not_read": "Solo si no leyó ni abrió",
+      "clicked": "Solo si hicieron clic en un enlace de",
+      "not_clicked": "Solo si no hicieron clic en un enlace de",
       "replied": "Solo si respondió a",
       "not_replied": "Solo si no respondió a"
     },
-    "conditionHint": "La condición se comprueba cuando toca el mensaje, así que ponlo al menos un día después del mensaje que revisa. Las aperturas de correo no siempre se informan.",
+    "conditionHint": "La condición se comprueba cuando toca el mensaje, así que ponlo al menos un día después del mensaje que revisa. Las aperturas y los clics de correo no siempre se informan.",
     "format": {
       "markup": "Texto",
       "html": "Diseño HTML"
@@ -6390,7 +6392,23 @@
     "htmlPlaceholder": "Pega aquí el código HTML de tu correo",
     "preview": "Vista previa del correo",
     "htmlHint": "Las imágenes deben ser enlaces web que cualquiera pueda abrir. Se añade un enlace para darse de baja si el diseño no lo tiene; pon '{unsubscribe_url}' donde quieras el tuyo.",
-    "htmlTooBig": "Este diseño supera los 102 KB, así que Gmail lo recortará."
+    "htmlTooBig": "Este diseño supera los 102 KB, así que Gmail lo recortará.",
+    "startConfirmJoin": "¿Empezar a enviar a {n, plural, one {# contacto} other {# contactos}}? Los contactos nuevos que coincidan entrarán solos hasta que pulses Detener.",
+    "autoJoin": "Los contactos nuevos que coincidan entran solos",
+    "autoJoinHint": "Mientras la campaña está en marcha, un contacto que recibe una de estas etiquetas empieza en el mensaje 1. Cada contacto entra una sola vez.",
+    "autoJoinHintAll": "Mientras la campaña está en marcha, cada contacto nuevo empieza en el mensaje 1, incluso quien te escribe por primera vez.",
+    "autoJoinConfirm": "Los contactos que hayan coincidido desde el inicio también entrarán y recibirán los mensajes. ¿Continuar?",
+    "autoJoinFull": "Esta campaña ha llegado a {n} contactos, así que nadie más puede entrar.",
+    "dayZeroJoin": "se envía al pulsar Iniciar o cuando entra un contacto",
+    "dayAfterJoin": "días después de que entre el contacto",
+    "testSend": "Enviar prueba",
+    "testCancel": "Cancelar",
+    "testEmail": "Correo electrónico",
+    "testPhone": "Número de WhatsApp con código de país",
+    "testEmailHint": "Se envía tal como está ahora en la pantalla, con [Test] en el asunto. No cuenta en los resultados.",
+    "testPhoneHint": "El número debe estar guardado en Contactos. WhatsApp lo cobra como cualquier plantilla. No cuenta en los resultados.",
+    "testSent": "Prueba enviada a {to}",
+    "testFailed": "No se pudo enviar la prueba."
   },
   "OfficeHoursSettings": {
     "title": "Respuesta fuera de horario",

@@ -1,7 +1,8 @@
 // ============================================================
 // /api/journeys/[id]
 //   GET     the campaign, its messages, people and sends  (any member)
-//   PATCH   { name?, audience?, send_hour?, steps? } while a draft
+//   PATCH   { name?, audience?, stop_on_reply?, auto_join?, send_hour?,
+//             steps? } while a draft; only auto_join once started
 //                                                         (agent+)
 //   POST    { action: 'start' | 'stop' }                  (agent+)
 //   DELETE  unless it is running                          (agent+)
@@ -59,12 +60,23 @@ export async function PATCH(request: Request, { params }: Params) {
     const body = await readJson(request)
     const db = supabaseAdmin()
     const campaign = await loadJourney(db, accountId, id)
+    if (typeof body.auto_join === 'boolean' && (campaign.status === 'running' || campaign.status === 'stopped')) {
+      if (Object.keys(body).length > 1) throw new JourneyError('A campaign that has started cannot be changed.', 409)
+      const { error } = await db
+        .from('marketing_campaigns')
+        .update({ auto_join: body.auto_join })
+        .eq('id', id)
+        .eq('account_id', accountId)
+      if (error) throw error
+      return NextResponse.json({ ok: true })
+    }
     if (campaign.status !== 'draft') throw new JourneyError('A campaign that has started cannot be changed.', 409)
 
     const values: Record<string, unknown> = { updated_at: new Date().toISOString() }
     if (typeof body.name === 'string') values.name = body.name.trim().slice(0, 150)
     if (body.audience !== undefined) values.audience = parseAudience(body.audience)
     if (typeof body.stop_on_reply === 'boolean') values.stop_on_reply = body.stop_on_reply
+    if (typeof body.auto_join === 'boolean') values.auto_join = body.auto_join
     if (body.send_hour !== undefined) values.send_hour = parseSendHour(body.send_hour)
     const { error } = await db.from('marketing_campaigns').update(values).eq('id', id).eq('status', 'draft')
     if (error) throw error

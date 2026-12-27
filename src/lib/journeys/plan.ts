@@ -14,9 +14,15 @@ export const MAX_HTML = 200_000
 export type Channel = 'whatsapp' | 'email'
 export type JourneyStatus = 'draft' | 'running' | 'stopped' | 'completed'
 
-export const CONDITIONS = ['always', 'read', 'not_read', 'replied', 'not_replied'] as const
+export const CONDITIONS = ['always', 'read', 'not_read', 'clicked', 'not_clicked', 'replied', 'not_replied'] as const
 export type Condition = (typeof CONDITIONS)[number]
-export const asksForReply = (c: Condition) => c === 'replied' || c === 'not_replied'
+
+/** Replies are only seen on WhatsApp, and clicks only in emails. */
+export function conditionFits(c: Condition, earlier: Channel): boolean {
+  if (c === 'replied' || c === 'not_replied') return earlier === 'whatsapp'
+  if (c === 'clicked' || c === 'not_clicked') return earlier === 'email'
+  return true
+}
 
 export interface StepInput {
   /** Send only if the message at condition_position was read or answered. */
@@ -105,6 +111,17 @@ export function parseSteps(v: unknown): StepInput[] {
   }))
 }
 
+/** What one message still needs before it can be sent, or null. */
+export function stepProblem(s: StepInput): string | null {
+  if (s.channel === 'whatsapp') {
+    if (!s.template_name) return 'choose a WhatsApp template'
+    if (s.template_params.some((p) => !p.trim())) return 'fill in every blank of the template'
+  } else if (!s.subject.trim() || !s.body.trim()) {
+    return 'an email needs a subject and a message'
+  }
+  return null
+}
+
 /** Why the campaign cannot start yet, or null. */
 export function startProblem(steps: StepInput[], audience: JourneyAudience, stopOnReply = false): string | null {
   if (audience.type === 'tags' && audience.tagIds.length === 0) return 'Choose who receives the campaign.'
@@ -116,19 +133,17 @@ export function startProblem(steps: StepInput[], audience: JourneyAudience, stop
       if (!earlier || (s.condition_position as number) >= n || earlier.day_offset >= s.day_offset) {
         return `Message ${n}: its condition needs a message on an earlier day.`
       }
-      if (asksForReply(s.condition) && earlier.channel === 'email') {
-        return `Message ${n}: replies can only be checked for a WhatsApp message.`
+      if (!conditionFits(s.condition, earlier.channel)) {
+        return earlier.channel === 'email'
+          ? `Message ${n}: replies can only be checked for a WhatsApp message.`
+          : `Message ${n}: clicks can only be checked for an email.`
       }
       if (s.condition === 'replied' && stopOnReply) {
         return `Message ${n}: turn off "Stop when someone replies" to send after a reply.`
       }
     }
-    if (s.channel === 'whatsapp') {
-      if (!s.template_name) return `Message ${n}: choose a WhatsApp template.`
-      if (s.template_params.some((p) => !p.trim())) return `Message ${n}: fill in every blank of the template.`
-    } else if (!s.subject.trim() || !s.body.trim()) {
-      return `Message ${n}: an email needs a subject and a message.`
-    }
+    const problem = stepProblem(s)
+    if (problem) return `Message ${n}: ${problem}.`
   }
   return null
 }
@@ -148,6 +163,7 @@ export function dueAt(from: Date, days: number, sendHour: number, timeZone: stri
 export interface EarlierMessage {
   sent: boolean
   read: boolean
+  clicked: boolean
   replied: boolean
 }
 
@@ -157,7 +173,15 @@ export function conditionMet(condition: Condition, earlier: EarlierMessage): boo
   if (!earlier.sent) return false
   if (condition === 'read') return earlier.read || earlier.replied
   if (condition === 'not_read') return !earlier.read && !earlier.replied
+  if (condition === 'clicked') return earlier.clicked
+  if (condition === 'not_clicked') return !earlier.clicked
   return condition === 'replied' ? earlier.replied : !earlier.replied
+}
+
+/** Who joins a running campaign: matching contacts never in it before. */
+export function pickJoiners(matching: string[], known: Set<string>, optedOut: Set<string>): string[] {
+  const room = Math.max(0, MAX_PEOPLE - known.size)
+  return [...new Set(matching)].filter((id) => !known.has(id) && !optedOut.has(id)).slice(0, room)
 }
 
 /** The blanks a WhatsApp template step may use. */

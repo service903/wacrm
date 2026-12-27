@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { conditionMet, dueAt, fillWords, parseAudience, parseSteps, startProblem } from './plan'
+import { MAX_PEOPLE, conditionMet, dueAt, fillWords, parseAudience, parseSteps, pickJoiners, startProblem } from './plan'
 
 const TAG = '11111111-1111-4111-8111-111111111111'
 
@@ -54,10 +54,41 @@ describe('conditions', () => {
   })
 
   it('counts a reply as read, and matches nothing for a message never sent', () => {
-    const got = { sent: true, read: false, replied: true }
+    const got = { sent: true, read: false, clicked: false, replied: true }
     expect(conditionMet('read', got)).toBe(true)
     expect(conditionMet('not_read', got)).toBe(false)
-    expect(conditionMet('not_replied', { sent: false, read: false, replied: false })).toBe(false)
+    expect(conditionMet('not_replied', { sent: false, read: false, clicked: false, replied: false })).toBe(false)
+  })
+})
+
+describe('click conditions', () => {
+  const audience = parseAudience({ type: 'all' })
+  const mail = { channel: 'email', subject: 'Hi', body: 'There', day_offset: 0 }
+  const after = { ...mail, day_offset: 2, condition: 'clicked', condition_position: 1 }
+
+  it('looks at an email, never at a WhatsApp message', () => {
+    expect(startProblem(parseSteps([mail, after]), audience)).toBeNull()
+    const wa = { channel: 'whatsapp', template_name: 't', day_offset: 0 }
+    expect(startProblem(parseSteps([wa, after]), audience)).toMatch(/clicks can only/)
+  })
+
+  it('needs the email to have gone out', () => {
+    const opened = { sent: true, read: true, clicked: false, replied: false }
+    expect(conditionMet('clicked', opened)).toBe(false)
+    expect(conditionMet('not_clicked', opened)).toBe(true)
+    expect(conditionMet('clicked', { ...opened, clicked: true })).toBe(true)
+    expect(conditionMet('not_clicked', { ...opened, sent: false })).toBe(false)
+  })
+})
+
+describe('pickJoiners', () => {
+  it('leaves out anyone in the campaign before, and opted out contacts', () => {
+    expect(pickJoiners(['a', 'b', 'c', 'c'], new Set(['a']), new Set(['b']))).toEqual(['c'])
+  })
+
+  it('stops at the most a campaign can hold', () => {
+    const known = new Set(Array.from({ length: MAX_PEOPLE - 1 }, (_, i) => `k${i}`))
+    expect(pickJoiners(['x', 'y'], known, new Set())).toEqual(['x'])
   })
 })
 

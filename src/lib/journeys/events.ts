@@ -81,6 +81,8 @@ export async function loadResults(db: Db, accountId: string, journeyId: string):
   return stepResults(sends, statuses, replies)
 }
 
+const isUnsubscribeLink = (url: string | null) => /\/(unsubscribe\/|api\/email\/unsubscribe)/i.test(url ?? '')
+
 /**
  * Records one Resend event on a campaign email. Returns false when the
  * email is not from a campaign.
@@ -107,7 +109,8 @@ export async function recordJourneyEmailEvent(db: Db, e: TrackingEvent): Promise
   }
   if (e.kind === 'delivered') await first('delivered_at')
   if (e.kind === 'opened' || e.kind === 'clicked') await first('opened_at')
-  if (e.kind === 'clicked') await first('clicked_at')
+  // Pressing Unsubscribe is not interest in the email.
+  if (e.kind === 'clicked' && !isUnsubscribeLink(e.url)) await first('clicked_at')
   const permanent = e.kind === 'bounced' && /permanent|hard/i.test(e.bounceType ?? '')
   if (e.kind === 'bounced') await first('bounced_at')
 
