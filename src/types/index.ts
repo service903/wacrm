@@ -224,7 +224,8 @@ export type NotificationType =
   | 'document_signed'
   | 'quotation_followup'
   | 'app_feedback'
-  | 'expense_claim';
+  | 'expense_claim'
+  | 'form_submitted';
 
 export interface Notification {
   id: string;

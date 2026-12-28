@@ -3522,6 +3522,19 @@
       "failedList": "{count, plural, one {No se envió a {names}.} other {No se envió a # contactos: {names}.}}",
       "defaultMessage": "Estimado/a {{name|Sir/Madam}},\n\nPor favor completa este breve formulario para ayudarte más rápido.",
       "defaultButton": "Abrir formulario"
+    },
+    "webLink": {
+      "button": "Enlace web",
+      "title": "Enlace web del formulario",
+      "hint": "Cualquiera con este enlace puede rellenar el formulario sin ninguna cuenta. Las respuestas aparecen en su contacto.",
+      "copy": "Copiar enlace",
+      "copied": "Enlace copiado.",
+      "open": "Abrir",
+      "off": "Desactivar enlace",
+      "offConfirm": "¿Desactivar el enlace? Quien lo tenga ya no podrá abrir el formulario.",
+      "turnedOff": "Enlace desactivado.",
+      "close": "Cerrar",
+      "error": "No se pudo completar."
     }
   },
   "AdLeads": {

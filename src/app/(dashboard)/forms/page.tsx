@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ClipboardList, Copy, Loader2, Pencil, Plus, Send, Trash2 } from "lucide-react";
+import { ClipboardList, Copy, Link2, Loader2, Pencil, Plus, Send, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -21,6 +21,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SendFormDialog } from "@/components/forms/send-form-dialog";
+import { WebLinkDialog } from "@/components/forms/web-link-dialog";
 import { useCan } from "@/hooks/use-can";
 import { FORM_TEMPLATES } from "@/lib/forms/templates";
 import { STATUS_CLASSES, formStatus } from "@/lib/forms/status";
@@ -44,6 +45,7 @@ export default function FormsPage() {
   const canEdit = useCan("edit-settings");
   const canSend = useCan("send-messages");
   const [sendTarget, setSendTarget] = useState<FormListRow | null>(null);
+  const [linkTarget, setLinkTarget] = useState<FormListRow | null>(null);
 
   const [forms, setForms] = useState<FormListRow[] | null>(null);
   const [newOpen, setNewOpen] = useState(false);
@@ -181,6 +183,10 @@ export default function FormsPage() {
                   )}
                   {canEdit && (
                     <>
+                      <Button size="sm" variant="outline" onClick={() => setLinkTarget(row)}>
+                        <Link2 className="h-3.5 w-3.5" />
+                        {t("webLink.button")}
+                      </Button>
                       <Button size="sm" variant="outline" disabled={busy} onClick={() => void duplicate(row)}>
                         <Copy className="h-3.5 w-3.5" />
                         {t("duplicate")}
@@ -203,6 +209,7 @@ export default function FormsPage() {
         </div>
       )}
 
+      {linkTarget && <WebLinkDialog form={linkTarget} onClose={() => setLinkTarget(null)} />}
       <SendFormDialog form={sendTarget} onOpenChange={(o) => !o && setSendTarget(null)} />
 
       {/* New form: pick a starting point. */}

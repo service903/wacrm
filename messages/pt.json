@@ -3522,6 +3522,19 @@
       "failedList": "{count, plural, one {Não enviado para {names}.} other {Não enviado para # contatos: {names}.}}",
       "defaultMessage": "Prezado(a) {{name|Sir/Madam}},\n\nPreencha este formulário rápido para podermos ajudar mais rápido.",
       "defaultButton": "Abrir formulário"
+    },
+    "webLink": {
+      "button": "Link web",
+      "title": "Link web do formulário",
+      "hint": "Qualquer pessoa com o link pode preencher o formulário, sem conta. As respostas aparecem no contato.",
+      "copy": "Copiar link",
+      "copied": "Link copiado.",
+      "open": "Abrir",
+      "off": "Desativar link",
+      "offConfirm": "Desativar o link? Quem o tiver não conseguirá mais abrir o formulário.",
+      "turnedOff": "Link desativado.",
+      "close": "Fechar",
+      "error": "Não foi possível concluir."
     }
   },
   "AdLeads": {

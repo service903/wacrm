@@ -3522,6 +3522,19 @@
       "failedList": "{count, plural, other {#명에게 보내지 못했습니다: {names}.}}",
       "defaultMessage": "{{name|Sir/Madam}}님,\n\n더 빠르게 도와드릴 수 있도록 간단한 양식을 작성해 주세요.",
       "defaultButton": "양식 열기"
+    },
+    "webLink": {
+      "button": "웹 링크",
+      "title": "양식 웹 링크",
+      "hint": "링크가 있으면 계정 없이 누구나 작성할 수 있습니다. 답변은 해당 연락처에 표시됩니다.",
+      "copy": "링크 복사",
+      "copied": "링크를 복사했습니다.",
+      "open": "열기",
+      "off": "링크 끄기",
+      "offConfirm": "링크를 끌까요? 링크를 가진 사람도 더 이상 양식을 열 수 없습니다.",
+      "turnedOff": "웹 링크를 껐습니다.",
+      "close": "닫기",
+      "error": "처리하지 못했습니다."
     }
   },
   "AdLeads": {

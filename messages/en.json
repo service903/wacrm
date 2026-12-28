@@ -3522,6 +3522,19 @@
       "failedList": "{count, plural, one {Not sent to {names}.} other {Not sent to # contacts: {names}.}}",
       "defaultMessage": "Dear {{name|Sir/Madam}},\n\nPlease fill in this short form so we can help you faster.",
       "defaultButton": "Open form"
+    },
+    "webLink": {
+      "button": "Web link",
+      "title": "Web link for this form",
+      "hint": "Anyone with this link can fill in the form, without any account. Answers appear on their contact.",
+      "copy": "Copy link",
+      "copied": "Link copied.",
+      "open": "Open",
+      "off": "Turn link off",
+      "offConfirm": "Turn this link off? Anyone who has it will no longer be able to open the form.",
+      "turnedOff": "Web link turned off.",
+      "close": "Close",
+      "error": "Could not do that."
     }
   },
   "AdLeads": {
