@@ -9,6 +9,7 @@ import {
   needsSetup,
   parseOverviewRange,
   ratio,
+  setupComplete,
   setupSteps,
   splitDuration,
   waitTone,
@@ -131,12 +132,21 @@ describe('setup', () => {
   }
 
   it('reports each step and where to finish it', () => {
-    expect(setupSteps(base).map((s) => [s.id, s.done])).toEqual([
+    const facts = { ...base, hasBusinessDetails: false, hasSentQuotation: false }
+    expect(setupSteps(facts).map((s) => [s.id, s.done])).toEqual([
       ['whatsapp', true],
+      ['business', false],
       ['contacts', false],
       ['template', false],
+      ['quotation', false],
       ['teammate', false],
     ])
+  })
+
+  it('is complete without the optional teammate', () => {
+    const all = { whatsappConnected: true, hasBusinessDetails: true, hasContacts: true, hasApprovedTemplate: true, hasSentQuotation: true, memberCount: 1 }
+    expect(setupComplete(setupSteps(all))).toBe(true)
+    expect(setupComplete(setupSteps({ ...all, hasSentQuotation: false }))).toBe(false)
   })
 
   it('shows setup only until the first conversation exists', () => {

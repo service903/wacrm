@@ -397,11 +397,23 @@
             "title": "팀원 초대",
             "description": "인박스를 공유하고 대화를 배정하세요.",
             "action": "초대"
+          },
+          "business": {
+            "title": "사업자 정보와 로고 추가",
+            "description": "견적서와 청구서에 인쇄됩니다. GST 등록 사업자는 GSTIN을 입력하세요.",
+            "action": "정보 추가"
+          },
+          "quotation": {
+            "title": "첫 견적서 보내기",
+            "description": "WhatsApp이나 이메일로 보내고 고객에게 어떻게 보이는지 확인하세요.",
+            "action": "견적서 작성"
           }
         },
         "previewTitle": "여기에 지표가 표시됩니다",
         "previewHint": "고객이 메시지를 보내기 시작하면 이 페이지에 대기 중인 고객, 팀의 답장 속도, 딜과 캠페인 현황이 표시됩니다.",
-        "previewAction": "인박스 열기"
+        "previewAction": "인박스 열기",
+        "hide": "숨기기",
+        "optional": "선택"
       },
       "duration": {
         "seconds": "{value}초",

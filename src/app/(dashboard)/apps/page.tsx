@@ -18,6 +18,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { toast } from "sonner";
 
 import { useAppNav, type AppItem } from "@/components/layout/app-nav";
+import { AppsSetupCard } from "@/components/setup/apps-setup-card";
 import { Button } from "@/components/ui/button";
 import { arrangeApps, sameLayout, type AppLayout } from "@/lib/apps/layout";
 
@@ -98,6 +99,7 @@ export default function AppsPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
+      {!editing && <AppsSetupCard />}
       <div className="flex flex-wrap items-center justify-end gap-2">
         {editing ? (
           <>

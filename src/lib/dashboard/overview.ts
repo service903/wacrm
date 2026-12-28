@@ -273,19 +273,37 @@ export function bucketDate(t: string): Date {
   return new Date(y, m - 1, d, hh, mm)
 }
 
-export interface SetupStep {
-  id: 'whatsapp' | 'contacts' | 'template' | 'teammate'
-  done: boolean
-  href: string
+/** What the "Get set up" list checks (/api/account/setup). */
+export interface SetupFacts {
+  whatsappConnected: boolean
+  hasBusinessDetails: boolean
+  hasContacts: boolean
+  hasApprovedTemplate: boolean
+  hasSentQuotation: boolean
+  memberCount: number
 }
 
-export function setupSteps(setup: OverviewSetup): SetupStep[] {
+export interface SetupStep {
+  id: 'whatsapp' | 'business' | 'contacts' | 'template' | 'quotation' | 'teammate'
+  done: boolean
+  href: string
+  /** Not needed to finish setting up. */
+  optional?: boolean
+}
+
+export function setupSteps(setup: SetupFacts): SetupStep[] {
   return [
     { id: 'whatsapp', done: setup.whatsappConnected, href: '/settings?tab=whatsapp' },
+    { id: 'business', done: setup.hasBusinessDetails, href: '/settings?tab=invoices' },
     { id: 'contacts', done: setup.hasContacts, href: '/contacts' },
     { id: 'template', done: setup.hasApprovedTemplate, href: '/settings?tab=templates' },
-    { id: 'teammate', done: setup.memberCount > 1, href: '/settings?tab=members' },
+    { id: 'quotation', done: setup.hasSentQuotation, href: '/quotations' },
+    { id: 'teammate', done: setup.memberCount > 1, href: '/settings?tab=members', optional: true },
   ]
+}
+
+export function setupComplete(steps: SetupStep[]): boolean {
+  return steps.every((s) => s.done || s.optional)
 }
 
 export function needsSetup(setup: OverviewSetup): boolean {

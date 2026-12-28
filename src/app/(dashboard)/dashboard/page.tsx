@@ -152,7 +152,7 @@ function DashboardPageInner() {
       />
 
       {data && needsSetup(data.setup) ? (
-        <SetupChecklist setup={data.setup} />
+        <SetupChecklist />
       ) : (
         <>
           <AttentionRow data={data} now={now} onlineCount={onlineCount} />

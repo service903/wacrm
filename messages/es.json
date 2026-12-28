@@ -397,11 +397,23 @@
             "title": "Invita a un compañero",
             "description": "Comparte la bandeja de entrada y asigna conversaciones.",
             "action": "Invitar"
+          },
+          "business": {
+            "title": "Añada los datos y el logotipo de su empresa",
+            "description": "Aparecen en sus cotizaciones y facturas. Añada su GSTIN si está registrado.",
+            "action": "Añadir datos"
+          },
+          "quotation": {
+            "title": "Envíe su primera cotización",
+            "description": "Envíela por WhatsApp o correo y vea cómo la recibe su cliente.",
+            "action": "Crear cotización"
           }
         },
         "previewTitle": "Aquí aparecerán tus cifras",
         "previewHint": "Cuando los clientes empiecen a escribirte, esta página mostrará quién espera, lo rápido que responde tu equipo y cómo van tus negocios y campañas.",
-        "previewAction": "Abrir bandeja de entrada"
+        "previewAction": "Abrir bandeja de entrada",
+        "hide": "Ocultar",
+        "optional": "opcional"
       },
       "duration": {
         "seconds": "{value} s",

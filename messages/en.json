@@ -397,11 +397,23 @@
             "title": "Invite a teammate",
             "description": "Share the inbox and assign conversations.",
             "action": "Invite"
+          },
+          "business": {
+            "title": "Add your business details and logo",
+            "description": "They print on your quotations and invoices. Add your GSTIN if you are registered.",
+            "action": "Add details"
+          },
+          "quotation": {
+            "title": "Send your first quotation",
+            "description": "Send it on WhatsApp or email and see how your customer receives it.",
+            "action": "Create quotation"
           }
         },
         "previewTitle": "Your numbers will show up here",
         "previewHint": "Once customers start messaging you, this page shows who is waiting, how fast your team replies, and how your deals and campaigns are doing.",
-        "previewAction": "Open inbox"
+        "previewAction": "Open inbox",
+        "hide": "Hide",
+        "optional": "optional"
       },
       "duration": {
         "seconds": "{value} s",
