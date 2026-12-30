@@ -30,7 +30,7 @@ import {
 import { describeRejectedWebhook } from '@/lib/whatsapp/rejected-webhook'
 import { readCappedBody } from '@/lib/whatsapp/webhook-body'
 import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations/engine'
-import { applyOptOut } from '@/lib/contacts/opt-out'
+import { applyOptOut, optOutIntent } from '@/lib/contacts/opt-out'
 import { CATALOG_REPLY_PREFIX } from '@/lib/catalog/reply-prefix'
 import { dispatchInboundToStatus } from '@/lib/deals/status'
 import { dispatchReviewIssueTap } from '@/lib/reviews/reviews'
@@ -1049,6 +1049,20 @@ async function processMessage(
       ownerUserId: configOwnerUserId,
       text: inboundText,
     })
+  } else if (message.type === 'button') {
+    // The "Stop messages" button on a template. Only the visible label
+    // counts, and only to stop: a button named "Start" is an ordinary
+    // reply, not a request for marketing messages. Taps on bot menus
+    // (type 'interactive') never change this.
+    const label = message.button?.text || message.button?.payload || ''
+    if (optOutIntent(label) === 'stop') {
+      await applyOptOut(supabaseAdmin(), {
+        accountId,
+        contactId: contactRecord.id,
+        ownerUserId: configOwnerUserId,
+        text: label,
+      })
+    }
   }
 
   // An automation parked at a "wait for reply" Send Buttons / Send List

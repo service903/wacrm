@@ -281,7 +281,10 @@ export async function engineSendMedia(
     conversation_id: args.conversationId,
     sender_type: 'bot',
     content_type: args.kind,
-    content_text: args.caption ?? null,
+    // Without a caption, a document shows its file name.
+    content_text: args.caption?.trim() || (args.kind === 'document' ? args.filename?.trim() : '') || null,
+    // The inbox opens the file from here; without it, it says "unavailable".
+    media_url: args.link,
     message_id: waMessageId,
     status: 'sent',
   })

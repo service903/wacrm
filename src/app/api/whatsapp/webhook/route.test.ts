@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   dispatchInboundToAiReply: vi.fn(),
   dispatchWebhookEvent: vi.fn(),
   applyMessageStatus: vi.fn(),
+  applyOptOut: vi.fn(),
   state: {
     // Result the message upsert's .select() resolves to. A genuine insert
     // returns the row; a replayed delivery conflicts and returns [].
@@ -267,6 +268,10 @@ vi.mock('@/lib/whatsapp/template-webhook', () => ({
 vi.mock('@/lib/automations/engine', () => ({
   runAutomationsForTrigger: h.runAutomationsForTrigger,
   resumeAwaitingReply: h.resumeAwaitingReply,
+}))
+vi.mock('@/lib/contacts/opt-out', async () => ({
+  ...(await vi.importActual<typeof import('@/lib/contacts/opt-out')>('@/lib/contacts/opt-out')),
+  applyOptOut: h.applyOptOut,
 }))
 vi.mock('@/lib/flows/engine', () => ({
   dispatchInboundToFlows: h.dispatchInboundToFlows,
@@ -535,6 +540,54 @@ describe('inbound webhook: template quick-reply buttons (#478)', () => {
       content_text: 'Track my order',
       interactive_reply_id: 'Track my order',
     })
+  })
+})
+
+describe('inbound webhook: stop and start', () => {
+  const tap = (label: string, payload = label) => ({
+    id: 'wamid.STOP',
+    from: '15551230000',
+    timestamp: '1700000000',
+    type: 'button',
+    button: { text: label, payload },
+  })
+
+  it('a tap on the "Stop messages" template button opts the customer out', async () => {
+    await runWebhook(tap('Stop messages'))
+    expect(h.applyOptOut).toHaveBeenCalledTimes(1)
+    expect(h.applyOptOut.mock.calls[0][1]).toMatchObject({
+      accountId: 'acc-1',
+      contactId: 'contact-1',
+      text: 'Stop messages',
+    })
+  })
+
+  it('reads the label, whatever the payload is', async () => {
+    await runWebhook(tap('Stop messages', 'btn_2'))
+    expect(h.applyOptOut).toHaveBeenCalledTimes(1)
+  })
+
+  it('other template buttons change nothing, not even "Start"', async () => {
+    await runWebhook(tap('Start'))
+    await runWebhook(tap('Book a call'))
+    expect(h.applyOptOut).not.toHaveBeenCalled()
+  })
+
+  it('a bot menu button named "Stop" changes nothing', async () => {
+    await runWebhook({
+      id: 'wamid.MENU',
+      from: '15551230000',
+      timestamp: '1700000000',
+      type: 'interactive',
+      interactive: { type: 'button_reply', button_reply: { id: 'menu_9', title: 'Stop' } },
+    })
+    expect(h.applyOptOut).not.toHaveBeenCalled()
+  })
+
+  it.each(['STOP', 'START'])('typed %s still works', async (word) => {
+    await runWebhook({ ...TEXT_MESSAGE, text: { body: word } })
+    expect(h.applyOptOut).toHaveBeenCalledTimes(1)
+    expect(h.applyOptOut.mock.calls[0][1]).toMatchObject({ text: word })
   })
 })
 
