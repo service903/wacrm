@@ -724,7 +724,8 @@
       "exportFailed": "연락처를 내보낼 수 없습니다: {reason}",
       "sameAsPhone": "전화번호와 같음",
       "samePhoneShort": "같음",
-      "sendBroadcast": "브로드캐스트 보내기"
+      "sendBroadcast": "브로드캐스트 보내기",
+      "showCreated": "생성일 표시"
     },
     "form": {
       "addTitle": "연락처 추가",
@@ -811,8 +812,9 @@
         "noDeals": "아직 딜이 없습니다"
       },
       "tagsTab": {
-        "clickTagDesc": "태그를 클릭해 이 연락처에 추가하거나 제거하세요.",
-        "noTagsAvailable": "사용 가능한 태그가 없습니다. 설정에서 태그를 만드세요."
+        "clickTagDesc": "태그를 클릭해 추가하거나 삭제하세요. 바로 저장됩니다.",
+        "noTagsAvailable": "사용 가능한 태그가 없습니다. 설정에서 태그를 만드세요.",
+        "done": "완료"
       },
       "sendTemplateBtn": "템플릿 보내기",
       "saveChangesBtn": "변경 사항 저장",
@@ -835,7 +837,8 @@
       "whatsappNumber": "WhatsApp 번호",
       "whatsappIfDifferent": "WhatsApp 번호 (다른 경우)",
       "toastWhatsappNeedsCountryCode": "WhatsApp 번호에 국가 코드를 붙이세요. 예: +91.",
-      "whatsappPlaceholder": "예: +91 98765 43210"
+      "whatsappPlaceholder": "예: +91 98765 43210",
+      "dragToMove": "끌어서 이동"
     },
     "importModal": {
       "title": "연락처 가져오기",

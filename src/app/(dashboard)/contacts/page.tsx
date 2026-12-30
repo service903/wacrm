@@ -1,7 +1,7 @@
 'use client';
 
 import { QuickChatButton } from '@/components/quick-chat/quick-chat';
-import { Suspense, useState, useEffect, useCallback, useRef } from 'react';
+import { Suspense, useState, useEffect, useCallback, useRef, useSyncExternalStore } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { saveBroadcastSelection } from '@/lib/broadcast-selection';
 import { createClient } from '@/lib/supabase/client';
@@ -78,6 +78,27 @@ interface ContactWithTags extends Contact {
   tags?: Tag[];
 }
 
+const CREATED_KEY = 'contacts-show-created';
+const createdChoice = () => {
+  try {
+    return localStorage.getItem(CREATED_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+const watchCreatedChoice = (changed: () => void) => {
+  window.addEventListener(CREATED_KEY, changed);
+  return () => window.removeEventListener(CREATED_KEY, changed);
+};
+function saveCreatedChoice(on: boolean) {
+  try {
+    localStorage.setItem(CREATED_KEY, on ? '1' : '0');
+  } catch {
+    return;
+  }
+  window.dispatchEvent(new Event(CREATED_KEY));
+}
+
 export default function ContactsPage() {
   const t = useTranslations('Contacts.page');
   const router = useRouter();
@@ -108,6 +129,8 @@ export default function ContactsPage() {
 
   // Bulk selection (page-scoped - only the loaded rows are selectable)
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  // The Created column is off unless ticked; remembered on this device.
+  const showCreated = useSyncExternalStore(watchCreatedChoice, createdChoice, () => false);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
 
   // All tags for display
@@ -759,6 +782,10 @@ export default function ContactsPage() {
       )}
 
       {/* Table */}
+      <label className="hidden items-center justify-end gap-2 text-sm text-muted-foreground md:flex">
+        <Checkbox checked={showCreated} onCheckedChange={(v) => saveCreatedChoice(v === true)} />
+        {t('showCreated')}
+      </label>
       <div className="rounded-lg border border-border overflow-hidden">
         <Table>
           <TableHeader>
@@ -773,12 +800,14 @@ export default function ContactsPage() {
                 />
               </TableHead>
               <TableHead className="text-muted-foreground">{t('tableColumns.name')}</TableHead>
-              <TableHead className="text-muted-foreground">{t('tableColumns.phone')}</TableHead>
+              <TableHead className="text-muted-foreground hidden md:table-cell">{t('tableColumns.company')}</TableHead>
               <TableHead className="text-muted-foreground hidden md:table-cell">{t('tableColumns.whatsapp')}</TableHead>
+              <TableHead className="text-muted-foreground">{t('tableColumns.phone')}</TableHead>
               <TableHead className="text-muted-foreground hidden md:table-cell">{t('tableColumns.email')}</TableHead>
-              <TableHead className="text-muted-foreground hidden lg:table-cell">{t('tableColumns.company')}</TableHead>
               <TableHead className="text-muted-foreground hidden md:table-cell">{t('tableColumns.tags')}</TableHead>
-              <TableHead className="text-muted-foreground hidden lg:table-cell">{t('tableColumns.createdAt')}</TableHead>
+              {showCreated && (
+                <TableHead className="text-muted-foreground hidden md:table-cell">{t('tableColumns.createdAt')}</TableHead>
+              )}
               <TableHead className="text-muted-foreground w-12" />
             </TableRow>
           </TableHeader>
@@ -835,8 +864,8 @@ export default function ContactsPage() {
                   <TableCell className="text-foreground font-medium">
                     {contact.name || <span className="text-muted-foreground italic">{t('unnamed')}</span>}
                   </TableCell>
-                  <TableCell className="text-muted-foreground font-mono text-xs">
-                    {formatPhoneDisplay(contact.phone)}
+                  <TableCell className="text-muted-foreground hidden md:table-cell text-sm">
+                    {contact.company || <span className="text-muted-foreground">-</span>}
                   </TableCell>
                   <TableCell className="text-muted-foreground font-mono text-xs hidden md:table-cell">
                     {contact.whatsapp_phone ? (
@@ -845,11 +874,11 @@ export default function ContactsPage() {
                       <span title={t('sameAsPhone')}>{t('samePhoneShort')}</span>
                     )}
                   </TableCell>
+                  <TableCell className="text-muted-foreground font-mono text-xs">
+                    {formatPhoneDisplay(contact.phone)}
+                  </TableCell>
                   <TableCell className="text-muted-foreground hidden md:table-cell text-sm">
                     {contact.email || <span className="text-muted-foreground">-</span>}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground hidden lg:table-cell text-sm">
-                    {contact.company || <span className="text-muted-foreground">-</span>}
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
                     <div className="flex flex-wrap gap-1">
@@ -876,13 +905,15 @@ export default function ContactsPage() {
                       )}
                     </div>
                   </TableCell>
-                  <TableCell className="text-muted-foreground text-xs hidden lg:table-cell">
-                    {new Date(contact.created_at).toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: 'numeric',
-                      year: 'numeric',
-                    })}
-                  </TableCell>
+                  {showCreated && (
+                    <TableCell className="text-muted-foreground text-xs hidden md:table-cell">
+                      {new Date(contact.created_at).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                      })}
+                    </TableCell>
+                  )}
                   <TableCell>
                     <div className="flex items-center justify-end gap-0.5">
                     <QuickChatButton

@@ -724,7 +724,8 @@
       "exportFailed": "Could not export contacts: {reason}",
       "sameAsPhone": "Same as phone",
       "samePhoneShort": "Same",
-      "sendBroadcast": "Send broadcast"
+      "sendBroadcast": "Send broadcast",
+      "showCreated": "Show created date"
     },
     "form": {
       "addTitle": "Add Contact",
@@ -811,8 +812,9 @@
         "noDeals": "No deals yet"
       },
       "tagsTab": {
-        "clickTagDesc": "Click a tag to add or remove it from this contact.",
-        "noTagsAvailable": "No tags available. Create tags in Settings."
+        "clickTagDesc": "Click a tag to add or remove it. It is saved straight away.",
+        "noTagsAvailable": "No tags available. Create tags in Settings.",
+        "done": "Done"
       },
       "sendTemplateBtn": "Send template",
       "saveChangesBtn": "Save Changes",
@@ -835,7 +837,8 @@
       "whatsappNumber": "WhatsApp number",
       "whatsappIfDifferent": "WhatsApp number (if different)",
       "toastWhatsappNeedsCountryCode": "Add the country code to the WhatsApp number, e.g. +91.",
-      "whatsappPlaceholder": "e.g. +91 98765 43210"
+      "whatsappPlaceholder": "e.g. +91 98765 43210",
+      "dragToMove": "Drag to move"
     },
     "importModal": {
       "title": "Import Contacts",

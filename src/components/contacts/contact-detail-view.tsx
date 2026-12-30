@@ -40,7 +40,7 @@ import {
   Building2,
   Copy,
   Check,
-  Loader2,
+  GripHorizontal, Loader2,
   Plus,
   Trash2,
   Save,
@@ -87,6 +87,24 @@ export function ContactDetailView({
   const [contact, setContact] = useState<Contact | null>(null);
   const [loading, setLoading] = useState(false);
   const [copiedPhone, setCopiedPhone] = useState(false);
+
+  // On a computer the window can be dragged sideways by its top strip,
+  // to see the list behind it. Counted from the right edge.
+  const [shift, setShift] = useState(0);
+  function startDrag(e: React.PointerEvent<HTMLDivElement>) {
+    const panel = e.currentTarget.closest<HTMLElement>('[data-slot="sheet-content"]');
+    if (!panel) return;
+    e.preventDefault();
+    const max = window.innerWidth - panel.offsetWidth;
+    const from = e.clientX + shift;
+    const move = (ev: PointerEvent) => setShift(Math.min(max, Math.max(0, from - ev.clientX)));
+    const stop = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', stop);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', stop);
+  }
 
   // Send template - lets the business initiate (or re-open) a conversation
   // with this contact by sending an approved template. The send route
@@ -434,6 +452,9 @@ export function ContactDetailView({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
+        style={{ right: shift }}
+        // No blur, so the list stays readable beside the window.
+        overlayClassName="supports-backdrop-filter:backdrop-blur-none"
         className="bg-popover border-border text-popover-foreground w-full p-0 sm:max-w-xl data-[side=right]:sm:max-w-xl data-[side=right]:lg:max-w-2xl"
       >
         {loading || !contact ? (
@@ -442,6 +463,14 @@ export function ContactDetailView({
           </div>
         ) : (
           <div className="flex flex-col h-full">
+            <div
+              onPointerDown={startDrag}
+              onDoubleClick={() => setShift(0)}
+              className="hidden shrink-0 cursor-move select-none items-center justify-center gap-1.5 border-b border-border/50 bg-muted py-1 text-xs text-muted-foreground sm:flex"
+            >
+              <GripHorizontal className="size-4" />
+              {t('dragToMove')}
+            </div>
             {/* Header */}
             <SheetHeader className="p-4 border-b border-border/50">
               <div className="flex items-center gap-3">
@@ -697,6 +726,12 @@ export function ContactDetailView({
                       if (!contactTagIds.includes(tag.id)) void toggleTag(tag.id);
                     }}
                   />
+                  <div className="flex justify-end">
+                    <Button onClick={() => onOpenChange(false)} disabled={savingTags}>
+                      {savingTags && <Loader2 className="size-4 animate-spin" />}
+                      {t('tagsTab.done')}
+                    </Button>
+                  </div>
                 </div>
               </TabsContent>
 

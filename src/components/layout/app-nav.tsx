@@ -58,34 +58,34 @@ export interface AppItem {
 }
 
 const APPS: AppItem[] = [
-  { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard, color: "bg-slate-600" },
-  { href: "/inbox", labelKey: "inbox", icon: MessageSquare, color: "bg-green-600" },
-  { href: "/email", labelKey: "email", icon: Mail, color: "bg-blue-600" },
-  { href: "/tasks", labelKey: "tasks", icon: ListTodo, color: "bg-teal-600" },
-  { href: "/calendar", labelKey: "calendar", icon: CalendarDays, color: "bg-orange-600" },
-  { href: "/contacts", labelKey: "contacts", icon: Users, color: "bg-violet-600" },
-  { href: "/documents", labelKey: "documents", icon: FolderOpen, color: "bg-amber-600" },
-  { href: "/notifications", labelKey: "notifications", icon: Bell, color: "bg-rose-600" },
-  { href: "/pipelines", labelKey: "pipelines", icon: GitBranch, color: "bg-violet-600" },
-  { href: "/quotations", labelKey: "quotations", icon: FileSignature, color: "bg-blue-600" },
-  { href: "/invoices", labelKey: "invoices", icon: ReceiptText, color: "bg-green-600" },
-  { href: "/expenses", labelKey: "expenses", icon: Wallet, color: "bg-rose-600" },
-  { href: "/catalog", labelKey: "catalog", icon: Package, color: "bg-orange-600" },
-  { href: "/projects", labelKey: "projects", icon: FolderKanban, color: "bg-teal-600", needs: "projects" },
-  { href: "/compliance", labelKey: "compliance", icon: CalendarClock, color: "bg-pink-600" },
-  { href: "/broadcasts", labelKey: "broadcasts", icon: Radio, color: "bg-teal-600" },
-  { href: "/email-marketing", labelKey: "emailMarketing", icon: MailPlus, color: "bg-blue-600" },
-  { href: "/campaigns", labelKey: "campaigns", icon: Send, color: "bg-rose-600" },
-  { href: "/automations", labelKey: "automations", icon: Zap, color: "bg-amber-600" },
-  { href: "/flows", labelKey: "flows", icon: Workflow, color: "bg-violet-600" },
-  { href: "/forms", labelKey: "forms", icon: ClipboardList, color: "bg-pink-600" },
-  { href: "/reviews", labelKey: "reviews", icon: Star, color: "bg-orange-600" },
-  { href: "/ads", labelKey: "adLeads", icon: Megaphone, color: "bg-rose-600" },
-  { href: "/tokens", labelKey: "tokens", icon: Ticket, color: "bg-teal-600", needs: "tokens" },
-  { href: "/school", labelKey: "school", icon: GraduationCap, color: "bg-blue-600", needs: "school" },
-  { href: "/news", labelKey: "news", icon: Newspaper, color: "bg-slate-600" },
-  { href: "/agents", labelKey: "aiAgents", icon: Bot, color: "bg-violet-600" },
-  { href: "/settings", labelKey: "settings", icon: Settings, color: "bg-slate-600" },
+  { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard, color: "bg-[#465363]" },
+  { href: "/inbox", labelKey: "inbox", icon: MessageSquare, color: "bg-[#46685a]" },
+  { href: "/email", labelKey: "email", icon: Mail, color: "bg-[#3d5a75]" },
+  { href: "/tasks", labelKey: "tasks", icon: ListTodo, color: "bg-[#35666b]" },
+  { href: "/calendar", labelKey: "calendar", icon: CalendarDays, color: "bg-[#955f47]" },
+  { href: "/contacts", labelKey: "contacts", icon: Users, color: "bg-[#59547a]" },
+  { href: "/documents", labelKey: "documents", icon: FolderOpen, color: "bg-[#84693d]" },
+  { href: "/notifications", labelKey: "notifications", icon: Bell, color: "bg-[#874c58]" },
+  { href: "/pipelines", labelKey: "pipelines", icon: GitBranch, color: "bg-[#59547a]" },
+  { href: "/quotations", labelKey: "quotations", icon: FileSignature, color: "bg-[#3d5a75]" },
+  { href: "/invoices", labelKey: "invoices", icon: ReceiptText, color: "bg-[#46685a]" },
+  { href: "/expenses", labelKey: "expenses", icon: Wallet, color: "bg-[#874c58]" },
+  { href: "/catalog", labelKey: "catalog", icon: Package, color: "bg-[#955f47]" },
+  { href: "/projects", labelKey: "projects", icon: FolderKanban, color: "bg-[#35666b]", needs: "projects" },
+  { href: "/compliance", labelKey: "compliance", icon: CalendarClock, color: "bg-[#78506e]" },
+  { href: "/broadcasts", labelKey: "broadcasts", icon: Radio, color: "bg-[#35666b]" },
+  { href: "/email-marketing", labelKey: "emailMarketing", icon: MailPlus, color: "bg-[#3d5a75]" },
+  { href: "/campaigns", labelKey: "campaigns", icon: Send, color: "bg-[#874c58]" },
+  { href: "/automations", labelKey: "automations", icon: Zap, color: "bg-[#84693d]" },
+  { href: "/flows", labelKey: "flows", icon: Workflow, color: "bg-[#59547a]" },
+  { href: "/forms", labelKey: "forms", icon: ClipboardList, color: "bg-[#78506e]" },
+  { href: "/reviews", labelKey: "reviews", icon: Star, color: "bg-[#955f47]" },
+  { href: "/ads", labelKey: "adLeads", icon: Megaphone, color: "bg-[#874c58]" },
+  { href: "/tokens", labelKey: "tokens", icon: Ticket, color: "bg-[#35666b]", needs: "tokens" },
+  { href: "/school", labelKey: "school", icon: GraduationCap, color: "bg-[#3d5a75]", needs: "school" },
+  { href: "/news", labelKey: "news", icon: Newspaper, color: "bg-[#465363]" },
+  { href: "/agents", labelKey: "aiAgents", icon: Bot, color: "bg-[#59547a]" },
+  { href: "/settings", labelKey: "settings", icon: Settings, color: "bg-[#465363]" },
 ];
 
 interface AppNav {
@@ -183,7 +183,7 @@ export function AppNavProvider({ children }: { children: ReactNode }) {
       return !feature || hasFeature(feature);
     });
     if (isPlatformAdmin) {
-      apps.push({ href: "/platform", labelKey: "customers", icon: Building2, color: "bg-slate-600" });
+      apps.push({ href: "/platform", labelKey: "customers", icon: Building2, color: "bg-[#465363]" });
     }
     return { apps, unreadChats, unreadNotifications, savedLayout, saveLayout };
   }, [on, hasFeature, isPlatformAdmin, unreadChats, unreadNotifications, savedLayout, saveLayout]);
