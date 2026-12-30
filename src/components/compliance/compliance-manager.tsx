@@ -395,7 +395,7 @@ export function ComplianceManager() {
             <DialogTitle>{draft?.id ? t("editTitle") : t("addTitle")}</DialogTitle>
           </DialogHeader>
           {draft && (
-            <div className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
+            <div className="space-y-4">
               {!draft.id && (
                 <div className="space-y-1.5">
                   <Label htmlFor="cr-preset" className="text-xs">{t("startFrom")}</Label>

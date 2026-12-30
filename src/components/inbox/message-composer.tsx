@@ -888,7 +888,7 @@ export function MessageComposer({
           <DialogHeader>
             <DialogTitle>{t("interactiveMessage")}</DialogTitle>
           </DialogHeader>
-          <div className="max-h-[70vh] overflow-y-auto">
+          <div>
             <InteractiveBuilder
               value={interactivePayload}
               onChange={setInteractivePayload}

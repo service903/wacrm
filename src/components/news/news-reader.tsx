@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import { DesignedPageFrame } from "@/components/news/designed-page-frame";
 import type { NewsReaderData } from "@/lib/news/news";
 import { paragraphs } from "@/lib/news/template";
 
@@ -11,6 +12,16 @@ export function NewsReader({ data }: { data: NewsReaderData | null }) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-muted/30 px-4">
         <p className="text-muted-foreground">{t("notFound")}</p>
+      </main>
+    );
+  }
+  if (data.html) {
+    return (
+      <main className="flex h-dvh flex-col bg-white">
+        <DesignedPageFrame html={data.html} title={data.title} className="min-h-0 w-full flex-1 border-0 bg-white" />
+        <p className="shrink-0 border-t border-border bg-card px-4 py-2 text-center text-xs text-muted-foreground">
+          {t("footer", { business: data.business })}
+        </p>
       </main>
     );
   }

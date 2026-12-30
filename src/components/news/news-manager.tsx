@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ExternalLink, Loader2, Newspaper, Pencil, Plus, Send, Sparkles, Trash2, Undo2 } from "lucide-react";
+import { ExternalLink, Loader2, Newspaper, Pencil, Plus, Send, Sparkles, Trash2, Undo2, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -10,8 +10,10 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { DesignedPageFrame } from "@/components/news/designed-page-frame";
 import { NewsLibrary } from "@/components/news/news-library";
 import { useCan } from "@/hooks/use-can";
+import { designWarnings, HTML_MAX } from "@/lib/news/designed-page";
 import { BODY_MAX, NEWS_TEMPLATE_NAME, newsTemplatePayload, TITLE_MAX } from "@/lib/news/template";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -37,6 +39,7 @@ interface Post {
   read_url: string | null;
   recipients: number | null;
   library_id: string | null;
+  has_html?: boolean;
 }
 
 interface Tag {
@@ -57,6 +60,9 @@ export interface NewsDraft {
   topic: string;
   title: string;
   body: string;
+  /** "html": a pasted design is shown to the client instead of the text. */
+  kind: "text" | "html";
+  html: string;
   tagIds: string[];
   template: string;
   when: When;
@@ -132,6 +138,9 @@ export function NewsManager() {
 
   const approved = templates.filter((tp) => tp.status === "APPROVED");
   const suggested = templates.find((tp) => tp.name === NEWS_TEMPLATE_NAME);
+  const deferredHtml = useDeferredValue(draft?.html ?? "");
+  const warnings = designWarnings(deferredHtml);
+  const hasContent = !!(draft?.kind === "html" ? draft.html : draft?.body)?.trim();
   const tagName = (id: string) => tags.find((tg) => tg.id === id)?.name;
 
   async function createTemplate() {
@@ -165,6 +174,8 @@ export function NewsManager() {
       topic: "",
       title: from?.title ?? "",
       body: from?.body ?? "",
+      kind: "text",
+      html: "",
       tagIds: [],
       template: defaultTemplate(),
       when: "send_now",
@@ -172,18 +183,42 @@ export function NewsManager() {
       libraryId: from?.libraryId ?? null,
     });
 
-  const openEdit = (p: Post) =>
+  async function openEdit(p: Post) {
+    let html = "";
+    if (p.has_html) {
+      const res = await fetch(`/api/news/${p.id}`, { cache: "no-store" }).catch(() => null);
+      const out = await res?.json().catch(() => null);
+      // Opening it without the design would wipe the design on save.
+      if (!res?.ok || !out?.body_html) {
+        toast.error(t("loadError"));
+        return;
+      }
+      html = out.body_html;
+    }
     setDraft({
       id: p.id,
       topic: "",
       title: p.title,
       body: p.body,
+      kind: html ? "html" : "text",
+      html,
       tagIds: p.tag_ids,
       template: p.template_name ? `${p.template_name}|${p.template_language ?? "en"}` : "",
       when: p.status === "scheduled" ? "schedule" : "send_now",
       at: p.scheduled_at ? localInput(new Date(p.scheduled_at)) : tomorrowAt10(),
       libraryId: p.library_id,
     });
+  }
+
+  async function pickFile(file: File | undefined) {
+    if (!file) return;
+    const html = file.size <= HTML_MAX * 4 ? await file.text() : null;
+    if (html === null || html.length > HTML_MAX) {
+      toast.error(t("htmlTooLarge"));
+      return;
+    }
+    setDraft((cur) => (cur ? { ...cur, html } : cur));
+  }
 
   async function writeWithAi(d: NewsDraft) {
     setWriting(true);
@@ -216,6 +251,7 @@ export function NewsManager() {
         body: JSON.stringify({
           title: d.title,
           body: d.body,
+          body_html: d.kind === "html" ? d.html : null,
           tag_ids: d.tagIds,
           template_name: templateName || null,
           template_language: templateLanguage || null,
@@ -316,7 +352,7 @@ export function NewsManager() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-medium text-foreground">{p.title}</p>
-                  <p className="line-clamp-2 text-xs text-muted-foreground">{p.body}</p>
+                  <p className="line-clamp-2 text-xs text-muted-foreground">{p.has_html ? t("kindHtml") : p.body}</p>
                 </div>
                 <span
                   className={cn(
@@ -342,7 +378,7 @@ export function NewsManager() {
               {p.last_error && <p className="mt-1 text-xs text-destructive">{p.last_error}</p>}
               <div className="mt-3 flex flex-wrap gap-2">
                 {canEdit && (p.status === "draft" || p.status === "scheduled") && (
-                  <Button size="sm" variant="outline" onClick={() => openEdit(p)}>
+                  <Button size="sm" variant="outline" onClick={() => void openEdit(p)}>
                     <Pencil className="size-3.5" />
                     {t("edit")}
                   </Button>
@@ -377,7 +413,25 @@ export function NewsManager() {
             <DialogTitle>{draft?.id ? t("editTitle") : t("addTitle")}</DialogTitle>
           </DialogHeader>
           {draft && (
-            <div className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
+            <div className="space-y-4">
+              <div className="flex gap-1 rounded-lg bg-muted p-1">
+                {(["text", "html"] as const).map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    aria-pressed={draft.kind === k}
+                    onClick={() => setDraft({ ...draft, kind: k })}
+                    className={cn(
+                      "flex-1 rounded-md px-3 py-1.5 text-sm",
+                      draft.kind === k ? "bg-background font-medium text-foreground shadow-sm" : "text-muted-foreground",
+                    )}
+                  >
+                    {k === "text" ? t("kindText") : t("kindHtml")}
+                  </button>
+                ))}
+              </div>
+
+              {draft.kind === "text" && (
               <div className="space-y-1.5 rounded-lg border border-dashed border-border p-3">
                 <Label htmlFor="nw-topic" className="text-xs">{t("aiTopic")}</Label>
                 <div className="flex gap-2">
@@ -400,6 +454,7 @@ export function NewsManager() {
                 </div>
                 <p className="text-xs text-muted-foreground">{t("aiHint")}</p>
               </div>
+              )}
 
               <div className="space-y-1.5">
                 <Label htmlFor="nw-title" className="text-xs">{t("title")}</Label>
@@ -413,6 +468,49 @@ export function NewsManager() {
                 <p className="text-xs text-muted-foreground">{t("titleHint")}</p>
               </div>
 
+              {draft.kind === "html" ? (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <Label htmlFor="nw-html" className="text-xs">{t("html")}</Label>
+                  <label className={cn(buttonVariants({ size: "sm", variant: "outline" }), "cursor-pointer")}>
+                    <Upload className="size-3.5" />
+                    {t("htmlFile")}
+                    <input
+                      type="file"
+                      accept=".html,.htm,text/html"
+                      className="sr-only"
+                      onChange={(e) => {
+                        void pickFile(e.target.files?.[0]);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                </div>
+                <Textarea
+                  id="nw-html"
+                  rows={8}
+                  value={draft.html}
+                  maxLength={HTML_MAX}
+                  spellCheck={false}
+                  placeholder={t("htmlPlaceholder")}
+                  className="field-sizing-fixed max-h-60 resize-y font-mono text-xs"
+                  onChange={(e) => setDraft({ ...draft, html: e.target.value })}
+                />
+                <p className="text-xs text-muted-foreground">{t("htmlHint")}</p>
+                {warnings.scripts && <p className="text-xs font-medium text-destructive">{t("htmlScripts")}</p>}
+                {warnings.localFiles && <p className="text-xs font-medium text-destructive">{t("htmlLocalFiles")}</p>}
+                {deferredHtml.trim() && (
+                  <div className="space-y-1.5 pt-2">
+                    <p className="text-xs font-medium text-foreground">{t("htmlPreview")}</p>
+                    <DesignedPageFrame
+                      html={deferredHtml}
+                      title={t("htmlPreview")}
+                      className="h-96 w-full rounded-lg border border-border bg-white"
+                    />
+                  </div>
+                )}
+              </div>
+              ) : (
               <div className="space-y-1.5">
                 <Label htmlFor="nw-body" className="text-xs">{t("body")}</Label>
                 <Textarea
@@ -424,6 +522,7 @@ export function NewsManager() {
                 />
                 <p className="text-xs text-muted-foreground">{t("bodyHint")}</p>
               </div>
+              )}
 
               <div className="space-y-1.5">
                 <Label className="text-xs">{t("clientTags")}</Label>
@@ -509,7 +608,7 @@ export function NewsManager() {
               {t("saveDraft")}
             </Button>
             <Button
-              disabled={saving || !draft?.title.trim() || !draft?.body.trim()}
+              disabled={saving || !draft?.title.trim() || !hasContent}
               onClick={async () => {
                 if (draft && (await save(draft, draft.when))) setDraft(null);
               }}

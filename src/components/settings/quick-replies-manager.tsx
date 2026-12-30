@@ -256,7 +256,7 @@ export function QuickRepliesManager() {
             <DialogTitle>{draft?.id ? t("edit") : t("new")}</DialogTitle>
           </DialogHeader>
           {draft && (
-            <div className="max-h-[70vh] space-y-3 overflow-y-auto">
+            <div className="space-y-3">
               <div>
                 <label className="mb-1 block text-xs text-muted-foreground">{t("nameLabel")}</label>
                 <Input

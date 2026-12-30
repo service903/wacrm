@@ -36,6 +36,15 @@ export function newsReadUrl(token: string): string | null {
   return base ? `${base}/read/${token}` : null
 }
 
+/** Every column except the pasted design, which can be large. */
+export const NEWS_COLUMNS =
+  'id, account_id, title, body, token, tag_ids, template_name, template_language, status, scheduled_at, sent_at, sent_count, failed_count, last_error, library_id, created_at'
+
+/** True when migration 134 (designed pages) has not been run yet. */
+export function missingHtmlColumn(error: { code?: string; message?: string } | null): boolean {
+  return !!error && (error.code === '42703' || error.code === 'PGRST204') && /body_html|has_html/.test(error.message ?? '')
+}
+
 export interface NewsPostRow {
   id: string
   account_id: string
@@ -144,7 +153,7 @@ export async function runNewsSends(db: SupabaseClient, now = new Date()): Promis
     .lte('scheduled_at', now.toISOString())
   if (startError) return 0 // migration 098 not run yet
 
-  const { data: posts } = await db.from('news_posts').select('*').eq('status', 'sending').order('scheduled_at').limit(20)
+  const { data: posts } = await db.from('news_posts').select(NEWS_COLUMNS).eq('status', 'sending').order('scheduled_at').limit(20)
   let budget = SENDS_PER_RUN
   let sent = 0
   for (const p of (posts ?? []) as NewsPostRow[]) {
@@ -193,6 +202,8 @@ export async function runNewsSends(db: SupabaseClient, now = new Date()): Promis
 export interface NewsReaderData {
   title: string
   body: string
+  /** A pasted design, shown in a locked frame instead of the text. */
+  html: string | null
   business: string
   date: string | null
   logo: string | null
@@ -202,12 +213,14 @@ export interface NewsReaderData {
 /** What the public /read/<token> page shows, or null (bad token, draft, or the account is paused). */
 export async function loadNewsForReader(db: SupabaseClient, token: string): Promise<NewsReaderData | null> {
   if (!NEWS_TOKEN_RE.test(token)) return null
-  const { data } = await db
+  const columns = 'account_id, title, body, status, sent_at, scheduled_at'
+  let res: { data: unknown; error: { code?: string; message?: string } | null } = await db
     .from('news_posts')
-    .select('account_id, title, body, status, sent_at, scheduled_at')
+    .select(`${columns}, body_html`)
     .eq('token', token)
     .maybeSingle()
-  const p = data as { account_id: string; title: string; body: string; status: string; sent_at: string | null; scheduled_at: string | null } | null
+  if (missingHtmlColumn(res.error)) res = await db.from('news_posts').select(columns).eq('token', token).maybeSingle()
+  const p = res.data as { account_id: string; title: string; body: string; body_html?: string | null; status: string; sent_at: string | null; scheduled_at: string | null } | null
   if (!p || p.status === 'draft' || p.status === 'cancelled') return null
   if (isBlocked(await getAccountAccessState(db, p.account_id))) return null
   const { data: s } = await db.from('invoice_settings').select('*').eq('account_id', p.account_id).maybeSingle()
@@ -216,6 +229,7 @@ export async function loadNewsForReader(db: SupabaseClient, token: string): Prom
   return {
     title: p.title,
     body: p.body,
+    html: p.body_html ?? null,
     business: await businessName(db, p.account_id),
     date: p.sent_at ?? p.scheduled_at,
     logo: logo ? `data:${imageType(logo)};base64,${Buffer.from(logo).toString('base64')}` : null,

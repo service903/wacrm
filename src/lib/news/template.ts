@@ -3,6 +3,8 @@
 // browser. The suggested WhatsApp template and input checks.
 // ============================================================
 
+import { HTML_MAX } from './designed-page'
+
 export const NEWS_TEMPLATE_NAME = 'news_update'
 
 /**
@@ -43,6 +45,8 @@ export type NewsAction = 'draft' | 'schedule' | 'send_now'
 export interface NewsInput {
   title: string
   body: string
+  /** A pasted design shown instead of the text (migration 134). */
+  body_html: string | null
   tag_ids: string[]
   template_name: string | null
   template_language: string | null
@@ -57,6 +61,8 @@ export function parseNewsInput(b: Record<string, unknown>, now = new Date()): { 
   if (!title || title.length > TITLE_MAX) return { error: `Enter a title (up to ${TITLE_MAX} characters).` }
   const body = typeof b.body === 'string' ? b.body.replace(/\r\n/g, '\n').trim() : ''
   if (body.length > BODY_MAX) return { error: `The update can be up to ${BODY_MAX} characters.` }
+  const html = typeof b.body_html === 'string' ? b.body_html.trim() : ''
+  if (html.length > HTML_MAX) return { error: 'The design is too large. Use web links for its pictures instead of pictures inside the code.' }
   const tags = Array.isArray(b.tag_ids) ? [...new Set(b.tag_ids.filter((t): t is string => typeof t === 'string' && UUID_RE.test(t)))] : []
   if (tags.length > 20) return { error: 'Choose up to 20 tags.' }
   const templateName = typeof b.template_name === 'string' && b.template_name.trim() ? b.template_name.trim().slice(0, 512) : null
@@ -65,7 +71,7 @@ export function parseNewsInput(b: Record<string, unknown>, now = new Date()): { 
   const action: NewsAction = b.action === 'schedule' ? 'schedule' : b.action === 'send_now' ? 'send_now' : 'draft'
   let scheduledAt: string | null = null
   if (action !== 'draft') {
-    if (!body) return { error: 'Write the update before sending it.' }
+    if (!body && !html) return { error: 'Write the update before sending it.' }
     if (!tags.length) return { error: 'Choose at least one client tag.' }
     if (!templateName) return { error: 'Choose a WhatsApp template.' }
   }
@@ -83,6 +89,7 @@ export function parseNewsInput(b: Record<string, unknown>, now = new Date()): { 
     value: {
       title,
       body,
+      body_html: html || null,
       tag_ids: tags,
       template_name: templateName,
       template_language: templateLanguage,
