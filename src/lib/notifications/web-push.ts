@@ -80,6 +80,8 @@ export interface PushPayload {
   body: string;
   url: string;
   conversationId: string;
+  /** Chats with unread messages, for the number on the app icon. */
+  unread?: number;
 }
 
 export function buildInboundPushPayload(
@@ -120,8 +122,30 @@ export async function sendInboundMessagePush(
   await sendPushToAccount(supabase, {
     accountId: args.accountId,
     userId: args.assignedAgentId,
-    payload: buildInboundPushPayload(args.message, args.contact),
+    payload: {
+      ...buildInboundPushPayload(args.message, args.contact),
+      unread: await unreadChatsWith(supabase, args.accountId, args.message.conversation_id),
+    },
   });
+}
+
+/** Unread chats, counting this one. Undefined when it can't be read. */
+async function unreadChatsWith(
+  supabase: SupabaseClient,
+  accountId: string,
+  conversationId: string,
+): Promise<number | undefined> {
+  try {
+    const { count, error } = await supabase
+      .from("conversations")
+      .select("id", { count: "exact", head: true })
+      .eq("account_id", accountId)
+      .gt("unread_count", 0)
+      .neq("id", conversationId);
+    return error || count === null ? undefined : count + 1;
+  } catch {
+    return undefined;
+  }
 }
 
 /**

@@ -56,6 +56,11 @@ self.addEventListener("push", (event) => {
           (c) => c.visibilityState === "visible" && isViewingConversation(c, conversationId),
         );
 
+      // The red number on the app icon (installed app, where supported).
+      if (!watching && typeof data.unread === "number" && self.navigator.setAppBadge) {
+        await self.navigator.setAppBadge(data.unread).catch(() => {});
+      }
+
       await self.registration.showNotification(title, {
         body: data.body || "",
         icon: "/icon-192.png",

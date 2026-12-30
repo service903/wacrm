@@ -113,6 +113,13 @@ export function useAppNav(): AppNav {
 export function AppNavProvider({ children }: { children: ReactNode }) {
   const unreadChats = useTotalUnread();
   const unreadNotifications = useUnreadNotifications();
+
+  // The red number on the app icon follows the unread chats while the
+  // app is open; public/sw.js sets it when the app is closed.
+  useEffect(() => {
+    if (!("setAppBadge" in navigator)) return;
+    void (unreadChats > 0 ? navigator.setAppBadge(unreadChats) : navigator.clearAppBadge()).catch(() => {});
+  }, [unreadChats]);
   // Features switched off for this customer's plan (migration 094).
   const hasFeature = useFeature();
   // Clinic tokens, school tools and projects show only for accounts
