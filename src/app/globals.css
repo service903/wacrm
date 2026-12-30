@@ -528,6 +528,13 @@ html[data-mac-app] .app-shell {
 [data-slot="dialog-header"] [data-slot="dialog-description"] {
   color: var(--foreground);
 }
+/* Highlighted words in the heading (names, counts, amounts) carry their
+   own dark text colour, which vanishes on the band; follow the heading.
+   Chips with a background of their own keep theirs. */
+[data-slot="dialog-header"] [data-slot="dialog-title"] :is(span, strong, b, em, a):not([class*="bg-"]),
+[data-slot="dialog-header"] [data-slot="dialog-description"] :is(span, strong, b, em, a):not([class*="bg-"]) {
+  color: inherit;
+}
 /* The header carries the close button, so the outer one is not needed. */
 [data-slot="dialog-content"]:has([data-slot="dialog-header"] [data-slot="dialog-close"]) > [data-slot="dialog-close"] {
   display: none;
