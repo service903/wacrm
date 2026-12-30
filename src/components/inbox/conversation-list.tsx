@@ -491,13 +491,14 @@ function ConversationItem({
                 {conversation.unread_count}
               </span>
             )}
-            <span
-              className={cn(
-                "h-2 w-2 rounded-full",
-                STATUS_COLORS[conversation.status]
-              )}
-              title={conversation.status}
-            />
+            {/* Open is the normal state: a dot there reads as "unread",
+                so only pending and closed chats are marked. */}
+            {conversation.status !== "open" && (
+              <span
+                className={cn("h-2 w-2 rounded-full", STATUS_COLORS[conversation.status])}
+                title={conversation.status}
+              />
+            )}
           </div>
         </div>
       </div>
