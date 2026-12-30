@@ -110,9 +110,6 @@ export function Header() {
   const pathname = usePathname();
   const { profile, account, accountRole, signOut } = useAuth();
   const titleKey = getPageTitleKey(pathname);
-  // Phones have no room for the logo beside a page title, so the home
-  // screen shows the logo in its place.
-  const home = pathname.replace(/\/+$/, "") === "/apps";
 
   const initial =
     profile?.full_name?.charAt(0)?.toUpperCase() ??
@@ -130,7 +127,7 @@ export function Header() {
         >
           <LayoutGrid className="h-6 w-6" />
         </Link>
-        <Link href="/apps" className={cn("min-w-0 items-center gap-2 md:flex md:shrink-0", home ? "flex" : "hidden")}>
+        <Link href="/apps" className="flex min-w-0 items-center gap-2 md:shrink-0">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#033249]">
             <img src="/chatzi-icon.png" alt="" className="h-full w-full object-cover" />
           </span>
@@ -141,9 +138,10 @@ export function Header() {
         </Link>
         <h1
           className={cn(
-            "truncate text-base font-semibold text-foreground sm:text-lg md:border-l md:border-border md:pl-3",
+            // Phones have no room for both, so the logo takes the place of
+            // the page name; the page shows its own name below.
+            "truncate text-base font-semibold text-foreground max-md:sr-only sm:text-lg md:border-l md:border-border md:pl-3",
             PAGES_WITH_OWN_HEADING.has(pathname.replace(/\/+$/, "")) && "lg:hidden",
-            home && "sr-only md:not-sr-only",
           )}
         >
           {t(titleKey as string)}
