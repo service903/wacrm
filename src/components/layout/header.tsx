@@ -110,6 +110,9 @@ export function Header() {
   const pathname = usePathname();
   const { profile, account, accountRole, signOut } = useAuth();
   const titleKey = getPageTitleKey(pathname);
+  // Phones have no room for the logo beside a page title, so the home
+  // screen shows the logo in its place.
+  const home = pathname.replace(/\/+$/, "") === "/apps";
 
   const initial =
     profile?.full_name?.charAt(0)?.toUpperCase() ??
@@ -127,11 +130,11 @@ export function Header() {
         >
           <LayoutGrid className="h-6 w-6" />
         </Link>
-        <Link href="/apps" className="hidden shrink-0 items-center gap-2 md:flex">
-          <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-[#033249]">
+        <Link href="/apps" className={cn("min-w-0 items-center gap-2 md:flex md:shrink-0", home ? "flex" : "hidden")}>
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#033249]">
             <img src="/chatzi-icon.png" alt="" className="h-full w-full object-cover" />
           </span>
-          <span className="flex flex-col leading-none">
+          <span className="flex min-w-0 flex-col whitespace-nowrap leading-none">
             <span className="font-brand text-[16px] font-black tracking-tight text-foreground">{tNav("title")}</span>
             <span className="mt-0.5 text-xs text-muted-foreground">by Legalright</span>
           </span>
@@ -140,13 +143,14 @@ export function Header() {
           className={cn(
             "truncate text-base font-semibold text-foreground sm:text-lg md:border-l md:border-border md:pl-3",
             PAGES_WITH_OWN_HEADING.has(pathname.replace(/\/+$/, "")) && "lg:hidden",
+            home && "sr-only md:not-sr-only",
           )}
         >
           {t(titleKey as string)}
         </h1>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+      <div className="flex shrink-0 items-center gap-0 sm:gap-2">
         {shortcuts.map((app) => {
           const count = app.href === "/inbox" ? unreadChats : app.href === "/notifications" ? unreadNotifications : 0;
           const active = pathname === app.href || pathname.startsWith(`${app.href}/`);
@@ -157,7 +161,7 @@ export function Header() {
               aria-label={count > 0 ? `${tNav(app.labelKey)} (${count})` : tNav(app.labelKey)}
               title={tNav(app.labelKey)}
               className={cn(
-                "relative flex h-10 w-10 items-center justify-center rounded-md transition-colors hover:bg-muted hover:text-foreground",
+                "relative flex h-10 w-9 items-center sm:w-10 justify-center rounded-md transition-colors hover:bg-muted hover:text-foreground",
                 active ? "bg-muted text-foreground" : "text-muted-foreground",
               )}
             >
