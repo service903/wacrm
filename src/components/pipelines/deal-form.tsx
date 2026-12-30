@@ -325,10 +325,11 @@ export function DealForm({
       <SheetContent
         side="right"
         className="bg-popover border-border text-popover-foreground sm:max-w-lg w-full p-0"
+        closeClassName="app-sidebar text-foreground"
       >
         <div className="flex h-full flex-col">
-          <SheetHeader className="border-b border-border/50 p-4">
-            <SheetTitle className="text-popover-foreground">
+          <SheetHeader data-sheet-band="" className="app-sidebar bg-card p-4 pr-12">
+            <SheetTitle className="text-foreground">
               {deal ? t("editDeal") : t("newDeal")}
             </SheetTitle>
           </SheetHeader>

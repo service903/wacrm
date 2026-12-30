@@ -49,9 +49,12 @@ function SheetContent({
   side = "right",
   showCloseButton = true,
   overlayClassName,
+  closeClassName,
   ...props
 }: SheetPrimitive.Popup.Props & {
   overlayClassName?: string
+  /** For a window with a dark band on top: "app-sidebar" makes the cross light. */
+  closeClassName?: string
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
 }) {
@@ -74,7 +77,7 @@ function SheetContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-3 right-3"
+                className={cn("absolute top-3 right-3 z-10", closeClassName)}
                 size="icon-sm"
               />
             }

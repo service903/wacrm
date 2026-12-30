@@ -416,12 +416,12 @@
         "optional": "optional"
       },
       "duration": {
-        "seconds": "{value} s",
+        "seconds": "{value}s",
         "minutes": "{value} min",
-        "hours": "{value} h {remainder} min",
-        "hoursOnly": "{value} h",
-        "days": "{value} d {remainder} h",
-        "daysOnly": "{value} d"
+        "hours": "{value}h {remainder}m",
+        "hoursOnly": "{value}h",
+        "days": "{value}d {remainder}h",
+        "daysOnly": "{value}d"
       }
     }
   },

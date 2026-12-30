@@ -207,7 +207,7 @@ function QuickChatPanel({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-2">
+      <div data-sheet-band="" className="app-sidebar flex shrink-0 items-center gap-2 bg-card px-3 py-2 text-foreground">
         <MessageCircle className="size-4 text-primary" />
         <SheetTitle className="flex-1 text-sm">{t("title")}</SheetTitle>
         {conversationId && (

@@ -93,9 +93,11 @@ export function ContactDetailView({
   const [shift, setShift] = useState(0);
   function startDrag(e: React.PointerEvent<HTMLDivElement>) {
     const panel = e.currentTarget.closest<HTMLElement>('[data-slot="sheet-content"]');
-    if (!panel) return;
+    // Phones: no room to move it.
+    if (!panel || !window.matchMedia('(min-width: 640px)').matches) return;
     e.preventDefault();
-    const max = window.innerWidth - panel.offsetWidth;
+    const gap = parseFloat(getComputedStyle(panel).marginRight) || 0;
+    const max = Math.max(0, window.innerWidth - panel.offsetWidth - 2 * gap);
     const from = e.clientX + shift;
     const move = (ev: PointerEvent) => setShift(Math.min(max, Math.max(0, from - ev.clientX)));
     const stop = () => {
@@ -455,22 +457,26 @@ export function ContactDetailView({
         style={{ right: shift }}
         // No blur, so the list stays readable beside the window.
         overlayClassName="supports-backdrop-filter:backdrop-blur-none"
-        className="bg-popover border-border text-popover-foreground w-full p-0 sm:max-w-xl data-[side=right]:sm:max-w-xl data-[side=right]:lg:max-w-2xl"
+        closeClassName="app-sidebar top-1.5 right-2 text-foreground"
+        className="bg-popover border-border text-popover-foreground w-full gap-0 p-0 sm:max-w-xl data-[side=right]:sm:max-w-xl data-[side=right]:lg:max-w-2xl"
       >
+        <div
+          data-sheet-band=""
+          onPointerDown={startDrag}
+          onDoubleClick={() => setShift(0)}
+          className="app-sidebar flex h-10 shrink-0 select-none items-center justify-center bg-card text-xs font-semibold text-foreground sm:cursor-move"
+        >
+          <span className="hidden items-center gap-1.5 sm:flex">
+            <GripHorizontal className="size-4" />
+            {t('dragToMove')}
+          </span>
+        </div>
         {loading || !contact ? (
-          <div className="flex items-center justify-center h-full">
+          <div className="flex min-h-0 flex-1 items-center justify-center">
             <Loader2 className="size-6 animate-spin text-primary" />
           </div>
         ) : (
-          <div className="flex flex-col h-full">
-            <div
-              onPointerDown={startDrag}
-              onDoubleClick={() => setShift(0)}
-              className="hidden shrink-0 cursor-move select-none items-center justify-center gap-1.5 border-b border-border/50 bg-muted py-1 text-xs text-muted-foreground sm:flex"
-            >
-              <GripHorizontal className="size-4" />
-              {t('dragToMove')}
-            </div>
+          <div className="flex min-h-0 flex-1 flex-col">
             {/* Header */}
             <SheetHeader className="p-4 border-b border-border/50">
               <div className="flex items-center gap-3">

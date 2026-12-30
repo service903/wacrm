@@ -491,21 +491,62 @@ html[data-mac-app] .app-shell {
 /* Pop-up windows: square corners and a thick header band in the same
    colours as the top bar of the app. Outside @layer so these win over the
    utility classes. A pop-up without a header gets a plain bar instead. */
-[data-slot="dialog-content"] {
-  border-radius: 0;
-  border-top: 1.25rem solid var(--primary);
+html {
+  --popup-frame: var(--primary);
 }
-/* Side panels carry the same thick bar, and a frame all round so they
-   stand apart from the page, wherever they are dragged. */
+/* Dark: navy would vanish against the page, so a lighter blue. */
+html[data-theme="legalright"]:not([data-mode="light"]) {
+  --popup-frame: #2b7da8;
+}
+/* The same thick frame on all four sides of every pop-up and side window. */
+[data-slot="dialog-content"],
 [data-slot="sheet-content"] {
-  border: 3px solid var(--primary);
+  border-radius: 0;
+  border: 3px solid var(--popup-frame);
   border-top-width: 1.25rem;
+}
+[data-slot="sheet-content"]:has([data-sheet-band]) {
+  border-top-width: 3px;
+}
+@media (min-width: 640px) {
+  [data-slot="dialog-content"],
+  [data-slot="sheet-content"] {
+    border-width: 1.25rem 6px 6px;
+  }
+  [data-slot="sheet-content"]:has([data-sheet-band]) {
+    border-top-width: 6px;
+  }
+  /* Side windows start below the top bar of the app and stop short of the
+     screen edges, so all four sides of the frame show against the page.
+     Margins, because dragging sets "right". Phones keep the full screen. */
+  [data-slot="sheet-content"]:is([data-side="right"], [data-side="left"]) {
+    height: auto;
+    margin: 4.25rem 0.75rem 0.75rem;
+  }
+  html[data-mac-app] [data-slot="sheet-content"]:is([data-side="right"], [data-side="left"]) {
+    margin-top: calc(4.25rem + max(env(safe-area-inset-top, 0px), 36px));
+  }
+}
+/* Colour behind the seam between frame and band, which otherwise shows as a
+   pale hairline when the screen scaling is not a whole number. */
+[data-slot="sheet-content"]:has([data-sheet-band]),
+[data-slot="dialog-content"]:has([data-slot="dialog-header"]) {
+  background-image: linear-gradient(var(--popup-frame), var(--popup-frame));
+  background-repeat: no-repeat;
+  background-size: 100% 8px;
+  background-origin: border-box;
+  background-clip: border-box;
 }
 [data-slot="dialog-footer"] {
   border-radius: 0;
 }
 [data-slot="dialog-content"]:has([data-slot="dialog-header"]) {
-  border-top: 0;
+  border-top-width: 3px;
+}
+@media (min-width: 640px) {
+  [data-slot="dialog-content"]:has([data-slot="dialog-header"]) {
+    border-top-width: 6px;
+  }
 }
 [data-slot="dialog-content"] [data-slot="dialog-header"] {
   margin: -1rem -1rem 0;
