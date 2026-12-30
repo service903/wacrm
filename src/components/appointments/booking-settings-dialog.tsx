@@ -247,15 +247,15 @@ export function BookingSettingsDialog({
                   const range = s.working_hours[day]?.[0];
                   return (
                     <div key={day} className="flex flex-wrap items-center gap-2 text-sm">
-                      <label className="flex w-28 items-center gap-2">
+                      <label className="flex w-full items-center gap-2 sm:w-28">
                         <input type="checkbox" checked={Boolean(range)} onChange={(e) => setDay(day, e.target.checked)} />
                         {t(`days.${day}`)}
                       </label>
                       {range ? (
                         <>
-                          <Input type="time" step={900} value={range[0]} onChange={(e) => setDay(day, true, e.target.value, range[1])} className="h-8 w-28 bg-muted" />
+                          <Input type="time" step={900} value={range[0]} onChange={(e) => setDay(day, true, e.target.value, range[1])} className="h-8 min-w-0 flex-1 bg-muted px-2 sm:w-36 sm:flex-none sm:px-3" />
                           <span className="text-muted-foreground">{t("to")}</span>
-                          <Input type="time" step={900} value={range[1]} onChange={(e) => setDay(day, true, range[0], e.target.value)} className="h-8 w-28 bg-muted" />
+                          <Input type="time" step={900} value={range[1]} onChange={(e) => setDay(day, true, range[0], e.target.value)} className="h-8 min-w-0 flex-1 bg-muted px-2 sm:w-36 sm:flex-none sm:px-3" />
                         </>
                       ) : (
                         <span className="text-muted-foreground">{t("closed")}</span>

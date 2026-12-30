@@ -596,6 +596,9 @@ html[data-theme="legalright"]:not([data-mode="light"]) {
   position: sticky;
   top: -1rem;
   z-index: 20;
+  /* Covers the hairline to the frame at uneven screen scaling (125%, 165%),
+     where a sliver of the scrolling content showed through. */
+  box-shadow: 0 -3px 0 0 var(--card);
 }
 [data-slot="dialog-content"].p-3 [data-slot="dialog-header"] {
   top: -0.75rem;
@@ -614,5 +617,6 @@ html[data-theme="legalright"]:not([data-mode="light"]) {
   position: sticky;
   bottom: -1rem;
   z-index: 20;
+  box-shadow: 0 3px 0 0 var(--popover);
   background: var(--popover);
 }

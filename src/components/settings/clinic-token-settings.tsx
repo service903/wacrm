@@ -118,9 +118,9 @@ export function ClinicTokenSettings() {
               {s.sessions.map((x, i) => (
                 <div key={i} className="flex flex-wrap items-center gap-2">
                   <Input className="w-32" maxLength={20} value={x.name} disabled={!canEdit} onChange={(e) => setSession(i, { name: e.target.value })} aria-label={t("sessionName")} />
-                  <Input className="w-28" type="time" value={x.start} disabled={!canEdit} onChange={(e) => setSession(i, { start: e.target.value })} aria-label={t("start")} />
+                  <Input className="w-36" type="time" value={x.start} disabled={!canEdit} onChange={(e) => setSession(i, { start: e.target.value })} aria-label={t("start")} />
                   <span className="text-xs text-muted-foreground">{t("to")}</span>
-                  <Input className="w-28" type="time" value={x.end} disabled={!canEdit} onChange={(e) => setSession(i, { end: e.target.value })} aria-label={t("end")} />
+                  <Input className="w-36" type="time" value={x.end} disabled={!canEdit} onChange={(e) => setSession(i, { end: e.target.value })} aria-label={t("end")} />
                   {s.sessions.length > 1 && canEdit && (
                     <Button variant="ghost" size="icon" aria-label={t("removeSession")} onClick={() => set("sessions", s.sessions.filter((_, j) => j !== i))}>
                       <Trash2 className="size-4" />
