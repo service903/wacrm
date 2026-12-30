@@ -175,6 +175,23 @@ export async function resolveAudienceContacts(
   return fetchContactsByIds(db, wanted);
 }
 
+/**
+ * One real recipient of the chosen audience, to fill in the message
+ * preview. A CSV upload isn't saved as contacts yet, so its first row is
+ * used as it is.
+ */
+export async function pickPreviewContact(
+  db: SupabaseClient,
+  audience: AudienceConfig,
+): Promise<Contact | null> {
+  if (audience.type === 'csv') {
+    const row = audience.csvContacts?.[0];
+    return row ? ({ id: 'csv', name: row.name, phone: row.phone } as Contact) : null;
+  }
+  const contacts = await resolveAudienceContacts(db, audience, async () => []);
+  return contacts[0] ?? null;
+}
+
 export async function countAudience(
   db: SupabaseClient,
   audience: AudienceConfig,

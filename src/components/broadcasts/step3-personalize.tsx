@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { pickPreviewContact, type AudienceConfig } from '@/lib/broadcast-audience';
 import { Contact, CustomField, MessageTemplate } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,6 +28,8 @@ interface VariableMapping {
 
 interface Step3Props {
   template: MessageTemplate;
+  /** Who will get it; the preview shows one of them. */
+  audience: AudienceConfig;
   variables: Record<string, VariableMapping>;
   onUpdate: (variables: Record<string, VariableMapping>) => void;
   /** Media URL for an IMAGE/VIDEO/DOCUMENT header, when the template has one. */
@@ -94,6 +97,7 @@ const SAMPLE_CONTACT: Contact = {
 
 export function Step3Personalize({
   template,
+  audience,
   variables,
   onUpdate,
   headerMediaUrl,
@@ -110,30 +114,24 @@ export function Step3Personalize({
   >(new Map());
   const [loadingPreview, setLoadingPreview] = useState(true);
 
-  // Load user's custom fields + a representative contact for the
-  // live preview. Fall back to sample data if no contacts exist yet.
+  // Load user's custom fields + one of the chosen recipients for the
+  // live preview. Fall back to sample data if there is none.
   useEffect(() => {
     let cancelled = false;
     (async () => {
       const supabase = createClient();
-      const [fieldsRes, contactRes] = await Promise.all([
+      const [fieldsRes, contact] = await Promise.all([
         supabase.from('custom_fields').select('*').order('field_name'),
-        supabase
-          .from('contacts')
-          .select('*')
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle(),
+        pickPreviewContact(supabase, audience).catch(() => null),
       ]);
       if (cancelled) return;
 
       setCustomFields(fieldsRes.data ?? []);
       setLoadingFields(false);
 
-      const contact = contactRes.data ?? null;
       setFirstContact(contact);
 
-      if (contact) {
+      if (contact && contact.id !== 'csv') {
         const { data: customVals } = await supabase
           .from('contact_custom_values')
           .select('custom_field_id, value')
@@ -151,7 +149,7 @@ export function Step3Personalize({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [audience]);
 
   // Positional {{1}} or named {{customer_name}} placeholders.
   const placeholders = useMemo(
