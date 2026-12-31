@@ -62,11 +62,12 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  /* One step heavier everywhere, so text stands out on every screen. */
-  --font-weight-normal: 600;
-  --font-weight-medium: 600;
-  --font-weight-semibold: 700;
-  --font-weight-bold: 800;
+  /* Half a step heavier than the defaults: plain text stays readable on every
+     screen but is clearly lighter than names, labels and headings. */
+  --font-weight-normal: 450;
+  --font-weight-medium: 550;
+  --font-weight-semibold: 650;
+  --font-weight-bold: 750;
 }
 
 /* ============================================================
@@ -485,7 +486,7 @@ html[data-mac-app] .app-shell {
  */
 :is(h1, h2, h3, th, nav a, nav button):not(.font-extrabold, .font-black),
 :is([data-slot="table-head"], [data-slot="card-title"], [data-slot="tabs-trigger"]) {
-  font-weight: 800;
+  font-weight: 750;
 }
 
 /* Pop-up windows: square corners and a thick header band in the same
