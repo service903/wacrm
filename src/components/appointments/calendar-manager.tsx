@@ -11,9 +11,11 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { useCan } from "@/hooks/use-can";
 import { createClient } from "@/lib/supabase/client";
+import { canJoin } from "@/lib/appointments/meet-link";
 import type { Member } from "@/components/tasks/task-dialog";
 
 import { AppointmentDialog, STATUS_STYLE, type AppointmentItem } from "./appointment-dialog";
+import { JoinLink } from "./meet-link-field";
 import { BookingSettingsDialog } from "./booking-settings-dialog";
 
 type View = "week" | "day" | "list";
@@ -44,29 +46,32 @@ export function AppointmentCard({
   const staff = members.find((m) => m.user_id === a.staff_id);
   const who = a.contact?.name || a.customer_name || a.contact?.phone;
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`w-full rounded-md border border-border border-l-4 bg-card px-2.5 py-1.5 text-left text-sm hover:bg-muted ${STATUS_STYLE[a.status]}`}
-    >
-      <div className="flex items-center gap-1 text-xs text-muted-foreground">
-        {showDate && <span>{format(new Date(a.starts_at), "EEE d MMM")} · </span>}
-        <span>
-          {t("timeRange", { from: format(new Date(a.starts_at), "h:mm a"), to: format(new Date(a.ends_at), "h:mm a") })}
-        </span>
-        {a.meet_link && <Video className="ml-auto size-3.5" />}
-        {a.source === "booking_page" && <Globe className={`size-3.5 ${a.meet_link ? "" : "ml-auto"}`} aria-label={t("bookedOnline")} />}
-      </div>
-      <div className="truncate font-medium">{a.title}</div>
-      {(who || staff) && (
-        <div className="truncate text-xs text-muted-foreground">
-          {who}
-          {who && staff ? " · " : ""}
-          {staff ? staff.full_name || staff.email : ""}
+    <div className={`rounded-md border border-border border-l-4 bg-card hover:bg-muted ${STATUS_STYLE[a.status]}`}>
+      <button type="button" onClick={onClick} className="block w-full px-2.5 py-1.5 text-left text-sm">
+        <div className="flex items-center gap-1 text-xs text-muted-foreground">
+          {showDate && <span>{format(new Date(a.starts_at), "EEE d MMM")} · </span>}
+          <span>
+            {t("timeRange", { from: format(new Date(a.starts_at), "h:mm a"), to: format(new Date(a.ends_at), "h:mm a") })}
+          </span>
+          {a.meet_link && <Video className="ml-auto size-3.5" />}
+          {a.source === "booking_page" && <Globe className={`size-3.5 ${a.meet_link ? "" : "ml-auto"}`} aria-label={t("bookedOnline")} />}
+        </div>
+        <div className="truncate font-medium">{a.title}</div>
+        {(who || staff) && (
+          <div className="truncate text-xs text-muted-foreground">
+            {who}
+            {who && staff ? " · " : ""}
+            {staff ? staff.full_name || staff.email : ""}
+          </div>
+        )}
+        {a.status !== "booked" && <div className="text-xs text-muted-foreground">{t(`status.${a.status}`)}</div>}
+      </button>
+      {canJoin(a) && (
+        <div className="px-2.5 pb-2">
+          <JoinLink href={a.meet_link} />
         </div>
       )}
-      {a.status !== "booked" && <div className="text-xs text-muted-foreground">{t(`status.${a.status}`)}</div>}
-    </button>
+    </div>
   );
 }
 

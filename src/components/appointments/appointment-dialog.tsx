@@ -19,7 +19,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/use-auth";
 import { createClient } from "@/lib/supabase/client";
+import { canJoin, cleanMeetLink } from "@/lib/appointments/meet-link";
 import type { Member } from "@/components/tasks/task-dialog";
+
+import { JoinLink, MeetLinkField } from "./meet-link-field";
 
 export type AppointmentStatus = "booked" | "done" | "no_show" | "cancelled";
 
@@ -170,7 +173,7 @@ export function AppointmentDialog({
         contact_id: contact?.id ?? null,
         deal_id: dealId || null,
         location,
-        meet_link: meetLink.trim(),
+        meet_link: cleanMeetLink(meetLink),
         notes,
         whatsapp_updates: whatsapp,
       };
@@ -209,6 +212,9 @@ export function AppointmentDialog({
     onOpenChange(false);
   }
 
+  const startMs = new Date(`${date}T${time}`).getTime();
+  const staffMember = members.find((m) => m.user_id === staff);
+  const staffName = staffMember?.full_name || staffMember?.email || "";
   const field = "h-9 w-full rounded-md border border-border bg-muted px-2 text-sm";
 
   return (
@@ -219,7 +225,8 @@ export function AppointmentDialog({
         </DialogHeader>
 
         {appointment && (
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {canJoin(appointment) && <JoinLink href={appointment.meet_link} className="order-last ml-auto" />}
             {(["booked", "done", "no_show", "cancelled"] as const).map((s) => (
               <button
                 key={s}
@@ -357,30 +364,29 @@ export function AppointmentDialog({
             </select>
           </div>
 
-          <div className="grid gap-2 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="appt-location">{t("place")}</Label>
-              <Input
-                id="appt-location"
-                value={location}
-                maxLength={300}
-                placeholder={t("placePlaceholder")}
-                onChange={(e) => setLocation(e.target.value)}
-                className="bg-muted"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="appt-link">{t("meetLink")}</Label>
-              <Input
-                id="appt-link"
-                value={meetLink}
-                maxLength={500}
-                placeholder="https://meet.google.com/..."
-                onChange={(e) => setMeetLink(e.target.value)}
-                className="bg-muted"
-              />
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="appt-location">{t("place")}</Label>
+            <Input
+              id="appt-location"
+              value={location}
+              maxLength={300}
+              placeholder={t("placePlaceholder")}
+              onChange={(e) => setLocation(e.target.value)}
+              className="bg-muted"
+            />
           </div>
+
+          <MeetLinkField
+            value={meetLink}
+            onChange={setMeetLink}
+            staffId={staff}
+            staffName={staffName}
+            myId={user?.id ?? null}
+            appointmentId={appointment?.id ?? null}
+            start={startMs}
+            end={startMs + duration * 60_000}
+            confirmed={appointment?.confirm_sent_at && appointment.status === "booked" ? { link: appointment.meet_link } : null}
+          />
 
           <div className="space-y-2">
             <Label htmlFor="appt-notes">{t("notes")}</Label>
