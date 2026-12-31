@@ -191,12 +191,11 @@ export default function PlatformPage() {
                   </div>
                   {!a.isYours && (
                     <Button
-                      variant="outline"
                       onClick={() => {
                         setTyped('');
                         setTarget(a);
                       }}
-                      className="shrink-0 border-red-500/40 bg-red-500/10 text-red-300 hover:border-red-500/60 hover:bg-red-500/20 hover:text-red-200"
+                      className="shrink-0 bg-red-600 text-white hover:bg-red-700"
                     >
                       <Trash2 className="size-4" />
                       Delete
