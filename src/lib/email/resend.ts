@@ -14,6 +14,8 @@
 
 import { createHmac, timingSafeEqual } from 'node:crypto'
 
+import { isValidEmail } from './address'
+
 export class EmailError extends Error {
   readonly status: number
   /** Resend's own HTTP status, when the error came from Resend's answer. */
@@ -32,13 +34,7 @@ export const MAX_RECIPIENTS = 50
 
 const API = 'https://api.resend.com'
 
-// Deliberately simple: one @, no spaces, a dot in the domain. Resend
-// does the real check; this only catches typos before we call it.
-const EMAIL_RE = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]{2,}$/
-
-export function isValidEmail(value: string): boolean {
-  return value.length <= 254 && EMAIL_RE.test(value)
-}
+export { isValidEmail }
 
 export function emailConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM_ADDRESS)

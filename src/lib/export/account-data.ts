@@ -139,6 +139,7 @@ export async function contactsCsv(db: SupabaseClient, accountId: string): Promis
  */
 export const EXPORT_TABLES: { file: string; table: string; scoped: boolean; omit?: string[]; about: string }[] = [
   { file: 'tags.csv', table: 'tags', scoped: true, about: 'Contact tags' },
+  { file: 'companies.csv', table: 'companies', scoped: true, about: 'Companies; contacts belong to them by company name' },
   { file: 'contact_notes.csv', table: 'contact_notes', scoped: true, about: 'Notes written on contacts' },
   { file: 'conversations.csv', table: 'conversations', scoped: true, about: 'WhatsApp chats, one row per chat' },
   { file: 'messages.csv', table: 'messages', scoped: false, about: 'Every message, linked to its chat by conversation_id' },

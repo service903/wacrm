@@ -1,8 +1,8 @@
 // ============================================================
 // /api/email/campaigns/audience (migration 082)
 //   POST { audience }  how many people it reaches right now, and how
-//   many of them unsubscribed (any member). Also returns the tags and
-//   mailing lists to pick from.
+//   many of them unsubscribed (any member). Also returns the tags,
+//   mailing lists and companies to pick from.
 // ============================================================
 
 import { NextResponse } from 'next/server'
@@ -20,11 +20,12 @@ export async function POST(request: Request) {
     const body = await readJson(request)
     const db = supabaseAdmin()
     const audience = parseAudience(body.audience)
-    const [summary, tags, lists] = await Promise.all([
+    const [summary, tags, lists, companies] = await Promise.all([
       audienceSummary(db, accountId, audience),
       db.from('tags').select('id, name, color').eq('account_id', accountId).order('name'),
       db.from('email_lists').select('id, name').eq('account_id', accountId).order('name'),
+      db.from('companies').select('id, name').eq('account_id', accountId).order('name').limit(1000),
     ])
-    return NextResponse.json({ ...summary, tags: tags.data ?? [], lists: lists.data ?? [] })
+    return NextResponse.json({ ...summary, tags: tags.data ?? [], lists: lists.data ?? [], companies: companies.data ?? [] })
   })
 }

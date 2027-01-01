@@ -49,9 +49,11 @@ export const CAMPAIGN_COLUMNS =
   'id, name, subject, preview_text, body, body_format, accent_color, audience, status, scheduled_at, started_at, finished_at, total_count, sent_count, failed_count, skipped_count, delivered_count, opened_count, clicked_count, bounced_count, complained_count, error, series_id, series_position, series_delay_days, created_by, sent_by, created_at, updated_at'
 
 export interface Audience {
-  type: 'all' | 'tags' | 'lists'
+  type: 'all' | 'tags' | 'lists' | 'companies'
   tag_ids: string[]
   list_ids: string[]
+  /** Only with type 'companies' (migration 136). */
+  company_ids?: string[]
 }
 
 export interface CampaignRow {
@@ -109,8 +111,13 @@ function uuidList(v: unknown): string[] {
 
 export function parseAudience(v: unknown): Audience {
   const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>
-  const type = o.type === 'all' || o.type === 'tags' || o.type === 'lists' ? o.type : 'lists'
-  return { type, tag_ids: uuidList(o.tag_ids), list_ids: uuidList(o.list_ids) }
+  const type = o.type === 'all' || o.type === 'tags' || o.type === 'lists' || o.type === 'companies' ? o.type : 'lists'
+  return {
+    type,
+    tag_ids: uuidList(o.tag_ids),
+    list_ids: uuidList(o.list_ids),
+    ...(type === 'companies' ? { company_ids: uuidList(o.company_ids) } : {}),
+  }
 }
 
 export interface CampaignInput {
@@ -159,6 +166,7 @@ export function readinessProblem(c: Pick<CampaignRow, 'subject' | 'body' | 'audi
   const a = parseAudience(c.audience)
   if (a.type === 'tags' && a.tag_ids.length === 0) return 'Pick at least one tag.'
   if (a.type === 'lists' && a.list_ids.length === 0) return 'Pick at least one mailing list.'
+  if (a.type === 'companies' && !a.company_ids?.length) return 'Pick at least one company.'
   return null
 }
 
@@ -305,6 +313,31 @@ export async function resolveAudience(db: Db, accountId: string, audience: Audie
     )
     const ids = [...new Set(links.map((l) => l.contact_id))]
     return ids.length ? dedupeMembers(await contactsWithEmail(db, accountId, ids)) : []
+  }
+
+  if (audience.type === 'companies') {
+    const ids = audience.company_ids ?? []
+    if (ids.length === 0) return []
+    const [companies, people] = await Promise.all([
+      fetchAllInChunks<{ name: string; email: string }, string>(ids, (slice, from, to) =>
+        db.from('companies').select('name, email').eq('account_id', accountId).in('id', slice).not('email', 'is', null).order('id').range(from, to),
+      ),
+      fetchAllInChunks<ContactRow, string>(ids, (slice, from, to) =>
+        db
+          .from('contacts')
+          .select('id, name, email, company')
+          .eq('account_id', accountId)
+          .in('company_id', slice)
+          .not('email', 'is', null)
+          .order('id')
+          .range(from, to),
+      ),
+    ])
+    // People first, so a shared address is greeted by the person's name.
+    return dedupeMembers([
+      ...people.map((c) => ({ email: c.email ?? '', name: c.name ?? '', contact_id: c.id, company: c.company })),
+      ...companies.map((c) => ({ email: c.email, name: c.name, contact_id: null, company: c.name })),
+    ])
   }
 
   const { data: lists } = await db.from('email_lists').select('id').eq('account_id', accountId).in('id', audience.list_ids)

@@ -41,12 +41,14 @@ import {
 } from "@/lib/email/campaign-render";
 import { cn } from "@/lib/utils";
 
+import { CompanyChoice } from "./company-choice";
 import { CampaignStatusBadge, CampaignStatusBar, type CampaignStatus } from "./campaign-status";
 
 interface Audience {
-  type: "all" | "tags" | "lists";
+  type: "all" | "tags" | "lists" | "companies";
   tag_ids: string[];
   list_ids: string[];
+  company_ids?: string[];
 }
 
 interface Campaign {
@@ -106,6 +108,7 @@ interface AudienceInfo {
   unsubscribed: number;
   tags: { id: string; name: string; color: string }[];
   lists: { id: string; name: string }[];
+  companies?: { id: string; name: string }[];
 }
 
 const EDITABLE: CampaignStatus[] = ["draft", "scheduled", "series"];
@@ -663,7 +666,7 @@ export function CampaignEditor({ id }: { id: string }) {
             <div className="space-y-2">
               <Label>{t("audience.title")}</Label>
               <div className="flex flex-wrap gap-1 rounded-lg bg-muted p-1">
-                {(["lists", "tags", "all"] as const).map((type) => (
+                {(["lists", "tags", "companies", "all"] as const).map((type) => (
                   <button
                     key={type}
                     type="button"
@@ -739,6 +742,13 @@ export function CampaignEditor({ id }: { id: string }) {
                     })}
                   </div>
                 ))}
+              {audience.type === "companies" && (
+                <CompanyChoice
+                  companies={audienceInfo?.companies ?? null}
+                  chosen={audience.company_ids ?? []}
+                  onChange={(company_ids) => set("audience", { ...audience, company_ids })}
+                />
+              )}
               {audience.type === "all" && <p className="text-sm text-muted-foreground">{t("audience.allHint")}</p>}
               {audienceInfo && (
                 <p className="text-sm font-medium text-foreground">

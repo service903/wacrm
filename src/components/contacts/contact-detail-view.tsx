@@ -48,6 +48,7 @@ import {
   LayoutTemplate,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { planCustomValueWrites } from '@/lib/contacts/custom-value-writes';
 import {
   addressChanges,
@@ -56,6 +57,8 @@ import {
   EMPTY_ADDRESS,
   type ContactAddressForm,
 } from '@/lib/contacts/address';
+import { CompanyNameInput } from '@/components/companies/company-name-input';
+import { isValidEmail } from '@/lib/email/address';
 import { ContactAddressFields } from './contact-address-fields';
 import { contactHandle } from '@/lib/whatsapp/wa-identity';
 import { parseInternationalPhone } from '@/lib/whatsapp/phone-utils';
@@ -121,6 +124,8 @@ export function ContactDetailView({
   const [editWa, setEditWa] = useState('');
   const [editEmail, setEditEmail] = useState('');
   const [editCompany, setEditCompany] = useState('');
+  const [editPosition, setEditPosition] = useState('');
+  const onWhatsApp = Boolean(contact?.phone || contact?.whatsapp_phone || contact?.wa_user_id);
   const [savingDetails, setSavingDetails] = useState(false);
 
   // Tags tab
@@ -161,6 +166,7 @@ export function ContactDetailView({
       setEditWa(data.whatsapp_phone ?? '');
       setEditEmail(data.email ?? '');
       setEditCompany(data.company ?? '');
+      setEditPosition(data.job_position ?? '');
       setEditAddress(addressFormFrom(data));
     }
     setLoading(false);
@@ -247,8 +253,15 @@ export function ContactDetailView({
   }
 
   async function saveDetails() {
-    if (!contactId || !editPhone.trim()) {
-      toast.error(t('toastPhoneRequired'));
+    if (!contactId) return;
+    // Someone known only by email has no number, and neither does a contact
+    // WhatsApp gave us without one.
+    if (!editPhone.trim() && !editEmail.trim() && !contact?.wa_user_id) {
+      toast.error(t('toastPhoneOrEmail'));
+      return;
+    }
+    if (editEmail.trim() && editEmail.trim() !== (contact?.email ?? '') && !isValidEmail(editEmail.trim())) {
+      toast.error(t('toastEmailInvalid'));
       return;
     }
 
@@ -257,7 +270,7 @@ export function ContactDetailView({
     // digits-only form the inbound webhook stores - are left alone so a
     // name/email edit is never blocked by the phone field.
     const phoneChanged = editPhone.trim() !== (contact?.phone ?? '');
-    if (phoneChanged && !parseInternationalPhone(editPhone)) {
+    if (editPhone.trim() && phoneChanged && !parseInternationalPhone(editPhone)) {
       toast.error(t('toastPhoneNeedsCountryCode'));
       return;
     }
@@ -282,6 +295,7 @@ export function ContactDetailView({
         ...(waChanged ? { whatsapp_phone: editWa.trim() || null } : {}),
         email: editEmail.trim() || null,
         company: editCompany.trim() || null,
+        ...(editPosition.trim() !== (contact?.job_position ?? '') ? { job_position: editPosition.trim() || null } : {}),
         ...addressChanges(contact, editAddress),
         updated_at: new Date().toISOString(),
       })
@@ -493,6 +507,7 @@ export function ContactDetailView({
                     {t('contactDetailsDesc')}
                   </SheetDescription>
                   <div className="flex flex-wrap items-center gap-3 mt-1.5 text-xs text-muted-foreground">
+                    {contactHandle(contact) && (
                     <button
                       onClick={copyPhone}
                       className="flex items-center gap-1 hover:text-primary transition-colors cursor-pointer"
@@ -505,6 +520,7 @@ export function ContactDetailView({
                         <Copy className="size-3" />
                       )}
                     </button>
+                    )}
                     {contact.whatsapp_phone && (
                       <span className="flex items-center gap-1" title={t('whatsappNumber')}>
                         <MessageCircle className="size-3" />
@@ -520,32 +536,50 @@ export function ContactDetailView({
                     {contact.company && (
                       <span className="flex items-center gap-1">
                         <Building2 className="size-3" />
-                        {contact.company}
+                        <span>
+                          {contact.company_id ? (
+                            <Link
+                              href={`/contacts?view=companies&company=${contact.company_id}`}
+                              onClick={() => onOpenChange(false)}
+                              className="text-primary underline underline-offset-2"
+                            >
+                              {contact.company}
+                            </Link>
+                          ) : (
+                            contact.company
+                          )}
+                          {contact.job_position && `, ${contact.job_position}`}
+                        </span>
                       </span>
                     )}
                   </div>
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <Button
-                  size="sm"
-                  onClick={() => setTemplatePickerOpen(true)}
-                  disabled={sendingTemplate}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90"
-                >
-                  {sendingTemplate ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <LayoutTemplate className="size-4" />
-                  )}
-                  {t('sendTemplateBtn')}
-                </Button>
-                <QuickChatButton
-                  variant="text"
-                  className="border border-border"
-                  target={{ contactId: contact.id }}
-                  onBeforeOpen={() => onOpenChange(false)}
-                />
+                {/* Nobody to message on WhatsApp without a number. */}
+                {onWhatsApp && (
+                  <>
+                    <Button
+                      size="sm"
+                      onClick={() => setTemplatePickerOpen(true)}
+                      disabled={sendingTemplate}
+                      className="bg-primary text-primary-foreground hover:bg-primary/90"
+                    >
+                      {sendingTemplate ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : (
+                        <LayoutTemplate className="size-4" />
+                      )}
+                      {t('sendTemplateBtn')}
+                    </Button>
+                    <QuickChatButton
+                      variant="text"
+                      className="border border-border"
+                      target={{ contactId: contact.id }}
+                      onBeforeOpen={() => onOpenChange(false)}
+                    />
+                  </>
+                )}
                 <Button
                   size="sm"
                   variant="outline"
@@ -560,7 +594,7 @@ export function ContactDetailView({
                   target={{ contactId: contact.id }}
                 />
                 <ContactDocumentButtons contact={contact} />
-                <AskReviewButton contactIds={[contact.id]} />
+                {onWhatsApp && <AskReviewButton contactIds={[contact.id]} />}
               </div>
             </SheetHeader>
 
@@ -624,7 +658,7 @@ export function ContactDetailView({
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-muted-foreground text-xs">
-                      {t('phone')} <span className="text-red-400">*</span>
+                      {t('phone')}
                     </Label>
                     <Input
                       value={editPhone}
@@ -651,9 +685,20 @@ export function ContactDetailView({
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-muted-foreground text-xs">{t('company')}</Label>
-                    <Input
+                    <CompanyNameInput
+                      id="cd-company"
                       value={editCompany}
-                      onChange={(e) => setEditCompany(e.target.value)}
+                      onChange={setEditCompany}
+                      className="bg-muted border-border text-foreground h-8 text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="cd-position" className="text-muted-foreground text-xs">{t('position')}</Label>
+                    <Input
+                      id="cd-position"
+                      maxLength={100}
+                      value={editPosition}
+                      onChange={(e) => setEditPosition(e.target.value)}
                       className="bg-muted border-border text-foreground h-8 text-sm"
                     />
                   </div>

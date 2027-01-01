@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { addressChanges, addressFormFrom, addressFromDocument, addressProblem, billingFromContact, EMPTY_ADDRESS, loadContactBilling, withCountry } from './address'
+import { addressChanges, addressFormFrom, addressFromDocument, addressProblem, billingFromContact, EMPTY_ADDRESS, loadContactBilling, withCompanyAddress, withCountry } from './address'
 
 const GSTIN = '29ABCDE1234F1ZW'
 const saved = { company: 'Acme Traders', address_line: '12 MG Road', city: 'Kochi', state_code: '32', postal_code: '682016' }
@@ -49,6 +49,29 @@ describe('the form', () => {
     expect(addressProblem({ ...EMPTY_ADDRESS, postalCode: '682 016' })).toBeNull()
     expect(addressProblem({ ...EMPTY_ADDRESS, stateCode: '96' })).toBe('country')
     expect(addressProblem({ ...EMPTY_ADDRESS, stateCode: '96', country: 'Oman', postalCode: '112' })).toBeNull()
+  })
+})
+
+describe('withCompanyAddress', () => {
+  const company = { name: 'Sunrise Foods', address_line: '12 MG Road', city: 'Kochi', state_code: '29', postal_code: '682016', country: null, gstin: GSTIN }
+  const db = (data: unknown) => {
+    const q: Record<string, unknown> = {}
+    for (const k of ['from', 'select', 'eq']) q[k] = () => q
+    q.maybeSingle = async () => ({ data, error: null })
+    return q as never
+  }
+  it("uses the company's address and GSTIN when the person has none", async () => {
+    const c = await withCompanyAddress(db(company), { company: 'Sunrise Foods', company_id: 'c1' })
+    expect(billingFromContact(c, 'Anita Thomas')).toMatchObject({ gstin: GSTIN, placeOfSupply: '29' })
+    expect(billingFromContact(c, 'Anita Thomas')?.address).toMatch(/^Sunrise Foods\n12 MG Road/)
+  })
+  it("keeps the person's own address", async () => {
+    const own = { ...saved, company_id: 'c1' }
+    expect(await withCompanyAddress(db(company), own)).toBe(own)
+  })
+  it('changes nothing without a company', async () => {
+    const c = { company: 'Typed only' }
+    expect(await withCompanyAddress(db(company), c)).toBe(c)
   })
 })
 

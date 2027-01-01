@@ -65,6 +65,7 @@ describe('readinessProblem', () => {
     expect(readinessProblem({ ...ok, body: '' })).toMatch(/write/i)
     expect(readinessProblem({ ...ok, audience: { type: 'lists', tag_ids: [], list_ids: [] } })).toMatch(/list/i)
     expect(readinessProblem({ ...ok, audience: { type: 'tags', tag_ids: [], list_ids: [] } })).toMatch(/tag/i)
+    expect(readinessProblem({ ...ok, audience: { type: 'companies', tag_ids: [], list_ids: [], company_ids: [] } })).toMatch(/company/i)
   })
 })
 
@@ -90,5 +91,12 @@ describe('parseCampaignInput body format', () => {
   it('allows large HTML bodies up to 200,000 characters', () => {
     expect(parseCampaignInput({ body: 'x'.repeat(200_000) }).body).toHaveLength(200_000)
     expect(() => parseCampaignInput({ body: 'x'.repeat(200_001) })).toThrow(CampaignError)
+  })
+})
+
+describe('companies audience', () => {
+  const COMPANY = '22222222-2222-4222-8222-222222222222'
+  it('keeps the chosen companies once each', () => {
+    expect(parseAudience({ type: 'companies', company_ids: [COMPANY, 'x', COMPANY] })).toMatchObject({ type: 'companies', company_ids: [COMPANY] })
   })
 })

@@ -121,6 +121,10 @@ export interface Contact {
   name?: string;
   email?: string;
   company?: string;
+  /** The company record this person belongs to, and their job there
+   *  (migration 136). `company` then holds that company's name. */
+  company_id?: string | null;
+  job_position?: string | null;
   /** Address and GST details (migration 113), used on documents. */
   address_line?: string | null;
   city?: string | null;

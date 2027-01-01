@@ -127,6 +127,25 @@ export function billingFromContact(c: ContactAddressRow | null | undefined, cust
   }
 }
 
+/**
+ * The contact as it should appear on a document: a person with no address
+ * of their own gets the address and GSTIN of their company (migration 136).
+ */
+export async function withCompanyAddress<T extends ContactAddressRow & { company_id?: string | null }>(
+  db: SupabaseClient,
+  c: T,
+): Promise<T> {
+  if (!c.company_id || billingFromContact(c)) return c
+  const { data } = await db
+    .from('companies')
+    .select('name, address_line, city, state_code, postal_code, country, gstin')
+    .eq('id', c.company_id)
+    .maybeSingle()
+  if (!data) return c
+  const { name, ...address } = data as ContactAddressRow & { name: string }
+  return { ...c, ...address, company: name }
+}
+
 /** The contact columns for an address typed on a document in one piece. */
 export function addressFromDocument(d: { address: string; gstin: string; placeOfSupply: string; country: string }): Record<string, string> {
   const abroad = d.placeOfSupply === EXPORT_POS
@@ -148,11 +167,10 @@ export async function loadContactBilling(
   if (!contactId) return null
   const { data, error } = await db
     .from('contacts')
-    .select('company, address_line, city, state_code, postal_code, country, gstin')
+    .select('*')
     .eq('id', contactId)
     .eq('account_id', accountId)
     .maybeSingle()
-  // Before migration 113 the columns are missing: the document is made without them.
-  if (error) return null
-  return billingFromContact(data as ContactAddressRow | null, customerName)
+  if (error || !data) return null
+  return billingFromContact(await withCompanyAddress(db, data as ContactAddressRow & { company_id?: string | null }), customerName)
 }

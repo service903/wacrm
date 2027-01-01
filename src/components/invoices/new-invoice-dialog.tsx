@@ -22,7 +22,7 @@ import { computeInvoice, EXPORT_POS, formatAmount, isValidGstin, PLACES_OF_SUPPL
 import { blankLine, LineEditor, lineFromInput, lineToInput, type FormLine } from "@/components/invoices/line-editor";
 import { useAuth } from "@/hooks/use-auth";
 import { ContactSearchBox } from "@/components/contacts/contact-search-box";
-import { addressFromDocument, billingFromContact, type ContactAddressRow } from "@/lib/contacts/address";
+import { addressFromDocument, billingFromContact, withCompanyAddress, type ContactAddressRow } from "@/lib/contacts/address";
 import { findExistingContact } from "@/lib/contacts/dedupe";
 import { createClient } from "@/lib/supabase/client";
 import { rupeesToPaise } from "@/lib/payments/whatsapp-pay";
@@ -136,7 +136,8 @@ export function NewInvoiceDialog({
       const found =
         (await findExistingContact(db, accountId, value)) ??
         (digits.length === 10 ? await findExistingContact(db, accountId, `+91${digits}`) : null);
-      if (mine === lookup.current) fillFrom(found as LinkedContact | null, title);
+      const contact = found ? await withCompanyAddress(db, found as unknown as LinkedContact) : null;
+      if (mine === lookup.current) fillFrom(contact, title);
     },
     [accountId, fillFrom],
   );
@@ -188,10 +189,12 @@ export function NewInvoiceDialog({
         .select("contact:contacts(*)")
         .eq("id", conversationId)
         .maybeSingle()
-        .then(({ data }) => {
+        .then(async ({ data }) => {
+          const found = (data as { contact: LinkedContact | LinkedContact[] | null } | null)?.contact ?? null;
+          const one = Array.isArray(found) ? (found[0] ?? null) : found;
+          const contact = one ? await withCompanyAddress(createClient(), one) : null;
           if (mine !== lookup.current) return;
-          const c = (data as { contact: LinkedContact | LinkedContact[] | null } | null)?.contact ?? null;
-          fillFrom(Array.isArray(c) ? (c[0] ?? null) : c, customerName);
+          fillFrom(contact, customerName);
         });
     } else if (prefill?.customer.phone) {
       void fillFromPhone(prefill.customer.phone, prefill.customer.name);
@@ -199,8 +202,10 @@ export function NewInvoiceDialog({
   }, [open, conversationId, customerName, prefill, fillFrom, fillFromPhone]);
 
   // Choosing a contact is a clear choice, so it replaces the customer's details.
-  const pickContact = async (c: LinkedContact) => {
+  const pickContact = async (picked: LinkedContact) => {
     const mine = ++lookup.current;
+    const c = await withCompanyAddress(createClient(), picked);
+    if (mine !== lookup.current) return;
     const title = c.name || c.company || "";
     const saved = billingFromContact(c, title);
     setName(title || c.phone || "");

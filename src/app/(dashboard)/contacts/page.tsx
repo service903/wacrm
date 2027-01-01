@@ -56,6 +56,7 @@ import {
   Tag as TagIcon,
   Megaphone,
 } from 'lucide-react';
+import { CompaniesPanel } from '@/components/companies/companies-panel';
 import { ContactForm } from '@/components/contacts/contact-form';
 import { ContactDetailView } from '@/components/contacts/contact-detail-view';
 import { ImportModal } from '@/components/contacts/import-modal';
@@ -114,6 +115,18 @@ export default function ContactsPage() {
   const [totalCount, setTotalCount] = useState(0);
   // Tag filter - contacts shown must have ANY of these tags (OR).
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
+
+  // People or companies (/contacts?view=companies).
+  const [view, setView] = useState<'people' | 'companies'>('people');
+  const [companyId, setCompanyId] = useState<string | null>(null);
+  // Changes when a person was edited, so the open company shows it.
+  const [companiesKey, setCompaniesKey] = useState(0);
+
+  const showCompany = useCallback((id: string | null) => {
+    setCompanyId(id);
+    // So a link to the same company opens it again later.
+    if (!id) window.history.replaceState(null, '', '/contacts?view=companies');
+  }, []);
 
   // Modals
   const [formOpen, setFormOpen] = useState(false);
@@ -478,7 +491,7 @@ export default function ContactsPage() {
             {totalCount > 0 ? t('subtitle', { count: totalCount }) : t('subtitleZero')}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={view === 'people' ? 'flex flex-wrap items-center gap-2' : 'hidden'}>
           {canEditSettings && (
             <Button
               variant="outline"
@@ -522,6 +535,39 @@ export default function ContactsPage() {
         </div>
       </div>
 
+      <div className="flex w-fit gap-1 rounded-lg bg-muted p-1" role="group" aria-label={t('viewLabel')}>
+        {(['people', 'companies'] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            aria-pressed={view === v}
+            onClick={() => {
+              setView(v);
+              // Keeps the address bar honest for a refresh or a shared link.
+              window.history.replaceState(null, '', v === 'companies' ? '/contacts?view=companies' : '/contacts');
+            }}
+            className={`rounded-md px-4 py-1.5 text-sm ${
+              view === v ? 'bg-background font-semibold text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            {t(`views.${v}`)}
+          </button>
+        ))}
+      </div>
+
+      {view === 'companies' ? (
+        <CompaniesPanel
+          openId={companyId}
+          onOpenIdChange={showCompany}
+          onOpenContact={(id) => {
+            showCompany(null);
+            openDetail(id);
+          }}
+          reloadKey={companiesKey}
+          onPeopleChanged={fetchContacts}
+        />
+      ) : (
+      <>
       {/* Search + tag filter */}
       <div className="space-y-2">
         <div className="flex flex-col sm:flex-row gap-2">
@@ -916,10 +962,12 @@ export default function ContactsPage() {
                   )}
                   <TableCell>
                     <div className="flex items-center justify-end gap-0.5">
-                    <QuickChatButton
-                      target={{ contactId: contact.id }}
-                      label={t('chatWith', { name: contact.name || formatPhoneDisplay(contact.phone) })}
-                    />
+                    {(contact.phone || contact.whatsapp_phone || contact.wa_user_id) && (
+                      <QuickChatButton
+                        target={{ contactId: contact.id }}
+                        label={t('chatWith', { name: contact.name || formatPhoneDisplay(contact.phone) })}
+                      />
+                    )}
                     <DropdownMenu>
                       <DropdownMenuTrigger
                         render={
@@ -1005,6 +1053,9 @@ export default function ContactsPage() {
         </div>
       )}
 
+      </>
+      )}
+
       {/* Contact Form Dialog */}
       <ContactForm
         open={formOpen}
@@ -1028,6 +1079,10 @@ export default function ContactsPage() {
             setDetailContactId(id);
             setDetailOpen(true);
           }}
+          onCompanies={(id) => {
+            setView('companies');
+            setCompanyId(id);
+          }}
         />
       </Suspense>
 
@@ -1036,7 +1091,10 @@ export default function ContactsPage() {
         open={detailOpen}
         onOpenChange={setDetailOpen}
         contactId={detailContactId}
-        onUpdated={fetchContacts}
+        onUpdated={() => {
+          fetchContacts();
+          setCompaniesKey((k) => k + 1);
+        }}
       />
 
       {/* Import Modal */}
@@ -1119,15 +1177,26 @@ export default function ContactsPage() {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function OpenContactFromUrl({ onOpen }: { onOpen: (id: string) => void }) {
+function OpenContactFromUrl({
+  onOpen,
+  onCompanies,
+}: {
+  onOpen: (id: string) => void;
+  onCompanies: (companyId: string | null) => void;
+}) {
   const params = useSearchParams();
   const id = params.get('open');
-  const openRef = useRef(onOpen);
+  const companies = params.get('view') === 'companies';
+  const company = params.get('company');
+  const openRef = useRef({ onOpen, onCompanies });
   useEffect(() => {
-    openRef.current = onOpen;
+    openRef.current = { onOpen, onCompanies };
   });
   useEffect(() => {
-    if (id && UUID_RE.test(id)) openRef.current(id);
+    if (id && UUID_RE.test(id)) openRef.current.onOpen(id);
   }, [id]);
+  useEffect(() => {
+    if (companies) openRef.current.onCompanies(company && UUID_RE.test(company) ? company : null);
+  }, [companies, company]);
   return null;
 }

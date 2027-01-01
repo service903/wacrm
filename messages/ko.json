@@ -725,7 +725,12 @@
       "sameAsPhone": "전화번호와 같음",
       "samePhoneShort": "같음",
       "sendBroadcast": "브로드캐스트 보내기",
-      "showCreated": "생성일 표시"
+      "showCreated": "생성일 표시",
+      "viewLabel": "보기",
+      "views": {
+        "people": "사람",
+        "companies": "회사"
+      }
     },
     "form": {
       "addTitle": "연락처 추가",
@@ -758,14 +763,17 @@
       "dupSimilar": "매우 유사한 번호를 가진 연락처가 이미 있습니다.",
       "loadingTags": "태그를 불러오는 중...",
       "noTagsAvailable": "사용 가능한 태그가 없습니다. 설정에서 태그를 만드세요.",
-      "phoneRequired": "전화번호는 필수입니다",
       "phoneNeedsCountryCode": "국가 코드를 포함하세요. 번호는 +로 시작해야 합니다 (예: +14155550123)",
       "notAuthenticated": "인증되지 않았습니다",
       "notLinkedToAccount": "프로필이 계정에 연결되어 있지 않습니다.",
       "whatsappLabel": "WhatsApp 번호 (다른 경우)",
       "whatsappPlaceholder": "예: +91 98765 43210",
       "whatsappHint": "WhatsApp이 위 전화번호에 있다면 비워 두세요. 입력하면 모든 WhatsApp 메시지가 이 번호로 갑니다.",
-      "whatsappNeedsCountryCode": "WhatsApp 번호에 국가 코드를 붙이세요. 예: +91."
+      "whatsappNeedsCountryCode": "WhatsApp 번호에 국가 코드를 붙이세요. 예: +91.",
+      "phoneOrEmail": "전화번호나 이메일을 입력하세요.",
+      "emailInvalid": "이메일 주소가 올바르지 않습니다.",
+      "positionLabel": "직책",
+      "positionPlaceholder": "회계 담당자"
     },
     "detailView": {
       "tabs": {
@@ -819,7 +827,6 @@
       "sendTemplateBtn": "템플릿 보내기",
       "saveChangesBtn": "변경 사항 저장",
       "saveCustomFieldsBtn": "커스텀 필드 저장",
-      "toastPhoneRequired": "전화번호는 필수입니다",
       "toastPhoneNeedsCountryCode": "국가 코드를 포함하세요. 번호는 +로 시작해야 합니다 (예: +14155550123)",
       "toastUpdateFailed": "연락처를 업데이트하지 못했습니다",
       "toastUpdated": "연락처가 업데이트되었습니다",
@@ -838,7 +845,10 @@
       "whatsappIfDifferent": "WhatsApp 번호 (다른 경우)",
       "toastWhatsappNeedsCountryCode": "WhatsApp 번호에 국가 코드를 붙이세요. 예: +91.",
       "whatsappPlaceholder": "예: +91 98765 43210",
-      "dragToMove": "끌어서 이동"
+      "dragToMove": "끌어서 이동",
+      "toastPhoneOrEmail": "전화번호나 이메일을 입력하세요.",
+      "toastEmailInvalid": "이메일 주소가 올바르지 않습니다.",
+      "position": "직책"
     },
     "importModal": {
       "title": "연락처 가져오기",
@@ -4557,7 +4567,14 @@
       "undo": "실행 취소",
       "redo": "다시 실행"
     },
-    "fromLibrary": "라이브러리에서"
+    "fromLibrary": "라이브러리에서",
+    "companyTitle": "{name}에 이메일 보내기",
+    "companyHint": "선택한 모두에게 이메일 한 통이 가며 서로 주소를 볼 수 있습니다. 받지 않을 사람은 선택을 해제하세요.",
+    "companyAddress": "회사",
+    "companyNoEmails": "이 회사나 소속된 사람의 이메일이 저장되어 있지 않습니다.",
+    "companyTooMany": "이메일 한 통은 최대 {max}개 주소로 보낼 수 있습니다. 일부를 해제하세요.",
+    "sentToMany": "{count}개 주소로 이메일을 보냈습니다",
+    "sendToMany": "{count, plural, =0 {이메일 보내기} other {#개 주소로 보내기}}"
   },
   "Tasks": {
     "saveFailed": "저장하지 못했습니다. 다시 시도하세요.",
@@ -4895,7 +4912,12 @@
       "makeList": "만들기",
       "noTags": "아직 태그가 없습니다. 먼저 연락처에 태그를 추가하세요.",
       "count": "{count, plural, =0 {아직 보낼 사람이 없습니다} other {#명에게 발송}}",
-      "unsubscribed": "수신 거부 {count}명 제외"
+      "unsubscribed": "수신 거부 {count}명 제외",
+      "companies": "회사",
+      "companiesHint": "각 사람과 회사 주소가 각각 별도의 이메일을 받습니다.",
+      "noCompanies": "아직 회사가 없습니다.",
+      "makeCompany": "추가하기",
+      "searchCompanies": "회사 검색"
     },
     "recipients": {
       "all": "전체",
@@ -6605,5 +6627,96 @@
     "moneyOut": "지출",
     "balance": "차액",
     "amountShort": "금액"
+  },
+  "Companies": {
+    "search": "회사 검색",
+    "add": "회사 추가",
+    "empty": "아직 회사가 없습니다. 회사를 추가한 다음 그곳에서 일하는 사람을 추가하세요.",
+    "noMatch": "그 이름의 회사가 없습니다.",
+    "more": "{total}개 중 {shown}개를 표시합니다. 나머지는 검색하세요.",
+    "people": "{count, plural, =0 {사람 없음} other {#명}}",
+    "loading": "불러오는 중",
+    "notFound": "회사를 찾을 수 없습니다.",
+    "failed": "처리하지 못했습니다. 다시 시도하세요.",
+    "emailEveryone": "모두에게 이메일",
+    "noEmails": "이 회사나 소속된 사람의 이메일이 저장되어 있지 않습니다.",
+    "edit": "수정",
+    "delete": "삭제",
+    "deleted": "회사를 삭제했습니다",
+    "deleteConfirm": "{name}을(를) 삭제할까요? {count, plural, =0 {} other {소속된 #명은 연락처에 남습니다.}} 되돌릴 수 없습니다.",
+    "address": "주소",
+    "gstin": "GSTIN",
+    "tabs": {
+      "people": "사람",
+      "documents": "견적서와 청구서"
+    },
+    "kind": {
+      "quotation": "견적서",
+      "invoice": "청구서"
+    },
+    "noDocuments": "아직 견적서나 청구서가 없습니다.",
+    "unnamed": "이름 없음",
+    "noEmail": "이메일 없음",
+    "noPhone": "전화번호 없음",
+    "remove": "회사에서 제외",
+    "removeName": "{name}을(를) 회사에서 제외",
+    "removeConfirm": "{name}을(를) 이 회사에서 제외할까요? 연락처는 유지됩니다.",
+    "addPerson": "사람 추가",
+    "form": {
+      "addTitle": "회사 추가",
+      "editTitle": "회사 수정",
+      "desc": "주소와 GSTIN은 자신의 정보가 없는 사람의 견적서에 사용됩니다.",
+      "name": "회사 이름",
+      "email": "회사 이메일",
+      "phone": "전화번호",
+      "website": "웹사이트",
+      "notes": "메모",
+      "nameRequired": "회사 이름을 입력하세요.",
+      "emailInvalid": "이메일 주소가 올바르지 않습니다.",
+      "websiteInvalid": "웹사이트 주소가 올바르지 않습니다.",
+      "duplicate": "같은 이름의 회사가 이미 있습니다.",
+      "failed": "회사를 저장하지 못했습니다. 다시 시도하세요.",
+      "saved": "회사를 저장했습니다",
+      "cancel": "취소",
+      "save": "저장"
+    },
+    "person": {
+      "title": "사람 추가",
+      "desc": "{company}에서 일하는 사람입니다.",
+      "mode": {
+        "new": "새로운 사람",
+        "saved": "저장된 연락처"
+      },
+      "name": "이름",
+      "position": "직책",
+      "positionPlaceholder": "회계 담당자",
+      "email": "이메일",
+      "phone": "전화번호",
+      "phoneHint": "이메일이 있으면 선택 사항입니다. +91처럼 국가 코드로 시작하세요.",
+      "nameRequired": "이름을 입력하세요.",
+      "emailInvalid": "이메일 주소가 올바르지 않습니다.",
+      "phoneOrEmail": "이메일이나 전화번호를 입력하세요.",
+      "phoneCountryCode": "전화번호는 +와 국가 코드로 시작하세요.",
+      "alreadySaved": "이미 연락처에 있는 번호입니다. 확인한 뒤 추가하세요.",
+      "moves": "{company}에서 이동합니다",
+      "change": "변경",
+      "failed": "추가하지 못했습니다. 다시 시도하세요.",
+      "added": "추가했습니다",
+      "cancel": "취소",
+      "add": "추가"
+    },
+    "suggest": {
+      "banner": "연락처에 입력된 회사 이름 {count}개가 아직 회사로 등록되지 않았습니다.",
+      "review": "검토",
+      "title": "회사 등록",
+      "desc": "원하는 항목을 선택하세요. 각각 이 사람들이 속한 회사가 됩니다.",
+      "all": "모두 선택",
+      "unnamed": "이름 없음",
+      "joins": "기존 회사에 추가됩니다",
+      "create": "{count, plural, =0 {등록} other {#개 등록}}",
+      "cancel": "취소",
+      "done": "회사 {count}개를 등록했습니다",
+      "failed": "{total}개 중 {done}개 후 중단되었습니다. 나머지를 다시 시도하세요."
+    }
   }
 }

@@ -1,6 +1,7 @@
 // ============================================================
 // /api/email (migrations 077, 078)
 //   GET  ?contact_id= | ?invoice_id= | ?quotation_id=     (any member)
+//        ?company_id=  every address saved for a company (migration 136)
 //        ?invite_email=  platform operators: the sign-up invite draft
 //        what the quick email dialog needs: whether email is set up,
 //        the contact's address, a draft subject/body for a document,
@@ -13,6 +14,7 @@
 import { NextResponse } from 'next/server'
 
 import { getCurrentAccount, requireRole, toErrorResponse } from '@/lib/auth/account'
+import { companyRecipients } from '@/lib/companies/companies'
 import { EmailError, emailConfigured } from '@/lib/email/resend'
 import { getOrCreateMailbox, sendThreadEmail } from '@/lib/email/store'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
@@ -88,6 +90,40 @@ export async function GET(request: Request) {
         attachment: null,
         signature: mailbox?.signature ?? '',
         history: [],
+      })
+    }
+    const companyId = uuidOrNull(url.searchParams.get('company_id'))
+    if (companyId) {
+      const { data: company } = await db.from('companies').select('name, email').eq('id', companyId).eq('account_id', accountId).maybeSingle()
+      if (!company) return NextResponse.json({ error: 'Company not found.' }, { status: 404 })
+      const { data: people } = await db
+        .from('contacts')
+        .select('id, name, email, job_position')
+        .eq('account_id', accountId)
+        .eq('company_id', companyId)
+        .order('name')
+        .limit(500)
+      const ids = ((people as { id: string }[] | null) ?? []).map((p) => p.id).slice(0, 100)
+      const { data: threads } = ids.length
+        ? await db
+            .from('email_threads')
+            .select('id, subject, snippet, has_inbound, last_message_at')
+            .eq('account_id', accountId)
+            .in('contact_id', ids)
+            .neq('folder', 'trash')
+            .order('last_message_at', { ascending: false })
+            .limit(10)
+        : { data: [] }
+      const mailbox = emailConfigured() ? await getOrCreateMailbox(db, accountId) : null
+      return NextResponse.json({
+        configured: emailConfigured(),
+        to: null,
+        company: (company as { name: string }).name,
+        recipients: companyRecipients(company as { name: string; email: string | null }, people ?? []),
+        draft: null,
+        attachment: null,
+        signature: mailbox?.signature ?? '',
+        history: threads ?? [],
       })
     }
     const doc = await loadDoc(db, accountId, uuidOrNull(url.searchParams.get('invoice_id')), uuidOrNull(url.searchParams.get('quotation_id')))

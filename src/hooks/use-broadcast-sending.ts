@@ -490,7 +490,15 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
             ...(messageParams ? { messageParams } : {}),
           }));
 
-        if (apiRecipients.length === 0) continue;
+        // People known only by email have no number to send to.
+        if (apiRecipients.length === 0) {
+          failedCount += batch.length;
+          await supabase
+            .from('broadcast_recipients')
+            .update({ status: 'failed', error_message: t('noPhoneOnContact') })
+            .in('id', batch.map((r) => r.id));
+          continue;
+        }
 
         try {
           await keepDeliveryLease();

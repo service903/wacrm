@@ -11,6 +11,8 @@ import {
   EMPTY_ADDRESS,
   type ContactAddressForm,
 } from '@/lib/contacts/address';
+import { CompanyNameInput } from '@/components/companies/company-name-input';
+import { isValidEmail } from '@/lib/email/address';
 import { ContactAddressFields } from './contact-address-fields';
 import { NewTagInput } from './new-tag-input';
 import { toast } from 'sonner';
@@ -67,6 +69,7 @@ export function ContactForm({
   const [waPhone, setWaPhone] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
+  const [position, setPosition] = useState('');
   const [address, setAddress] = useState<ContactAddressForm>(EMPTY_ADDRESS);
   const [saving, setSaving] = useState(false);
 
@@ -90,6 +93,7 @@ export function ContactForm({
       setWaPhone(contact?.whatsapp_phone ?? '');
       setEmail(contact?.email ?? '');
       setCompany(contact?.company ?? '');
+      setPosition(contact?.job_position ?? '');
       setAddress(addressFormFrom(contact));
       setSelectedTagIds(contactTags.map((ct) => ct.tag_id));
       setDupMatch(null);
@@ -140,8 +144,14 @@ export function ContactForm({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
-    if (!phone.trim()) {
-      toast.error(t('phoneRequired'));
+    // Someone known only by email has no number. A contact WhatsApp gave
+    // us without a number keeps working too.
+    if (!phone.trim() && !email.trim() && !contact?.wa_user_id) {
+      toast.error(t('phoneOrEmail'));
+      return;
+    }
+    if (email.trim() && email.trim() !== (contact?.email ?? '') && !isValidEmail(email.trim())) {
+      toast.error(t('emailInvalid'));
       return;
     }
 
@@ -152,7 +162,7 @@ export function ContactForm({
     // webhook store Meta's digits-only form, and editing their name must
     // not be blocked by a phone the user never touched.
     const phoneChanged = !isEdit || phone.trim() !== (contact?.phone ?? '');
-    if (phoneChanged && !parseInternationalPhone(phone)) {
+    if (phone.trim() && phoneChanged && !parseInternationalPhone(phone)) {
       toast.error(t('phoneNeedsCountryCode'));
       return;
     }
@@ -197,6 +207,7 @@ export function ContactForm({
             ...(waChanged ? { whatsapp_phone: waPhone.trim() || null } : {}),
             email: email.trim() || null,
             company: company.trim() || null,
+            ...(position.trim() !== (contact?.job_position ?? '') ? { job_position: position.trim() || null } : {}),
             ...addressChanges(contact, address),
             updated_at: new Date().toISOString(),
           })
@@ -213,6 +224,7 @@ export function ContactForm({
             ...(waPhone.trim() ? { whatsapp_phone: waPhone.trim() } : {}),
             email: email.trim() || null,
             company: company.trim() || null,
+            ...(position.trim() !== (contact?.job_position ?? '') ? { job_position: position.trim() || null } : {}),
             ...addressChanges(contact, address),
           })
           .select('id')
@@ -293,7 +305,7 @@ export function ContactForm({
 
           <div className="space-y-2">
             <Label htmlFor="cf-phone" className="text-muted-foreground">
-              {t('phoneLabel')} <span className="text-red-400">*</span>
+              {t('phoneLabel')}
             </Label>
             <Input
               id="cf-phone"
@@ -371,11 +383,25 @@ export function ContactForm({
             <Label htmlFor="cf-company" className="text-muted-foreground">
               {t('companyLabel')}
             </Label>
-            <Input
+            <CompanyNameInput
               id="cf-company"
               value={company}
-              onChange={(e) => setCompany(e.target.value)}
+              onChange={setCompany}
               placeholder={t('companyPlaceholder')}
+              className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="cf-position" className="text-muted-foreground">
+              {t('positionLabel')}
+            </Label>
+            <Input
+              id="cf-position"
+              maxLength={100}
+              value={position}
+              onChange={(e) => setPosition(e.target.value)}
+              placeholder={t('positionPlaceholder')}
               className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
             />
           </div>
