@@ -5,10 +5,13 @@ import { useTranslations } from 'next-intl';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import type { ContactAddressForm } from '@/lib/contacts/address';
-import { EXPORT_POS, isValidGstin, PLACES_OF_SUPPLY } from '@/lib/invoices/gst';
+import { withCountry, type ContactAddressForm } from '@/lib/contacts/address';
+import { COUNTRIES_ABROAD, INDIA } from '@/lib/contacts/countries';
+import { EXPORT_POS, GST_STATES, isValidGstin } from '@/lib/invoices/gst';
 
 const FIELD = 'bg-muted border-border text-foreground placeholder:text-muted-foreground';
+const SELECT =
+  'h-9 w-full rounded-lg border border-border bg-muted px-2 text-sm text-foreground outline-none focus-visible:border-ring';
 
 /** Address and GST details, shared by Add/Edit contact and the contact panel. */
 export function ContactAddressFields({
@@ -43,35 +46,44 @@ export function ContactAddressFields({
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor={id('city')} className="text-xs text-muted-foreground">{t('city')}</Label>
-          <Input id={id('city')} maxLength={80} value={value.city} onChange={(e) => set({ city: e.target.value })} className={FIELD} />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor={id('postal')} className="text-xs text-muted-foreground">{t('postalCode')}</Label>
-          <Input id={id('postal')} maxLength={12} value={value.postalCode} onChange={(e) => set({ postalCode: e.target.value })} className={FIELD} />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor={id('state')} className="text-xs text-muted-foreground">{t('state')}</Label>
+          <Label htmlFor={id('country')} className="text-xs text-muted-foreground">{t('country')}</Label>
           <select
-            id={id('state')}
-            value={value.stateCode}
-            onChange={(e) => set({ stateCode: e.target.value })}
-            className="h-9 w-full rounded-lg border border-border bg-muted px-2 text-sm text-foreground outline-none focus-visible:border-ring"
+            id={id('country')}
+            value={abroad ? value.country : INDIA}
+            onChange={(e) => onChange(withCountry(value, e.target.value))}
+            className={SELECT}
           >
-            <option value="">{t('stateNone')}</option>
-            {PLACES_OF_SUPPLY.map((s) => (
-              <option key={s.code} value={s.code}>
-                {s.code === EXPORT_POS ? t('outsideIndia') : s.name}
-              </option>
+            {abroad && !value.country && <option value="">{t('countryNone')}</option>}
+            <option value={INDIA}>{INDIA}</option>
+            {/* Typed by hand before this was a list, such as "UAE". */}
+            {abroad && value.country && value.country !== INDIA && !COUNTRIES_ABROAD.includes(value.country) && (
+              <option value={value.country}>{value.country}</option>
+            )}
+            {COUNTRIES_ABROAD.map((c) => (
+              <option key={c} value={c}>{c}</option>
             ))}
           </select>
         </div>
-        {abroad ? (
+        {!abroad && (
           <div className="space-y-1.5">
-            <Label htmlFor={id('country')} className="text-xs text-muted-foreground">{t('country')}</Label>
-            <Input id={id('country')} maxLength={60} value={value.country} onChange={(e) => set({ country: e.target.value })} className={FIELD} />
+            <Label htmlFor={id('state')} className="text-xs text-muted-foreground">{t('state')}</Label>
+            <select id={id('state')} value={value.stateCode} onChange={(e) => set({ stateCode: e.target.value })} className={SELECT}>
+              <option value="">{t('stateNone')}</option>
+              {GST_STATES.map((s) => (
+                <option key={s.code} value={s.code}>{s.name}</option>
+              ))}
+            </select>
           </div>
-        ) : (
+        )}
+        <div className="space-y-1.5">
+          <Label htmlFor={id('city')} className="text-xs text-muted-foreground">{abroad ? t('cityAbroad') : t('city')}</Label>
+          <Input id={id('city')} maxLength={80} value={value.city} onChange={(e) => set({ city: e.target.value })} className={FIELD} />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor={id('postal')} className="text-xs text-muted-foreground">{abroad ? t('postalCodeAbroad') : t('postalCode')}</Label>
+          <Input id={id('postal')} maxLength={12} value={value.postalCode} onChange={(e) => set({ postalCode: e.target.value })} className={FIELD} />
+        </div>
+        {!abroad && (
           <div className="space-y-1.5">
             <Label htmlFor={id('gstin')} className="text-xs text-muted-foreground">{t('gstin')}</Label>
             <Input

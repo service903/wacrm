@@ -5,6 +5,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 
+import { INDIA } from '@/lib/contacts/countries'
 import { EXPORT_POS, isPlaceOfSupply, isValidGstin, stateName } from '@/lib/invoices/gst'
 
 /** The columns as stored. All are missing before migration 113. */
@@ -46,6 +47,15 @@ export function addressFormFrom(c: ContactAddressRow | null | undefined): Contac
     country: c?.country ?? '',
     gstin: c?.gstin ?? '',
   }
+}
+
+/**
+ * Choosing a country. Any country but India is stored with the "outside
+ * India" code, which is what quotations and export invoices read.
+ */
+export function withCountry(f: ContactAddressForm, country: string): ContactAddressForm {
+  if (country !== INDIA) return { ...f, country, stateCode: EXPORT_POS }
+  return { ...f, country: '', stateCode: f.stateCode === EXPORT_POS ? '' : f.stateCode }
 }
 
 export type AddressProblem = 'gstin' | 'pincode' | 'country'

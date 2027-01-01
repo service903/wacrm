@@ -6221,16 +6221,18 @@
     "address": "Endereço",
     "addressPlaceholder": "Prédio, rua, bairro",
     "city": "Cidade",
+    "cityAbroad": "Cidade e estado",
     "postalCode": "Código postal",
+    "postalCodeAbroad": "Código postal",
     "state": "Estado",
     "stateNone": "Escolha um estado",
-    "outsideIndia": "Fora da Índia",
     "country": "País",
+    "countryNone": "Escolha um país",
     "gstin": "GSTIN",
     "problem": {
       "gstin": "O GSTIN não é válido. Confira ou deixe em branco.",
       "pincode": "O código postal deve ter 6 dígitos.",
-      "country": "Informe o país."
+      "country": "Escolha o país."
     }
   },
   "ContactSearch": {

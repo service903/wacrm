@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { addressChanges, addressFormFrom, addressFromDocument, addressProblem, billingFromContact, EMPTY_ADDRESS, loadContactBilling } from './address'
+import { addressChanges, addressFormFrom, addressFromDocument, addressProblem, billingFromContact, EMPTY_ADDRESS, loadContactBilling, withCountry } from './address'
 
 const GSTIN = '29ABCDE1234F1ZW'
 const saved = { company: 'Acme Traders', address_line: '12 MG Road', city: 'Kochi', state_code: '32', postal_code: '682016' }
@@ -49,6 +49,26 @@ describe('the form', () => {
     expect(addressProblem({ ...EMPTY_ADDRESS, postalCode: '682 016' })).toBeNull()
     expect(addressProblem({ ...EMPTY_ADDRESS, stateCode: '96' })).toBe('country')
     expect(addressProblem({ ...EMPTY_ADDRESS, stateCode: '96', country: 'Oman', postalCode: '112' })).toBeNull()
+  })
+})
+
+describe('withCountry', () => {
+  it('saves a country outside India with its code, and drops the GSTIN', () => {
+    const f = withCountry({ ...addressFormFrom({ ...saved, gstin: GSTIN }), city: 'Perth WA', postalCode: '6000' }, 'Australia')
+    expect(addressProblem(f)).toBeNull()
+    const row = { ...saved, gstin: GSTIN, ...addressChanges({ ...saved, gstin: GSTIN }, f) }
+    expect(row).toMatchObject({ state_code: '96', country: 'Australia', gstin: null })
+    expect(billingFromContact(row, 'Acme Traders')).toEqual({
+      address: '12 MG Road\nPerth WA 6000', gstin: '', placeOfSupply: '96', country: 'Australia',
+    })
+  })
+  it('goes back to India without leaving anything behind', () => {
+    expect(addressChanges(null, withCountry(withCountry(EMPTY_ADDRESS, 'Oman'), 'India'))).toEqual({})
+    expect(withCountry({ ...EMPTY_ADDRESS, stateCode: '32' }, 'India').stateCode).toBe('32')
+  })
+  it('leaves a country typed by hand before as it was', () => {
+    const old = { ...saved, state_code: '96', country: 'UAE' }
+    expect(addressChanges(old, addressFormFrom(old))).toEqual({})
   })
 })
 

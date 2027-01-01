@@ -6221,16 +6221,18 @@
     "address": "주소",
     "addressPlaceholder": "건물, 거리, 지역",
     "city": "도시",
+    "cityAbroad": "도시 및 주",
     "postalCode": "우편번호",
+    "postalCodeAbroad": "우편번호",
     "state": "주",
     "stateNone": "주 선택",
-    "outsideIndia": "인도 외 지역",
     "country": "국가",
+    "countryNone": "국가 선택",
     "gstin": "GSTIN",
     "problem": {
       "gstin": "GSTIN이 올바르지 않습니다. 확인하거나 비워 두세요.",
       "pincode": "우편번호는 6자리여야 합니다.",
-      "country": "국가를 입력하세요."
+      "country": "국가를 선택하세요."
     }
   },
   "ContactSearch": {
